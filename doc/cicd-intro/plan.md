@@ -3,7 +3,7 @@
 | 項目 | 內容 |
 |---|---|
 | slug | `cicd-intro` |
-| 狀態 | v3 完成 |
+| 狀態 | v4 完成 |
 | 資料蒐集 | [research.md](research.md) |
 | 輸出 | `pub/cicd-intro/index.html` |
 | 線上版本 | https://claude.ai/artifact/D6i1U74YwLsnJoEvKkDfLy |
@@ -72,6 +72,7 @@
 | .NET 版本 | `10.0.x` | .NET 8 支援到 2026 年 11 月 |
 | 延伸應用 | 保留網站範例（Playwright、IIS），並標明是網站專案 | 讓有網站經驗的人有延伸內容，又不影響前段的單純度 |
 | 視覺 | 單一深色主題，強調色只用琥珀色 | 投影為主；PowerShell 視窗用經典藍底，貼近實際畫面 |
+| 主題 | v4 起用 `doc/_theme/default.css` 的 THEME 區塊；模擬畫面（瀏覽器、PowerShell）的配色放 TOPIC tokens | 日後換公司 CIS 時可以用 `tools/apply-theme.mjs` 一次替換 |
 
 ## 7. 待辦與後續
 
@@ -80,7 +81,7 @@
 - [ ] 把簡報裡其他指令與版本號（例如 `environment` 核准、`needs`、`Copy-Item` 參數）逐項列進 `research.md` 的事實查核。
 - [ ] 第五步「通知同事」在延伸應用只有一張卡片，可以考慮加一段實作。
 - [ ] 若現場反映第四部分的網站範例太難，改成選讀或移到另一個主題（例如 `cicd-web`）。
-- [ ] 第二份簡報完成後，評估是否把播放器引擎抽成共用範本。
+- [x] 把播放器引擎抽成共用範本（v4：`doc/_template/player.html`）。
 
 ## 8. 版本紀錄
 
@@ -91,3 +92,4 @@
 | v3 | 2026-10-22 | 前段改為 Console 發行到網芳，只用 `dotnet publish`；新增「專案變大之後」兩段；延伸應用改用 ReportTool；IIS 移到「更多應用」；共 19 段 | 受眾不熟 git、.NET、IIS，需要由簡入繁 |
 | — | 2026-10-22 | 專案結構調整：輸出移到 `pub/cicd-intro/index.html`，內容沒有變更 | 建立 doc／pub 結構，方便日後增加主題 |
 | — | 2026-10-23 | 資料整理：事實查核移到 `research.md`，簡報內容沒有變更 | 來源資料集中在 `doc/<slug>/`，資料蒐集和計畫分開 |
+| v4 | 2026-10-23 | 改用共用播放器引擎（`doc/_template/player.html`）與 THEME 區塊，寫死的色碼改成 token；新增 `R` 重播；修正第 14 段提示列的文字被拆成兩欄 | 準備換公司 CIS；第 14 段原本的 grid 會把行內 `code` 當成獨立欄位 |

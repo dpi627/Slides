@@ -1,10 +1,13 @@
 <meta charset="utf-8">
 <title>從手動部署到 CI/CD</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Sora:wght@600;700;800&display=swap">
 <style>
+/* THEME:BEGIN default
+   主題區塊：只放字型與 tokens。換公司 CIS 時整塊替換，見 doc/_theme/README.md。
+   這個區塊以外的 CSS 一律用這裡的 token 或由它衍生的顏色，不寫死色碼。 */
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Sora:wght@600;700;800&display=swap");
 :root{
-  /* Layout：1600×900 固定舞台，依視窗等比縮放置中；下方為播放控制列與可收合講稿。單一深色主題（投影用） */
+  color-scheme:dark;
   --void:#050A17;
   --ink:#0A1530;
   --panel:#0F1D3D;
@@ -15,22 +18,41 @@
   --fg:#E8EEF9;
   --dim:#A3B3D1;
   --faint:#6A7DA3;
-  --amber:#FFC24B;
-  --amber-soft:rgba(255,194,75,.12);
+  --accent:#FFC24B;
+  --on-accent:#0A1530;
   --ok:#46D99A;
-  --ok-soft:rgba(70,217,154,.12);
   --fail:#FF6F6F;
-  --fail-soft:rgba(255,111,111,.12);
   --run:#6FB6FF;
-  --run-soft:rgba(111,182,255,.12);
-  --ps:#012456;
   --code:#071026;
+  --code-fg:#DCE6F7;
+  --syn-c:#8EA2CB;
+  --syn-k:#7FB8FF;
+  --syn-s:#FFD27A;
+  --syn-e:#F49AC1;
+  --syn-v:#9BE59B;
+  --syn-p:#C7B4FF;
+  --syn-x:#5FE0C8;
+  --ps:#012456;
   --f-display:"Sora","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
   --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   --f-mono:"JetBrains Mono","Cascadia Mono",Consolas,"Noto Sans TC",monospace;
-  --ease:cubic-bezier(.2,.75,.2,1);
-  color-scheme:dark;
+  --radius:16px;
+  --radius-sm:10px;
+  --brand-logo:none;
+  --brand-w:0px;
 }
+/* THEME:END */
+
+/* ---------- 衍生 token：由主題計算，換主題時自動跟著變 ---------- */
+:root{
+  --accent-soft:color-mix(in srgb,var(--accent) 12%,transparent);
+  --accent-line:color-mix(in srgb,var(--accent) 50%,transparent);
+  --ok-soft:color-mix(in srgb,var(--ok) 12%,transparent);
+  --fail-soft:color-mix(in srgb,var(--fail) 12%,transparent);
+  --run-soft:color-mix(in srgb,var(--run) 12%,transparent);
+  --ease:cubic-bezier(.2,.75,.2,1);
+}
+/* Layout：1600×900 固定舞台，依視窗等比縮放置中；下方為播放控制列與可收合講稿 */
 [hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--void);color:var(--fg);font-family:var(--f-body);-webkit-font-smoothing:antialiased;overflow:hidden;
@@ -43,35 +65,36 @@ code{font-family:var(--f-mono)}
 .app:fullscreen{padding:14px 16px}
 .viewport{position:relative;min-height:0;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
 .stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,.5));border-radius:20px;overflow:hidden;
-  background:radial-gradient(1100px 520px at 88% -8%,rgba(255,194,75,.07),transparent 62%),radial-gradient(900px 600px at -8% 108%,rgba(111,182,255,.08),transparent 60%),var(--ink);
+  background:radial-gradient(1100px 520px at 88% -8%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 62%),radial-gradient(900px 600px at -8% 108%,color-mix(in srgb,var(--run) 8%,transparent),transparent 60%),var(--ink);
   box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px var(--line)}
 .stage::before{content:"";position:absolute;inset:0;pointer-events:none;
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px;
   -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%)}
-.sfoot{position:absolute;left:84px;right:84px;bottom:22px;display:flex;justify-content:space-between;font:500 15px var(--f-mono);color:var(--faint);pointer-events:none;transition:opacity .4s}
+.sfoot{position:absolute;z-index:5;left:84px;right:84px;bottom:22px;display:flex;justify-content:space-between;align-items:center;font:500 15px var(--f-mono);color:var(--faint);pointer-events:none;transition:opacity .4s}
+.brand{width:var(--brand-w);height:22px;background:var(--brand-logo) center/contain no-repeat}
 .stage[data-s="0"] .sfoot{opacity:0}
 
 .bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}
 .btns{display:flex;gap:8px}
-.btn{appearance:none;background:var(--panel);color:var(--fg);border:1px solid var(--line-2);border-radius:10px;height:40px;min-width:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 14px var(--f-body);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
-.btn:hover{border-color:var(--amber)}
-.btn:focus-visible,.seg:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-.btn[aria-pressed="true"]{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+.btn{appearance:none;background:var(--panel);color:var(--fg);border:1px solid var(--line-2);border-radius:var(--radius-sm);height:40px;min-width:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 14px var(--f-body);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn .i-pause{display:none}
 .btn[aria-pressed="true"] .i-play{display:none}
 .btn[aria-pressed="true"] .i-pause{display:inline}
 .where{display:flex;gap:12px;align-items:baseline;min-width:0;max-width:280px;font-size:14px;color:var(--dim)}
-#wIdx{font:600 14px var(--f-mono);color:var(--amber);white-space:nowrap;font-variant-numeric:tabular-nums}
+#wIdx{font:600 14px var(--f-mono);color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
 #wTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .segs{flex:1;display:flex;gap:4px;min-width:180px}
 .seg{flex:1;height:24px;padding:0;background:none;border:0;cursor:pointer;position:relative;border-radius:3px}
 .seg::before,.seg::after{content:"";position:absolute;left:0;top:10px;height:4px;border-radius:2px}
 .seg::before{right:0;background:var(--line-2)}
-.seg::after{width:calc(var(--p,0)*100%);background:var(--amber);transition:width .35s var(--ease)}
+.seg::after{width:calc(var(--p,0)*100%);background:var(--accent);transition:width .35s var(--ease)}
 .seg:hover::before{background:var(--faint)}
 .notes{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 20px;max-height:26vh;overflow:auto;font-size:15px;line-height:1.75;color:var(--dim)}
-.notes h3{margin:0 0 6px;font:600 13px var(--f-mono);letter-spacing:.1em;color:var(--amber)}
+.notes h3{margin:0 0 6px;font:600 13px var(--f-mono);letter-spacing:.1em;color:var(--accent)}
 .notes ul{margin:0;padding-left:1.2em}
 .notes code{color:var(--fg);font-size:.92em}
 @media (max-width:760px){
@@ -83,8 +106,10 @@ code{font-family:var(--f-mono)}
 /* ---------- 場景與進場 ---------- */
 .scene{position:absolute;inset:0;padding:60px 84px 64px;display:flex;flex-direction:column;gap:30px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
 .scene.active{opacity:1;visibility:visible;transition:opacity .45s ease}
+/* 不在畫面上的場景暫停 CSS 動畫，避免同時跑幾十個循環 */
+.scene:not(.active),.scene:not(.active) *{animation-play-state:paused!important}
 .sh{display:flex;flex-direction:column;gap:12px}
-.eyebrow{font:600 17px/1 var(--f-mono);letter-spacing:.14em;color:var(--amber)}
+.eyebrow{font:600 17px/1 var(--f-mono);letter-spacing:.14em;color:var(--accent)}
 .sh h2{margin:0;font:800 52px/1.15 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
 .fx{opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease) var(--d,0ms),transform .6s var(--ease) var(--d,0ms)}
 .fx.fade{transform:none}
@@ -95,10 +120,10 @@ code{font-family:var(--f-mono)}
 .fx.on .typed:not(.done){animation:typing calc(var(--n)*26ms + 120ms) steps(var(--n),end) calc(var(--d,0ms) + 250ms) both}
 .typed.done{width:var(--w)}
 @keyframes typing{from{width:0}to{width:var(--w)}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
 .chip{font:500 15px var(--f-body);color:var(--dim);border:1px solid var(--line-2);border-radius:7px;padding:3px 10px;white-space:nowrap}
 .punch{font:700 28px/1.45 var(--f-display);color:var(--fg)}
-.punch em{font-style:normal;color:var(--amber)}
+.punch em{font-style:normal;color:var(--accent)}
 
 /* ---------- 程式碼視窗 ---------- */
 .win{background:var(--code);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
@@ -106,40 +131,60 @@ code{font-family:var(--f-mono)}
 .win-bar span:last-child{color:var(--faint)}
 .win.ps{background:var(--ps)}
 .win.ps .win-bar{border-color:rgba(255,255,255,.12);color:#C9D6F2}
-pre.code{margin:0;padding:14px 0;font:400 var(--cfs,16px)/1.55 var(--f-mono);color:#DCE6F7;white-space:pre;overflow:hidden;counter-reset:ln var(--ln0,0);tab-size:2}
+pre.code{margin:0;padding:14px 0;font:400 var(--cfs,16px)/1.55 var(--f-mono);color:var(--code-fg);white-space:pre;overflow:hidden;counter-reset:ln var(--ln0,0);tab-size:2}
 .ln{display:block;padding-right:18px;transition:opacity .35s,background-color .35s,box-shadow .35s}
 .ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2ch;margin-right:2ch;text-align:right;color:var(--faint);opacity:.65}
 pre.code.focused .ln{opacity:.3}
-pre.code.focused .ln.hot{opacity:1;background:rgba(255,194,75,.09);box-shadow:inset 3px 0 var(--amber)}
-.t-c{color:#8EA2CB}
-.t-k{color:#7FB8FF}
-.t-s{color:#FFD27A}
-.t-e{color:#F49AC1}
-.t-v{color:#9BE59B}
-.t-p{color:#C7B4FF}
-.t-x{color:#5FE0C8}
+pre.code.focused .ln.hot{opacity:1;background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:inset 3px 0 var(--accent)}
+.t-c{color:var(--syn-c)}
+.t-k{color:var(--syn-k)}
+.t-s{color:var(--syn-s)}
+.t-e{color:var(--syn-e)}
+.t-v{color:var(--syn-v)}
+.t-p{color:var(--syn-p)}
+.t-x{color:var(--syn-x)}
 .win.ps .t-k,.t-k-ps{color:#FFFFFF;font-weight:600}
 
 /* ---------- 封面 ---------- */
 .s-title{justify-content:center;gap:34px;padding-left:110px}
 .s-title .eyebrow{font-size:20px}
 .title{margin:0;font:800 124px/1.04 var(--f-display);letter-spacing:-.02em}
-.title em{font-style:normal;color:var(--amber)}
+.title em{font-style:normal;color:var(--accent)}
 .title-sub{font-size:27px;line-height:1.65;color:var(--dim);max-width:31em}
+.keys{display:flex;flex-wrap:wrap;gap:26px;color:var(--faint);font-size:17px}
+kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:6px;padding:2px 8px;margin-right:6px;color:var(--dim)}
+
+/* TOPIC tokens：模擬實際畫面的配色（瀏覽器頁面、PowerShell 視窗），換主題時不替換 */
+:root{
+  --ps-fg:#E8EEF9;
+  --mock-bg:#F4F6FB;
+  --mock-fg:#1B2440;
+  --mock-bar:#DDE3EF;
+  --mock-dot:#B9C2D6;
+  --mock-dim:#46526E;
+  --mock-title:#13306B;
+  --mock-input:#9DB1DD;
+  --mock-ph:#93A0BC;
+  --mock-btn:#1F4FB5;
+  --mock-card:#FFFFFF;
+  --mock-border:#DCE2EE;
+  --mock-new:#2DAA75;
+  --mock-new-bg:#E9F8F1;
+}
+
+/* ===================== 以下是本主題的場景 CSS ===================== */
 .pipe{display:flex;align-items:center;margin-top:8px}
 .pipe .node{font:500 19px var(--f-mono);padding:12px 18px;border:1px solid var(--line-2);border-radius:10px;color:var(--dim);background:var(--panel);animation:lit 7s var(--ease) infinite;animation-delay:calc(var(--i)*.55s)}
 .pipe .wire{width:40px;height:2px;background:var(--line-2)}
 @keyframes lit{0%,3%{border-color:var(--line-2);color:var(--dim);box-shadow:none}8%,46%{border-color:var(--ok);color:var(--fg);box-shadow:0 0 0 5px var(--ok-soft)}62%,100%{border-color:var(--line-2);color:var(--dim);box-shadow:none}}
-.keys{display:flex;flex-wrap:wrap;gap:26px;color:var(--faint);font-size:17px}
-kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:6px;padding:2px 8px;margin-right:6px;color:var(--dim)}
 
 /* ---------- 01 範例專案 ---------- */
 .s1-grid{display:grid;grid-template-columns:minmax(0,1fr) 130px minmax(0,1fr);align-items:center;gap:20px}
 .card-h{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;border-bottom:1px solid var(--line);font:600 16px var(--f-mono);color:var(--dim);letter-spacing:.06em}
 .tree{margin:0;padding:20px 26px 24px;font:400 19px/1.75 var(--f-mono);color:var(--fg)}
-.tree b{color:var(--amber);font-weight:600}
+.tree b{color:var(--accent);font-weight:600}
 .tree i{font-style:normal;color:var(--faint);font-family:var(--f-body);font-size:17px}
-.go{display:grid;justify-items:center;gap:8px;color:var(--amber);font:600 18px var(--f-body)}
+.go{display:grid;justify-items:center;gap:8px;color:var(--accent);font:600 18px var(--f-body)}
 .go svg{width:120px;height:24px;overflow:visible}
 .server{padding:0 0 10px}
 .srv-h{display:flex;align-items:center;gap:14px;padding:16px 24px;border-bottom:1px solid var(--line)}
@@ -149,19 +194,19 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .server dd{margin:0;font-size:20px}
 .server dd code{font-size:18px;color:var(--run)}
 .task{font-size:28px;line-height:1.5}
-.task b{color:var(--amber)}
+.task b{color:var(--accent)}
 .task code{font-size:.9em;color:var(--run)}
 
 /* ---------- 02 手動流程 ---------- */
 .clock{position:absolute;top:52px;right:84px;text-align:right}
-.clock span{display:none;font:700 66px/1 var(--f-mono);color:var(--amber);font-variant-numeric:tabular-nums}
+.clock span{display:none;font:700 66px/1 var(--f-mono);color:var(--accent);font-variant-numeric:tabular-nums}
 .clock span.cur{display:block}
 .clock small{display:block;margin-top:8px;font:500 14px var(--f-mono);color:var(--faint);letter-spacing:.1em}
 .s2-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
 .col{padding:18px 26px 8px}
 .col-h{display:flex;align-items:center;gap:10px;font:600 17px var(--f-mono);color:var(--dim);letter-spacing:.06em;margin-bottom:6px}
 .col-h i{width:10px;height:10px;border-radius:3px;background:var(--run)}
-.col-h i.web{background:var(--amber)}
+.col-h i.web{background:var(--accent)}
 .mlist{list-style:none;margin:0;padding:0;display:grid}
 .mlist li{display:grid;grid-template-columns:60px 136px minmax(0,1fr);align-items:baseline;gap:14px;padding:11px 0;border-top:1px solid var(--line);font-size:20px;line-height:1.45}
 .mlist time{font:500 17px var(--f-mono);color:var(--faint);font-variant-numeric:tabular-nums}
@@ -169,17 +214,17 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .mlist small{display:block;color:var(--faint);font-size:15px}
 .mlist small code{font-size:14px}
 .total{font-size:25px;line-height:1.5}
-.total b{color:var(--amber);font-family:var(--f-mono)}
+.total b{color:var(--accent);font-family:var(--f-mono)}
 
 /* ---------- 03 指令對照 ---------- */
 .map{display:grid;align-content:start}
 .map-g{display:flex;align-items:center;gap:10px;padding:10px 0 6px;font:600 15px var(--f-mono);letter-spacing:.1em;color:var(--dim)}
 .map-g i{width:10px;height:10px;border-radius:3px;background:var(--run)}
-.map-g i.web{background:var(--amber)}
+.map-g i.web{background:var(--accent)}
 .map-row{display:grid;grid-template-columns:40px 290px 30px minmax(0,1fr);align-items:center;gap:14px;height:42px;border-top:1px solid var(--line)}
 .map-row .n{font:500 15px var(--f-mono);color:var(--faint)}
 .map-row .gui{font-size:20px;color:var(--dim)}
-.map-row .to{color:var(--amber);font:600 18px var(--f-mono)}
+.map-row .to{color:var(--accent);font:600 18px var(--f-mono)}
 .map-row code{font:500 18px var(--f-mono);color:var(--fg)}
 .aside-line{font-size:21px;line-height:1.6;color:var(--dim)}
 .aside-line b{color:var(--fg)}
@@ -187,11 +232,11 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 /* ---------- 04 問題 ---------- */
 .s4{display:grid;grid-template-columns:420px minmax(0,1fr);gap:56px;align-items:start}
 .stat{display:grid;gap:8px}
-.stat-n{font:800 190px/.9 var(--f-display);color:var(--amber);letter-spacing:-.04em}
+.stat-n{font:800 190px/.9 var(--f-display);color:var(--accent);letter-spacing:-.04em}
 .stat-u{font-size:30px;font-weight:700}
 .stat-x{font-size:24px;color:var(--dim);line-height:1.5}
 .stat-r{margin-top:18px;padding-top:18px;border-top:1px solid var(--line-2);font-size:24px}
-.stat-r b{color:var(--amber);font-family:var(--f-mono)}
+.stat-r b{color:var(--accent);font-family:var(--f-mono)}
 .issues{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .issues li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:14px;align-items:baseline;padding:14px 22px;font-size:22px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:12px}
 .issues .x{font:800 20px var(--f-mono);color:var(--fail)}
@@ -204,7 +249,7 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .qs-h b{color:var(--fg)}
 .qs{list-style:none;margin:0;padding:0;display:grid}
 .qs li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line);font-size:23px}
-.term{font:600 17px var(--f-mono);color:var(--amber);background:var(--amber-soft);border:1px solid rgba(255,194,75,.35);border-radius:8px;padding:4px 12px;white-space:nowrap}
+.term{font:600 17px var(--f-mono);color:var(--accent);background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:8px;padding:4px 12px;white-space:nowrap}
 .s5 .punch{margin-top:20px;font-size:24px}
 
 /* ---------- 06 CI / CD ---------- */
@@ -214,8 +259,8 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .fn{position:relative;height:86px;display:grid;place-content:center;justify-items:center;gap:4px;text-align:center;background:var(--panel);border:1px solid var(--line-2);border-radius:12px;font:600 19px var(--f-mono)}
 .fn small{font:400 14px var(--f-body);color:var(--faint)}
 .fn:not(:last-child)::after{content:"";position:absolute;left:100%;top:50%;width:24px;height:2px;background:var(--line-2)}
-.fn.trig{border-color:var(--amber);color:var(--amber)}
-.fn.gate{border-style:dashed;border-color:var(--amber);font-family:var(--f-body);font-weight:700}
+.fn.trig{border-color:var(--accent);color:var(--accent)}
+.fn.gate{border-style:dashed;border-color:var(--accent);font-family:var(--f-body);font-weight:700}
 .fn.gate>span{grid-area:1/1}
 .fn.cn{font-family:var(--f-body);font-weight:700;font-size:20px}
 .fn.prod{border-color:var(--ok);color:var(--ok)}
@@ -223,7 +268,7 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .br{position:relative;padding-top:28px}
 .br::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;border:2px solid currentColor;border-top:0;border-radius:0 0 8px 8px;opacity:.75}
 .br.ci{grid-column:1/3;color:var(--run)}
-.br.cd{grid-column:3/6;color:var(--amber);display:grid;gap:18px;align-content:start}
+.br.cd{grid-column:3/6;color:var(--accent);display:grid;gap:18px;align-content:start}
 .br b{display:block;font:700 25px var(--f-display);margin-bottom:6px}
 .br b small{font:500 16px var(--f-mono);margin-left:8px;opacity:.8}
 .br p{color:var(--fg);font-size:19px;line-height:1.6}
@@ -234,7 +279,7 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .tr.th{border-top:0;padding-block:0 8px;font:600 15px var(--f-mono);letter-spacing:.1em;color:var(--faint)}
 .tr .who{color:var(--dim)}
 .tr .term2{font:700 23px var(--f-display);color:var(--fg)}
-.tr .term2 small{font:500 17px var(--f-body);color:var(--amber);margin-left:10px}
+.tr .term2 small{font:500 17px var(--f-body);color:var(--accent);margin-left:10px}
 .tr code{font:500 18px var(--f-mono);color:var(--run)}
 .foot-note{font-size:19px;line-height:1.6;color:var(--faint)}
 .foot-note b{color:var(--dim);font-weight:500}
@@ -253,10 +298,10 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .codeview pre.code{--cfs:15px}
 .annos{display:flex;flex-direction:column;gap:14px}
 .anno{padding:16px 20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;transition:opacity .4s,border-color .4s,background-color .4s}
-.anno b{display:block;font:600 17px var(--f-mono);color:var(--amber);margin-bottom:6px}
+.anno b{display:block;font:600 17px var(--f-mono);color:var(--accent);margin-bottom:6px}
 .anno p{font-size:19px;line-height:1.55}
 .anno.on:not(.cur){opacity:.42}
-.anno.cur{border-color:rgba(255,194,75,.55);background-color:#16244a}
+.anno.cur{border-color:color-mix(in srgb,var(--accent) 55%,transparent);background-color:color-mix(in srgb,var(--accent) 6%,var(--panel))}
 
 /* ---------- 10 執行模擬 ---------- */
 .s-run{gap:22px}
@@ -265,7 +310,7 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .run-head{display:flex;align-items:center;gap:18px;padding:14px 22px;min-width:0}
 .badge{font:600 15px var(--f-mono);padding:6px 12px;border-radius:8px;border:1px solid currentColor;color:var(--faint);white-space:nowrap}
 .badge[data-st="run"]{color:var(--run);background:var(--run-soft)}
-.badge[data-st="wait"]{color:var(--amber);background:var(--amber-soft)}
+.badge[data-st="wait"]{color:var(--accent);background:var(--accent-soft)}
 .badge[data-st="ok"]{color:var(--ok);background:var(--ok-soft)}
 .badge[data-st="fail"]{color:var(--fail);background:var(--fail-soft)}
 .run-title{font:700 22px var(--f-mono)}
@@ -275,10 +320,10 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .run-body{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;min-height:0}
 .jobs{display:flex;align-items:flex-start}
 .job{width:332px;box-sizing:border-box;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;transition:border-color .3s}
-.job[data-st="run"]{border-color:rgba(111,182,255,.55)}
-.job[data-st="wait"]{border-color:rgba(255,194,75,.55)}
-.job[data-st="ok"]{border-color:rgba(70,217,154,.5)}
-.job[data-st="fail"]{border-color:rgba(255,111,111,.6)}
+.job[data-st="run"]{border-color:color-mix(in srgb,var(--run) 55%,transparent)}
+.job[data-st="wait"]{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.job[data-st="ok"]{border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
+.job[data-st="fail"]{border-color:color-mix(in srgb,var(--fail) 60%,transparent)}
 .job[data-st="skip"]{opacity:.55}
 .job-h{display:flex;align-items:center;gap:10px;font:700 19px var(--f-mono);margin-bottom:8px}
 .job-r{color:var(--faint);font-size:13px;font-weight:400}
@@ -291,36 +336,36 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .sd{color:var(--faint);font-size:14px}
 .st{width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:2px solid var(--faint);display:grid;place-items:center;font:normal 800 11px/1 var(--f-mono);color:var(--ink)}
 [data-st="run"]>.st{border-color:var(--run);border-top-color:transparent;animation:spin .8s linear infinite}
-[data-st="wait"]>.st{border-color:var(--amber);animation:pulse 1.2s ease-in-out infinite}
+[data-st="wait"]>.st{border-color:var(--accent);animation:pulse 1.2s ease-in-out infinite}
 [data-st="ok"]>.st{border-color:var(--ok);background:var(--ok)}
 [data-st="ok"]>.st::after{content:"✓"}
 [data-st="fail"]>.st{border-color:var(--fail);background:var(--fail)}
 [data-st="fail"]>.st::after{content:"✕"}
 [data-st="skip"]>.st{border-style:dashed;opacity:.7}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pulse{50%{box-shadow:0 0 0 6px var(--amber-soft)}}
+@keyframes pulse{50%{box-shadow:0 0 0 6px var(--accent-soft)}}
 .gate{display:flex;align-items:center;gap:10px;margin:2px 0 8px;padding:9px 12px;border:1px dashed var(--line-2);border-radius:10px;font-size:16px;color:var(--faint)}
 .gate-b{margin-left:auto;font:600 14px var(--f-mono);padding:3px 10px;border-radius:7px;border:1px solid var(--line-2)}
-.gate[data-st="wait"]{border-color:var(--amber);color:var(--amber)}
-.gate[data-st="wait"] .gate-b{background:var(--amber);color:var(--ink);border-color:var(--amber);animation:pulse 1.2s ease-in-out infinite}
-.gate[data-st="ok"]{border-color:rgba(70,217,154,.5);color:var(--ok)}
+.gate[data-st="wait"]{border-color:var(--accent);color:var(--accent)}
+.gate[data-st="wait"] .gate-b{background:var(--accent);color:var(--ink);border-color:var(--accent);animation:pulse 1.2s ease-in-out infinite}
+.gate[data-st="ok"]{border-color:color-mix(in srgb,var(--ok) 50%,transparent);color:var(--ok)}
 .gate[data-st="ok"] .gate-b,.gate[data-st="skip"] .gate-b{display:none}
 .console{background:var(--code);border:1px solid var(--line-2);border-radius:14px;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
 .console-h{flex:none;display:flex;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);font:500 14px var(--f-mono);color:var(--faint)}
-.console-b{flex:1;min-height:0;overflow:hidden;padding:10px 16px 14px;font:400 14.5px/1.6 var(--f-mono);color:#C6D2EA;white-space:pre-wrap;word-break:break-all}
+.console-b{flex:1;min-height:0;overflow:hidden;padding:10px 16px 14px;font:400 14.5px/1.6 var(--f-mono);color:var(--code-fg);white-space:pre-wrap;word-break:break-all}
 .cl.h{color:var(--run);margin-top:6px}
 .cl.h::before{content:"▸ "}
 .cl.e{color:var(--fail)}
 .cl.c{color:var(--faint)}
 .cl.ok{color:var(--ok)}
-.cl.w{color:var(--amber)}
+.cl.w{color:var(--accent)}
 .result{display:flex;align-items:center;gap:26px;min-height:56px;box-sizing:border-box;padding:12px 22px;border-radius:12px;font-size:19px;transition:opacity .4s}
 .result b{font:700 22px var(--f-display)}
 .result code{color:var(--fg)}
 .result span{color:var(--dim)}
 .result[data-st="q"]{opacity:0}
-.result[data-st="ok"]{background:var(--ok-soft);color:var(--ok);border:1px solid rgba(70,217,154,.35)}
-.result[data-st="fail"]{background:var(--fail-soft);color:var(--fail);border:1px solid rgba(255,111,111,.4)}
+.result[data-st="ok"]{background:var(--ok-soft);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent)}
+.result[data-st="fail"]{background:var(--fail-soft);color:var(--fail);border:1px solid color-mix(in srgb,var(--fail) 40%,transparent)}
 
 /* ---------- 12 Wiki ---------- */
 .ext{display:grid;grid-template-columns:500px minmax(0,1fr);gap:36px;align-items:start;min-height:0}
@@ -329,35 +374,35 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .vbox .k{display:block;font:600 14px var(--f-mono);letter-spacing:.08em;color:var(--faint);margin-bottom:4px}
 .vbox p{font-size:19px;line-height:1.5}
 .vbox code{font-size:.9em;color:var(--run)}
-.vbox.hot{border-color:rgba(255,194,75,.5)}
+.vbox.hot{border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
 .vline{width:2px;height:18px;margin-left:30px;background:var(--line-2)}
 .files{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .files span{font:500 14px var(--f-mono);color:var(--dim);background:var(--raise);border-radius:6px;padding:3px 8px}
 .tips{display:grid;gap:10px;margin-top:18px}
-.tip{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;font-size:18px;line-height:1.55;color:var(--dim)}
-.tip::before{content:"!";font:800 16px/1.55 var(--f-mono);color:var(--amber)}
+.tip{position:relative;padding-left:32px;font-size:18px;line-height:1.55;color:var(--dim)}
+.tip::before{content:"!";position:absolute;left:4px;top:2px;font:800 16px/1.55 var(--f-mono);color:var(--accent)}
 .tip code{font-size:.9em;color:var(--fg)}
 .ext pre.code{--cfs:14px}
 
 /* ---------- 13 Playwright ---------- */
 .s13{display:grid;grid-template-columns:580px minmax(0,1fr);gap:36px;align-items:start;min-height:0}
-.browser{border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:#F4F6FB;color:#1B2440}
-.b-bar{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;background:#DDE3EF}
-.b-bar::before{content:"";width:46px;height:10px;border-radius:5px;background:radial-gradient(circle at 5px 5px,#B9C2D6 4px,transparent 5px) 0 0/18px 10px repeat-x}
-.b-url{flex:1;font:500 14px var(--f-mono);color:#46526E;background:#F4F6FB;border-radius:7px;padding:4px 12px}
+.browser{border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:var(--mock-bg);color:var(--mock-fg)}
+.b-bar{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;background:var(--mock-bar)}
+.b-bar::before{content:"";width:46px;height:10px;border-radius:5px;background:radial-gradient(circle at 5px 5px,var(--mock-dot) 4px,transparent 5px) 0 0/18px 10px repeat-x}
+.b-url{flex:1;font:500 14px var(--f-mono);color:var(--mock-dim);background:var(--mock-bg);border-radius:7px;padding:4px 12px}
 .b-page{padding:22px 26px 20px}
-.b-app{font:800 24px var(--f-display);color:#13306B;margin-bottom:14px}
+.b-app{font:800 24px var(--f-display);color:var(--mock-title);margin-bottom:14px}
 .b-form{display:flex;gap:10px}
-.b-input{flex:1;display:grid;align-items:center;height:42px;padding:0 14px;border:2px solid #9DB1DD;border-radius:9px;background:#fff;font-size:18px}
+.b-input{flex:1;display:grid;align-items:center;height:42px;padding:0 14px;border:2px solid var(--mock-input);border-radius:9px;background:var(--mock-card);font-size:18px}
 .b-input>span{grid-area:1/1}
-.b-ph{color:#93A0BC}
-.b-btn{display:grid;place-items:center;padding:0 18px;border-radius:9px;background:#1F4FB5;color:#fff;font-weight:700;font-size:17px}
+.b-ph{color:var(--mock-ph)}
+.b-btn{display:grid;place-items:center;padding:0 18px;border-radius:9px;background:var(--mock-btn);color:var(--mock-card);font-weight:700;font-size:17px}
 .b-list{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
-.b-list li{padding:10px 14px;border-radius:9px;background:#fff;border:1px solid #DCE2EE;font-size:18px}
-.b-list li.new{border-color:#2DAA75;background:#E9F8F1}
+.b-list li{padding:10px 14px;border-radius:9px;background:var(--mock-card);border:1px solid var(--mock-border);font-size:18px}
+.b-list li.new{border-color:var(--mock-new);background:var(--mock-new-bg)}
 .pw{background:var(--code);color:var(--fg);padding:14px 20px 16px;border-top:1px solid var(--line-2)}
 .pw-h{font:500 14px var(--f-mono);color:var(--faint);margin-bottom:8px}
-.pw-steps{list-style:none;margin:0;padding:0;display:grid;gap:4px;font:400 15px var(--f-mono);color:#C6D2EA}
+.pw-steps{list-style:none;margin:0;padding:0;display:grid;gap:4px;font:400 15px var(--f-mono);color:var(--code-fg)}
 .pw-steps li::before{content:"✓ ";color:var(--ok);font-weight:700}
 .pw-res{margin-top:10px;font:700 16px var(--f-mono);color:var(--ok)}
 .stack{display:grid;gap:16px;min-width:0}
@@ -365,9 +410,9 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .s13 .tips{margin-top:16px}
 
 /* ---------- 14 Release ---------- */
-.term-win{background:var(--ps);border-radius:12px;padding:14px 20px;font:500 18px/1.7 var(--f-mono);color:#E8EEF9}
-.term-win .pr{color:#8EA2CB;margin-right:10px}
-.down{display:grid;justify-items:start;padding:10px 0 10px 28px;color:var(--amber);font:600 15px var(--f-mono)}
+.term-win{background:var(--ps);border-radius:12px;padding:14px 20px;font:500 18px/1.7 var(--f-mono);color:var(--ps-fg)}
+.term-win .pr{color:var(--syn-c);margin-right:10px}
+.down{display:grid;justify-items:start;padding:10px 0 10px 28px;color:var(--accent);font:600 15px var(--f-mono)}
 .rel{padding:18px 22px}
 .rel-h{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .rel-h b{font:800 28px var(--f-display)}
@@ -376,7 +421,7 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .assets{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:6px;font:500 15px var(--f-mono)}
 .assets div{display:flex;justify-content:space-between;color:var(--dim)}
 .assets .main{color:var(--fg)}
-.assets .main span:first-child{color:var(--amber)}
+.assets .main span:first-child{color:var(--accent)}
 .uses{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .uses span{font-size:17px;color:var(--fg);background:var(--raise);border:1px solid var(--line);border-radius:9px;padding:7px 14px}
 
@@ -384,7 +429,7 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .mcard{display:flex;flex-direction:column;gap:12px;padding:22px 24px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .mcard h3{margin:0;font:700 24px var(--f-display)}
-.trig{align-self:flex-start;font:500 14px var(--f-mono);color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:3px 9px}
+.trig{align-self:flex-start;font:500 14px var(--f-mono);color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:3px 9px}
 .mcard code.cmd{display:block;font:500 15px/1.5 var(--f-mono);color:var(--run);background:var(--code);border-radius:8px;padding:10px 12px;overflow-wrap:anywhere}
 .mcard p{font-size:17px;line-height:1.6;color:var(--dim)}
 
@@ -394,21 +439,21 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .stair:nth-child(1){height:190px}
 .stair:nth-child(2){height:240px}
 .stair:nth-child(3){height:290px}
-.stair:nth-child(4){height:340px;border-color:rgba(255,194,75,.5)}
-.stair .k{font:700 18px var(--f-mono);color:var(--amber)}
+.stair:nth-child(4){height:340px;border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
+.stair .k{font:700 18px var(--f-mono);color:var(--accent)}
 .stair h3{margin:0;font:700 26px/1.3 var(--f-display)}
 .stair p{font-size:18px;line-height:1.55;color:var(--dim)}
 .closing{font:800 44px/1.35 var(--f-display);text-wrap:balance}
-.closing em{font-style:normal;color:var(--amber)}
+.closing em{font-style:normal;color:var(--accent)}
 
 /* ---------- 開場：Console 範例 ---------- */
-.srv-h b.path{font-size:24px;color:var(--amber)}
+.srv-h b.path{font-size:24px;color:var(--accent)}
 .snip{border-top:1px solid var(--line)}
 .snip pre.code{--cfs:16px;padding-block:14px 18px}
 .hsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px;align-items:stretch}
 .hs{position:relative;display:flex;flex-direction:column;gap:12px;padding:22px 22px 26px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .hs:not(:last-child)::after{content:"→";position:absolute;left:calc(100% + 5px);top:50%;transform:translateY(-50%);color:var(--faint);font:600 16px var(--f-mono)}
-.hs .k{font:800 40px/1 var(--f-display);color:var(--amber)}
+.hs .k{font:800 40px/1 var(--f-display);color:var(--accent)}
 .hs .chip{align-self:flex-start}
 .hs h3{margin:0;font:700 26px/1.3 var(--f-display)}
 .hs p{font-size:17px;line-height:1.6;color:var(--dim)}
@@ -419,16 +464,16 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .map-row .human{font-size:19px;color:var(--faint)}
 .chainp{display:grid;gap:16px;padding:20px 26px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .chainp h3{margin:0;font:700 24px var(--f-display)}
-.chainp h3 code{color:var(--amber);font-size:.95em}
+.chainp h3 code{color:var(--accent);font-size:.95em}
 .chain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px}
 .cbox{position:relative;display:grid;gap:4px;padding:14px 18px;border:1px solid var(--line-2);border-radius:12px;background:var(--ink)}
-.cbox:not(:last-child)::after{content:"→";position:absolute;left:calc(100% + 13px);top:50%;transform:translateY(-50%);color:var(--amber);font:700 20px var(--f-mono)}
+.cbox:not(:last-child)::after{content:"→";position:absolute;left:calc(100% + 13px);top:50%;transform:translateY(-50%);color:var(--accent);font:700 20px var(--f-mono)}
 .cbox b{font:600 20px var(--f-mono)}
 .cbox span{font-size:17px;color:var(--dim)}
 .chainp p{font-size:19px;line-height:1.6;color:var(--dim)}
 .chainp p code{color:var(--fg)}
 .s5-note{margin-top:18px;font-size:21px;line-height:1.6;color:var(--dim)}
-.s5-note b{color:var(--amber)}
+.s5-note b{color:var(--accent)}
 .s5-note code{color:var(--fg)}
 
 /* ---------- 專案變大之後 ---------- */
@@ -437,8 +482,8 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .stackx{display:grid}
 .stackx>pre{grid-area:1/1}
 .evo .tree{font-size:18px}
-.addpkg{display:grid;gap:6px;padding:16px 20px;background:var(--panel);border:1px solid rgba(255,194,75,.45);border-radius:12px}
-.addpkg .k{font:600 14px var(--f-mono);letter-spacing:.08em;color:var(--amber)}
+.addpkg{display:grid;gap:6px;padding:16px 20px;background:var(--panel);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:12px}
+.addpkg .k{font:600 14px var(--f-mono);letter-spacing:.08em;color:var(--accent)}
 .addpkg code{font:500 19px var(--f-mono)}
 .addpkg p{font-size:17px;color:var(--dim)}
 .srows{display:grid;gap:10px}
@@ -446,17 +491,18 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .srow{display:grid;gap:4px;padding:12px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
 .srow code{font:500 18px var(--f-mono);overflow-wrap:anywhere}
 .srow span{font-size:16px;color:var(--dim)}
-.srow.new{border-color:rgba(255,194,75,.4)}
+.srow.new{border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
 .dbg{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
 .dbg-h{margin:0 0 12px;font:700 24px var(--f-display)}
 .dbg .job{width:auto}
-.minilog{margin-top:12px;background:var(--code);border:1px solid var(--line-2);border-radius:12px;padding:12px 16px;font:400 14.5px/1.6 var(--f-mono);color:#C6D2EA;white-space:pre-wrap}
+.minilog{margin-top:12px;background:var(--code);border:1px solid var(--line-2);border-radius:12px;padding:12px 16px;font:400 14.5px/1.6 var(--f-mono);color:var(--code-fg);white-space:pre-wrap}
 .verdict{margin-top:14px;font-size:21px;line-height:1.5}
 .verdict.bad{color:var(--fail)}
 .verdict.good{color:var(--ok)}
 .causes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .cause{padding:14px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:18px;line-height:1.5;color:var(--dim)}
 .cause b{display:block;font:600 17px var(--f-mono);color:var(--fail);margin-bottom:4px}
+
 
 @media (prefers-reduced-motion:reduce){
   .scene,.fx,.ln,.anno,.seg::after{transition:none!important}
@@ -482,11 +528,11 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
           <span class="node" style="--i:3">approve</span><span class="wire"></span>
           <span class="node" style="--i:4">copy to \\fs01</span>
         </div>
-        <div class="keys"><span><kbd>→</kbd>下一步</span><span><kbd>←</kbd>上一步</span><span><kbd>P</kbd>自動播放</span><span><kbd>N</kbd>講稿</span><span><kbd>F</kbd>全螢幕</span></div>
+        <div class="keys"><span><kbd>→</kbd>下一步</span><span><kbd>←</kbd>上一步</span><span><kbd>P</kbd>自動播放</span><span><kbd>R</kbd>重播</span><span><kbd>N</kbd>講稿</span><span><kbd>F</kbd>全螢幕</span></div>
         <template class="say">
           <li>用一個最單純的例子：.NET Console 小工具，發行後複製到網芳給同事使用。</li>
           <li>不講抽象概念：每個 CI/CD 名詞，都會對應到一個你本來就在做的動作。</li>
-          <li>操作：→ 或空白鍵下一步、← 上一步、P 自動播放、N 開關講稿、F 全螢幕；也可以直接點舞台。</li>
+          <li>操作：→ 或空白鍵下一步、← 上一步、P 自動播放、R 重播這一步、N 開關講稿、F 全螢幕；也可以直接點舞台。</li>
         </template>
       </section>
 
@@ -1116,7 +1162,7 @@ jobs:
         </template>
       </section>
 
-      <div class="sfoot" aria-hidden="true"><span id="fPart"></span><span id="fIdx"></span></div>
+      <div class="sfoot" aria-hidden="true"><span id="fPart"></span><span class="brand"></span><span id="fIdx"></span></div>
     </div>
   </main>
 
@@ -1126,9 +1172,10 @@ jobs:
       <button class="btn" id="bPlay" type="button" aria-pressed="false" aria-label="自動播放"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg><span class="lbl" id="bPlayL">自動播放</span></button>
       <button class="btn" id="bNext" type="button" aria-label="下一步"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
-    <div class="where"><span id="wIdx">00 / 18</span><span id="wTitle">封面</span></div>
+    <div class="where"><span id="wIdx">00 / 00</span><span id="wTitle">封面</span></div>
     <div class="segs" id="segs"></div>
     <div class="btns">
+      <button class="btn" id="bReplay" type="button" aria-label="重播這一步"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5"/></svg></button>
       <button class="btn" id="bNotes" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span class="lbl">講稿</span></button>
       <button class="btn" id="bFull" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">全螢幕</span></button>
     </div>
@@ -1138,6 +1185,7 @@ jobs:
 </div>
 
 <script>
+/* ==================== 播放器引擎（複製時整段保留，不放本主題的內容） ==================== */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1146,6 +1194,7 @@ jobs:
   const scenes = $$('.scene', stage);
   const st = { s: 0, b: 0, playing: false };
   const pad = n => String(n).padStart(2, '0');
+  const NOTES_KEY = 'deck-notes:' + document.title;
 
   /* ---------- 程式碼上色（逐行 tokenizer） ---------- */
   const RULES = {
@@ -1164,11 +1213,25 @@ jobs:
       ['x', /(?<=^\s*)(?:git|dotnet|robocopy)\b/y],
       ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
     ],
+    sh: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['k', /^\s*(?:\$|>|PS>)(?=\s)/y],
+      ['x', /(?<=^\s*(?:(?:\$|>|PS>)\s+)?)[a-z][\w.-]*/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
     ts: [
       ['c', /\/\/.*/y],
       ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
       ['p', /(?<![\w$])(?:import|from|const|async|await)\b/y],
       ['x', /(?<![\w$.])(?:test|expect)\b/y],
+    ],
+    js: [
+      ['c', /\/\/.*|\/\*.*?\*\//y],
+      ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
+      ['p', /(?<![\w$])(?:import|from|export|default|const|let|var|new|function|return|async|await|class|extends|if|else|for|of|while)\b/y],
+      ['x', /(?<![\w$.])(?:THREE|Math|document|window|requestAnimationFrame)\b/y],
+      ['v', /(?<![\w$.])\d+(?:\.\d+)?(?![\w$])/y],
     ],
     cs: [
       ['c', /\/\/.*/y],
@@ -1176,9 +1239,18 @@ jobs:
       ['p', /(?<![\w$])(?:var|new|using|class|static|void|string)\b/y],
       ['x', /(?<![\w.])(?:Console|File|DateTime)\b/y],
     ],
+    md: [
+      ['k', /^#{1,6} .*/y],
+      ['p', /^---\s*$/y],
+      ['e', /^[\w-]+(?=:\s)/y],
+      ['v', /^\s*(?:[-*]|\d+\.)(?=\s)/y],
+      ['s', /`[^`]*`/y],
+      ['c', /<!--.*?-->/y],
+    ],
   };
   const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   function tokenize(line, lang) {
+    const rules = RULES[lang] || [];
     let out = '', plain = '', i = 0;
     if (lang === 'yaml') {
       const m = /^(\s*(?:-\s+)?)([\w.-]+)(?=:(?:\s|$))/.exec(line);
@@ -1186,7 +1258,7 @@ jobs:
     }
     while (i < line.length) {
       let hit = null;
-      for (const [cls, re] of RULES[lang]) {
+      for (const [cls, re] of rules) {
         re.lastIndex = i;
         const m = re.exec(line);
         if (m && m[0].length) { hit = [cls, m[0]]; break; }
@@ -1222,7 +1294,272 @@ jobs:
   function flush() { const ts = timers; timers = []; ts.forEach(t => { clearTimeout(t.id); t.fn(); }); }
   function cancel() { timers.forEach(t => clearTimeout(t.id)); timers = []; }
 
-  /* ---------- 執行模擬（場景 10） ---------- */
+  /* ---------- 自訂動畫（hook）
+     deck.hook(name, fn)                       fn(scene, beat, animate)：每一步重建狀態
+     deck.hook(name, { enter, leave, beat })   enter(scene)／leave(scene)：開始、停止持續動畫 ---------- */
+  const HOOKS = {};
+  let entered = null, booted = false;
+  function callHook(sc, kind, ...args) {
+    const h = sc && HOOKS[sc.dataset.hook];
+    if (!h) return;
+    try {
+      if (typeof h === 'function') { if (kind === 'beat') h(sc, ...args); }
+      else h[kind]?.(sc, ...args);
+    } catch (e) { console.error(`[hook ${sc.dataset.hook}.${kind}]`, e); }
+  }
+  function hook(name, h) {
+    HOOKS[name] = h;
+    const sc = scenes[st.s];
+    if (booted && sc.dataset.hook === name) { callHook(sc, 'enter'); callHook(sc, 'beat', st.b, false); }
+  }
+  // 進場時重播 CSS keyframes；不播動畫（倒退、減少動態）時直接跳到結束狀態
+  function restartCss(sc, animate) {
+    if (!sc.getAnimations || !window.CSSAnimation) return;
+    for (const a of sc.getAnimations({ subtree: true })) {
+      if (!(a instanceof CSSAnimation)) continue;
+      try {
+        if (animate) a.currentTime = 0;
+        else if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish();
+      } catch (e) {}
+    }
+  }
+
+  /* ---------- 步驟（beat）套用 ---------- */
+  function beatsOf(sc) {
+    if (sc.dataset.beats) return +sc.dataset.beats;
+    const ks = $$('[data-in],[data-cur]', sc).map(e => +(e.dataset.in ?? e.dataset.cur));
+    $$('pre.code[data-focus]', sc).forEach(p => ks.push(p.dataset.focus.split('|').length - 1));
+    return Math.max(0, ...ks) + 1;
+  }
+  function ranges(str) {
+    const set = new Set();
+    str.split(',').filter(Boolean).forEach(p => {
+      const [a, z] = p.split('-').map(Number);
+      for (let k = a; k <= (z || a); k++) set.add(k);
+    });
+    return set;
+  }
+  function applyBeat(sc, b, animate) {
+    if (!animate) sc.classList.add('instant');
+    $$('.fx', sc).forEach(el => {
+      const i = +(el.dataset.in || 0), o = el.dataset.out;
+      el.classList.toggle('on', b >= i && !(o !== undefined && b >= +o));
+    });
+    $$('.typed', sc).forEach(el => {
+      const on = el.closest('.fx')?.classList.contains('on');
+      if (!on) el.classList.remove('done');
+      else if (!animate) el.classList.add('done');
+    });
+    $$('[data-cur]', sc).forEach(el => el.classList.toggle('cur', +el.dataset.cur === b));
+    $$('pre.code[data-focus]', sc).forEach(pre => {
+      const list = pre.dataset.focus.split('|');
+      const set = ranges(list[Math.min(b, list.length - 1)]);
+      pre.classList.toggle('focused', set.size > 0);
+      $$('.ln', pre).forEach((ln, i) => ln.classList.toggle('hot', set.has(i + 1)));
+    });
+    sc.dataset.beat = b;
+    callHook(sc, 'beat', b, animate);
+    if (!animate) { void sc.offsetWidth; sc.classList.remove('instant'); }
+  }
+  function resetScene(sc) {
+    sc.classList.add('instant');
+    $$('.fx', sc).forEach(e => e.classList.remove('on'));
+    $$('.typed', sc).forEach(e => e.classList.remove('done'));
+    $$('.cur', sc).forEach(e => e.classList.remove('cur'));
+    void sc.offsetWidth;
+    sc.classList.remove('instant');
+  }
+
+  /* ---------- 導覽 ---------- */
+  function enter(s, b, animate) {
+    cancel();
+    const prev = scenes[st.s], sc = scenes[s];
+    animate = animate && !reduce.matches;
+    if (prev !== sc) prev.classList.remove('active');
+    if (entered !== sc) { callHook(entered, 'leave'); entered = sc; callHook(sc, 'enter'); }
+    if (animate) resetScene(sc);
+    sc.classList.add('active');
+    st.s = s; st.b = b;
+    applyBeat(sc, b, animate);
+    restartCss(sc, animate);
+    sync();
+  }
+  function step(dir) {
+    const sc = scenes[st.s];
+    if (dir > 0) {
+      if (st.b + 1 < beatsOf(sc)) { flush(); st.b++; applyBeat(sc, st.b, !reduce.matches); sync(); return true; }
+      if (st.s + 1 < scenes.length) { enter(st.s + 1, 0, true); return true; }
+      return false;
+    }
+    if (st.b > 0) { cancel(); st.b--; applyBeat(sc, st.b, false); sync(); return true; }
+    if (st.s > 0) { enter(st.s - 1, beatsOf(scenes[st.s - 1]) - 1, false); return true; }
+    return false;
+  }
+  // 重播目前這一步：前面的步驟立即完成，這一步重新播放
+  function replay() {
+    const sc = scenes[st.s], animate = !reduce.matches;
+    cancel();
+    callHook(sc, 'leave');
+    resetScene(sc);
+    callHook(sc, 'enter');
+    if (st.b > 0) applyBeat(sc, st.b - 1, false);
+    applyBeat(sc, st.b, animate);
+    restartCss(sc, animate);
+    if (st.playing) arm();
+  }
+  function nav(dir) { step(dir); if (st.playing) arm(); }
+  function jump(s) { enter(s, 0, true); if (st.playing) arm(); }
+
+  /* ---------- 控制列、進度、講稿 ---------- */
+  const segs = $('#segs');
+  const last = scenes.length - 1;
+  scenes.forEach((sc, i) => {
+    const b = document.createElement('button');
+    b.className = 'seg'; b.type = 'button';
+    b.title = `${pad(i)} ${sc.dataset.title}`;
+    b.setAttribute('aria-label', `跳到 ${pad(i)}：${sc.dataset.title}`);
+    b.addEventListener('click', () => jump(i));
+    segs.append(b);
+  });
+  const segEls = [...segs.children];
+  function sync() {
+    const sc = scenes[st.s], n = beatsOf(sc);
+    stage.dataset.s = st.s;
+    $('#wIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    $('#wTitle').textContent = sc.dataset.title;
+    $('#fPart').textContent = sc.dataset.part;
+    $('#fIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    segEls.forEach((el, i) => el.style.setProperty('--p', i < st.s ? 1 : i > st.s ? 0 : (st.b + 1) / n));
+    $('#notesH').textContent = `講稿 · ${pad(st.s)} ${sc.dataset.title}`;
+    $('#notesL').innerHTML = $('template.say', sc)?.innerHTML ?? '';
+    try { history.replaceState(null, '', '#s' + st.s); } catch (e) {}
+  }
+
+  let playT = 0, wake = null;
+  const bPlay = $('#bPlay');
+  function durOf(sc, b) {
+    const d = (sc.dataset.dur || '').split(',').map(Number);
+    return d[Math.min(b, d.length - 1)] || 5500;
+  }
+  function arm() {
+    clearTimeout(playT);
+    if (!st.playing) return;
+    playT = setTimeout(() => { if (step(1)) arm(); else setPlay(false); }, durOf(scenes[st.s], st.b));
+  }
+  async function setPlay(on) {
+    st.playing = on;
+    bPlay.setAttribute('aria-pressed', on);
+    $('#bPlayL').textContent = on ? '暫停' : '自動播放';
+    if (on) {
+      if (st.s === last && st.b === beatsOf(scenes[last]) - 1) enter(0, 0, true);
+      arm();
+      try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
+    } else {
+      clearTimeout(playT);
+      try { await wake?.release(); } catch (e) {}
+      wake = null;
+    }
+  }
+  const notes = $('#notes'), bNotes = $('#bNotes');
+  function showNotes(on) {
+    notes.hidden = !on;
+    bNotes.setAttribute('aria-pressed', on);
+    try { localStorage.setItem(NOTES_KEY, on ? '1' : '0'); } catch (e) {}
+  }
+  async function toggleFull() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await app.requestFullscreen();
+    } catch (e) {}
+  }
+  document.addEventListener('fullscreenchange', () => $('#bFull').setAttribute('aria-pressed', !!document.fullscreenElement));
+
+  $('#bPrev').addEventListener('click', () => nav(-1));
+  $('#bNext').addEventListener('click', () => nav(1));
+  $('#bReplay').addEventListener('click', replay);
+  bPlay.addEventListener('click', () => setPlay(!st.playing));
+  bNotes.addEventListener('click', () => showNotes(notes.hidden));
+  $('#bFull').addEventListener('click', toggleFull);
+  // 滑鼠點按鈕不搶焦點，空白鍵才會一直是「下一步」
+  $('#bar').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+
+  // 場景自己要用的按鍵：在 capture 階段 preventDefault，引擎就不處理
+  addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if ((k === ' ' || k === 'Enter') && e.target.closest?.('button')) return;
+    if (e.target.closest?.('input,textarea,select,[contenteditable]')) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); nav(1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); nav(-1); }
+    else if (k === 'Home') { e.preventDefault(); jump(0); }
+    else if (k === 'End') { e.preventDefault(); jump(last); }
+    else if (k === 'p' || k === 'P') setPlay(!st.playing);
+    else if (k === 'r' || k === 'R') replay();
+    else if (k === 'n' || k === 'N') showNotes(notes.hidden);
+    else if (k === 'f' || k === 'F') toggleFull();
+  });
+
+  // 點舞台前進；左右滑動切換。加了 data-interactive 的區塊（可拖曳、可操作的展示）不觸發換頁
+  let px = null, py = 0;
+  vp.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('[data-interactive]')) { px = null; return; }
+    px = e.clientX; py = e.clientY;
+  });
+  vp.addEventListener('pointerup', e => {
+    if (px === null) return;
+    const dx = e.clientX - px, dy = e.clientY - py;
+    px = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) nav(dx < 0 ? 1 : -1);
+    else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) nav(1);
+  });
+  vp.addEventListener('pointercancel', () => { px = null; });
+
+  /* ---------- 舞台縮放 ---------- */
+  function fit() {
+    const r = vp.getBoundingClientRect();
+    stage.style.setProperty('--s', Math.max(.05, Math.min(r.width / 1600, r.height / 900)));
+  }
+  new ResizeObserver(fit).observe(vp);
+  fit();
+
+  /* ---------- 對外介面：場景腳本、檢查工具用 ---------- */
+  window.deck = {
+    scenes, beatsOf, hook, later, replay,
+    get index() { return { s: st.s, b: st.b }; },
+    go(s, b = 0, animate = false) {
+      s = Math.min(Math.max(s, 0), last);
+      enter(s, Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1), animate);
+    },
+    next: () => nav(1),
+    prev: () => nav(-1),
+    // 讀主題 token，給 Canvas／WebGL 用，例如 deck.css('--accent')
+    css: name => getComputedStyle(stage).getPropertyValue(name).trim(),
+    get reduced() { return reduce.matches; },
+  };
+
+  /* ---------- 啟動 ---------- */
+  try { if (localStorage.getItem(NOTES_KEY) === '1') showNotes(true); } catch (e) {}
+  function boot(data) {
+    let s = 0, b = 0;
+    const m = /^#s(\d+)$/.exec(location.hash);
+    if (data && Number.isInteger(data.s)) { s = data.s; b = data.b | 0; }
+    else if (m) s = +m[1];
+    s = Math.min(Math.max(s, 0), last);
+    b = Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1);
+    enter(s, b, false);
+    booted = true;
+  }
+  window.claude?.hot?.snapshot?.(() => ({ s: st.s, b: st.b }));
+  window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+})();
+</script>
+
+<script>
+/* ==================== 本主題的自訂動畫：執行模擬（場景 10） ==================== */
+(() => {
+  const $ = s => document.querySelector(s);
+  const later = deck.later;
+
   const BUILD = [
     { name: 'Checkout', t: '2s', log: ['Run actions/checkout@v7', 'Syncing repository: acme/ReportTool', 'Checking out the ref: refs/heads/main'] },
     { name: 'Setup .NET', t: '6s', log: ['Run actions/setup-dotnet@v6', '  dotnet-version: 10.0.x'] },
@@ -1339,209 +1676,15 @@ jobs:
     if (animate) ev.forEach(([t, fn]) => later(t, fn));
     else ev.forEach(([, fn]) => fn());
   }
-  const HOOKS = {
-    run(sc, b, animate) {
-      if (!R.badge) return;
-      if (b < 2) {
-        resetRun('ok');
-        if (b === 1) play(evBuild('ok'), false);
-        play(b === 0 ? evBuild('ok') : evDeploy(), animate);
-      } else {
-        resetRun('fail');
-        play(evBuild('fail'), animate);
-      }
-    },
-  };
-
-  /* ---------- 步驟（beat）套用 ---------- */
-  function beatsOf(sc) {
-    if (sc.dataset.beats) return +sc.dataset.beats;
-    const ks = $$('[data-in],[data-cur]', sc).map(e => +(e.dataset.in ?? e.dataset.cur));
-    $$('pre.code[data-focus]', sc).forEach(p => ks.push(p.dataset.focus.split('|').length - 1));
-    return Math.max(0, ...ks) + 1;
-  }
-  function ranges(str) {
-    const set = new Set();
-    str.split(',').filter(Boolean).forEach(p => {
-      const [a, z] = p.split('-').map(Number);
-      for (let k = a; k <= (z || a); k++) set.add(k);
-    });
-    return set;
-  }
-  function applyBeat(sc, b, animate) {
-    if (!animate) sc.classList.add('instant');
-    $$('.fx', sc).forEach(el => {
-      const i = +(el.dataset.in || 0), o = el.dataset.out;
-      el.classList.toggle('on', b >= i && !(o !== undefined && b >= +o));
-    });
-    $$('.typed', sc).forEach(el => {
-      const on = el.closest('.fx')?.classList.contains('on');
-      if (!on) el.classList.remove('done');
-      else if (!animate) el.classList.add('done');
-    });
-    $$('[data-cur]', sc).forEach(el => el.classList.toggle('cur', +el.dataset.cur === b));
-    $$('pre.code[data-focus]', sc).forEach(pre => {
-      const list = pre.dataset.focus.split('|');
-      const set = ranges(list[Math.min(b, list.length - 1)]);
-      pre.classList.toggle('focused', set.size > 0);
-      $$('.ln', pre).forEach((ln, i) => ln.classList.toggle('hot', set.has(i + 1)));
-    });
-    HOOKS[sc.dataset.hook]?.(sc, b, animate);
-    if (!animate) { void sc.offsetWidth; sc.classList.remove('instant'); }
-  }
-  function resetScene(sc) {
-    sc.classList.add('instant');
-    $$('.fx', sc).forEach(e => e.classList.remove('on'));
-    $$('.typed', sc).forEach(e => e.classList.remove('done'));
-    $$('.cur', sc).forEach(e => e.classList.remove('cur'));
-    void sc.offsetWidth;
-    sc.classList.remove('instant');
-  }
-
-  /* ---------- 導覽 ---------- */
-  function enter(s, b, animate) {
-    cancel();
-    const prev = scenes[st.s], sc = scenes[s];
-    animate = animate && !reduce.matches;
-    if (prev !== sc) prev.classList.remove('active');
-    if (animate) resetScene(sc);
-    sc.classList.add('active');
-    st.s = s; st.b = b;
-    applyBeat(sc, b, animate);
-    sync();
-  }
-  function step(dir) {
-    const sc = scenes[st.s];
-    if (dir > 0) {
-      if (st.b + 1 < beatsOf(sc)) { flush(); st.b++; applyBeat(sc, st.b, !reduce.matches); sync(); return true; }
-      if (st.s + 1 < scenes.length) { enter(st.s + 1, 0, true); return true; }
-      return false;
-    }
-    if (st.b > 0) { cancel(); st.b--; applyBeat(sc, st.b, false); sync(); return true; }
-    if (st.s > 0) { enter(st.s - 1, beatsOf(scenes[st.s - 1]) - 1, false); return true; }
-    return false;
-  }
-  function nav(dir) { step(dir); if (st.playing) arm(); }
-  function jump(s) { enter(s, 0, true); if (st.playing) arm(); }
-
-  /* ---------- 控制列、進度、講稿 ---------- */
-  const segs = $('#segs');
-  const last = scenes.length - 1;
-  scenes.forEach((sc, i) => {
-    const b = document.createElement('button');
-    b.className = 'seg'; b.type = 'button';
-    b.title = `${pad(i)} ${sc.dataset.title}`;
-    b.setAttribute('aria-label', `跳到 ${pad(i)}：${sc.dataset.title}`);
-    b.addEventListener('click', () => jump(i));
-    segs.append(b);
-  });
-  const segEls = [...segs.children];
-  function sync() {
-    const sc = scenes[st.s], n = beatsOf(sc);
-    stage.dataset.s = st.s;
-    $('#wIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
-    $('#wTitle').textContent = sc.dataset.title;
-    $('#fPart').textContent = sc.dataset.part;
-    $('#fIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
-    segEls.forEach((el, i) => el.style.setProperty('--p', i < st.s ? 1 : i > st.s ? 0 : (st.b + 1) / n));
-    $('#notesH').textContent = `講稿 · ${pad(st.s)} ${sc.dataset.title}`;
-    $('#notesL').innerHTML = $('template.say', sc)?.innerHTML ?? '';
-    try { history.replaceState(null, '', '#s' + st.s); } catch (e) {}
-  }
-
-  let playT = 0, wake = null;
-  const bPlay = $('#bPlay');
-  function durOf(sc, b) {
-    const d = (sc.dataset.dur || '').split(',').map(Number);
-    return d[Math.min(b, d.length - 1)] || 5500;
-  }
-  function arm() {
-    clearTimeout(playT);
-    if (!st.playing) return;
-    playT = setTimeout(() => { if (step(1)) arm(); else setPlay(false); }, durOf(scenes[st.s], st.b));
-  }
-  async function setPlay(on) {
-    st.playing = on;
-    bPlay.setAttribute('aria-pressed', on);
-    $('#bPlayL').textContent = on ? '暫停' : '自動播放';
-    if (on) {
-      if (st.s === last && st.b === beatsOf(scenes[last]) - 1) enter(0, 0, true);
-      arm();
-      try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
+  if (initRun()) deck.hook('run', (sc, b, animate) => {
+    if (b < 2) {
+      resetRun('ok');
+      if (b === 1) play(evBuild('ok'), false);
+      play(b === 0 ? evBuild('ok') : evDeploy(), animate);
     } else {
-      clearTimeout(playT);
-      try { await wake?.release(); } catch (e) {}
-      wake = null;
+      resetRun('fail');
+      play(evBuild('fail'), animate);
     }
-  }
-  const notes = $('#notes'), bNotes = $('#bNotes');
-  function showNotes(on) {
-    notes.hidden = !on;
-    bNotes.setAttribute('aria-pressed', on);
-    try { localStorage.setItem('cicd-notes', on ? '1' : '0'); } catch (e) {}
-  }
-  async function toggleFull() {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await app.requestFullscreen();
-    } catch (e) {}
-  }
-  document.addEventListener('fullscreenchange', () => $('#bFull').setAttribute('aria-pressed', !!document.fullscreenElement));
-
-  $('#bPrev').addEventListener('click', () => nav(-1));
-  $('#bNext').addEventListener('click', () => nav(1));
-  bPlay.addEventListener('click', () => setPlay(!st.playing));
-  bNotes.addEventListener('click', () => showNotes(notes.hidden));
-  $('#bFull').addEventListener('click', toggleFull);
-  // 滑鼠點按鈕不搶焦點，空白鍵才會一直是「下一步」
-  $('#bar').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
-
-  addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const k = e.key;
-    if ((k === ' ' || k === 'Enter') && e.target.closest?.('button')) return;
-    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); nav(1); }
-    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); nav(-1); }
-    else if (k === 'Home') { e.preventDefault(); jump(0); }
-    else if (k === 'End') { e.preventDefault(); jump(last); }
-    else if (k === 'p' || k === 'P') setPlay(!st.playing);
-    else if (k === 'n' || k === 'N') showNotes(notes.hidden);
-    else if (k === 'f' || k === 'F') toggleFull();
   });
-
-  // 點舞台前進；左右滑動切換
-  let px = null, py = 0;
-  vp.addEventListener('pointerdown', e => { if (e.button === 0) { px = e.clientX; py = e.clientY; } });
-  vp.addEventListener('pointerup', e => {
-    if (px === null) return;
-    const dx = e.clientX - px, dy = e.clientY - py;
-    px = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) nav(dx < 0 ? 1 : -1);
-    else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) nav(1);
-  });
-  vp.addEventListener('pointercancel', () => { px = null; });
-
-  /* ---------- 舞台縮放 ---------- */
-  function fit() {
-    const r = vp.getBoundingClientRect();
-    stage.style.setProperty('--s', Math.max(.05, Math.min(r.width / 1600, r.height / 900)));
-  }
-  new ResizeObserver(fit).observe(vp);
-  fit();
-
-  /* ---------- 啟動 ---------- */
-  initRun();
-  try { if (localStorage.getItem('cicd-notes') === '1') showNotes(true); } catch (e) {}
-  function boot(data) {
-    let s = 0, b = 0;
-    const m = /^#s(\d+)$/.exec(location.hash);
-    if (data && Number.isInteger(data.s)) { s = data.s; b = data.b | 0; }
-    else if (m) s = +m[1];
-    s = Math.min(Math.max(s, 0), last);
-    b = Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1);
-    enter(s, b, false);
-  }
-  window.claude?.hot?.snapshot?.(() => ({ s: st.s, b: st.b }));
-  window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 })();
 </script>

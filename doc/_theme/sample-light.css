@@ -1,0 +1,40 @@
+/* THEME:BEGIN sample-light
+   淺色範例主題：示範收到公司 DESIGN.md 時要改哪些 token。不是正式主題，換 CIS 時以這份為起點。
+   套用：node tools/apply-theme.mjs doc/_theme/sample-light.css <檔案> */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap");
+:root{
+  color-scheme:light;
+  --void:#DCE3EC;
+  --ink:#F7F9FC;
+  --panel:#FFFFFF;
+  --raise:#E8EEF6;
+  --line:rgba(22,40,74,.12);
+  --line-2:rgba(22,40,74,.24);
+  --grid:rgba(22,40,74,.05);
+  --fg:#14223D;
+  --dim:#44546F;
+  --faint:#74839B;
+  --accent:#0B6BCB;
+  --on-accent:#FFFFFF;
+  --ok:#1A8A5A;
+  --fail:#C93838;
+  --run:#2F6FDB;
+  --code:#0F1B33;
+  --code-fg:#DCE6F7;
+  --syn-c:#8EA2CB;
+  --syn-k:#7FB8FF;
+  --syn-s:#FFD27A;
+  --syn-e:#F49AC1;
+  --syn-v:#9BE59B;
+  --syn-p:#C7B4FF;
+  --syn-x:#5FE0C8;
+  --ps:#012456;
+  --f-display:"Plus Jakarta Sans","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono","Cascadia Mono",Consolas,"Noto Sans TC",monospace;
+  --radius:12px;
+  --radius-sm:8px;
+  --brand-logo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 22'%3E%3Crect width='22' height='22' rx='5' fill='%230B6BCB'/%3E%3Ctext x='30' y='16' font-family='sans-serif' font-size='14' font-weight='700' fill='%2344546F'%3EACME%3C/text%3E%3C/svg%3E");
+  --brand-w:120px;
+}
+/* THEME:END */
