@@ -44,7 +44,7 @@
 
 ## 換主題（收到 DESIGN.md 時）
 
-1. 把 `default.css` 複製成新檔，例如 `doc/_theme/cis.css`，第一行改成 `/* THEME:BEGIN cis`。
+1. 把 `default.css`（深色）或 `sample-light.css`（淺色、含 logo 範例）複製成新檔，例如 `doc/_theme/cis.css`，第一行改成 `/* THEME:BEGIN cis`。`sample-light.css` 已實際套用到 `cicd-intro` 的副本驗證過：全份換色、頁尾出現 logo，程式碼視窗維持深色。
 2. 對照 DESIGN.md 填值：
    - 顏色：主色填 `--accent`，背景與卡片填 `--ink`、`--panel`，文字填 `--fg`、`--dim`、`--faint`。淺色主題要把 `color-scheme` 改成 `light`，`--line`、`--grid` 改成深色的半透明。
    - 字型：只能用 Google Fonts。CIS 字型不在 Google Fonts 時，改用 `@font-face` 搭配 data URI，或選最接近的 Google Fonts 字型並在 DESIGN.md 對照表註明。
