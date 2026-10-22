@@ -4,9 +4,10 @@
 |---|---|
 | slug | `cicd-intro` |
 | 狀態 | v3 完成 |
+| 資料蒐集 | [research.md](research.md) |
 | 輸出 | `pub/cicd-intro/index.html` |
 | 線上版本 | https://claude.ai/artifact/D6i1U74YwLsnJoEvKkDfLy |
-| 最後更新 | 2026-10-22 |
+| 最後更新 | 2026-10-23 |
 
 ## 1. 目標
 
@@ -21,10 +22,10 @@
 
 ## 3. 形式
 
-- 類型：自製 HTML 動畫簡報，可逐步解說，也可自動播放當短片。
+- 類型：互動式網頁簡報（自製 HTML 播放器），現場逐步解說，也可自動播放。
 - 規模：19 段、58 步，自動播放約 6.5 分鐘。
 - 講稿：每段附講稿（`N` 鍵開啟）。
-- 錄成影片：開自動播放，再用 Windows 剪取工具或 OBS 錄螢幕。
+- 其他輸出：無。需要影片時，開自動播放再用 Windows 剪取工具或 OBS 錄螢幕。
 
 ## 4. 主軸範例
 
@@ -72,27 +73,16 @@
 | 延伸應用 | 保留網站範例（Playwright、IIS），並標明是網站專案 | 讓有網站經驗的人有延伸內容，又不影響前段的單純度 |
 | 視覺 | 單一深色主題，強調色只用琥珀色 | 投影為主；PowerShell 視窗用經典藍底，貼近實際畫面 |
 
-## 7. 事實查核
-
-| 項目 | 結論 | 來源 | 查核日期 |
-|---|---|---|---|
-| `dotnet build` 會自動 restore | 是，.NET Core 2.0 起；`--no-restore` 可關閉 | [dotnet restore](https://github.com/dotnet/docs/blob/main/docs/core/tools/dotnet-restore.md) | 2026-10-22 |
-| `dotnet publish` 會自動 build | 是；`--no-build` 關閉，並隱含 `--no-restore` | [dotnet publish](https://github.com/dotnet/docs/blob/main/docs/core/tools/dotnet-publish.md) | 2026-10-22 |
-| GitHub Actions 最新主版本 | checkout v7.0.1、upload-artifact v7.0.2、download-artifact v8.0.2、setup-dotnet v6.0.0、setup-node v7.1.0 | GitHub releases API（`api.github.com/repos/actions/<name>/releases/latest`） | 2026-10-22 |
-| 推送到 Wiki | 同 repo 的 `.wiki.git` 可用 `GITHUB_TOKEN` 搭配 `contents: write` 推送；Wiki 要先在網頁上建立第一頁 | [github-wiki-action](https://github.com/Andrew-Chen-Wang/github-wiki-action) | 2026-10-22 |
-| robocopy 結束代碼 | 0～7 代表成功，8 以上是失敗；預設重試 `/R:1000000 /W:30` | 既有知識 | 待查核 |
-| Playwright 報告上傳條件 | `if: ${{ !cancelled() }}` | 既有知識（Playwright CI 文件的寫法） | 待查核 |
-| .NET 8 支援結束 | 2026 年 11 月 | 既有知識 | 待查核 |
-
-## 8. 待辦與後續
+## 7. 待辦與後續
 
 - [ ] 實際完整播放一次，檢查各段有沒有超出版面。目前只做過 JS 語法檢查。
-- [ ] 補查核第 7 節標「待查核」的三項。
+- [ ] 補查核 `research.md` 標「待查核」的三項。
+- [ ] 把簡報裡其他指令與版本號（例如 `environment` 核准、`needs`、`Copy-Item` 參數）逐項列進 `research.md` 的事實查核。
 - [ ] 第五步「通知同事」在延伸應用只有一張卡片，可以考慮加一段實作。
 - [ ] 若現場反映第四部分的網站範例太難，改成選讀或移到另一個主題（例如 `cicd-web`）。
 - [ ] 第二份簡報完成後，評估是否把播放器引擎抽成共用範本。
 
-## 9. 版本紀錄
+## 8. 版本紀錄
 
 | 版本 | 日期 | 變更 | 原因 |
 |---|---|---|---|
@@ -100,3 +90,4 @@
 | v2 | 2026-10-22 | deploy 講稿補上 robocopy 的 `/R:3 /W:5` 建議 | `Stop-WebAppPool` 不等集區停止，robocopy 可能因鎖檔卡住 |
 | v3 | 2026-10-22 | 前段改為 Console 發行到網芳，只用 `dotnet publish`；新增「專案變大之後」兩段；延伸應用改用 ReportTool；IIS 移到「更多應用」；共 19 段 | 受眾不熟 git、.NET、IIS，需要由簡入繁 |
 | — | 2026-10-22 | 專案結構調整：輸出移到 `pub/cicd-intro/index.html`，內容沒有變更 | 建立 doc／pub 結構，方便日後增加主題 |
+| — | 2026-10-23 | 資料整理：事實查核移到 `research.md`，簡報內容沒有變更 | 來源資料集中在 `doc/<slug>/`，資料蒐集和計畫分開 |
