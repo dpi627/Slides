@@ -1,0 +1,1547 @@
+<meta charset="utf-8">
+<title>從手動部署到 CI/CD</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Sora:wght@600;700;800&display=swap">
+<style>
+:root{
+  /* Layout：1600×900 固定舞台，依視窗等比縮放置中；下方為播放控制列與可收合講稿。單一深色主題（投影用） */
+  --void:#050A17;
+  --ink:#0A1530;
+  --panel:#0F1D3D;
+  --raise:#172B57;
+  --line:rgba(148,176,232,.14);
+  --line-2:rgba(148,176,232,.28);
+  --grid:rgba(148,176,232,.05);
+  --fg:#E8EEF9;
+  --dim:#A3B3D1;
+  --faint:#6A7DA3;
+  --amber:#FFC24B;
+  --amber-soft:rgba(255,194,75,.12);
+  --ok:#46D99A;
+  --ok-soft:rgba(70,217,154,.12);
+  --fail:#FF6F6F;
+  --fail-soft:rgba(255,111,111,.12);
+  --run:#6FB6FF;
+  --run-soft:rgba(111,182,255,.12);
+  --ps:#012456;
+  --code:#071026;
+  --f-display:"Sora","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono","Cascadia Mono",Consolas,"Noto Sans TC",monospace;
+  --ease:cubic-bezier(.2,.75,.2,1);
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--void);color:var(--fg);font-family:var(--f-body);-webkit-font-smoothing:antialiased;overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+p{margin:0}
+code{font-family:var(--f-mono)}
+
+/* ---------- 外框：舞台 + 控制列 + 講稿 ---------- */
+.app{height:100%;box-sizing:border-box;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:10px;padding-block:14px;background:var(--void)}
+.app:fullscreen{padding:14px 16px}
+.viewport{position:relative;min-height:0;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,.5));border-radius:20px;overflow:hidden;
+  background:radial-gradient(1100px 520px at 88% -8%,rgba(255,194,75,.07),transparent 62%),radial-gradient(900px 600px at -8% 108%,rgba(111,182,255,.08),transparent 60%),var(--ink);
+  box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px var(--line)}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%)}
+.sfoot{position:absolute;left:84px;right:84px;bottom:22px;display:flex;justify-content:space-between;font:500 15px var(--f-mono);color:var(--faint);pointer-events:none;transition:opacity .4s}
+.stage[data-s="0"] .sfoot{opacity:0}
+
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}
+.btns{display:flex;gap:8px}
+.btn{appearance:none;background:var(--panel);color:var(--fg);border:1px solid var(--line-2);border-radius:10px;height:40px;min-width:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 14px var(--f-body);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.btn:hover{border-color:var(--amber)}
+.btn:focus-visible,.seg:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.btn[aria-pressed="true"]{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn .i-pause{display:none}
+.btn[aria-pressed="true"] .i-play{display:none}
+.btn[aria-pressed="true"] .i-pause{display:inline}
+.where{display:flex;gap:12px;align-items:baseline;min-width:0;max-width:280px;font-size:14px;color:var(--dim)}
+#wIdx{font:600 14px var(--f-mono);color:var(--amber);white-space:nowrap;font-variant-numeric:tabular-nums}
+#wTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.segs{flex:1;display:flex;gap:4px;min-width:180px}
+.seg{flex:1;height:24px;padding:0;background:none;border:0;cursor:pointer;position:relative;border-radius:3px}
+.seg::before,.seg::after{content:"";position:absolute;left:0;top:10px;height:4px;border-radius:2px}
+.seg::before{right:0;background:var(--line-2)}
+.seg::after{width:calc(var(--p,0)*100%);background:var(--amber);transition:width .35s var(--ease)}
+.seg:hover::before{background:var(--faint)}
+.notes{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 20px;max-height:26vh;overflow:auto;font-size:15px;line-height:1.75;color:var(--dim)}
+.notes h3{margin:0 0 6px;font:600 13px var(--f-mono);letter-spacing:.1em;color:var(--amber)}
+.notes ul{margin:0;padding-left:1.2em}
+.notes code{color:var(--fg);font-size:.92em}
+@media (max-width:760px){
+  .segs{order:5;flex-basis:100%}
+  #wTitle{display:none}
+  .btn .lbl{display:none}
+}
+
+/* ---------- 場景與進場 ---------- */
+.scene{position:absolute;inset:0;padding:60px 84px 64px;display:flex;flex-direction:column;gap:30px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.scene.active{opacity:1;visibility:visible;transition:opacity .45s ease}
+.sh{display:flex;flex-direction:column;gap:12px}
+.eyebrow{font:600 17px/1 var(--f-mono);letter-spacing:.14em;color:var(--amber)}
+.sh h2{margin:0;font:800 52px/1.15 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
+.fx{opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease) var(--d,0ms),transform .6s var(--ease) var(--d,0ms)}
+.fx.fade{transform:none}
+.fx.on{opacity:1;transform:none}
+.scene.instant .fx,.scene.instant .ln,.scene.instant .seg::after{transition:none!important}
+.typed{--w:calc(var(--n)*1ch);display:inline-block;vertical-align:bottom;white-space:nowrap;overflow:hidden;width:0;max-width:100%}
+.typed.em{--w:calc(var(--n)*1em)}
+.fx.on .typed:not(.done){animation:typing calc(var(--n)*26ms + 120ms) steps(var(--n),end) calc(var(--d,0ms) + 250ms) both}
+.typed.done{width:var(--w)}
+@keyframes typing{from{width:0}to{width:var(--w)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.chip{font:500 15px var(--f-body);color:var(--dim);border:1px solid var(--line-2);border-radius:7px;padding:3px 10px;white-space:nowrap}
+.punch{font:700 28px/1.45 var(--f-display);color:var(--fg)}
+.punch em{font-style:normal;color:var(--amber)}
+
+/* ---------- 程式碼視窗 ---------- */
+.win{background:var(--code);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.win-bar{flex:none;height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border-bottom:1px solid var(--line);font:500 14px var(--f-mono);color:var(--dim)}
+.win-bar span:last-child{color:var(--faint)}
+.win.ps{background:var(--ps)}
+.win.ps .win-bar{border-color:rgba(255,255,255,.12);color:#C9D6F2}
+pre.code{margin:0;padding:14px 0;font:400 var(--cfs,16px)/1.55 var(--f-mono);color:#DCE6F7;white-space:pre;overflow:hidden;counter-reset:ln var(--ln0,0);tab-size:2}
+.ln{display:block;padding-right:18px;transition:opacity .35s,background-color .35s,box-shadow .35s}
+.ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2ch;margin-right:2ch;text-align:right;color:var(--faint);opacity:.65}
+pre.code.focused .ln{opacity:.3}
+pre.code.focused .ln.hot{opacity:1;background:rgba(255,194,75,.09);box-shadow:inset 3px 0 var(--amber)}
+.t-c{color:#8EA2CB}
+.t-k{color:#7FB8FF}
+.t-s{color:#FFD27A}
+.t-e{color:#F49AC1}
+.t-v{color:#9BE59B}
+.t-p{color:#C7B4FF}
+.t-x{color:#5FE0C8}
+.win.ps .t-k,.t-k-ps{color:#FFFFFF;font-weight:600}
+
+/* ---------- 封面 ---------- */
+.s-title{justify-content:center;gap:34px;padding-left:110px}
+.s-title .eyebrow{font-size:20px}
+.title{margin:0;font:800 124px/1.04 var(--f-display);letter-spacing:-.02em}
+.title em{font-style:normal;color:var(--amber)}
+.title-sub{font-size:27px;line-height:1.65;color:var(--dim);max-width:31em}
+.pipe{display:flex;align-items:center;margin-top:8px}
+.pipe .node{font:500 19px var(--f-mono);padding:12px 18px;border:1px solid var(--line-2);border-radius:10px;color:var(--dim);background:var(--panel);animation:lit 7s var(--ease) infinite;animation-delay:calc(var(--i)*.55s)}
+.pipe .wire{width:40px;height:2px;background:var(--line-2)}
+@keyframes lit{0%,3%{border-color:var(--line-2);color:var(--dim);box-shadow:none}8%,46%{border-color:var(--ok);color:var(--fg);box-shadow:0 0 0 5px var(--ok-soft)}62%,100%{border-color:var(--line-2);color:var(--dim);box-shadow:none}}
+.keys{display:flex;flex-wrap:wrap;gap:26px;color:var(--faint);font-size:17px}
+kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:6px;padding:2px 8px;margin-right:6px;color:var(--dim)}
+
+/* ---------- 01 範例專案 ---------- */
+.s1-grid{display:grid;grid-template-columns:minmax(0,1fr) 130px minmax(0,1fr);align-items:center;gap:20px}
+.card-h{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;border-bottom:1px solid var(--line);font:600 16px var(--f-mono);color:var(--dim);letter-spacing:.06em}
+.tree{margin:0;padding:20px 26px 24px;font:400 19px/1.75 var(--f-mono);color:var(--fg)}
+.tree b{color:var(--amber);font-weight:600}
+.tree i{font-style:normal;color:var(--faint);font-family:var(--f-body);font-size:17px}
+.go{display:grid;justify-items:center;gap:8px;color:var(--amber);font:600 18px var(--f-body)}
+.go svg{width:120px;height:24px;overflow:visible}
+.server{padding:0 0 10px}
+.srv-h{display:flex;align-items:center;gap:14px;padding:16px 24px;border-bottom:1px solid var(--line)}
+.srv-h b{font:700 30px var(--f-mono);color:var(--fg)}
+.server dl{margin:0;padding:12px 24px;display:grid;grid-template-columns:190px minmax(0,1fr);row-gap:12px;column-gap:16px;align-items:baseline}
+.server dt{color:var(--faint);font-size:17px}
+.server dd{margin:0;font-size:20px}
+.server dd code{font-size:18px;color:var(--run)}
+.task{font-size:28px;line-height:1.5}
+.task b{color:var(--amber)}
+.task code{font-size:.9em;color:var(--run)}
+
+/* ---------- 02 手動流程 ---------- */
+.clock{position:absolute;top:52px;right:84px;text-align:right}
+.clock span{display:none;font:700 66px/1 var(--f-mono);color:var(--amber);font-variant-numeric:tabular-nums}
+.clock span.cur{display:block}
+.clock small{display:block;margin-top:8px;font:500 14px var(--f-mono);color:var(--faint);letter-spacing:.1em}
+.s2-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.col{padding:18px 26px 8px}
+.col-h{display:flex;align-items:center;gap:10px;font:600 17px var(--f-mono);color:var(--dim);letter-spacing:.06em;margin-bottom:6px}
+.col-h i{width:10px;height:10px;border-radius:3px;background:var(--run)}
+.col-h i.web{background:var(--amber)}
+.mlist{list-style:none;margin:0;padding:0;display:grid}
+.mlist li{display:grid;grid-template-columns:60px 136px minmax(0,1fr);align-items:baseline;gap:14px;padding:11px 0;border-top:1px solid var(--line);font-size:20px;line-height:1.45}
+.mlist time{font:500 17px var(--f-mono);color:var(--faint);font-variant-numeric:tabular-nums}
+.mlist .chip{justify-self:start;font-size:14px}
+.mlist small{display:block;color:var(--faint);font-size:15px}
+.mlist small code{font-size:14px}
+.total{font-size:25px;line-height:1.5}
+.total b{color:var(--amber);font-family:var(--f-mono)}
+
+/* ---------- 03 指令對照 ---------- */
+.map{display:grid;align-content:start}
+.map-g{display:flex;align-items:center;gap:10px;padding:10px 0 6px;font:600 15px var(--f-mono);letter-spacing:.1em;color:var(--dim)}
+.map-g i{width:10px;height:10px;border-radius:3px;background:var(--run)}
+.map-g i.web{background:var(--amber)}
+.map-row{display:grid;grid-template-columns:40px 290px 30px minmax(0,1fr);align-items:center;gap:14px;height:42px;border-top:1px solid var(--line)}
+.map-row .n{font:500 15px var(--f-mono);color:var(--faint)}
+.map-row .gui{font-size:20px;color:var(--dim)}
+.map-row .to{color:var(--amber);font:600 18px var(--f-mono)}
+.map-row code{font:500 18px var(--f-mono);color:var(--fg)}
+.aside-line{font-size:21px;line-height:1.6;color:var(--dim)}
+.aside-line b{color:var(--fg)}
+
+/* ---------- 04 問題 ---------- */
+.s4{display:grid;grid-template-columns:420px minmax(0,1fr);gap:56px;align-items:start}
+.stat{display:grid;gap:8px}
+.stat-n{font:800 190px/.9 var(--f-display);color:var(--amber);letter-spacing:-.04em}
+.stat-u{font-size:30px;font-weight:700}
+.stat-x{font-size:24px;color:var(--dim);line-height:1.5}
+.stat-r{margin-top:18px;padding-top:18px;border-top:1px solid var(--line-2);font-size:24px}
+.stat-r b{color:var(--amber);font-family:var(--f-mono)}
+.issues{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.issues li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:14px;align-items:baseline;padding:14px 22px;font-size:22px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.issues .x{font:800 20px var(--f-mono);color:var(--fail)}
+.issues code{font-size:.85em;color:var(--run)}
+
+/* ---------- 05 腳本 ---------- */
+.s5{display:grid;grid-template-columns:940px minmax(0,1fr);gap:40px;align-items:start}
+.s5 pre.code{--cfs:16px}
+.qs-h{font-size:22px;line-height:1.55;color:var(--dim);margin-bottom:14px}
+.qs-h b{color:var(--fg)}
+.qs{list-style:none;margin:0;padding:0;display:grid}
+.qs li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line);font-size:23px}
+.term{font:600 17px var(--f-mono);color:var(--amber);background:var(--amber-soft);border:1px solid rgba(255,194,75,.35);border-radius:8px;padding:4px 12px;white-space:nowrap}
+.s5 .punch{margin-top:20px;font-size:24px}
+
+/* ---------- 06 CI / CD ---------- */
+.lead{font-size:26px;line-height:1.65;color:var(--dim)}
+.lead b{color:var(--fg)}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;margin-top:10px}
+.fn{position:relative;height:86px;display:grid;place-content:center;justify-items:center;gap:4px;text-align:center;background:var(--panel);border:1px solid var(--line-2);border-radius:12px;font:600 19px var(--f-mono)}
+.fn small{font:400 14px var(--f-body);color:var(--faint)}
+.fn:not(:last-child)::after{content:"";position:absolute;left:100%;top:50%;width:24px;height:2px;background:var(--line-2)}
+.fn.trig{border-color:var(--amber);color:var(--amber)}
+.fn.gate{border-style:dashed;border-color:var(--amber);font-family:var(--f-body);font-weight:700}
+.fn.gate>span{grid-area:1/1}
+.fn.cn{font-family:var(--f-body);font-weight:700;font-size:20px}
+.fn.prod{border-color:var(--ok);color:var(--ok)}
+.brk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}
+.br{position:relative;padding-top:28px}
+.br::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;border:2px solid currentColor;border-top:0;border-radius:0 0 8px 8px;opacity:.75}
+.br.ci{grid-column:1/3;color:var(--run)}
+.br.cd{grid-column:3/6;color:var(--amber);display:grid;gap:18px;align-content:start}
+.br b{display:block;font:700 25px var(--f-display);margin-bottom:6px}
+.br b small{font:500 16px var(--f-mono);margin-left:8px;opacity:.8}
+.br p{color:var(--fg);font-size:19px;line-height:1.6}
+
+/* ---------- 07 名詞對照 / 11 比較表 ---------- */
+.tbl{display:grid;align-content:start}
+.tr{display:grid;grid-template-columns:470px 380px minmax(0,1fr);gap:28px;align-items:center;padding:11px 6px;border-top:1px solid var(--line);font-size:21px}
+.tr.th{border-top:0;padding-block:0 8px;font:600 15px var(--f-mono);letter-spacing:.1em;color:var(--faint)}
+.tr .who{color:var(--dim)}
+.tr .term2{font:700 23px var(--f-display);color:var(--fg)}
+.tr .term2 small{font:500 17px var(--f-body);color:var(--amber);margin-left:10px}
+.tr code{font:500 18px var(--f-mono);color:var(--run)}
+.foot-note{font-size:19px;line-height:1.6;color:var(--faint)}
+.foot-note b{color:var(--dim);font-weight:500}
+.cmp .tr{grid-template-columns:150px minmax(0,1fr) minmax(0,1fr);gap:22px;padding:15px 6px}
+.cmp .tr > :first-child{font:600 17px var(--f-mono);color:var(--faint);letter-spacing:.06em}
+.cmp .man{color:var(--dim)}
+.cmp .man::before{content:"✕";font:700 16px var(--f-mono);color:var(--fail);margin-right:12px}
+.cmp .auto{color:var(--fg);background:var(--ok-soft);border-radius:10px;padding:8px 14px;margin-block:-8px}
+.cmp .auto::before{content:"✓";font:700 16px var(--f-mono);color:var(--ok);margin-right:12px}
+.cmp .tr.th{padding-block:0 8px}
+.cmp .th .auto{background:none;padding:0;margin:0}
+.cmp .th .auto::before,.cmp .th .man::before{content:none}
+
+/* ---------- 08 / 09 YAML 解說 ---------- */
+.codeview{display:grid;grid-template-columns:920px minmax(0,1fr);gap:36px;min-height:0;align-items:start}
+.codeview pre.code{--cfs:15px}
+.annos{display:flex;flex-direction:column;gap:14px}
+.anno{padding:16px 20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;transition:opacity .4s,border-color .4s,background-color .4s}
+.anno b{display:block;font:600 17px var(--f-mono);color:var(--amber);margin-bottom:6px}
+.anno p{font-size:19px;line-height:1.55}
+.anno.on:not(.cur){opacity:.42}
+.anno.cur{border-color:rgba(255,194,75,.55);background-color:#16244a}
+
+/* ---------- 10 執行模擬 ---------- */
+.s-run{gap:22px}
+.s-run .sh h2{font-size:46px}
+.run{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:16px}
+.run-head{display:flex;align-items:center;gap:18px;padding:14px 22px;min-width:0}
+.badge{font:600 15px var(--f-mono);padding:6px 12px;border-radius:8px;border:1px solid currentColor;color:var(--faint);white-space:nowrap}
+.badge[data-st="run"]{color:var(--run);background:var(--run-soft)}
+.badge[data-st="wait"]{color:var(--amber);background:var(--amber-soft)}
+.badge[data-st="ok"]{color:var(--ok);background:var(--ok-soft)}
+.badge[data-st="fail"]{color:var(--fail);background:var(--fail-soft)}
+.run-title{font:700 22px var(--f-mono)}
+.run-meta{color:var(--dim);font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.run-meta code{color:var(--fg);margin-right:8px}
+.sep{margin:0 10px;color:var(--faint)}
+.run-body{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;min-height:0}
+.jobs{display:flex;align-items:flex-start}
+.job{width:332px;box-sizing:border-box;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;transition:border-color .3s}
+.job[data-st="run"]{border-color:rgba(111,182,255,.55)}
+.job[data-st="wait"]{border-color:rgba(255,194,75,.55)}
+.job[data-st="ok"]{border-color:rgba(70,217,154,.5)}
+.job[data-st="fail"]{border-color:rgba(255,111,111,.6)}
+.job[data-st="skip"]{opacity:.55}
+.job-h{display:flex;align-items:center;gap:10px;font:700 19px var(--f-mono);margin-bottom:8px}
+.job-r{color:var(--faint);font-size:13px;font-weight:400}
+.job-t{margin-left:auto;color:var(--dim);font-size:14px;font-weight:500}
+.job-link{width:30px;height:2px;margin-top:30px;background:var(--line-2)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.steps li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:10px;height:36px;font:500 16px var(--f-mono);color:var(--faint);transition:color .25s}
+.steps li[data-st="run"],.steps li[data-st="ok"],.steps li[data-st="fail"]{color:var(--fg)}
+.steps li[data-st="skip"] .sn{text-decoration:line-through}
+.sd{color:var(--faint);font-size:14px}
+.st{width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:2px solid var(--faint);display:grid;place-items:center;font:normal 800 11px/1 var(--f-mono);color:var(--ink)}
+[data-st="run"]>.st{border-color:var(--run);border-top-color:transparent;animation:spin .8s linear infinite}
+[data-st="wait"]>.st{border-color:var(--amber);animation:pulse 1.2s ease-in-out infinite}
+[data-st="ok"]>.st{border-color:var(--ok);background:var(--ok)}
+[data-st="ok"]>.st::after{content:"✓"}
+[data-st="fail"]>.st{border-color:var(--fail);background:var(--fail)}
+[data-st="fail"]>.st::after{content:"✕"}
+[data-st="skip"]>.st{border-style:dashed;opacity:.7}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{box-shadow:0 0 0 6px var(--amber-soft)}}
+.gate{display:flex;align-items:center;gap:10px;margin:2px 0 8px;padding:9px 12px;border:1px dashed var(--line-2);border-radius:10px;font-size:16px;color:var(--faint)}
+.gate-b{margin-left:auto;font:600 14px var(--f-mono);padding:3px 10px;border-radius:7px;border:1px solid var(--line-2)}
+.gate[data-st="wait"]{border-color:var(--amber);color:var(--amber)}
+.gate[data-st="wait"] .gate-b{background:var(--amber);color:var(--ink);border-color:var(--amber);animation:pulse 1.2s ease-in-out infinite}
+.gate[data-st="ok"]{border-color:rgba(70,217,154,.5);color:var(--ok)}
+.gate[data-st="ok"] .gate-b,.gate[data-st="skip"] .gate-b{display:none}
+.console{background:var(--code);border:1px solid var(--line-2);border-radius:14px;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
+.console-h{flex:none;display:flex;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);font:500 14px var(--f-mono);color:var(--faint)}
+.console-b{flex:1;min-height:0;overflow:hidden;padding:10px 16px 14px;font:400 14.5px/1.6 var(--f-mono);color:#C6D2EA;white-space:pre-wrap;word-break:break-all}
+.cl.h{color:var(--run);margin-top:6px}
+.cl.h::before{content:"▸ "}
+.cl.e{color:var(--fail)}
+.cl.c{color:var(--faint)}
+.cl.ok{color:var(--ok)}
+.cl.w{color:var(--amber)}
+.result{display:flex;align-items:center;gap:26px;min-height:56px;box-sizing:border-box;padding:12px 22px;border-radius:12px;font-size:19px;transition:opacity .4s}
+.result b{font:700 22px var(--f-display)}
+.result code{color:var(--fg)}
+.result span{color:var(--dim)}
+.result[data-st="q"]{opacity:0}
+.result[data-st="ok"]{background:var(--ok-soft);color:var(--ok);border:1px solid rgba(70,217,154,.35)}
+.result[data-st="fail"]{background:var(--fail-soft);color:var(--fail);border:1px solid rgba(255,111,111,.4)}
+
+/* ---------- 12 Wiki ---------- */
+.ext{display:grid;grid-template-columns:500px minmax(0,1fr);gap:36px;align-items:start;min-height:0}
+.vflow{display:grid;gap:0}
+.vbox{padding:14px 20px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.vbox .k{display:block;font:600 14px var(--f-mono);letter-spacing:.08em;color:var(--faint);margin-bottom:4px}
+.vbox p{font-size:19px;line-height:1.5}
+.vbox code{font-size:.9em;color:var(--run)}
+.vbox.hot{border-color:rgba(255,194,75,.5)}
+.vline{width:2px;height:18px;margin-left:30px;background:var(--line-2)}
+.files{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.files span{font:500 14px var(--f-mono);color:var(--dim);background:var(--raise);border-radius:6px;padding:3px 8px}
+.tips{display:grid;gap:10px;margin-top:18px}
+.tip{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;font-size:18px;line-height:1.55;color:var(--dim)}
+.tip::before{content:"!";font:800 16px/1.55 var(--f-mono);color:var(--amber)}
+.tip code{font-size:.9em;color:var(--fg)}
+.ext pre.code{--cfs:14px}
+
+/* ---------- 13 Playwright ---------- */
+.s13{display:grid;grid-template-columns:580px minmax(0,1fr);gap:36px;align-items:start;min-height:0}
+.browser{border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:#F4F6FB;color:#1B2440}
+.b-bar{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;background:#DDE3EF}
+.b-bar::before{content:"";width:46px;height:10px;border-radius:5px;background:radial-gradient(circle at 5px 5px,#B9C2D6 4px,transparent 5px) 0 0/18px 10px repeat-x}
+.b-url{flex:1;font:500 14px var(--f-mono);color:#46526E;background:#F4F6FB;border-radius:7px;padding:4px 12px}
+.b-page{padding:22px 26px 20px}
+.b-app{font:800 24px var(--f-display);color:#13306B;margin-bottom:14px}
+.b-form{display:flex;gap:10px}
+.b-input{flex:1;display:grid;align-items:center;height:42px;padding:0 14px;border:2px solid #9DB1DD;border-radius:9px;background:#fff;font-size:18px}
+.b-input>span{grid-area:1/1}
+.b-ph{color:#93A0BC}
+.b-btn{display:grid;place-items:center;padding:0 18px;border-radius:9px;background:#1F4FB5;color:#fff;font-weight:700;font-size:17px}
+.b-list{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.b-list li{padding:10px 14px;border-radius:9px;background:#fff;border:1px solid #DCE2EE;font-size:18px}
+.b-list li.new{border-color:#2DAA75;background:#E9F8F1}
+.pw{background:var(--code);color:var(--fg);padding:14px 20px 16px;border-top:1px solid var(--line-2)}
+.pw-h{font:500 14px var(--f-mono);color:var(--faint);margin-bottom:8px}
+.pw-steps{list-style:none;margin:0;padding:0;display:grid;gap:4px;font:400 15px var(--f-mono);color:#C6D2EA}
+.pw-steps li::before{content:"✓ ";color:var(--ok);font-weight:700}
+.pw-res{margin-top:10px;font:700 16px var(--f-mono);color:var(--ok)}
+.stack{display:grid;gap:16px;min-width:0}
+.stack pre.code{--cfs:13.5px;padding-block:10px}
+.s13 .tips{margin-top:16px}
+
+/* ---------- 14 Release ---------- */
+.term-win{background:var(--ps);border-radius:12px;padding:14px 20px;font:500 18px/1.7 var(--f-mono);color:#E8EEF9}
+.term-win .pr{color:#8EA2CB;margin-right:10px}
+.down{display:grid;justify-items:start;padding:10px 0 10px 28px;color:var(--amber);font:600 15px var(--f-mono)}
+.rel{padding:18px 22px}
+.rel-h{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.rel-h b{font:800 28px var(--f-display)}
+.rel-h .latest{font:600 13px var(--f-mono);color:var(--ok);border:1px solid var(--ok);border-radius:999px;padding:2px 10px}
+.rel ul{margin:0 0 12px;padding-left:1.1em;color:var(--dim);font-size:17px;line-height:1.6}
+.assets{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:6px;font:500 15px var(--f-mono)}
+.assets div{display:flex;justify-content:space-between;color:var(--dim)}
+.assets .main{color:var(--fg)}
+.assets .main span:first-child{color:var(--amber)}
+.uses{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.uses span{font-size:17px;color:var(--fg);background:var(--raise);border:1px solid var(--line);border-radius:9px;padding:7px 14px}
+
+/* ---------- 15 更多應用 ---------- */
+.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.mcard{display:flex;flex-direction:column;gap:12px;padding:22px 24px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.mcard h3{margin:0;font:700 24px var(--f-display)}
+.trig{align-self:flex-start;font:500 14px var(--f-mono);color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:3px 9px}
+.mcard code.cmd{display:block;font:500 15px/1.5 var(--f-mono);color:var(--run);background:var(--code);border-radius:8px;padding:10px 12px;overflow-wrap:anywhere}
+.mcard p{font-size:17px;line-height:1.6;color:var(--dim)}
+
+/* ---------- 16 收尾 ---------- */
+.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;align-items:end}
+.stair{display:flex;flex-direction:column;justify-content:flex-start;gap:10px;padding:22px 24px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-sizing:border-box}
+.stair:nth-child(1){height:190px}
+.stair:nth-child(2){height:240px}
+.stair:nth-child(3){height:290px}
+.stair:nth-child(4){height:340px;border-color:rgba(255,194,75,.5)}
+.stair .k{font:700 18px var(--f-mono);color:var(--amber)}
+.stair h3{margin:0;font:700 26px/1.3 var(--f-display)}
+.stair p{font-size:18px;line-height:1.55;color:var(--dim)}
+.closing{font:800 44px/1.35 var(--f-display);text-wrap:balance}
+.closing em{font-style:normal;color:var(--amber)}
+
+/* ---------- 開場：Console 範例 ---------- */
+.srv-h b.path{font-size:24px;color:var(--amber)}
+.snip{border-top:1px solid var(--line)}
+.snip pre.code{--cfs:16px;padding-block:14px 18px}
+.hsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px;align-items:stretch}
+.hs{position:relative;display:flex;flex-direction:column;gap:12px;padding:22px 22px 26px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.hs:not(:last-child)::after{content:"→";position:absolute;left:calc(100% + 5px);top:50%;transform:translateY(-50%);color:var(--faint);font:600 16px var(--f-mono)}
+.hs .k{font:800 40px/1 var(--f-display);color:var(--amber)}
+.hs .chip{align-self:flex-start}
+.hs h3{margin:0;font:700 26px/1.3 var(--f-display)}
+.hs p{font-size:17px;line-height:1.6;color:var(--dim)}
+.hs p code{font-size:15px;color:var(--run);overflow-wrap:anywhere}
+.map.big .map-row{grid-template-columns:36px 250px 30px minmax(0,1fr);height:58px}
+.map.big .gui{font-size:22px;color:var(--fg)}
+.map.big code{font-size:21px}
+.map-row .human{font-size:19px;color:var(--faint)}
+.chainp{display:grid;gap:16px;padding:20px 26px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.chainp h3{margin:0;font:700 24px var(--f-display)}
+.chainp h3 code{color:var(--amber);font-size:.95em}
+.chain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px}
+.cbox{position:relative;display:grid;gap:4px;padding:14px 18px;border:1px solid var(--line-2);border-radius:12px;background:var(--ink)}
+.cbox:not(:last-child)::after{content:"→";position:absolute;left:calc(100% + 13px);top:50%;transform:translateY(-50%);color:var(--amber);font:700 20px var(--f-mono)}
+.cbox b{font:600 20px var(--f-mono)}
+.cbox span{font-size:17px;color:var(--dim)}
+.chainp p{font-size:19px;line-height:1.6;color:var(--dim)}
+.chainp p code{color:var(--fg)}
+.s5-note{margin-top:18px;font-size:21px;line-height:1.6;color:var(--dim)}
+.s5-note b{color:var(--amber)}
+.s5-note code{color:var(--fg)}
+
+/* ---------- 專案變大之後 ---------- */
+.evo{display:grid;grid-template-columns:520px minmax(0,1fr);gap:40px;align-items:start}
+.evo-l{display:grid;gap:16px}
+.stackx{display:grid}
+.stackx>pre{grid-area:1/1}
+.evo .tree{font-size:18px}
+.addpkg{display:grid;gap:6px;padding:16px 20px;background:var(--panel);border:1px solid rgba(255,194,75,.45);border-radius:12px}
+.addpkg .k{font:600 14px var(--f-mono);letter-spacing:.08em;color:var(--amber)}
+.addpkg code{font:500 19px var(--f-mono)}
+.addpkg p{font-size:17px;color:var(--dim)}
+.srows{display:grid;gap:10px}
+.srow-h{font:600 15px var(--f-mono);letter-spacing:.1em;color:var(--faint);margin-top:6px}
+.srow{display:grid;gap:4px;padding:12px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.srow code{font:500 18px var(--f-mono);overflow-wrap:anywhere}
+.srow span{font-size:16px;color:var(--dim)}
+.srow.new{border-color:rgba(255,194,75,.4)}
+.dbg{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.dbg-h{margin:0 0 12px;font:700 24px var(--f-display)}
+.dbg .job{width:auto}
+.minilog{margin-top:12px;background:var(--code);border:1px solid var(--line-2);border-radius:12px;padding:12px 16px;font:400 14.5px/1.6 var(--f-mono);color:#C6D2EA;white-space:pre-wrap}
+.verdict{margin-top:14px;font-size:21px;line-height:1.5}
+.verdict.bad{color:var(--fail)}
+.verdict.good{color:var(--ok)}
+.causes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cause{padding:14px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:18px;line-height:1.5;color:var(--dim)}
+.cause b{display:block;font:600 17px var(--f-mono);color:var(--fail);margin-bottom:4px}
+
+@media (prefers-reduced-motion:reduce){
+  .scene,.fx,.ln,.anno,.seg::after{transition:none!important}
+  .typed{width:var(--w)!important;animation:none!important}
+  .pipe .node{animation:none;border-color:var(--ok);color:var(--fg)}
+  [data-st]>.st,.gate .gate-b{animation:none!important}
+}
+</style>
+
+<div class="app" id="app">
+  <main class="viewport" id="viewport">
+    <div class="stage" id="stage" data-s="0">
+
+      <!-- 00 封面 -->
+      <section class="scene s-title active" data-title="封面" data-part="" data-dur="5500">
+        <p class="eyebrow">給工程師的 CI/CD 入門</p>
+        <h1 class="title">從手動部署<br>到 <em>CI/CD</em></h1>
+        <p class="title-sub">以一個 .NET Console 小工具為例：從按 F5、右鍵發行、複製到網芳，到交給 pipeline 自動完成。</p>
+        <div class="pipe" aria-hidden="true">
+          <span class="node" style="--i:0">git push</span><span class="wire"></span>
+          <span class="node" style="--i:1">dotnet publish</span><span class="wire"></span>
+          <span class="node" style="--i:2">artifact</span><span class="wire"></span>
+          <span class="node" style="--i:3">approve</span><span class="wire"></span>
+          <span class="node" style="--i:4">copy to \\fs01</span>
+        </div>
+        <div class="keys"><span><kbd>→</kbd>下一步</span><span><kbd>←</kbd>上一步</span><span><kbd>P</kbd>自動播放</span><span><kbd>N</kbd>講稿</span><span><kbd>F</kbd>全螢幕</span></div>
+        <template class="say">
+          <li>用一個最單純的例子：.NET Console 小工具，發行後複製到網芳給同事使用。</li>
+          <li>不講抽象概念：每個 CI/CD 名詞，都會對應到一個你本來就在做的動作。</li>
+          <li>操作：→ 或空白鍵下一步、← 上一步、P 自動播放、N 開關講稿、F 全螢幕；也可以直接點舞台。</li>
+        </template>
+      </section>
+
+      <!-- 01 範例專案 -->
+      <section class="scene" data-title="範例專案" data-part="第一部分 · 手動發行" data-dur="5500,5000,5500">
+        <header class="sh"><p class="eyebrow">第一部分 · 手動發行</p><h2>範例：一個小小的 Console 工具</h2></header>
+        <div class="s1-grid">
+          <div class="card fx" data-in="0">
+            <div class="card-h"><span>專案</span><span>git</span></div>
+<pre class="tree"><b>ReportTool/</b>
+├── ReportTool.csproj   <i>專案檔</i>
+└── Program.cs          <i>主程式</i></pre>
+            <div class="snip">
+<pre class="code" data-lang="cs">// Program.cs：產生每日報表
+var file = $"report-{DateTime.Today:yyyyMMdd}.csv";
+File.WriteAllText(file, "日期,金額\n");
+Console.WriteLine($"完成：{file}");</pre>
+            </div>
+          </div>
+          <div class="go fx fade" data-in="1">
+            <svg viewBox="0 0 120 24" aria-hidden="true"><path d="M2 12h110" stroke="currentColor" stroke-width="2" stroke-dasharray="6 6"/><path d="M106 5l9 7-9 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>發行</span>
+          </div>
+          <div class="card server fx" data-in="1">
+            <div class="srv-h"><b class="path">\\fs01\tools\ReportTool</b></div>
+            <dl>
+              <dt>這是什麼</dt><dd>公司內網的共用資料夾（網芳）</dd>
+              <dt>誰在用</dt><dd>業務、會計同仁</dd>
+              <dt>怎麼用</dt><dd>直接雙擊 <code>ReportTool.exe</code></dd>
+              <dt>使用者電腦</dt><dd>已安裝 .NET 10 Runtime</dd>
+            </dl>
+          </div>
+        </div>
+        <p class="task fx" data-in="2">今天的任務：改完程式，<b>把新版放到網芳</b>給同事用。</p>
+        <template class="say">
+          <li>先用最單純的專案：一個 Console 程式，只有專案檔和 Program.cs。</li>
+          <li>「部署」在這裡就是：把發行出來的檔案，放到大家都打得開的網芳資料夾。</li>
+          <li>使用者電腦要裝 .NET Runtime；不想要求安裝，也可以發行成 self-contained。</li>
+        </template>
+      </section>
+
+      <!-- 02 手動流程 -->
+      <section class="scene" data-title="手動發行流程" data-part="第一部分 · 手動發行" data-dur="6000,5500,6000,5500">
+        <header class="sh"><p class="eyebrow">第一部分 · 手動發行</p><h2>手動發行：我們實際做了哪些事</h2></header>
+        <ol class="hsteps" data-stagger="140">
+          <li class="hs fx" data-in="0"><span class="k">1</span><span class="chip">Visual Studio</span><h3>修改程式碼</h3><p>例如：報表多加一個「合計」欄位</p></li>
+          <li class="hs fx" data-in="0"><span class="k">2</span><span class="chip">Visual Studio</span><h3>按 F5 執行</h3><p>自己看一下輸出對不對，這就是人工測試</p></li>
+          <li class="hs fx" data-in="1"><span class="k">3</span><span class="chip">Visual Studio</span><h3>右鍵「發行」</h3><p>輸出到 <code>bin\Release\net10.0\publish\</code></p></li>
+          <li class="hs fx" data-in="2"><span class="k">4</span><span class="chip">檔案總管</span><h3>複製到網芳</h3><p>貼到 <code>\\fs01\tools\ReportTool</code>，選「取代」</p></li>
+          <li class="hs fx" data-in="2"><span class="k">5</span><span class="chip">Teams／Email</span><h3>通知同事</h3><p>「新版放好了，請重新開啟」</p></li>
+        </ol>
+        <p class="total fx" data-in="3">每次改版，這 <b>5</b> 步都要重來一次，而且要記得順序、不能漏。</p>
+        <template class="say">
+          <li>這就是很多人的日常：改程式、F5 試一下、右鍵發行、複製到網芳、通知同事。</li>
+          <li>Visual Studio 的「發行」預設會輸出到 <code>bin\Release\net10.0\publish\</code> 這類資料夾。</li>
+          <li>先記住這 5 步：等一下每一步都會對應到一條指令，再對應到 pipeline 的一個 step。</li>
+        </template>
+      </section>
+
+      <!-- 03 指令對照 -->
+      <section class="scene" data-title="每個點擊背後都是指令" data-part="第一部分 · 手動發行" data-dur="7000,8500,6000">
+        <header class="sh"><p class="eyebrow">第一部分 · 手動發行</p><h2>每個點擊，背後都是一條指令</h2></header>
+        <div class="map big" data-stagger="140">
+          <div class="map-row fx" data-in="0"><span class="n">1</span><span class="gui">修改程式碼</span><span class="to">→</span><span class="human">這是你的工作，機器幫不了</span></div>
+          <div class="map-row fx" data-in="0"><span class="n">2</span><span class="gui">按 F5 執行</span><span class="to">→</span><code class="typed">dotnet run</code></div>
+          <div class="map-row fx" data-in="0"><span class="n">3</span><span class="gui">右鍵「發行」</span><span class="to">→</span><code class="typed">dotnet publish -c Release -o publish</code></div>
+          <div class="map-row fx" data-in="0"><span class="n">4</span><span class="gui">複製到網芳</span><span class="to">→</span><code class="typed">Copy-Item publish\* \\fs01\tools\ReportTool -Recurse -Force</code></div>
+          <div class="map-row fx" data-in="0"><span class="n">5</span><span class="gui">通知同事</span><span class="to">→</span><span class="human">先維持手動，最後再介紹自動通知</span></div>
+        </div>
+        <div class="chainp fx" data-in="1">
+          <h3><code>dotnet publish</code> 一行，其實自動做了三件事</h3>
+          <div class="chain">
+            <div class="cbox"><b>restore</b><span>下載 NuGet 套件</span></div>
+            <div class="cbox"><b>build</b><span>編譯成 .dll／.exe</span></div>
+            <div class="cbox"><b>publish</b><span>把要給使用者的檔案收進 publish\</span></div>
+          </div>
+          <p><code>dotnet build</code> 會自動先 restore，<code>dotnet publish</code> 會自動先 build。小專案只要這一行就夠了。</p>
+        </div>
+        <p class="aside-line fx" data-in="2"><b>GUI 只是幫你下指令。</b>指令可以寫進檔案，也可以交給另一台機器執行。</p>
+        <template class="say">
+          <li>F5 對應 <code>dotnet run</code>；Visual Studio 的「發行」底層也是同一套 publish。</li>
+          <li><code>dotnet publish</code> 會自動先 build，build 又會自動先 restore（.NET Core 2.0 起就是這樣），所以一開始不用分開寫。</li>
+          <li><code>-o publish</code> 指定輸出資料夾；Copy-Item 的 <code>-Recurse</code> 連子資料夾一起複製，<code>-Force</code> 覆蓋既有檔案。</li>
+        </template>
+      </section>
+
+      <!-- 04 問題 -->
+      <section class="scene" data-title="重複又容易出錯" data-part="第一部分 · 手動發行" data-dur="5000,8000,5500">
+        <header class="sh"><p class="eyebrow">第一部分 · 手動發行</p><h2>每次都一樣的步驟，每次都可能出錯</h2></header>
+        <div class="s4">
+          <div class="stat fx" data-in="0">
+            <span class="stat-n">5</span>
+            <span class="stat-u">個步驟</span>
+            <span class="stat-x">× 每次改版都要重來</span>
+            <span class="stat-r">步驟沒寫下來，就只存在<b>某個人</b>的記憶裡</span>
+          </div>
+          <ul class="issues" data-stagger="160">
+            <li class="fx" data-in="1"><span class="x">✕</span><span>發行了還沒 commit 的程式碼，Git 上找不到這個版本</span></li>
+            <li class="fx" data-in="1"><span class="x">✕</span><span>有同事正開著 <code>ReportTool.exe</code>，檔案被鎖住，只複製了一半</span></li>
+            <li class="fx" data-in="1"><span class="x">✕</span><span>從自己電腦的其他分支發行，網芳上的版本來路不明</span></li>
+            <li class="fx" data-in="1"><span class="x">✕</span><span>只有一位同事會發行，他請假就沒人能更新</span></li>
+            <li class="fx" data-in="1"><span class="x">✕</span><span>出問題時，不知道網芳上現在是哪一版</span></li>
+          </ul>
+        </div>
+        <p class="punch fx" data-in="2">重複、順序固定、每一步都能用指令完成：<em>這種工作適合交給機器。</em></p>
+        <template class="say">
+          <li>步驟本身不難，難在每次都要重複，而且很容易漏一步。</li>
+          <li>這幾個狀況都很常見，特別是「發行了沒 commit 的程式碼」，之後誰也重現不了那個版本。</li>
+          <li>結論：可重複、能用指令描述的工作，就該交給機器。</li>
+        </template>
+      </section>
+
+      <!-- 05 腳本 -->
+      <section class="scene" data-title="先寫成腳本" data-part="第二部分 · 交給 CI/CD" data-dur="7000,6500,7000">
+        <header class="sh"><p class="eyebrow">第二部分 · 交給 CI/CD</p><h2>第一步：先把指令寫成腳本</h2></header>
+        <div class="s5">
+          <div>
+            <div class="win ps fx" data-in="0">
+              <div class="win-bar"><span>deploy.ps1</span><span>PowerShell</span></div>
+<pre class="code" data-lang="ps"># deploy.ps1：把「發行」和「複製到網芳」寫成一支腳本
+dotnet publish -c Release -o publish
+if ($LASTEXITCODE -ne 0) { exit 1 }   # 發行失敗就停，不要複製
+Copy-Item publish\* \\fs01\tools\ReportTool -Recurse -Force</pre>
+            </div>
+            <p class="s5-note fx" data-in="0">執行 <code>.\deploy.ps1</code>，兩個步驟變成一個動作。</p>
+            <p class="s5-note fx" data-in="2"><b>前提：</b>程式碼要 commit、push 到 Git，pipeline 才拿得到。</p>
+          </div>
+          <div>
+            <p class="qs-h fx" data-in="1"><b>腳本解決了「漏步驟」。</b>但還有五個問題沒人回答：</p>
+            <ul class="qs" data-stagger="120">
+              <li class="fx" data-in="1"><span>什麼時候執行？</span><span class="term fx fade" data-in="2">Trigger</span></li>
+              <li class="fx" data-in="1"><span>在哪台電腦執行？</span><span class="term fx fade" data-in="2">Runner</span></li>
+              <li class="fx" data-in="1"><span>網芳的帳號密碼放哪裡？</span><span class="term fx fade" data-in="2">Secret</span></li>
+              <li class="fx" data-in="1"><span>誰可以決定發新版？</span><span class="term fx fade" data-in="2">Approval</span></li>
+              <li class="fx" data-in="1"><span>每次發行的結果記在哪？</span><span class="term fx fade" data-in="2">Log</span></li>
+            </ul>
+            <p class="punch fx" data-in="2">CI/CD 平台處理的，就是<em>這五件事</em>。</p>
+          </div>
+        </div>
+        <template class="say">
+          <li>第一步不需要任何平台：把剛才那兩行指令存成一個 .ps1 檔就好。</li>
+          <li><code>$LASTEXITCODE</code> 是上一個指令的結束代碼，0 代表成功。發行失敗就停下來，避免把不完整的檔案複製出去。</li>
+          <li>但腳本還是要有人、在某台電腦上手動執行。右邊五個問題，就是 CI/CD 平台要回答的事。</li>
+          <li>Git 只要會 commit、push 就夠了：push 就是告訴 pipeline「有新版本了」。</li>
+        </template>
+      </section>
+
+      <!-- 06 CI 與 CD -->
+      <section class="scene" data-title="CI 與 CD" data-part="第二部分 · 交給 CI/CD" data-dur="6500,6500,6500,6500">
+        <header class="sh"><p class="eyebrow">第二部分 · 交給 CI/CD</p><h2>CI 與 CD 各負責哪一段</h2></header>
+        <p class="lead fx" data-in="0">CI/CD 平台會在<b>指定事件發生時</b>，到<b>指定的機器</b>上，<b>依序執行</b>你寫好的指令，並<b>保存每一次的結果</b>。</p>
+        <div class="flow fx" data-in="0">
+          <div class="fn trig">git push<small>push 到 main</small></div>
+          <div class="fn">dotnet publish<small>含 restore、build</small></div>
+          <div class="fn">artifact<small>發行好的檔案</small></div>
+          <div class="fn gate"><span class="fx fade" data-out="3">人工核准</span><span class="fx fade" data-in="3">自動通過</span></div>
+          <div class="fn cn prod">複製到網芳</div>
+        </div>
+        <div class="brk">
+          <div class="br ci fx" data-in="1">
+            <b>CI<small>Continuous Integration 持續整合</small></b>
+            <p>每次 push 都自動編譯。壞掉的程式碼馬上被發現，不用等到要發行才知道。之後有測試，也在這一段跑。</p>
+          </div>
+          <div class="br cd fx" data-in="2">
+            <div><b>CD<small>Continuous Delivery 持續交付</small></b><p>每次都產出可以直接用的成品；要不要放到網芳，由人按一下核准。</p></div>
+            <div class="fx" data-in="3"><b>CD<small>Continuous Deployment 持續部署</small></b><p>拿掉人工核准：編譯通過，就自動放到網芳。</p></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>先給一個不帶比喻的定義：事件觸發 → 指定機器 → 依序執行 → 留下紀錄。</li>
+          <li>CI 管「程式碼合進來時有沒有壞掉」。最基本的 CI 就是每次 push 都編譯一次。</li>
+          <li>CD 有兩種意思：Delivery 是隨時有成品、放上去前由人核准；Deployment 是全自動。多數團隊先做到 Delivery。</li>
+        </template>
+      </section>
+
+      <!-- 07 名詞對照 -->
+      <section class="scene" data-title="名詞對照" data-part="第二部分 · 交給 CI/CD" data-dur="7000,7000,7000">
+        <header class="sh"><p class="eyebrow">第二部分 · 交給 CI/CD</p><h2>手動時的動作，就是 CI/CD 的名詞</h2></header>
+        <div class="tbl" data-stagger="120">
+          <div class="tr th fx" data-in="0"><span>手動時的你</span><span>CI/CD 名詞</span><span>GitHub Actions 寫法</span></div>
+          <div class="tr fx" data-in="0"><span class="who">整份發行 SOP</span><span class="term2">Workflow<small>流程</small></span><code>.github/workflows/deploy.yml</code></div>
+          <div class="tr fx" data-in="0"><span class="who">決定「現在要發新版了」</span><span class="term2">Trigger<small>觸發條件</small></span><code>on: push</code></div>
+          <div class="tr fx" data-in="0"><span class="who">你的電腦</span><span class="term2">Runner<small>執行機器</small></span><code>runs-on: windows-latest</code></div>
+          <div class="tr fx" data-in="1"><span class="who">「發行」與「複製到網芳」兩大段</span><span class="term2">Job<small>工作</small></span><code>jobs: build / deploy</code></div>
+          <div class="tr fx" data-in="1"><span class="who">清單上的每一個動作</span><span class="term2">Step<small>步驟</small></span><code>- run: dotnet publish …</code></div>
+          <div class="tr fx" data-in="1"><span class="who">發行出來的 publish 資料夾</span><span class="term2">Artifact<small>建置成品</small></span><code>actions/upload-artifact</code></div>
+          <div class="tr fx" data-in="2"><span class="who">網芳的帳號密碼</span><span class="term2">Secret<small>機密</small></span><code>${{ secrets.SHARE_PASSWORD }}</code></div>
+          <div class="tr fx" data-in="2"><span class="who">主管說「可以發了」</span><span class="term2">Environment<small>環境與核准</small></span><code>environment: production</code></div>
+          <div class="tr fx" data-in="2"><span class="who">你的記憶、聊天紀錄</span><span class="term2">Log<small>執行紀錄</small></span><code>每次 run 的紀錄頁</code></div>
+        </div>
+        <p class="foot-note fx" data-in="2"><b>Azure DevOps</b> 叫 Agent／Stage／Task，<b>GitLab CI</b> 叫 Runner／Stage／Job：用詞不同，對應的都是同一件事。</p>
+        <template class="say">
+          <li>這張表是今天的核心：每個名詞，都是你手動時已經在做的事。</li>
+          <li>Job 的分界就是「換一台機器」：發行可以在 GitHub 的雲端機器做，但雲端機器連不到公司內網的網芳，所以「複製到網芳」要在公司內的機器做。兩個 job 之間用 artifact 傳檔案。</li>
+          <li>平台不同用詞不同，概念一樣。</li>
+        </template>
+      </section>
+
+      <!-- 08 YAML build -->
+      <section class="scene" data-title="workflow：build job" data-part="第二部分 · 交給 CI/CD" data-dur="6000,6500,6500,6500,6500">
+        <header class="sh"><p class="eyebrow">第二部分 · 交給 CI/CD</p><h2>寫成 workflow：build job</h2></header>
+        <div class="codeview">
+          <div class="win fx" data-in="0">
+            <div class="win-bar"><span>.github/workflows/deploy.yml</span><span>YAML</span></div>
+<pre class="code" data-lang="yaml" data-focus="4-6|10|12-15|16|17-20"># .github/workflows/deploy.yml
+name: build-and-deploy
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet publish -c Release -o publish
+      - uses: actions/upload-artifact@v7
+        with:
+          name: reporttool
+          path: publish</pre>
+          </div>
+          <div class="annos">
+            <div class="anno fx" data-in="0" data-cur="0"><b>on:</b><p>push 到 main 分支時，自動執行。</p></div>
+            <div class="anno fx" data-in="1" data-cur="1"><b>runs-on: windows-latest</b><p>GitHub 提供的 Windows 雲端機器，每次都是乾淨的新環境。</p></div>
+            <div class="anno fx" data-in="2" data-cur="2"><b>checkout / setup-dotnet</b><p>把程式碼抓下來（等於 git clone），再裝好 .NET SDK。</p></div>
+            <div class="anno fx" data-in="3" data-cur="3"><b>dotnet publish</b><p>就是右鍵「發行」，restore 和 build 都包含在裡面。</p></div>
+            <div class="anno fx" data-in="4" data-cur="4"><b>upload-artifact</b><p>把 publish 資料夾存起來，交給下一個 job。</p></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>workflow 檔放在 <code>.github/workflows/</code>，跟程式碼放在一起、一起版控。</li>
+          <li>雲端機器是空的，所以前兩步先抓程式碼、裝 .NET SDK；這兩步在你電腦上早就做過了。</li>
+          <li>任何一個 step 失敗（結束代碼不是 0），job 就停下來，後面的步驟不會跑。</li>
+        </template>
+      </section>
+
+      <!-- 09 YAML deploy -->
+      <section class="scene" data-title="workflow：deploy job" data-part="第二部分 · 交給 CI/CD" data-dur="6000,7000,6500,6000,6500">
+        <header class="sh"><p class="eyebrow">第二部分 · 交給 CI/CD</p><h2>寫成 workflow：deploy job</h2></header>
+        <div class="codeview">
+          <div class="win fx" data-in="0">
+            <div class="win-bar"><span>.github/workflows/deploy.yml（接續）</span><span>YAML</span></div>
+<pre class="code" data-lang="yaml" style="--ln0:20" data-focus="1-2|3|4|6-9|10">  deploy:
+    needs: build
+    runs-on: [self-hosted, windows]
+    environment: production
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: reporttool
+          path: publish
+      - run: Copy-Item publish\* \\fs01\tools\ReportTool -Recurse -Force</pre>
+          </div>
+          <div class="annos">
+            <div class="anno fx" data-in="0" data-cur="0"><b>needs: build</b><p>build 成功才會開始。編譯失敗，就不會動到網芳。</p></div>
+            <div class="anno fx" data-in="1" data-cur="1"><b>runs-on: [self-hosted, windows]</b><p>公司內網的一台 Windows 電腦，裝了 GitHub 的 runner 程式，才連得到 \\fs01。</p></div>
+            <div class="anno fx" data-in="2" data-cur="2"><b>environment: production</b><p>可以設定審核者：有人按下 Approve 才往下跑。</p></div>
+            <div class="anno fx" data-in="3" data-cur="3"><b>download-artifact</b><p>拿 build job 發行好的那一份檔案。</p></div>
+            <div class="anno fx" data-in="4" data-cur="4"><b>Copy-Item</b><p>就是手動的「複製貼上到網芳」。</p></div>
+          </div>
+        </div>
+        <template class="say">
+          <li><code>needs</code> 表示相依：build 沒過，deploy 不會開始。</li>
+          <li>self-hosted runner 是一支裝在公司內部電腦上的程式，以服務帳號執行；這個帳號要有網芳的寫入權限。它主動連到 GitHub 取工作，不需要開防火牆。</li>
+          <li><code>environment: production</code> 可在 repo 設定裡加「必要審核者」，就是主管說「可以發了」的那一步。</li>
+          <li>最後一行就是剛才腳本裡的 Copy-Item，一個字都沒改。</li>
+        </template>
+      </section>
+
+      <!-- 10 執行模擬 -->
+      <section class="scene s-run" data-title="實際執行" data-part="第二部分 · 交給 CI/CD" data-hook="run" data-beats="3" data-dur="8000,7000,8500">
+        <header class="sh"><p class="eyebrow">第二部分 · 交給 CI/CD</p><h2>push 之後，pipeline 實際跑起來</h2></header>
+        <div class="run">
+          <div class="run-head card">
+            <span class="badge" id="runBadge" data-st="q">排隊中</span>
+            <span class="run-title">build-and-deploy <span id="runNo">#42</span></span>
+            <span class="run-meta"><code id="runSha">a1f3c9e</code><span id="runMsg">報表加上合計欄位</span><span class="sep">·</span>main<span class="sep">·</span>由 push 觸發</span>
+          </div>
+          <div class="run-body">
+            <div class="jobs">
+              <div class="job" id="jobB" data-st="q">
+                <div class="job-h" data-st="q"><i class="st"></i><span>build</span><span class="job-r">windows-latest</span><span class="job-t"></span></div>
+                <ol class="steps" id="stepsB"></ol>
+              </div>
+              <div class="job-link"></div>
+              <div class="job" id="jobD" data-st="q">
+                <div class="job-h" data-st="q"><i class="st"></i><span>deploy</span><span class="job-r">self-hosted · 內網</span><span class="job-t"></span></div>
+                <div class="gate" id="gate" data-st="q"><i class="st"></i><span class="gate-t">production 需要核准</span><span class="gate-b">Approve</span></div>
+                <ol class="steps" id="stepsD"></ol>
+              </div>
+            </div>
+            <div class="console"><div class="console-h"><span id="conT">build · windows-latest</span><span>log</span></div><div class="console-b" id="con"></div></div>
+          </div>
+          <div class="result" id="runRes" data-st="q"></div>
+        </div>
+        <template class="say">
+          <li>第一次執行：push 之後 build 自動開始。注意 publish 的 log 裡先出現 Restored，再出現 .dll，最後才是 publish 資料夾：restore、build 真的都包含在裡面。</li>
+          <li>build 通過後停在核准。按下 Approve 才複製到網芳，全程沒有人手動複製檔案。</li>
+          <li>第二次執行：有人 push 了編譯不過的程式碼。publish 失敗，deploy 被略過，網芳上還是上一版，同事完全不受影響。</li>
+        </template>
+      </section>
+
+      <!-- 11 比較 -->
+      <section class="scene" data-title="手動 vs. CI/CD" data-part="第二部分 · 交給 CI/CD" data-dur="7000,7500">
+        <header class="sh"><p class="eyebrow">第二部分 · 交給 CI/CD</p><h2>手動發行 vs. CI/CD</h2></header>
+        <div class="tbl cmp" data-stagger="130">
+          <div class="tr th fx" data-in="0"><span>項目</span><span class="man">手動發行</span><span class="auto">CI/CD</span></div>
+          <div class="tr fx" data-in="0"><span>觸發</span><span class="man">有人記得、排出時間</span><span class="auto">push 到 main，再按一次 Approve</span></div>
+          <div class="tr fx" data-in="0"><span>步驟</span><span class="man">5 步，靠記憶</span><span class="auto">寫在 deploy.yml，跟程式碼放在一起</span></div>
+          <div class="tr fx" data-in="0"><span>來源</span><span class="man">誰的電腦、哪個分支都有可能</span><span class="auto">永遠是 Git 上 main 的版本</span></div>
+          <div class="tr fx" data-in="1"><span>權限</span><span class="man">每個會發行的人都要能寫入網芳</span><span class="auto">只有 runner 的帳號需要</span></div>
+          <div class="tr fx" data-in="1"><span>出錯</span><span class="man">同事用了才發現</span><span class="auto">編譯失敗就停止，不會覆蓋網芳</span></div>
+          <div class="tr fx" data-in="1"><span>紀錄</span><span class="man">憑印象</span><span class="auto">每次執行都有 log，對得到 commit</span></div>
+        </div>
+        <template class="say">
+          <li>省時間是其次，重點是流程被寫下來，而且每次都一樣。</li>
+          <li>網芳的寫入權限從「每個會發行的人」縮小到「runner 的服務帳號」，也比較好管理。</li>
+        </template>
+      </section>
+
+      <!-- 12 加入套件與測試 -->
+      <section class="scene" data-title="加入套件與測試" data-part="第三部分 · 專案變大之後" data-dur="6500,7000,8500">
+        <header class="sh"><p class="eyebrow">第三部分 · 專案變大之後</p><h2>專案變大：用了 NuGet 套件，也開始寫測試</h2></header>
+        <div class="evo">
+          <div class="evo-l">
+            <div class="card fx" data-in="0">
+              <div class="card-h"><span>專案</span><span class="fx fade" data-in="2">加入測試之後</span></div>
+              <div class="stackx">
+<pre class="tree fx fade" data-out="2"><b>ReportTool/</b>
+├── ReportTool.csproj
+└── Program.cs</pre>
+<pre class="tree fx fade" data-in="2"><b>ReportTool/</b>
+├── src/ReportTool/          <i>主程式</i>
+├── tests/ReportTool.Tests/  <i>xUnit 測試</i>
+└── ReportTool.sln           <i>方案檔</i></pre>
+              </div>
+            </div>
+            <div class="addpkg fx" data-in="1"><span class="k">加入套件</span><code>dotnet add package ClosedXML</code><p>例如用 ClosedXML 把報表輸出成 Excel</p></div>
+          </div>
+          <div class="srows">
+            <p class="srow-h fx" data-in="0">原本：一行搞定</p>
+            <div class="srow fx" data-in="0"><code>dotnet publish -c Release -o publish</code><span>restore、build、publish 全包</span></div>
+            <p class="srow-h fx" data-in="1">拆開之後</p>
+            <div class="srow new fx" data-in="1"><code>dotnet restore</code><span>只負責下載 NuGet 套件</span></div>
+            <div class="srow new fx" data-in="2"><code>dotnet build -c Release --no-restore</code><span>只負責編譯（主程式和測試專案）</span></div>
+            <div class="srow new fx" data-in="2"><code>dotnet test -c Release --no-build</code><span>跑測試，沒過就停</span></div>
+            <div class="srow new fx" data-in="2"><code>dotnet publish src/ReportTool -c Release -o publish --no-build</code><span>只負責收集要給使用者的檔案</span></div>
+          </div>
+        </div>
+        <p class="aside-line fx" data-in="2"><code>--no-restore</code>、<code>--no-build</code>：前面做過的事，後面就不要再做一次。</p>
+        <template class="say">
+          <li>publish 本來就會自動 restore，那為什麼還要拆出 <code>dotnet restore</code>？因為下載套件最常因為網路、私有套件來源、權限而失敗，拆出來一眼就知道是哪段。</li>
+          <li>開始寫測試後，專案通常會分成 src／tests 兩個資料夾，再用一個 .sln 把它們包起來。</li>
+          <li>build 和 test 對整個方案執行；publish 只指定主程式專案，不然測試專案也會被發行出去。</li>
+          <li><code>--no-restore</code>、<code>--no-build</code> 避免重複工作，也確保測過的就是發行出去的那一份編譯結果。</li>
+        </template>
+      </section>
+
+      <!-- 13 拆開比較好除錯 -->
+      <section class="scene" data-title="拆開步驟比較好除錯" data-part="第三部分 · 專案變大之後" data-dur="7000,7000,8000">
+        <header class="sh"><p class="eyebrow">第三部分 · 專案變大之後</p><h2>步驟拆開看起來比較長，但出錯時一眼就知道是哪段</h2></header>
+        <div class="dbg">
+          <div class="fx" data-in="0">
+            <h3 class="dbg-h">一行 publish</h3>
+            <div class="job" data-st="fail">
+              <div class="job-h" data-st="fail"><i class="st"></i><span>build</span><span class="job-t">33s</span></div>
+              <ol class="steps">
+                <li data-st="ok"><i class="st"></i><span class="sn">Checkout</span><span class="sd">2s</span></li>
+                <li data-st="ok"><i class="st"></i><span class="sn">Setup .NET</span><span class="sd">6s</span></li>
+                <li data-st="fail"><i class="st"></i><span class="sn">dotnet publish</span><span class="sd">25s</span></li>
+              </ol>
+            </div>
+            <div class="minilog">▸ Run dotnet publish -c Release -o publish
+  Determining projects to restore...
+  …（中間幾百行輸出）
+Error: Process completed with exit code 1.</div>
+            <p class="verdict bad">套件下載不到？還是程式碼編譯錯？要點開 log 慢慢找。</p>
+          </div>
+          <div class="fx" data-in="1">
+            <h3 class="dbg-h">拆開的步驟</h3>
+            <div class="job" data-st="fail">
+              <div class="job-h" data-st="fail"><i class="st"></i><span>build</span><span class="job-t">33s</span></div>
+              <ol class="steps">
+                <li data-st="ok"><i class="st"></i><span class="sn">Checkout</span><span class="sd">2s</span></li>
+                <li data-st="ok"><i class="st"></i><span class="sn">Setup .NET</span><span class="sd">6s</span></li>
+                <li data-st="fail"><i class="st"></i><span class="sn">dotnet restore</span><span class="sd">25s</span></li>
+                <li data-st="skip"><i class="st"></i><span class="sn">dotnet build</span><span class="sd"></span></li>
+                <li data-st="skip"><i class="st"></i><span class="sn">dotnet test</span><span class="sd"></span></li>
+                <li data-st="skip"><i class="st"></i><span class="sn">dotnet publish</span><span class="sd"></span></li>
+              </ol>
+            </div>
+            <p class="verdict good">一眼看出：是<b>套件下載失敗</b>，跟這次改的程式碼無關。</p>
+          </div>
+        </div>
+        <div class="causes" data-stagger="140">
+          <div class="cause fx" data-in="2"><b>✕ dotnet restore</b>網路、套件來源或權限問題</div>
+          <div class="cause fx" data-in="2"><b>✕ dotnet build</b>程式碼編譯錯誤</div>
+          <div class="cause fx" data-in="2"><b>✕ dotnet test</b>功能被改壞了，測試抓到</div>
+        </div>
+        <template class="say">
+          <li>兩邊是同一個問題：NuGet 套件來源暫時連不上。</li>
+          <li>左邊只有一行 publish，失敗時只看到一個紅叉，得讀完整份 log 才知道原因。</li>
+          <li>右邊拆開後，紅叉直接落在 dotnet restore，不用開 log 就知道該去查網路或套件來源，而不是去翻程式碼。</li>
+          <li>拆開還有一個好處：每一步各自計時，哪一段變慢一目了然。</li>
+        </template>
+      </section>
+
+      <!-- 12 Wiki -->
+      <section class="scene" data-title="文件同步到 Wiki" data-part="第四部分 · 延伸應用" data-dur="6000,7000,7000">
+        <header class="sh"><p class="eyebrow">第四部分 · 延伸應用</p><h2>文件同步：doc/wiki → REPO.wiki.git</h2></header>
+        <div class="ext">
+          <div>
+            <div class="vflow" data-stagger="140">
+              <div class="vbox fx" data-in="0"><span class="k">repo</span><p>把文件放在 <code>doc/wiki/</code>，跟程式碼一起改、一起走 PR</p><div class="files"><span>Home.md</span><span>Deploy-Guide.md</span><span>Architecture.md</span></div></div>
+              <div class="vline fx fade" data-in="0"></div>
+              <div class="vbox fx" data-in="0"><span class="k">trigger</span><p>push 到 main，而且 <code>doc/wiki/**</code> 有變更</p></div>
+              <div class="vline fx fade" data-in="0"></div>
+              <div class="vbox hot fx" data-in="0"><span class="k">job</span><p>clone <code>ReportTool.wiki.git</code> → 同步檔案 → commit → push</p></div>
+              <div class="vline fx fade" data-in="0"></div>
+              <div class="vbox fx" data-in="0"><span class="k">result</span><p>Wiki 頁面自動更新，不用再手動複製貼上</p></div>
+            </div>
+            <div class="tips">
+              <p class="tip fx" data-in="2">Wiki 本身是另一個 git repo；要先在網頁上建立第一頁，<code>.wiki.git</code> 才會存在。</p>
+              <p class="tip fx" data-in="2">沒有變更時 <code>git diff --cached --quiet</code> 成立，就不會產生空的 commit。</p>
+            </div>
+          </div>
+          <div class="win fx" data-in="1">
+            <div class="win-bar"><span>.github/workflows/wiki.yml</span><span>YAML</span></div>
+<pre class="code" data-lang="yaml" data-focus="|2-7|16-24"># .github/workflows/wiki.yml
+on:
+  push:
+    branches: [main]
+    paths: ['doc/wiki/**']
+permissions:
+  contents: write
+jobs:
+  wiki:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Sync doc/wiki to wiki repo
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.wiki.git" wiki
+          rsync -a --delete --exclude .git doc/wiki/ wiki/
+          cd wiki
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "docs: sync from $GITHUB_SHA"
+          git push</pre>
+          </div>
+        </div>
+        <template class="say">
+          <li>GitHub Wiki 本身是另一個 git repo：<code>&lt;repo&gt;.wiki.git</code>。</li>
+          <li>文件放在 <code>doc/wiki</code>，改文件也走 PR；合併後自動同步到 Wiki。<code>paths</code> 讓只有文件變更時才觸發。</li>
+          <li>注意：Wiki 要先在網頁上建立第一頁，repo 才會存在；<code>GITHUB_TOKEN</code> 需要 <code>contents: write</code>。</li>
+          <li><code>rsync --delete</code> 會讓 repo 裡刪掉的文件，在 Wiki 也一起刪掉。</li>
+        </template>
+      </section>
+
+      <!-- 13 Playwright -->
+      <section class="scene" data-title="Playwright 前端檢查" data-part="第四部分 · 延伸應用" data-dur="6500,7500,7000">
+        <header class="sh"><p class="eyebrow">第四部分 · 延伸應用</p><h2>網站專案：部署到測試機後，跑 Playwright 檢查畫面</h2></header>
+        <div class="s13">
+          <div>
+          <div class="browser fx" data-in="0">
+            <div class="b-bar"><span class="b-url">https://staging.todo.example.com/</span></div>
+            <div class="b-page">
+              <div class="b-app">TodoWeb</div>
+              <div class="b-form">
+                <div class="b-input"><span class="b-ph fx fade" data-out="1">新增待辦</span><span class="fx fade" data-in="1" style="--d:300ms"><span class="typed em">寫部署文件</span></span></div>
+                <span class="b-btn">新增</span>
+              </div>
+              <ul class="b-list">
+                <li>繳電話費</li>
+                <li>更新 Hosting Bundle</li>
+                <li class="new fx" data-in="1" style="--d:1500ms">寫部署文件</li>
+              </ul>
+            </div>
+            <div class="pw">
+              <div class="pw-h">npx playwright test · chromium</div>
+              <ol class="pw-steps">
+                <li class="fx fade" data-in="1" style="--d:500ms">page.goto('/')</li>
+                <li class="fx fade" data-in="1" style="--d:1000ms">getByPlaceholder('新增待辦').fill('寫部署文件')</li>
+                <li class="fx fade" data-in="1" style="--d:1400ms">getByRole('button', { name: '新增' }).click()</li>
+                <li class="fx fade" data-in="1" style="--d:1900ms">expect(listitem).toHaveText('寫部署文件')</li>
+              </ol>
+              <p class="pw-res fx fade" data-in="1" style="--d:2400ms">1 passed (2.1s)</p>
+            </div>
+          </div>
+            <div class="tips">
+              <p class="tip fx" data-in="2">失敗時上傳的報告含截圖、影片與 trace，下載後可以一步步重播是哪裡壞掉。</p>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="win fx" data-in="0">
+              <div class="win-bar"><span>e2e/todo.spec.ts</span><span>TypeScript</span></div>
+<pre class="code" data-lang="ts">// baseURL 由 playwright.config.ts 讀取 BASE_URL
+import { test, expect } from '@playwright/test';
+
+test('可以新增一筆待辦', async ({ page }) => {
+  await page.goto('/');
+  await page.getByPlaceholder('新增待辦').fill('寫部署文件');
+  await page.getByRole('button', { name: '新增' }).click();
+  await expect(page.getByRole('listitem').last()).toHaveText('寫部署文件');
+});</pre>
+            </div>
+            <div class="win fx" data-in="1">
+              <div class="win-bar"><span>deploy.yml（部署測試機之後）</span><span>YAML</span></div>
+<pre class="code" data-lang="yaml" data-focus="|2-3,10-12|13-15">jobs:
+  e2e:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: lts/* }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+        env: { BASE_URL: 'https://staging.todo.example.com' }
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with: { name: playwright-report, path: playwright-report/ }</pre>
+            </div>
+          </div>
+        </div>
+        <template class="say">
+          <li>這頁換成網站專案的例子（TodoWeb）。單元測試測不到「頁面真的能用」，Playwright 用真的瀏覽器去操作測試機。</li>
+          <li>e2e job 接在部署測試機之後，失敗就不會往正式環境走。只測首頁、登入、主要流程的 smoke test 就很有價值。</li>
+          <li><code>if: ${{ !cancelled() }}</code> 讓測試失敗時報告照樣上傳，截圖和 trace 都在裡面。</li>
+        </template>
+      </section>
+
+      <!-- 14 release.zip -->
+      <section class="scene" data-title="打包 release.zip" data-part="第四部分 · 延伸應用" data-dur="6500,6500,6500">
+        <header class="sh"><p class="eyebrow">第四部分 · 延伸應用</p><h2>打包發行：push 一個 tag，就產出 release.zip</h2></header>
+        <div class="ext">
+          <div>
+            <div class="term-win fx" data-in="0">
+              <div><span class="pr">PS&gt;</span><code class="typed">git tag v1.4.0</code></div>
+              <div><span class="pr">PS&gt;</span><code class="typed" style="--d:600ms">git push origin v1.4.0</code></div>
+            </div>
+            <div class="down fx fade" data-in="1"><span>↓ release.yml 執行</span></div>
+            <div class="card rel fx" data-in="1" style="--d:200ms">
+              <div class="rel-h"><b>v1.4.0</b><span class="latest">Latest</span></div>
+              <ul><li>報表加上合計欄位 (#41)</li><li>匯出 Excel (#43)</li></ul>
+              <div class="assets">
+                <div class="main"><span>ReportTool-1.4.0.zip</span><span>2.1 MB</span></div>
+                <div><span>Source code (zip)</span></div>
+                <div><span>Source code (tar.gz)</span></div>
+              </div>
+            </div>
+            <div class="uses" data-stagger="120">
+              <span class="fx" data-in="2">交給外點同事或客戶下載</span>
+              <span class="fx" data-in="2">不能連外的環境，用隨身碟帶進去</span>
+              <span class="fx" data-in="2">保留每版成品，要退回就重新部署舊版</span>
+            </div>
+          </div>
+          <div class="win fx" data-in="0">
+            <div class="win-bar"><span>.github/workflows/release.yml</span><span>YAML</span></div>
+<pre class="code" data-lang="yaml" data-focus="2-4|14-20|5-6,19-20"># .github/workflows/release.yml
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with: { dotnet-version: 10.0.x }
+      - run: |
+          $v = '${{ github.ref_name }}'.TrimStart('v')
+          dotnet publish src/ReportTool -c Release -o publish -p:Version=$v
+          Compress-Archive publish\* "ReportTool-$v.zip"
+          gh release create ${{ github.ref_name }} "ReportTool-$v.zip" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}</pre>
+          </div>
+        </div>
+        <template class="say">
+          <li>push 一個 v 開頭的 tag，就產出帶版本號的 zip，附在 Release 頁面上，release notes 也自動產生。</li>
+          <li>Console 工具特別適合這樣發：外點同事或客戶直接下載 zip；每個版本的成品都留著，要退回就重新部署舊版。</li>
+          <li><code>gh</code> CLI 已內建在 GitHub 代管的 runner 裡，不需要第三方 action；記得給 <code>contents: write</code>。</li>
+        </template>
+      </section>
+
+      <!-- 15 更多應用 -->
+      <section class="scene" data-title="更多應用" data-part="第四部分 · 延伸應用" data-dur="7500,7500">
+        <header class="sh"><p class="eyebrow">第四部分 · 延伸應用</p><h2>還能交給 pipeline 的事</h2></header>
+        <div class="more" data-stagger="120">
+          <div class="mcard fx" data-in="0"><span class="trig">on: pull_request</span><h3>程式碼風格檢查</h3><code class="cmd">dotnet format --verify-no-changes</code><p>格式不符就讓 PR 打叉，review 時不用再糾正縮排和空白。</p></div>
+          <div class="mcard fx" data-in="0"><span class="trig">on: schedule · '0 1 * * 1'</span><h3>套件弱點掃描</h3><code class="cmd">dotnet list package --vulnerable --include-transitive</code><p>每週一自動檢查 NuGet 套件的已知漏洞。cron 是 UTC，01:00 ＝ 台灣 09:00。</p></div>
+          <div class="mcard fx" data-in="0"><span class="trig">build + deploy job</span><h3>資料庫 Migration</h3><code class="cmd">dotnet ef migrations bundle -o efbundle.exe</code><p>build 時產出 efbundle.exe，部署時帶入 secret 裡的連線字串執行。</p></div>
+          <div class="mcard fx" data-in="1"><span class="trig">if: always()</span><h3>部署結果通知</h3><code class="cmd">Invoke-RestMethod $env:WEBHOOK_URL -Method Post -Body $json</code><p>成功或失敗都發到 Teams／Slack 頻道，附上這次 run 的連結。</p></div>
+          <div class="mcard fx" data-in="1"><span class="trig">Dependabot</span><h3>相依套件自動更新</h3><code class="cmd">.github/dependabot.yml</code><p>每週自動開升級 PR，CI 跑過 build 和 test 再決定要不要合併。</p></div>
+          <div class="mcard fx" data-in="1"><span class="trig">deploy job</span><h3>網站部署到 IIS</h3><code class="cmd">Stop-WebAppPool → robocopy → Start-WebAppPool</code><p>網站專案：先停集區釋放 DLL 再覆蓋檔案。robocopy 回傳 1～7 也代表成功，要自己轉換。</p></div>
+        </div>
+        <template class="say">
+          <li>這些都是同一個模式：某個事件 → 跑一段指令 → 回報結果。</li>
+          <li>建議從團隊最常手動做、最容易漏的那件事開始。</li>
+        </template>
+      </section>
+
+      <!-- 16 收尾 -->
+      <section class="scene" data-title="從哪裡開始" data-part="結尾" data-dur="7000,6000">
+        <header class="sh"><p class="eyebrow">結尾</p><h2>從哪裡開始：一次加一層</h2></header>
+        <div class="stairs" data-stagger="160">
+          <div class="stair fx" data-in="0"><span class="k">1</span><h3>push 就自動 publish</h3><p>先確認 main 隨時都能編譯。</p></div>
+          <div class="stair fx" data-in="0"><span class="k">2</span><h3>自動複製到網芳</h3><p>加上核准；不管誰按，流程都一樣。</p></div>
+          <div class="stair fx" data-in="0"><span class="k">3</span><h3>拆開 restore／build／test</h3><p>用了套件、有了測試之後再拆。</p></div>
+          <div class="stair fx" data-in="0"><span class="k">4</span><h3>延伸應用</h3><p>文件、打包、通知，一次加一個。</p></div>
+        </div>
+        <p class="closing fx" data-in="1">手動能做的每一步都是指令；<em>重複的指令，交給 pipeline。</em></p>
+        <template class="say">
+          <li>建議順序：先讓 push 自動 publish，再自動複製到網芳並加上核准；專案變大後再拆步驟，最後才加延伸應用。</li>
+          <li>每一層都能單獨帶來價值，不需要一次做完。</li>
+        </template>
+      </section>
+
+      <div class="sfoot" aria-hidden="true"><span id="fPart"></span><span id="fIdx"></span></div>
+    </div>
+  </main>
+
+  <nav class="bar" id="bar" aria-label="播放控制">
+    <div class="btns">
+      <button class="btn" id="bPrev" type="button" aria-label="上一步"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="btn" id="bPlay" type="button" aria-pressed="false" aria-label="自動播放"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg><span class="lbl" id="bPlayL">自動播放</span></button>
+      <button class="btn" id="bNext" type="button" aria-label="下一步"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="where"><span id="wIdx">00 / 18</span><span id="wTitle">封面</span></div>
+    <div class="segs" id="segs"></div>
+    <div class="btns">
+      <button class="btn" id="bNotes" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span class="lbl">講稿</span></button>
+      <button class="btn" id="bFull" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">全螢幕</span></button>
+    </div>
+  </nav>
+
+  <aside class="notes" id="notes" hidden><h3 id="notesH"></h3><ul id="notesL"></ul></aside>
+</div>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const app = $('#app'), vp = $('#viewport'), stage = $('#stage');
+  const scenes = $$('.scene', stage);
+  const st = { s: 0, b: 0, playing: false };
+  const pad = n => String(n).padStart(2, '0');
+
+  /* ---------- 程式碼上色（逐行 tokenizer） ---------- */
+  const RULES = {
+    yaml: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['e', /\$\{\{.*?\}\}/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['v', /\$[A-Za-z_]\w*/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    ps: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['v', /\$[A-Za-z_][\w:]*/y],
+      ['k-ps', /(?<![\w-])[A-Z][a-z]+-[A-Z][A-Za-z]+/y],
+      ['x', /(?<=^\s*)(?:git|dotnet|robocopy)\b/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    ts: [
+      ['c', /\/\/.*/y],
+      ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
+      ['p', /(?<![\w$])(?:import|from|const|async|await)\b/y],
+      ['x', /(?<![\w$.])(?:test|expect)\b/y],
+    ],
+    cs: [
+      ['c', /\/\/.*/y],
+      ['s', /\$?"(?:[^"\\]|\\.)*"/y],
+      ['p', /(?<![\w$])(?:var|new|using|class|static|void|string)\b/y],
+      ['x', /(?<![\w.])(?:Console|File|DateTime)\b/y],
+    ],
+  };
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  function tokenize(line, lang) {
+    let out = '', plain = '', i = 0;
+    if (lang === 'yaml') {
+      const m = /^(\s*(?:-\s+)?)([\w.-]+)(?=:(?:\s|$))/.exec(line);
+      if (m) { out = esc(m[1]) + `<span class="t-k">${esc(m[2])}</span>`; i = m[0].length; }
+    }
+    while (i < line.length) {
+      let hit = null;
+      for (const [cls, re] of RULES[lang]) {
+        re.lastIndex = i;
+        const m = re.exec(line);
+        if (m && m[0].length) { hit = [cls, m[0]]; break; }
+      }
+      if (hit) { out += esc(plain) + `<span class="t-${hit[0]}">${esc(hit[1])}</span>`; plain = ''; i += hit[1].length; }
+      else plain += line[i++];
+    }
+    return out + esc(plain);
+  }
+  $$('pre.code').forEach(pre => {
+    const lines = pre.textContent.replace(/\s+$/, '').split('\n');
+    pre.innerHTML = lines.map(l => `<span class="ln">${tokenize(l, pre.dataset.lang)}</span>`).join('');
+  });
+
+  /* ---------- 進場設定：打字長度、依序延遲 ---------- */
+  $$('.typed').forEach(el => el.style.setProperty('--n', [...el.textContent].length));
+  $$('[data-stagger]').forEach(box => {
+    const step = +box.dataset.stagger, count = {};
+    $$(':scope > .fx', box).forEach(el => {
+      const k = el.dataset.in || '0';
+      count[k] = (count[k] ?? -1) + 1;
+      el.style.setProperty('--d', count[k] * step + 'ms');
+    });
+  });
+
+  /* ---------- 計時器：換步驟時 flush，換場景時 cancel ---------- */
+  let timers = [];
+  function later(ms, fn) {
+    const t = { fn };
+    t.id = setTimeout(() => { timers = timers.filter(x => x !== t); fn(); }, ms);
+    timers.push(t);
+  }
+  function flush() { const ts = timers; timers = []; ts.forEach(t => { clearTimeout(t.id); t.fn(); }); }
+  function cancel() { timers.forEach(t => clearTimeout(t.id)); timers = []; }
+
+  /* ---------- 執行模擬（場景 10） ---------- */
+  const BUILD = [
+    { name: 'Checkout', t: '2s', log: ['Run actions/checkout@v7', 'Syncing repository: acme/ReportTool', 'Checking out the ref: refs/heads/main'] },
+    { name: 'Setup .NET', t: '6s', log: ['Run actions/setup-dotnet@v6', '  dotnet-version: 10.0.x'] },
+    { name: 'dotnet publish', t: '18s', log: ['Run dotnet publish -c Release -o publish', '  Determining projects to restore...', '  Restored D:\\a\\ReportTool\\ReportTool\\ReportTool.csproj (in 1.21 sec).', '  ReportTool -> D:\\a\\ReportTool\\ReportTool\\bin\\Release\\net10.0\\ReportTool.dll', '  ReportTool -> D:\\a\\ReportTool\\ReportTool\\publish\\'],
+      fail: ['Run dotnet publish -c Release -o publish', '  Determining projects to restore...', '  Restored D:\\a\\ReportTool\\ReportTool\\ReportTool.csproj (in 1.18 sec).', '!D:\\a\\ReportTool\\ReportTool\\Program.cs(12,38): error CS1002: ; expected [D:\\a\\ReportTool\\ReportTool\\ReportTool.csproj]', '!Error: Process completed with exit code 1.'] },
+    { name: 'Upload artifact', t: '4s', log: ['Run actions/upload-artifact@v7', 'Artifact reporttool has been successfully uploaded! Final size is 0.4 MB'] },
+  ];
+  const DEPLOY = [
+    { name: 'Download artifact', t: '2s', log: ['Run actions/download-artifact@v8', 'Downloaded artifact reporttool to C:\\actions-runner\\_work\\ReportTool\\ReportTool\\publish'] },
+    { name: 'Copy to \\\\fs01', t: '3s', log: ['Run Copy-Item publish\\* \\\\fs01\\tools\\ReportTool -Recurse -Force', '~# Copy-Item 成功時不會輸出任何訊息'] },
+  ];
+  const BADGE = { q: '排隊中', run: '執行中', wait: '等待核准', ok: '成功', fail: '失敗' };
+  const GATE = { q: 'production 需要核准', wait: '等待核准 · production', ok: '已核准 · production', skip: '未執行' };
+  const R = {};
+
+  function initRun() {
+    if (!$('#runBadge')) return false;
+    Object.assign(R, {
+      badge: $('#runBadge'), no: $('#runNo'), sha: $('#runSha'), msg: $('#runMsg'),
+      jobB: $('#jobB'), jobD: $('#jobD'), gate: $('#gate'), con: $('#con'), conT: $('#conT'), res: $('#runRes'),
+    });
+    const mk = (list, name) => {
+      const li = document.createElement('li');
+      li.innerHTML = '<i class="st"></i><span class="sn"></span><span class="sd"></span>';
+      li.querySelector('.sn').textContent = name;
+      list.append(li);
+      return li;
+    };
+    R.sB = BUILD.map(s => mk($('#stepsB'), s.name));
+    R.sD = DEPLOY.map(s => mk($('#stepsD'), s.name));
+    return true;
+  }
+  function setSt(el, s) { el.dataset.st = s; const h = el.querySelector(':scope > .job-h'); if (h) h.dataset.st = s; }
+  function badge(s) { R.badge.dataset.st = s; R.badge.textContent = BADGE[s]; }
+  function gate(s) { setSt(R.gate, s); R.gate.querySelector('.gate-t').textContent = GATE[s]; }
+  const jobTime = (job, t) => { job.querySelector('.job-t').textContent = t; };
+  const stepTime = (li, t) => { li.querySelector('.sd').textContent = t; };
+  function log(text) {
+    const d = document.createElement('div');
+    const mark = { '!': 'e', '~': 'c', '+': 'ok', '^': 'w' }[text[0]];
+    if (mark) text = text.slice(1);
+    d.className = 'cl ' + (mark || (text.startsWith('Run ') ? 'h' : ''));
+    d.textContent = text;
+    R.con.append(d);
+    R.con.scrollTop = R.con.scrollHeight;
+  }
+  function result(kind) {
+    R.res.dataset.st = kind;
+    R.res.innerHTML = kind === 'ok'
+      ? '<b>✓ 已更新網芳</b><span>\\\\fs01\\tools\\ReportTool ＝ <code>a1f3c9e</code></span><span>build 30s · deploy 5s · 沒有人手動複製檔案</span>'
+      : '<b>✕ 編譯失敗，deploy 沒有執行</b><span>網芳上仍是 #42（<code>a1f3c9e</code>）</span><span>log 直接指出 Program.cs 第 12 行</span>';
+  }
+  function resetRun(kind) {
+    const ok = kind === 'ok';
+    R.no.textContent = ok ? '#42' : '#43';
+    R.sha.textContent = ok ? 'a1f3c9e' : '9c2e7b1';
+    R.msg.textContent = ok ? '報表加上合計欄位' : '調整日期格式';
+    badge('q'); gate('q');
+    [R.jobB, R.jobD].forEach(j => { setSt(j, 'q'); jobTime(j, ''); });
+    [...R.sB, ...R.sD].forEach(li => { setSt(li, 'q'); stepTime(li, ''); });
+    R.con.textContent = '';
+    R.conT.textContent = 'build · windows-latest';
+    R.res.dataset.st = 'q';
+    R.res.textContent = '';
+  }
+  // 產生一串 [時間, 動作]；動畫時排程執行，瞬間呈現時直接依序執行
+  function stepEvents(ev, t, li, s, lines) {
+    ev.push([t += 140, () => setSt(li, 'run')]);
+    lines.forEach((ln, k) => ev.push([t += k ? 120 : 60, () => log(ln)]));
+    return t + 360;
+  }
+  function evBuild(kind) {
+    const ev = [];
+    let t = 250;
+    ev.push([t, () => { badge('run'); setSt(R.jobB, 'run'); }]);
+    for (const [i, s] of BUILD.entries()) {
+      const failing = kind === 'fail' && s.fail;
+      t = stepEvents(ev, t, R.sB[i], s, failing ? s.fail : s.log);
+      if (failing) {
+        ev.push([t, () => {
+          setSt(R.sB[i], 'fail'); stepTime(R.sB[i], '11s');
+          R.sB.slice(i + 1).forEach(li => setSt(li, 'skip'));
+          setSt(R.jobB, 'fail'); jobTime(R.jobB, '19s');
+          setSt(R.jobD, 'skip'); gate('skip'); R.sD.forEach(li => setSt(li, 'skip'));
+          badge('fail'); result('fail');
+        }]);
+        return ev;
+      }
+      ev.push([t, () => { setSt(R.sB[i], 'ok'); stepTime(R.sB[i], s.t); }]);
+    }
+    ev.push([t += 250, () => {
+      setSt(R.jobB, 'ok'); jobTime(R.jobB, '30s');
+      setSt(R.jobD, 'wait'); gate('wait'); badge('wait');
+      log('^Waiting for review: production 需要核准才會部署');
+    }]);
+    return ev;
+  }
+  function evDeploy() {
+    const ev = [];
+    let t = 350;
+    ev.push([t, () => {
+      gate('ok'); setSt(R.jobD, 'run'); badge('run');
+      R.conT.textContent = 'deploy · self-hosted · 內網';
+      log('+Approved by team-lead · production');
+    }]);
+    for (const [i, s] of DEPLOY.entries()) {
+      t = stepEvents(ev, t, R.sD[i], s, s.log);
+      ev.push([t, () => { setSt(R.sD[i], 'ok'); stepTime(R.sD[i], s.t); }]);
+    }
+    ev.push([t += 250, () => { setSt(R.jobD, 'ok'); jobTime(R.jobD, '5s'); badge('ok'); result('ok'); }]);
+    return ev;
+  }
+  function play(ev, animate) {
+    if (animate) ev.forEach(([t, fn]) => later(t, fn));
+    else ev.forEach(([, fn]) => fn());
+  }
+  const HOOKS = {
+    run(sc, b, animate) {
+      if (!R.badge) return;
+      if (b < 2) {
+        resetRun('ok');
+        if (b === 1) play(evBuild('ok'), false);
+        play(b === 0 ? evBuild('ok') : evDeploy(), animate);
+      } else {
+        resetRun('fail');
+        play(evBuild('fail'), animate);
+      }
+    },
+  };
+
+  /* ---------- 步驟（beat）套用 ---------- */
+  function beatsOf(sc) {
+    if (sc.dataset.beats) return +sc.dataset.beats;
+    const ks = $$('[data-in],[data-cur]', sc).map(e => +(e.dataset.in ?? e.dataset.cur));
+    $$('pre.code[data-focus]', sc).forEach(p => ks.push(p.dataset.focus.split('|').length - 1));
+    return Math.max(0, ...ks) + 1;
+  }
+  function ranges(str) {
+    const set = new Set();
+    str.split(',').filter(Boolean).forEach(p => {
+      const [a, z] = p.split('-').map(Number);
+      for (let k = a; k <= (z || a); k++) set.add(k);
+    });
+    return set;
+  }
+  function applyBeat(sc, b, animate) {
+    if (!animate) sc.classList.add('instant');
+    $$('.fx', sc).forEach(el => {
+      const i = +(el.dataset.in || 0), o = el.dataset.out;
+      el.classList.toggle('on', b >= i && !(o !== undefined && b >= +o));
+    });
+    $$('.typed', sc).forEach(el => {
+      const on = el.closest('.fx')?.classList.contains('on');
+      if (!on) el.classList.remove('done');
+      else if (!animate) el.classList.add('done');
+    });
+    $$('[data-cur]', sc).forEach(el => el.classList.toggle('cur', +el.dataset.cur === b));
+    $$('pre.code[data-focus]', sc).forEach(pre => {
+      const list = pre.dataset.focus.split('|');
+      const set = ranges(list[Math.min(b, list.length - 1)]);
+      pre.classList.toggle('focused', set.size > 0);
+      $$('.ln', pre).forEach((ln, i) => ln.classList.toggle('hot', set.has(i + 1)));
+    });
+    HOOKS[sc.dataset.hook]?.(sc, b, animate);
+    if (!animate) { void sc.offsetWidth; sc.classList.remove('instant'); }
+  }
+  function resetScene(sc) {
+    sc.classList.add('instant');
+    $$('.fx', sc).forEach(e => e.classList.remove('on'));
+    $$('.typed', sc).forEach(e => e.classList.remove('done'));
+    $$('.cur', sc).forEach(e => e.classList.remove('cur'));
+    void sc.offsetWidth;
+    sc.classList.remove('instant');
+  }
+
+  /* ---------- 導覽 ---------- */
+  function enter(s, b, animate) {
+    cancel();
+    const prev = scenes[st.s], sc = scenes[s];
+    animate = animate && !reduce.matches;
+    if (prev !== sc) prev.classList.remove('active');
+    if (animate) resetScene(sc);
+    sc.classList.add('active');
+    st.s = s; st.b = b;
+    applyBeat(sc, b, animate);
+    sync();
+  }
+  function step(dir) {
+    const sc = scenes[st.s];
+    if (dir > 0) {
+      if (st.b + 1 < beatsOf(sc)) { flush(); st.b++; applyBeat(sc, st.b, !reduce.matches); sync(); return true; }
+      if (st.s + 1 < scenes.length) { enter(st.s + 1, 0, true); return true; }
+      return false;
+    }
+    if (st.b > 0) { cancel(); st.b--; applyBeat(sc, st.b, false); sync(); return true; }
+    if (st.s > 0) { enter(st.s - 1, beatsOf(scenes[st.s - 1]) - 1, false); return true; }
+    return false;
+  }
+  function nav(dir) { step(dir); if (st.playing) arm(); }
+  function jump(s) { enter(s, 0, true); if (st.playing) arm(); }
+
+  /* ---------- 控制列、進度、講稿 ---------- */
+  const segs = $('#segs');
+  const last = scenes.length - 1;
+  scenes.forEach((sc, i) => {
+    const b = document.createElement('button');
+    b.className = 'seg'; b.type = 'button';
+    b.title = `${pad(i)} ${sc.dataset.title}`;
+    b.setAttribute('aria-label', `跳到 ${pad(i)}：${sc.dataset.title}`);
+    b.addEventListener('click', () => jump(i));
+    segs.append(b);
+  });
+  const segEls = [...segs.children];
+  function sync() {
+    const sc = scenes[st.s], n = beatsOf(sc);
+    stage.dataset.s = st.s;
+    $('#wIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    $('#wTitle').textContent = sc.dataset.title;
+    $('#fPart').textContent = sc.dataset.part;
+    $('#fIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    segEls.forEach((el, i) => el.style.setProperty('--p', i < st.s ? 1 : i > st.s ? 0 : (st.b + 1) / n));
+    $('#notesH').textContent = `講稿 · ${pad(st.s)} ${sc.dataset.title}`;
+    $('#notesL').innerHTML = $('template.say', sc)?.innerHTML ?? '';
+    try { history.replaceState(null, '', '#s' + st.s); } catch (e) {}
+  }
+
+  let playT = 0, wake = null;
+  const bPlay = $('#bPlay');
+  function durOf(sc, b) {
+    const d = (sc.dataset.dur || '').split(',').map(Number);
+    return d[Math.min(b, d.length - 1)] || 5500;
+  }
+  function arm() {
+    clearTimeout(playT);
+    if (!st.playing) return;
+    playT = setTimeout(() => { if (step(1)) arm(); else setPlay(false); }, durOf(scenes[st.s], st.b));
+  }
+  async function setPlay(on) {
+    st.playing = on;
+    bPlay.setAttribute('aria-pressed', on);
+    $('#bPlayL').textContent = on ? '暫停' : '自動播放';
+    if (on) {
+      if (st.s === last && st.b === beatsOf(scenes[last]) - 1) enter(0, 0, true);
+      arm();
+      try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
+    } else {
+      clearTimeout(playT);
+      try { await wake?.release(); } catch (e) {}
+      wake = null;
+    }
+  }
+  const notes = $('#notes'), bNotes = $('#bNotes');
+  function showNotes(on) {
+    notes.hidden = !on;
+    bNotes.setAttribute('aria-pressed', on);
+    try { localStorage.setItem('cicd-notes', on ? '1' : '0'); } catch (e) {}
+  }
+  async function toggleFull() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await app.requestFullscreen();
+    } catch (e) {}
+  }
+  document.addEventListener('fullscreenchange', () => $('#bFull').setAttribute('aria-pressed', !!document.fullscreenElement));
+
+  $('#bPrev').addEventListener('click', () => nav(-1));
+  $('#bNext').addEventListener('click', () => nav(1));
+  bPlay.addEventListener('click', () => setPlay(!st.playing));
+  bNotes.addEventListener('click', () => showNotes(notes.hidden));
+  $('#bFull').addEventListener('click', toggleFull);
+  // 滑鼠點按鈕不搶焦點，空白鍵才會一直是「下一步」
+  $('#bar').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if ((k === ' ' || k === 'Enter') && e.target.closest?.('button')) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); nav(1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); nav(-1); }
+    else if (k === 'Home') { e.preventDefault(); jump(0); }
+    else if (k === 'End') { e.preventDefault(); jump(last); }
+    else if (k === 'p' || k === 'P') setPlay(!st.playing);
+    else if (k === 'n' || k === 'N') showNotes(notes.hidden);
+    else if (k === 'f' || k === 'F') toggleFull();
+  });
+
+  // 點舞台前進；左右滑動切換
+  let px = null, py = 0;
+  vp.addEventListener('pointerdown', e => { if (e.button === 0) { px = e.clientX; py = e.clientY; } });
+  vp.addEventListener('pointerup', e => {
+    if (px === null) return;
+    const dx = e.clientX - px, dy = e.clientY - py;
+    px = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) nav(dx < 0 ? 1 : -1);
+    else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) nav(1);
+  });
+  vp.addEventListener('pointercancel', () => { px = null; });
+
+  /* ---------- 舞台縮放 ---------- */
+  function fit() {
+    const r = vp.getBoundingClientRect();
+    stage.style.setProperty('--s', Math.max(.05, Math.min(r.width / 1600, r.height / 900)));
+  }
+  new ResizeObserver(fit).observe(vp);
+  fit();
+
+  /* ---------- 啟動 ---------- */
+  initRun();
+  try { if (localStorage.getItem('cicd-notes') === '1') showNotes(true); } catch (e) {}
+  function boot(data) {
+    let s = 0, b = 0;
+    const m = /^#s(\d+)$/.exec(location.hash);
+    if (data && Number.isInteger(data.s)) { s = data.s; b = data.b | 0; }
+    else if (m) s = +m[1];
+    s = Math.min(Math.max(s, 0), last);
+    b = Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1);
+    enter(s, b, false);
+  }
+  window.claude?.hot?.snapshot?.(() => ({ s: st.s, b: st.b }));
+  window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+})();
+</script>
