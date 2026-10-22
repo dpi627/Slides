@@ -12,14 +12,21 @@ Slides/
 │   ├── conventions.md       製作規範：結構、命名、流程、內容、播放器、視覺、檢查清單
 │   ├── _template/
 │   │   ├── research.md      資料蒐集範本
-│   │   └── plan.md          製作計畫範本
+│   │   ├── plan.md          製作計畫範本
+│   │   └── player.html      播放器範本：引擎 + THEME 區塊 + 範例場景
+│   ├── _theme/
+│   │   ├── README.md        主題 token 契約、換 CIS 的步驟
+│   │   └── default.css      預設主題
 │   └── <slug>/
 │       ├── research.md      資料蒐集：範圍、參考資料、事實查核、發現
 │       ├── plan.md          製作計畫與版本紀錄
 │       └── sources/         原始資料（需要時才建立）
-└── pub/
-    └── <slug>/
-        └── index.html       輸出：互動式網頁簡報（單一 HTML）
+├── pub/
+│   └── <slug>/
+│       └── index.html       輸出：互動式網頁簡報（單一 HTML）
+└── tools/
+    ├── check-deck.mjs       自動檢查：逐段播放、找錯誤與超出版面、輸出截圖
+    └── apply-theme.mjs      換主題：把主題檔套用到各簡報的 THEME 區塊
 ```
 
 ## 主題索引
@@ -35,8 +42,26 @@ Slides/
 1. 取一個 slug，把 `doc/_template/` 的 `research.md` 和 `plan.md` 複製到 `doc/<slug>/`。
 2. 寫好目標與受眾，完成資料蒐集（`research.md`）。
 3. 寫大綱，確認方向。
-4. 製作 `pub/<slug>/index.html`。
-5. 發佈後回填上面的主題索引。
+4. 複製 `doc/_template/player.html` 製作 `pub/<slug>/index.html`。
+5. 跑 `node tools/check-deck.mjs pub/<slug>/index.html` 檢查，看總覽圖。
+6. 發佈後回填上面的主題索引。
+
+## 換主題（公司 CIS）
+
+每份簡報的字型、顏色、logo 都集中在 `<style>` 開頭的 THEME 區塊。拿到 DESIGN.md 後照 [doc/_theme/README.md](doc/_theme/README.md) 做一份主題檔，再執行：
+
+```
+node tools/apply-theme.mjs doc/_theme/<name>.css --dry   # 先看會改哪些檔案
+node tools/apply-theme.mjs doc/_theme/<name>.css         # 套用到 pub/ 底下所有簡報
+```
+
+## 檢查
+
+`tools/check-deck.mjs` 用 Playwright 逐段播放，回報 console 錯誤、超出舞台或被裁切的文字，並輸出每段截圖與總覽圖 `contact.png`。Playwright 不放在本 repo，用 `PLAYWRIGHT_DIR` 指向任一裝了 playwright 的資料夾：
+
+```
+PLAYWRIGHT_DIR=C:/dev/SparkR node tools/check-deck.mjs pub/<slug>/index.html --out <截圖資料夾>
+```
 
 ## 播放
 
@@ -47,6 +72,7 @@ Slides/
 | `→`、空白鍵、點舞台 | 下一步 |
 | `←` | 上一步 |
 | `P` | 自動播放／暫停 |
+| `R` | 重播目前這一步 |
 | `N` | 開關講稿 |
 | `F` | 全螢幕 |
 | `Home`／`End` | 第一段／最後一段 |

@@ -12,9 +12,11 @@
 | `doc/<slug>/plan.md` | 製作計畫：目標、受眾、形式、大綱、決策、版本紀錄。每個主題必備 |
 | `doc/<slug>/sources/` | 需要時才建立，放原始資料：需求方提供的檔案、截圖、下載的文件 |
 | `doc/<slug>/` 其他檔案 | 講稿草稿等輔助文件 |
-| `doc/_template/` | 範本。`_` 開頭的資料夾是共用或範本，不是主題 |
+| `doc/_template/` | 範本：`research.md`、`plan.md`、播放器 `player.html`。`_` 開頭的資料夾是共用或範本，不是主題 |
+| `doc/_theme/` | 主題（字型、顏色、logo）的 token 契約與主題檔，見 `doc/_theme/README.md` |
 | `pub/<slug>/index.html` | 輸出：互動式網頁簡報，單一 HTML |
 | `pub/<slug>/assets/` | 需要時才建立，放簡報畫面用到的圖片等素材 |
+| `tools/` | 共用工具腳本：`check-deck.mjs`（自動檢查）、`apply-theme.mjs`（換主題）。簡報不引用這裡的檔案 |
 
 來源資料一律放在該主題的 `doc/<slug>/`。`pub/` 只放要發佈的東西。
 
@@ -31,8 +33,8 @@ slug 規則：
 1. **建立：**取 slug，把 `doc/_template/` 的 `research.md` 和 `plan.md` 複製到 `doc/<slug>/`。
 2. **資料蒐集：**先在計畫寫下目標與受眾，當作蒐集範圍。接著在 `research.md` 列參考資料、逐項查核指令行為與版本號、記下發現，原始檔放 `sources/`。第 5 節「完成確認」全部打勾後，狀態改成「完成」。
 3. **計畫：**根據蒐集結果寫形式、主軸範例、大綱、決策，跟需求方確認方向。
-4. **製作：**資料蒐集完成、計畫確認後才開始。從最近完成的簡報複製播放器引擎（見第 4 節），再寫本主題的場景。製作中發現要補的資料，先記進 `research.md` 再改簡報。
-5. **檢查：**跑過第 6 節的檢查清單。
+4. **製作：**資料蒐集完成、計畫確認後才開始。複製 `doc/_template/player.html`（見第 4 節），填好 THEME 區塊，再寫本主題的場景。製作中發現要補的資料，先記進 `research.md` 再改簡報。
+5. **檢查：**跑 `node tools/check-deck.mjs pub/<slug>/index.html`，再跑過第 6 節的檢查清單。
 6. **發佈：**發佈到 claude.ai Artifact，把連結寫進計畫和 README 主題索引。
 7. **迭代：**每次改版在計畫的「版本紀錄」寫下改了什麼、為什麼改。更新既有主題時，用原本的連結發佈，保留同一個網址。
 
@@ -48,19 +50,19 @@ slug 規則：
 
 ## 4. 播放器
 
-每個主題預設只輸出一份互動式網頁簡報 `pub/<slug>/index.html`：自含的 HTML，1600×900 的固定舞台，依視窗等比縮放，可以逐步解說，也可以自動播放。PPTX、PDF、影片都不是預設輸出，需要時在計畫的「形式」寫明理由。目前的參考實作是 `pub/cicd-intro/index.html`。
+每個主題預設只輸出一份互動式網頁簡報 `pub/<slug>/index.html`：自含的 HTML，1600×900 的固定舞台，依視窗等比縮放，可以逐步解說，也可以自動播放。PPTX、PDF、影片都不是預設輸出，需要時在計畫的「形式」寫明理由。播放器範本是 `doc/_template/player.html`。
 
 ### 引擎與內容的分界
 
-開新簡報時，複製整份參考實作，保留引擎、刪掉內容：
+開新簡報時，複製 `doc/_template/player.html`，保留引擎、改寫內容：
 
-| 保留（引擎） | 刪掉或改寫（內容） |
+| 保留（引擎） | 改寫（內容） |
 |---|---|
-| CSS：`:root` tokens、外框（舞台、控制列、講稿）、場景與進場、程式碼視窗 | CSS：各場景專用的區塊（封面、範例專案、執行模擬等） |
-| JS：程式碼上色、進場設定、計時器、步驟套用、導覽、控制列、舞台縮放、啟動 | JS：`HOOKS` 裡本主題專用的動畫（例如執行模擬）與它的資料 |
+| CSS：THEME 區塊的 token 名稱、衍生 token、外框（舞台、控制列、講稿）、場景與進場、程式碼視窗、封面基本樣式 | CSS：THEME 區塊的值（本主題的視覺識別）、「本主題的場景 CSS」以下的全部 |
+| JS：第一個 `<script>` 整段（上色、進場、計時器、hook、導覽、控制列、縮放、`window.deck`、啟動） | JS：第二個 `<script>` 起的本主題 hook 與資料 |
 | HTML：`.app`、`.viewport`、`.stage`、`.sfoot`、控制列、講稿面板 | HTML：所有 `<section class="scene">` |
 
-等第二份簡報完成後，再評估要不要把引擎抽成共用範本。只有一份實作時先不抽，避免過早抽象。
+引擎有修正或新功能時，先改範本，再視需要同步到各簡報，並在各自的版本紀錄註明。`cicd-intro` v4 起也使用這套引擎。
 
 ### 場景標記
 
@@ -78,7 +80,9 @@ slug 規則：
 | `data-part` | 舞台左下角的部分名稱 |
 | `data-dur` | 自動播放時每一步停留幾毫秒，用逗號分隔，預設 5500 |
 | `data-beats` | 指定步數。只有 `data-hook` 的場景需要，其他自動計算 |
-| `data-hook` | 自訂動畫，對應 JS 的 `HOOKS[name]` |
+| `data-hook` | 自訂動畫，對應 `deck.hook(name, …)` |
+| `data-interactive` | 加在可拖曳、可操作的區塊上，點這裡不會換頁 |
+| `data-bleed` | 刻意超出舞台的裝飾元素，自動檢查會略過 |
 | 第一段加 `class="active"` | 載入時直接顯示。封面不放 `.fx`，確保靜止時內容完整 |
 
 ### 逐步出現（beat）
@@ -93,7 +97,9 @@ slug 規則：
 | `style="--d:300ms"` | 手動指定延遲 |
 | `.typed` | 打字效果，只用於 ASCII 等寬字。中文加 `.em`，寫成 `class="typed em"` |
 
-步數由場景內 `data-in`、`data-cur` 的最大值，以及 `data-focus` 的段數自動算出。
+步數由場景內 `data-in`、`data-cur` 的最大值，以及 `data-focus` 的段數自動算出。場景目前的步數也會寫在 `section` 的 `data-beat` 屬性上，CSS 可以用 `.scene[data-beat="2"] …` 依步驟改樣式。
+
+CSS keyframes 動畫：場景進場時自動從頭播放，倒退或開啟「減少動態」時直接跳到結束狀態；不在畫面上的場景會暫停。按 `R` 重播目前這一步。
 
 ### 程式碼視窗
 
@@ -101,36 +107,70 @@ slug 規則：
 <pre class="code" data-lang="yaml" data-focus="4-6|10|12-15" style="--ln0:20">…</pre>
 ```
 
-- `data-lang`：`yaml`、`ps`、`ts`、`cs`。要支援新語言，在 JS 的 `RULES` 加規則。
+- `data-lang`：`yaml`、`ps`、`sh`、`ts`、`js`、`cs`、`md`。沒有對應規則就不上色。要支援新語言，在 JS 的 `RULES` 加規則。
 - `data-focus`：每一步要標亮的行，用 `|` 分隔各步，例如 `4-6`、`2-3,10`。空字串表示不標亮。
 - `--ln0`：行號起始偏移，用於「接續」的程式碼。`--cfs` 調整字級。
 - 程式碼內容從行首開始寫，不要縮排對齊 HTML。
 
-### 自訂動畫（HOOKS）
+### 自訂動畫（hook）
 
-`HOOKS[name](scene, beat, animate)` 每次都要從頭重建該步的狀態：先 reset，再立即套用之前所有步的結果，最後播放這一步。`animate=false` 時全部立即套用。計時一律用 `later(ms, fn)`，換步時引擎會把未完成的計時立即做完，換場景時取消。參考 `cicd-intro` 的執行模擬。
+在引擎之後的 `<script>` 註冊，兩種寫法：
+
+```js
+// 1. 函式：每一步都從頭重建狀態
+deck.hook('run', (scene, beat, animate) => { … });
+
+// 2. 物件：有持續動畫（Canvas、WebGL、requestAnimationFrame）時用
+deck.hook('orbit', {
+  enter(scene) { /* 開始動畫迴圈 */ },
+  leave(scene) { /* 停止迴圈、釋放資源 */ },
+  beat(scene, beat, animate) { /* 依步驟改參數 */ },
+});
+```
+
+- 每一步都要從頭重建該步的狀態：先 reset，再立即套用之前所有步的結果，最後播放這一步。`animate=false` 時全部立即套用。
+- 計時一律用 `deck.later(ms, fn)`，換步時引擎會把未完成的計時立即做完，換場景時取消。
+- 持續動畫只在 `enter` 到 `leave` 之間執行，離場一定要停。`deck.reduced` 為 true 時只畫靜止的一格。
+- 用到主題色時用 `deck.css('--accent')` 讀。
+- module script（例如 three.js）載入比引擎晚也沒關係：註冊時如果該場景正在畫面上，會立即呼叫 `enter` 和 `beat`。
+- 場景要自己用某些按鍵（例如遊戲）：在 capture 階段 `addEventListener('keydown', fn, true)`，處理後 `preventDefault()`，引擎就不會換頁。只在自己的場景是 active 時攔截。
+- `window.deck` 另有 `go(s, b)`、`next()`、`prev()`、`replay()`、`index`、`scenes`、`beatsOf()`，供檢查工具使用。
+
+### 外部函式庫
+
+- 能用 CSS、SVG、Canvas 做到的就不載入函式庫。
+- 需要時只能用 Artifact 允許的 CDN，並鎖定確切版本，版本要發佈超過兩週，記在 `research.md`。
+- UMD 函式庫（例如 GSAP）用 cdnjs：`https://cdnjs.cloudflare.com/ajax/libs/<lib>/<版本>/<檔案>`。
+- ES module 函式庫（例如 three.js）用 importmap 指向 jsDelivr：`https://cdn.jsdelivr.net/npm/three@<版本>/build/three.module.js`，addons 用 `three/addons/` 對應 `examples/jsm/`。
+- CDN 載入失敗時，場景要顯示說明文字，不能整段空白。
 
 ### Artifact 頁面限制
 
 - 不寫 `<!doctype>`、`<html>`、`<head>`、`<body>`，發佈時會自動包上。檔案開頭放 `<meta charset="utf-8">` 和 `<title>`，本機直接開也不會亂碼。
 - `<title>` 是 2～4 個詞的名稱，不加說明。說明寫在發佈時的 description。
-- 字型只能用 Google Fonts。外部 script 只能用允許的 CDN，並鎖定確切版本。不能 fetch 外部資料。
+- 字型只能用 Google Fonts（寫在 THEME 區塊的 `@import`）。不能 fetch 外部資料。
 
 ## 5. 視覺
 
-單一深色主題，以投影為主要情境。
+以投影為主要情境。樣式分成主題與內容兩層，規則見 [`doc/_theme/README.md`](_theme/README.md)：
+
+- **主題（THEME 區塊）：**字型、顏色、圓角、logo 都是 token，放在 `<style>` 最前面的 THEME 區塊。token 名稱和用途是固定契約；每份簡報可以依主題特性選自己的值，做出各自的視覺識別。
+- **內容：**只用 token 或用 `color-mix()` 從 token 衍生，不寫死色碼。展示內容本身的配色（動畫作品、3D 材質）放在另一個 `/* TOPIC tokens */` 區塊。
+- **換 CIS：**收到公司 DESIGN.md 時，做一份 `doc/_theme/<name>.css`，用 `tools/apply-theme.mjs` 一次套用到所有簡報。
+
+預設主題 `doc/_theme/default.css`（`cicd-intro` 使用）：
 
 | Token | 值 | 用途 |
 |---|---|---|
 | `--ink` | `#0A1530` | 舞台底色 |
 | `--panel` | `#0F1D3D` | 卡片 |
 | `--fg` / `--dim` / `--faint` | `#E8EEF9` / `#A3B3D1` / `#6A7DA3` | 主文字／次要文字／說明 |
-| `--amber` | `#FFC24B` | 唯一強調色：重點、標亮、目前步驟 |
+| `--accent` | `#FFC24B` | 唯一強調色：重點、標亮、目前步驟 |
 | `--ok` / `--fail` / `--run` | `#46D99A` / `#FF6F6F` / `#6FB6FF` | 狀態色：成功／失敗／執行中，不當裝飾用 |
 | `--ps` | `#012456` | PowerShell 視窗底色 |
 | `--code` | `#071026` | 程式碼與 log 視窗 |
 
-| 用途 | 字型 | 常用字級 |
+| 用途 | 預設字型 | 常用字級 |
 |---|---|---|
 | 標題（拉丁字） | Sora | h1 124px、h2 52px |
 | 內文、中文 | Noto Sans TC | 17～28px |
@@ -144,12 +184,14 @@ slug 規則：
 
 ## 6. 發佈前檢查清單
 
+- [ ] `node tools/check-deck.mjs pub/<slug>/index.html` 通過（沒有 console 錯誤、超出舞台、文字被裁切），並看過總覽圖
 - [ ] 每段內容不超出內容區，特別是程式碼視窗的行數和最長一行
+- [ ] THEME 區塊以外沒有寫死的色碼（展示內容的 TOPIC tokens 除外）
 - [ ] 畫面上的指令、版本號都已查核，記在 `research.md`，包含製作中新增的
 - [ ] 每段都有講稿（`<template class="say">`）
 - [ ] 自動播放時，打字和動畫都能在 `data-dur` 內播完
-- [ ] JS 語法檢查：把 `<script>` 內容取出後執行 `node --check`
-- [ ] 實際播放一次：下一步、上一步、跳段、`#sN` 直接開啟
+- [ ] JS 語法檢查：檢查工具會回報 pageerror；沒有工具時把 `<script>` 內容取出後執行 `node --check`
+- [ ] 實際播放一次：下一步、上一步、跳段、`#sN` 直接開啟、`R` 重播
 - [ ] 發佈後更新計畫的版本紀錄與 README 主題索引
 
 ## 7. 版本管理
@@ -163,3 +205,4 @@ slug 規則：
 |---|---|
 | 2026-10-22 | 初版：由 `cicd-intro` 的製作經驗整理 |
 | 2026-10-23 | 新增 `research.md`：先完成資料蒐集再製作，來源資料集中在 `doc/<slug>/`，事實查核從計畫移過去；預設只輸出互動式網頁 |
+| 2026-10-23 | 播放器抽成範本 `doc/_template/player.html`；樣式分成 THEME 區塊與內容，新增 `doc/_theme/` 與 `tools/`（自動檢查、換主題）；hook 支援 enter／leave、`R` 重播、`data-interactive`；每份簡報可有自己的視覺識別 |

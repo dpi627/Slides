@@ -1,0 +1,40 @@
+/* THEME:BEGIN default
+   主題區塊：只放字型與 tokens。換公司 CIS 時整塊替換，見 doc/_theme/README.md。
+   這個區塊以外的 CSS 一律用這裡的 token 或由它衍生的顏色，不寫死色碼。 */
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Sora:wght@600;700;800&display=swap");
+:root{
+  color-scheme:dark;
+  --void:#050A17;
+  --ink:#0A1530;
+  --panel:#0F1D3D;
+  --raise:#172B57;
+  --line:rgba(148,176,232,.14);
+  --line-2:rgba(148,176,232,.28);
+  --grid:rgba(148,176,232,.05);
+  --fg:#E8EEF9;
+  --dim:#A3B3D1;
+  --faint:#6A7DA3;
+  --accent:#FFC24B;
+  --on-accent:#0A1530;
+  --ok:#46D99A;
+  --fail:#FF6F6F;
+  --run:#6FB6FF;
+  --code:#071026;
+  --code-fg:#DCE6F7;
+  --syn-c:#8EA2CB;
+  --syn-k:#7FB8FF;
+  --syn-s:#FFD27A;
+  --syn-e:#F49AC1;
+  --syn-v:#9BE59B;
+  --syn-p:#C7B4FF;
+  --syn-x:#5FE0C8;
+  --ps:#012456;
+  --f-display:"Sora","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono","Cascadia Mono",Consolas,"Noto Sans TC",monospace;
+  --radius:16px;
+  --radius-sm:10px;
+  --brand-logo:none;
+  --brand-w:0px;
+}
+/* THEME:END */

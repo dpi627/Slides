@@ -8,5 +8,7 @@
 - 內容一律 zh-TW；技術名詞、指令、程式碼保留原文。
 - 預設受眾：工程師，但不少資深同仁不熟 git、可能缺少 .NET 經驗、沒寫過網頁或用過 IIS。先用最單純的真實情境，再以「專案變大了」之類的具體理由逐步加入新概念。用實際操作舉例，不過度比喻。
 - 指令行為、版本號、工具限制都要查官方文件或其他來源確認，結果記在 `research.md` 的「事實查核」。
-- 輸出是單一自含 HTML，遵守 Artifact 頁面規則（不寫 doctype／html／head／body）。新簡報從最近完成的一份複製播放器引擎開始，見規範的「播放器」一節。
+- 輸出是單一自含 HTML，遵守 Artifact 頁面規則（不寫 doctype／html／head／body）。新簡報從 `doc/_template/player.html` 複製，見規範的「播放器」一節。
+- 樣式分兩層：`<style>` 開頭的 THEME 區塊（字型、顏色、logo 的 token，可整塊換成公司 CIS）和內容。內容只用 token，不寫死色碼，見 `doc/_theme/README.md`。
+- 製作完跑 `node tools/check-deck.mjs pub/<slug>/index.html`（需要 `PLAYWRIGHT_DIR` 指向裝了 playwright 的資料夾），看總覽圖再發佈。
 - 發佈到 claude.ai Artifact：更新既有主題時，用 README 主題索引中的連結當 `url` 發佈，保留同一個網址。發佈後更新計畫的「版本紀錄」和 README 的主題索引。
