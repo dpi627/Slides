@@ -1,6 +1,6 @@
 # Slides
 
-技術簡報與教學短片的原始檔和輸出。每個主題各有一份製作計畫（`doc/`）和一份可直接播放的輸出（`pub/`）。
+技術簡報的來源資料與輸出。每個主題各自獨立：資料蒐集和製作計畫放在 `doc/<slug>/`，輸出是一份互動式網頁簡報，放在 `pub/<slug>/`。
 
 ## 目錄
 
@@ -11,28 +11,32 @@ Slides/
 ├── doc/
 │   ├── conventions.md       製作規範：結構、命名、流程、內容、播放器、視覺、檢查清單
 │   ├── _template/
-│   │   └── plan.md          新主題的製作計畫範本
+│   │   ├── research.md      資料蒐集範本
+│   │   └── plan.md          製作計畫範本
 │   └── <slug>/
-│       └── plan.md          該主題的製作計畫與版本紀錄
+│       ├── research.md      資料蒐集：範圍、參考資料、事實查核、發現
+│       ├── plan.md          製作計畫與版本紀錄
+│       └── sources/         原始資料（需要時才建立）
 └── pub/
     └── <slug>/
-        └── index.html       輸出：單一 HTML 動畫簡報
+        └── index.html       輸出：互動式網頁簡報（單一 HTML）
 ```
 
 ## 主題索引
 
-| 主題 | 說明 | 計畫 | 輸出 | 線上版本 | 狀態 |
-|---|---|---|---|---|---|
-| `cicd-intro` | 從手動部署到 CI/CD（.NET Console 發行到網芳） | [plan.md](doc/cicd-intro/plan.md) | [index.html](pub/cicd-intro/index.html) | [Artifact](https://claude.ai/artifact/D6i1U74YwLsnJoEvKkDfLy) | v3 完成 |
+| 主題 | 說明 | 資料 | 計畫 | 輸出 | 線上版本 | 狀態 |
+|---|---|---|---|---|---|---|
+| `cicd-intro` | 從手動部署到 CI/CD（.NET Console 發行到網芳） | [research.md](doc/cicd-intro/research.md) | [plan.md](doc/cicd-intro/plan.md) | [index.html](pub/cicd-intro/index.html) | [Artifact](https://claude.ai/artifact/D6i1U74YwLsnJoEvKkDfLy) | v3 完成 |
 
 ## 新增主題
 
 照 [doc/conventions.md](doc/conventions.md) 的「新增主題流程」：
 
-1. 取一個 slug，複製 `doc/_template/plan.md` 到 `doc/<slug>/plan.md`。
-2. 寫好目標、受眾、大綱，確認方向。
-3. 製作 `pub/<slug>/index.html`。
-4. 發佈後回填上面的主題索引。
+1. 取一個 slug，把 `doc/_template/` 的 `research.md` 和 `plan.md` 複製到 `doc/<slug>/`。
+2. 寫好目標與受眾，完成資料蒐集（`research.md`）。
+3. 寫大綱，確認方向。
+4. 製作 `pub/<slug>/index.html`。
+5. 發佈後回填上面的主題索引。
 
 ## 播放
 
