@@ -84,7 +84,7 @@ Showreel 就是主軸：第 01 段先完整播一次 30 秒 reel，畫面角落�
 ## 7. 待辦與後續
 
 - [ ] 發佈到 claude.ai Artifact，連結寫進本計畫與 README 主題索引（本次不發佈）
-- [ ] 視需要把 `css`、`html` 上色規則同步回 `doc/_template/player.html`
+- [x] 把 `css`、`html` 上色規則同步回 `doc/_template/player.html`（2026-10-23）
 - [ ] 在實體投影機上看一次淺色主題的對比與 Showreel 的流暢度
 
 ## 8. 版本紀錄
