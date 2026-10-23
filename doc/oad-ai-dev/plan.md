@@ -6,7 +6,7 @@
 | 狀態 | v1 完成 |
 | 資料蒐集 | [research.md](research.md) |
 | 輸出 | `pub/oad-ai-dev/index.html` |
-| 線上版本 | （發佈後填入） |
+| 線上版本 | https://claude.ai/artifact/Mr5S2CLPvZEg3QHfcZ2mNF |
 | 最後更新 | 2026-10-23 |
 
 ## 1. 目標

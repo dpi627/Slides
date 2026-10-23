@@ -92,4 +92,4 @@
 | v3 | 2026-10-22 | 前段改為 Console 發行到網芳，只用 `dotnet publish`；新增「專案變大之後」兩段；延伸應用改用 ReportTool；IIS 移到「更多應用」；共 19 段 | 受眾不熟 git、.NET、IIS，需要由簡入繁 |
 | — | 2026-10-22 | 專案結構調整：輸出移到 `pub/cicd-intro/index.html`，內容沒有變更 | 建立 doc／pub 結構，方便日後增加主題 |
 | — | 2026-10-23 | 資料整理：事實查核移到 `research.md`，簡報內容沒有變更 | 來源資料集中在 `doc/<slug>/`，資料蒐集和計畫分開 |
-| v4 | 2026-10-23 | 改用共用播放器引擎（`doc/_template/player.html`）與 THEME 區塊，寫死的色碼改成 token；新增 `R` 重播；修正第 14 段提示列的文字被拆成兩欄 | 準備換公司 CIS；第 14 段原本的 grid 會把行內 `code` 當成獨立欄位 |
+| v4 | 2026-10-23 | 已發佈到原網址。改用共用播放器引擎（`doc/_template/player.html`）與 THEME 區塊，寫死的色碼改成 token；新增 `R` 重播；修正第 14 段提示列的文字被拆成兩欄 | 準備換公司 CIS；第 14 段原本的 grid 會把行內 `code` 當成獨立欄位 |

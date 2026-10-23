@@ -6,7 +6,7 @@
 | 狀態 | v1 完成 |
 | 資料蒐集 | [research.md](research.md) |
 | 輸出 | `pub/threejs-intro/index.html` |
-| 線上版本 | （發佈後填入） |
+| 線上版本 | https://claude.ai/artifact/TC516TZGT2K21krVzgPWfN |
 | 最後更新 | 2026-10-23 |
 
 ## 1. 目標
@@ -85,7 +85,7 @@
 ## 7. 待辦與後續
 
 - [ ] 現場投影確認 SpotLight 強度、Bloom 強度在投影機上的觀感
-- [ ] 發佈後更新 README 主題索引與線上版本連結
+- [x] 發佈後更新 README 主題索引與線上版本連結
 
 ## 8. 版本紀錄
 
