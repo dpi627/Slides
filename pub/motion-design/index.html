@@ -1,0 +1,2841 @@
+<meta charset="utf-8">
+<title>Motion Design 入門</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* THEME:BEGIN motion-studio
+   主題區塊：只放字型與 tokens。換公司 CIS 時整塊替換，見 doc/_theme/README.md。
+   這個區塊以外的 CSS 一律用這裡的 token 或由它衍生的顏色，不寫死色碼。 */
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Unbounded:wght@400;500;700;800;900&display=swap");
+:root{
+  color-scheme:light;
+  --void:#D3D6DF;
+  --ink:#ECEDF1;
+  --panel:#FFFFFF;
+  --raise:#E1E3EA;
+  --line:rgba(18,19,32,.10);
+  --line-2:rgba(18,19,32,.22);
+  --grid:rgba(18,19,32,.045);
+  --fg:#121320;
+  --dim:#464A5E;
+  --faint:#6B6F84;
+  --accent:#2E3AE6;
+  --on-accent:#FFFFFF;
+  --ok:#0F9F6E;
+  --fail:#E23B2E;
+  --run:#1F7AE0;
+  --code:#14151F;
+  --code-fg:#E6E8F0;
+  --syn-c:#8B8FA6;
+  --syn-k:#8DAEFF;
+  --syn-s:#FFC56B;
+  --syn-e:#FF8FB6;
+  --syn-v:#7FE3B8;
+  --syn-p:#B7A8FF;
+  --syn-x:#6FE0E6;
+  --ps:#012456;
+  --f-display:"Unbounded","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono","Cascadia Mono",Consolas,"Noto Sans TC",monospace;
+  --radius:18px;
+  --radius-sm:10px;
+  --brand-logo:none;
+  --brand-w:0px;
+}
+/* THEME:END */
+
+/* ---------- 衍生 token：由主題計算，換主題時自動跟著變 ---------- */
+:root{
+  --accent-soft:color-mix(in srgb,var(--accent) 12%,transparent);
+  --accent-line:color-mix(in srgb,var(--accent) 50%,transparent);
+  --ok-soft:color-mix(in srgb,var(--ok) 12%,transparent);
+  --fail-soft:color-mix(in srgb,var(--fail) 12%,transparent);
+  --run-soft:color-mix(in srgb,var(--run) 12%,transparent);
+  --ease:cubic-bezier(.2,.75,.2,1);
+}
+/* Layout：1600×900 固定舞台，依視窗等比縮放置中；下方為播放控制列與可收合講稿 */
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--void);color:var(--fg);font-family:var(--f-body);-webkit-font-smoothing:antialiased;overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+p{margin:0}
+code{font-family:var(--f-mono)}
+
+/* ---------- 外框：舞台 + 控制列 + 講稿 ---------- */
+.app{height:100%;box-sizing:border-box;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:10px;padding-block:14px;background:var(--void)}
+.app:fullscreen{padding:14px 16px}
+.viewport{position:relative;min-height:0;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,.5));border-radius:20px;overflow:hidden;
+  background:radial-gradient(1100px 520px at 88% -8%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 62%),radial-gradient(900px 600px at -8% 108%,color-mix(in srgb,var(--run) 8%,transparent),transparent 60%),var(--ink);
+  box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px var(--line)}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%)}
+.sfoot{position:absolute;z-index:5;left:84px;right:84px;bottom:22px;display:flex;justify-content:space-between;align-items:center;font:500 15px var(--f-mono);color:var(--faint);pointer-events:none;transition:opacity .4s}
+.brand{width:var(--brand-w);height:22px;background:var(--brand-logo) center/contain no-repeat}
+.stage[data-s="0"] .sfoot{opacity:0}
+
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}
+.btns{display:flex;gap:8px}
+.btn{appearance:none;background:var(--panel);color:var(--fg);border:1px solid var(--line-2);border-radius:var(--radius-sm);height:40px;min-width:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 14px var(--f-body);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn .i-pause{display:none}
+.btn[aria-pressed="true"] .i-play{display:none}
+.btn[aria-pressed="true"] .i-pause{display:inline}
+.where{display:flex;gap:12px;align-items:baseline;min-width:0;max-width:280px;font-size:14px;color:var(--dim)}
+#wIdx{font:600 14px var(--f-mono);color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+#wTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.segs{flex:1;display:flex;gap:4px;min-width:180px}
+.seg{flex:1;height:24px;padding:0;background:none;border:0;cursor:pointer;position:relative;border-radius:3px}
+.seg::before,.seg::after{content:"";position:absolute;left:0;top:10px;height:4px;border-radius:2px}
+.seg::before{right:0;background:var(--line-2)}
+.seg::after{width:calc(var(--p,0)*100%);background:var(--accent);transition:width .35s var(--ease)}
+.seg:hover::before{background:var(--faint)}
+.notes{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 20px;max-height:26vh;overflow:auto;font-size:15px;line-height:1.75;color:var(--dim)}
+.notes h3{margin:0 0 6px;font:600 13px var(--f-mono);letter-spacing:.1em;color:var(--accent)}
+.notes ul{margin:0;padding-left:1.2em}
+.notes code{color:var(--fg);font-size:.92em}
+@media (max-width:760px){
+  .segs{order:5;flex-basis:100%}
+  #wTitle{display:none}
+  .btn .lbl{display:none}
+}
+
+/* ---------- 場景與進場 ---------- */
+.scene{position:absolute;inset:0;padding:60px 84px 64px;display:flex;flex-direction:column;gap:30px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.scene.active{opacity:1;visibility:visible;transition:opacity .45s ease}
+/* 不在畫面上的場景暫停 CSS 動畫，避免同時跑幾十個循環 */
+.scene:not(.active),.scene:not(.active) *{animation-play-state:paused!important}
+.sh{display:flex;flex-direction:column;gap:12px}
+.eyebrow{font:600 17px/1 var(--f-mono);letter-spacing:.14em;color:var(--accent)}
+.sh h2{margin:0;font:800 52px/1.15 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
+.fx{opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease) var(--d,0ms),transform .6s var(--ease) var(--d,0ms)}
+.fx.fade{transform:none}
+.fx.on{opacity:1;transform:none}
+.scene.instant .fx,.scene.instant .ln,.scene.instant .seg::after{transition:none!important}
+.typed{--w:calc(var(--n)*1ch);display:inline-block;vertical-align:bottom;white-space:nowrap;overflow:hidden;width:0;max-width:100%}
+.typed.em{--w:calc(var(--n)*1em)}
+.fx.on .typed:not(.done){animation:typing calc(var(--n)*26ms + 120ms) steps(var(--n),end) calc(var(--d,0ms) + 250ms) both}
+.typed.done{width:var(--w)}
+@keyframes typing{from{width:0}to{width:var(--w)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.chip{font:500 15px var(--f-body);color:var(--dim);border:1px solid var(--line-2);border-radius:7px;padding:3px 10px;white-space:nowrap}
+.punch{font:700 28px/1.45 var(--f-display);color:var(--fg)}
+.punch em{font-style:normal;color:var(--accent)}
+
+/* ---------- 程式碼視窗 ---------- */
+.win{background:var(--code);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.win-bar{flex:none;height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border-bottom:1px solid var(--line);font:500 14px var(--f-mono);color:var(--dim)}
+.win-bar span:last-child{color:var(--faint)}
+.win.ps{background:var(--ps)}
+.win.ps .win-bar{border-color:rgba(255,255,255,.12);color:#C9D6F2}
+pre.code{margin:0;padding:14px 0;font:400 var(--cfs,16px)/1.55 var(--f-mono);color:var(--code-fg);white-space:pre;overflow:hidden;counter-reset:ln var(--ln0,0);tab-size:2}
+.ln{display:block;padding-right:18px;transition:opacity .35s,background-color .35s,box-shadow .35s}
+.ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2ch;margin-right:2ch;text-align:right;color:var(--faint);opacity:.65}
+pre.code.focused .ln{opacity:.3}
+pre.code.focused .ln.hot{opacity:1;background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:inset 3px 0 var(--accent)}
+.t-c{color:var(--syn-c)}
+.t-k{color:var(--syn-k)}
+.t-s{color:var(--syn-s)}
+.t-e{color:var(--syn-e)}
+.t-v{color:var(--syn-v)}
+.t-p{color:var(--syn-p)}
+.t-x{color:var(--syn-x)}
+.win.ps .t-k,.t-k-ps{color:#FFFFFF;font-weight:600}
+
+/* ---------- 封面 ---------- */
+.s-title{justify-content:center;gap:34px;padding-left:110px}
+.s-title .eyebrow{font-size:20px}
+.title{margin:0;font:800 124px/1.04 var(--f-display);letter-spacing:-.02em}
+.title em{font-style:normal;color:var(--accent)}
+.title-sub{font-size:27px;line-height:1.65;color:var(--dim);max-width:31em}
+.keys{display:flex;flex-wrap:wrap;gap:26px;color:var(--faint);font-size:17px}
+kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:6px;padding:2px 8px;margin-right:6px;color:var(--dim)}
+
+/* ===================== 本主題的場景 CSS ===================== */
+/* TOPIC tokens：展示內容（動畫作品）的配色。換 CIS 時這一塊不會被替換 */
+:root{
+  --c-blue:var(--accent);
+  --c-orange:#FF6A1F;
+  --c-yellow:#FFC21A;
+  --c-mint:#12B886;
+  --c-pink:#FF4D8D;
+  --c-sky:#3DB5FF;
+  --reel:var(--fg);
+  --reel-fg:var(--ink);
+  --ez-out:cubic-bezier(.2,.8,.2,1);
+  --ez-back:cubic-bezier(.34,1.56,.64,1);
+}
+@property --p{syntax:'<number>';inherits:true;initial-value:0}
+.stage[data-s="1"] .sfoot{opacity:0}
+
+/* ---------- 封面 ---------- */
+.s-cover{display:grid;grid-template-columns:minmax(0,1fr) 420px;align-items:center;gap:40px;padding-left:110px}
+.cv-l{display:flex;flex-direction:column;gap:26px;min-width:0}
+.s-cover .eyebrow{font-size:19px}
+.s-cover .title{margin:0;font:900 150px/.92 var(--f-display);letter-spacing:-.045em}
+.cover-tc{display:flex;flex-wrap:wrap;gap:10px;font:600 15px var(--f-mono);letter-spacing:.08em}
+.cover-tc span{padding:6px 12px;border-radius:7px;background:var(--fg);color:var(--ink)}
+.cover-tc span:first-child{background:var(--accent);color:var(--on-accent)}
+.cv-art{display:grid;grid-template-columns:repeat(3,112px);gap:26px;justify-content:center}
+.cv-art i{width:112px;height:112px;border-radius:10px;background:var(--c,var(--c-blue));animation:tile 3.6s cubic-bezier(.7,0,.3,1) infinite;animation-delay:calc(var(--i) * -.2s)}
+.cv-art i:nth-child(6n+1){--c:var(--c-blue)}
+.cv-art i:nth-child(6n+2){--c:var(--c-orange)}
+.cv-art i:nth-child(6n+3){--c:var(--c-yellow)}
+.cv-art i:nth-child(6n+4){--c:var(--c-pink)}
+.cv-art i:nth-child(6n+5){--c:var(--fg)}
+.cv-art i:nth-child(6n){--c:var(--c-mint)}
+@keyframes tile{0%{border-radius:10px;rotate:0deg;scale:1}25%{border-radius:50%;scale:.78}50%{border-radius:10px;rotate:90deg;scale:1}75%{border-radius:50%;scale:.78;rotate:90deg}100%{border-radius:10px;rotate:180deg;scale:1}}
+
+/* ---------- Showreel ---------- */
+.s-reel{padding:0;background:var(--reel)}
+.reel-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;inset:0;pointer-events:none}
+.pill{background:color-mix(in srgb,var(--reel) 84%,transparent);color:var(--reel-fg);border-radius:9px;padding:8px 14px;font:600 18px var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.hud-tl,.hud-tr{position:absolute;top:32px;display:flex;gap:10px;align-items:center}
+.hud-tl{left:40px}
+.hud-tr{right:40px}
+.rec{display:inline-flex;align-items:center;gap:10px}
+.rec::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c-pink);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.hud-now{position:absolute;left:40px;bottom:72px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.hud-now .pill:first-child{font-size:14px;letter-spacing:.16em;color:color-mix(in srgb,var(--reel-fg) 70%,transparent)}
+.hud-name{display:flex;align-items:baseline;gap:18px;padding:12px 20px}
+.hud-name b{font:800 38px/1.1 var(--f-display);letter-spacing:-.01em}
+.hud-name span{font:500 24px var(--f-body);color:color-mix(in srgb,var(--reel-fg) 78%,transparent)}
+.scrub{position:absolute;left:40px;right:40px;bottom:26px;height:26px;pointer-events:auto;cursor:ew-resize;touch-action:none}
+.scrub::before{content:"";position:absolute;left:0;right:0;top:11px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--reel-fg) 30%,transparent)}
+.scrub-fill{position:absolute;left:0;top:11px;height:4px;border-radius:2px;width:calc(var(--t,0) * 100%);background:var(--c-yellow)}
+.scrub-fill::after{content:"";position:absolute;right:-8px;top:-6px;width:16px;height:16px;border-radius:50%;background:var(--c-yellow)}
+.scrub-tick{position:absolute;top:5px;width:2px;height:16px;background:color-mix(in srgb,var(--reel-fg) 55%,transparent)}
+
+/* ---------- 技法頁版面：左欄名稱與參數、右欄示範監看窗 ---------- */
+.scene.tq{display:grid;grid-template-columns:540px minmax(0,1fr);column-gap:44px}
+.tl{display:flex;flex-direction:column;gap:18px;min-width:0}
+.tn{margin:0;font:800 var(--tn-fs,58px)/1.06 var(--f-display);letter-spacing:-.03em;text-wrap:balance;color:var(--fg)}
+.td{font-size:22px;line-height:1.62;color:var(--dim)}
+.td b{color:var(--fg)}
+.spec{display:flex;flex-direction:column;gap:16px;margin-top:4px;min-height:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:9px 18px;margin:0;font-size:18px;line-height:1.5}
+.kv dt{font:600 16px/1.7 var(--f-mono);color:var(--accent);white-space:nowrap}
+.kv dd{margin:0;color:var(--dim)}
+.rule{display:grid;gap:9px;margin:0;padding:0;list-style:none;font-size:18px;line-height:1.5;color:var(--dim)}
+.rule li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:baseline}
+.rule code,.kv code,.td code,.note code{font-size:.9em;color:var(--accent)}
+.rule li>code{font-weight:600}
+.note{font-size:18px;line-height:1.6;color:var(--dim)}
+.tl .win pre.code{--cfs:14.5px}
+table.ez{border-collapse:collapse;font:500 16px var(--f-mono)}
+table.ez th{text-align:left;padding:5px 18px 5px 0;color:var(--fg);font-weight:600}
+table.ez td{padding:5px 0;color:var(--dim)}
+table.ez tr+tr th,table.ez tr+tr td{border-top:1px solid var(--line)}
+
+.mon{position:relative;min-height:0;min-width:0;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line);overflow:hidden;box-shadow:0 26px 50px -34px color-mix(in srgb,var(--fg) 55%,transparent)}
+.mon.dark{background:var(--reel);border-color:transparent;color:var(--reel-fg)}
+.mon-tag{position:absolute;left:22px;top:18px;z-index:4;display:flex;gap:10px;align-items:center;font:500 14px var(--f-mono);color:var(--faint);letter-spacing:.03em}
+.mon-tag::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c-pink)}
+.mon.dark .mon-tag{color:color-mix(in srgb,var(--reel-fg) 62%,transparent)}
+.cap{font:600 16px var(--f-mono);color:var(--faint);letter-spacing:.02em}
+.cap.on{color:var(--accent)}
+.mon.dark .cap{color:color-mix(in srgb,var(--reel-fg) 62%,transparent)}
+.mon.dark .cap.on{color:var(--c-yellow)}
+.ball{position:absolute;left:0;bottom:6px;width:48px;height:48px;border-radius:50%;background:var(--bc,var(--c-blue))}
+.track{position:relative;height:60px;border-bottom:2px solid var(--line-2);container-type:inline-size}
+.curve{width:84px;height:84px;overflow:visible}
+.curve rect{fill:none;stroke:var(--line-2);stroke-width:1.5}
+.curve path{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round}
+.mon canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* T01 Easing */
+.lanes{position:absolute;inset:66px 34px 30px;display:grid;grid-template-rows:repeat(4,1fr);gap:14px}
+.lane{display:grid;grid-template-columns:136px 84px minmax(0,1fr);gap:24px;align-items:center}
+.lane-k{font:600 18px var(--f-mono);color:var(--fg)}
+.lane-k small{display:block;margin-top:4px;font:400 14px var(--f-body);color:var(--faint)}
+.lane .ball{animation:lane 3.2s var(--ez) infinite}
+@keyframes lane{0%,10%{transform:none}50%,60%{transform:translateX(calc(100cqw - 48px))}100%{transform:none}}
+
+/* T02 Timing & Spacing */
+.rows{position:absolute;inset:66px 34px 26px;display:grid;grid-template-rows:repeat(4,1fr);gap:10px}
+.row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:24px;align-items:center}
+.row-k{font:600 17px var(--f-mono);color:var(--fg)}
+.row-k small{display:block;margin-top:4px;font:400 14px var(--f-mono);color:var(--faint)}
+.onion{position:relative;height:60px;border-bottom:2px solid var(--line-2);container-type:inline-size}
+.onion .ghost{position:absolute;bottom:6px;left:0;width:48px;height:48px;border-radius:50%;border:2px solid var(--bc);opacity:.45;transform:translateX(calc(var(--x) * (100cqw - 48px)))}
+.onion .ball{animation:lane 3.2s var(--ez) infinite}
+.tm{display:grid;gap:6px}
+.tm .track{height:34px;border-bottom-width:1px}
+.tm .ball{width:28px;height:28px;bottom:3px;animation:var(--an) 3s ease-in-out infinite}
+.tm .track::after{content:attr(data-l);position:absolute;right:0;top:-2px;font:500 13px var(--f-mono);color:var(--faint)}
+@keyframes tmA{0%{transform:none}5%,50%{transform:translateX(calc(100cqw - 28px))}55%,100%{transform:none}}
+@keyframes tmB{0%{transform:none}13.3%,50%{transform:translateX(calc(100cqw - 28px))}63.3%,100%{transform:none}}
+@keyframes tmC{0%{transform:none}40%,50%{transform:translateX(calc(100cqw - 28px))}90%,100%{transform:none}}
+.ball.hold{animation:lane 3.2s steps(4,jump-end) infinite}
+
+/* T03 Anticipation */
+.ant{position:absolute;left:34px;right:34px;top:70px;height:400px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.ant-col{display:flex;flex-direction:column;gap:10px}
+.ant-floor{flex:1;position:relative;border-bottom:2px solid var(--line-2);display:grid;place-items:end center}
+.jumper{position:relative;width:96px;height:96px;border-radius:22px;background:var(--c-blue);transform-origin:50% 100%;animation:var(--an) 2.6s infinite}
+.jumper.j0{background:var(--faint);--an:jump0}
+.jumper.j1{--an:jump1}
+.jumper::before,.jumper::after{content:"";position:absolute;top:30px;width:14px;height:14px;border-radius:50%;background:var(--panel)}
+.jumper::before{left:26px}
+.jumper::after{right:26px}
+@keyframes jump0{0%,30%{transform:none;animation-timing-function:cubic-bezier(.2,.6,.4,1)}55%{transform:translateY(-250px);animation-timing-function:cubic-bezier(.6,0,.8,.4)}78%,100%{transform:none}}
+@keyframes jump1{0%{transform:none;animation-timing-function:ease-in-out}30%{transform:scale(1.18,.72);animation-timing-function:cubic-bezier(.2,.6,.4,1)}55%{transform:translateY(-280px) scale(.88,1.14);animation-timing-function:cubic-bezier(.6,0,.8,.4)}78%{transform:scale(1.15,.82)}86%,100%{transform:none}}
+.ant-ui{position:absolute;left:34px;right:34px;bottom:34px;height:220px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:40px;align-items:center;padding-top:20px;border-top:1px solid var(--line)}
+.ant-ui .curve{width:130px;height:130px}
+.ant-ui .ball{--bc:var(--c-orange);animation:lane 3.2s cubic-bezier(.36,0,.66,-.56) infinite;left:60px}
+.ant-ui .track{margin-left:0}
+.ant-ui .track{container-type:normal}
+.ant-ui .ball{animation-name:backgo}
+@keyframes backgo{0%,10%{transform:none}50%,60%{transform:translateX(480px)}100%{transform:none}}
+
+/* T04 Squash & Stretch */
+.ss{position:absolute;left:34px;right:34px;top:70px;height:430px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.ss-col{display:flex;flex-direction:column;gap:10px}
+.ss-box{flex:1;position:relative;border-bottom:2px solid var(--line-2)}
+.sball{position:absolute;left:calc(50% - 50px);bottom:0;width:100px;height:100px;border-radius:50%;background:var(--c-orange);transform-origin:50% 100%;animation:var(--an) 1.5s infinite}
+.sball.rigid{background:var(--faint);--an:bounce0}
+.sball.soft{--an:bounce1}
+.shadow{position:absolute;left:calc(50% - 60px);bottom:-8px;width:120px;height:16px;border-radius:50%;background:color-mix(in srgb,var(--fg) 18%,transparent);animation:shadow 1.5s infinite}
+@keyframes bounce0{0%{translate:0 -300px;animation-timing-function:cubic-bezier(.5,0,1,.6)}50%{translate:0 0;animation-timing-function:cubic-bezier(0,.4,.5,1)}100%{translate:0 -300px}}
+@keyframes bounce1{0%{translate:0 -300px;scale:1;animation-timing-function:cubic-bezier(.5,0,1,.6)}44%{translate:0 -70px;scale:.84 1.2}50%{translate:0 0;scale:1.32 .74;animation-timing-function:cubic-bezier(0,.4,.5,1)}58%{translate:0 -70px;scale:.88 1.14}72%{scale:1}100%{translate:0 -300px;scale:1}}
+@keyframes shadow{0%,100%{scale:.45;opacity:.5;animation-timing-function:cubic-bezier(.5,0,1,.6)}50%{scale:1;opacity:1;animation-timing-function:cubic-bezier(0,.4,.5,1)}}
+.poses{position:absolute;left:34px;right:34px;bottom:30px;height:220px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:end;padding-top:16px;border-top:1px solid var(--line)}
+.pose{display:flex;flex-direction:column;align-items:center;gap:12px}
+.pose i{width:90px;height:90px;border-radius:50%;background:var(--c-orange);transform-origin:50% 100%;scale:var(--s)}
+.pose p{font:500 15px var(--f-mono);color:var(--dim);text-align:center}
+.pose p b{display:block;font:700 17px var(--f-body);color:var(--fg)}
+
+/* T05 Follow-through & Overlap */
+.fo{position:absolute;inset:70px 40px 30px;display:grid;grid-template-rows:1fr 1fr;gap:24px}
+.fo-row{display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.fo-stage{flex:1;position:relative;display:grid;place-items:center;border-radius:14px;background:var(--ink);overflow:hidden}
+.fo-card{position:relative;width:440px;height:196px;border-radius:18px;background:var(--panel);box-shadow:0 18px 40px -20px color-mix(in srgb,var(--fg) 50%,transparent);animation:fo-card 4s infinite}
+.fo-card>*{position:absolute;display:block;animation:fo-kid 4s infinite;animation-delay:calc(var(--i) * 80ms)}
+.fo-card.rigid>*{animation:none}
+.fo-card .av{left:28px;top:28px;width:84px;height:84px;border-radius:50%;background:var(--c-pink)}
+.fo-card .l1{left:134px;top:36px;width:220px;height:20px;border-radius:6px;background:var(--fg)}
+.fo-card .l2{left:134px;top:72px;width:270px;height:14px;border-radius:6px;background:var(--raise)}
+.fo-card .l3{left:134px;top:96px;width:180px;height:14px;border-radius:6px;background:var(--raise)}
+.fo-card .bt{left:28px;bottom:26px;padding:10px 22px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:600 16px var(--f-body)}
+@keyframes fo-card{0%{transform:translateX(560px);animation-timing-function:cubic-bezier(.2,.8,.2,1)}18%,78%{transform:none;animation-timing-function:cubic-bezier(.6,0,.8,.3)}94%,100%{transform:translateX(-560px)}}
+@keyframes fo-kid{0%{transform:translateX(120px);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}24%,78%{transform:none;animation-timing-function:cubic-bezier(.6,0,.8,.3)}94%,100%{transform:translateX(90px)}}
+
+/* T06 Spring */
+.sp-ctl{position:absolute;left:24px;right:24px;bottom:22px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding:16px 20px;border-radius:14px;background:var(--ink)}
+.sp-ctl label{display:grid;gap:6px;font:600 15px var(--f-mono);color:var(--fg)}
+.sp-ctl label span{display:flex;justify-content:space-between}
+.sp-ctl output{color:var(--accent);font-variant-numeric:tabular-nums}
+.sp-ctl input{width:100%;accent-color:var(--accent);cursor:pointer}
+.sp-ctl small{font:400 13px var(--f-body);color:var(--faint)}
+
+/* T07 Stagger */
+.stg{position:absolute;inset:70px 34px 30px;display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:26px}
+.stg-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stg-list{display:grid;gap:12px}
+.stg-list i{display:block;height:58px;border-radius:12px;background:var(--ink);position:relative;animation:stg 3.2s var(--ez-out) infinite;animation-delay:calc(var(--i) * var(--gap,0ms))}
+.stg-list i::before{content:"";position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:8px;background:var(--bc,var(--c-blue))}
+.stg-list i::after{content:"";position:absolute;left:58px;top:24px;width:58%;height:10px;border-radius:5px;background:var(--line-2)}
+.stg-list.on i{--gap:70ms}
+@keyframes stg{0%{opacity:0;transform:translateY(26px)}16%,80%{opacity:1;transform:none}92%,100%{opacity:0;transform:none}}
+.rip{display:grid;grid-template-columns:repeat(9,1fr);gap:10px;align-content:start}
+.rip i{aspect-ratio:1;border-radius:6px;background:var(--bc,var(--c-blue));animation:rip 2.8s cubic-bezier(.4,0,.2,1) infinite;animation-delay:var(--d)}
+@keyframes rip{0%,40%,100%{scale:1;rotate:0deg;border-radius:6px}15%{scale:.35;rotate:90deg;border-radius:50%}}
+
+/* T08 Kinetic Typography */
+.kt{position:absolute;inset:70px 50px 40px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.kt-l{font:900 120px/1 var(--f-display);letter-spacing:-.03em;white-space:nowrap}
+.kt-l .ch{display:inline-block;animation:var(--an) 4.4s infinite;animation-delay:calc(var(--b,0ms) + var(--i) * 55ms)}
+.kt .k1{color:var(--reel-fg);--an:kt-up}
+.kt .k2{color:var(--c-yellow);--an:kt-slam;--b:350ms;font-size:150px}
+.kt .k3{color:var(--c-sky);--an:kt-slide;--b:700ms}
+.kt .k4{color:var(--c-pink);--an:kt-pop;--b:1100ms;font:900 76px/1.3 var(--f-body);letter-spacing:.04em}
+@keyframes kt-up{0%{transform:translateY(80%) rotate(14deg);opacity:0;animation-timing-function:var(--ez-back)}12%,78%{transform:none;opacity:1;animation-timing-function:cubic-bezier(.6,0,.8,.3)}88%,100%{transform:translateY(-60%);opacity:0}}
+@keyframes kt-slam{0%{transform:scale(2.6);opacity:0;animation-timing-function:cubic-bezier(.2,.9,.3,1.2)}10%,78%{transform:none;opacity:1;animation-timing-function:cubic-bezier(.6,0,.8,.3)}88%,100%{transform:scale(.6);opacity:0}}
+@keyframes kt-slide{0%{transform:translateX(220px) skewX(-25deg);opacity:0;animation-timing-function:cubic-bezier(.2,.8,.2,1)}13%,78%{transform:none;opacity:1;animation-timing-function:cubic-bezier(.6,0,.8,.3)}88%,100%{transform:translateX(-120px) skewX(20deg);opacity:0}}
+@keyframes kt-pop{0%{transform:scale(0);opacity:0;animation-timing-function:var(--ez-back)}9%,78%{transform:none;opacity:1}88%,100%{transform:scale(0);opacity:0}}
+.scene:not([data-beat="0"]) .kt .ch{outline:1.5px dashed color-mix(in srgb,var(--reel-fg) 45%,transparent);outline-offset:-2px}
+
+/* T09 Mask Reveal */
+.mr{position:absolute;inset:80px 56px 44px;display:flex;flex-direction:column;gap:6px}
+.mr-line{overflow:hidden;font:800 76px/1.12 var(--f-display);letter-spacing:-.03em;color:var(--fg)}
+.mr-line.zh{font:900 52px/1.35 var(--f-body);color:var(--accent);margin-top:6px}
+.mr-line>span{display:block;animation:mr-up 5s infinite;animation-delay:calc(var(--i) * 120ms)}
+@keyframes mr-up{0%{transform:translateY(105%);animation-timing-function:cubic-bezier(.2,.8,.2,1)}16%,76%{transform:none;animation-timing-function:cubic-bezier(.7,0,.8,.3)}88%,100%{transform:translateY(-105%)}}
+.mr-img{flex:1;margin-top:22px;display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;animation:mr-wipe 5s infinite;animation-delay:400ms}
+.mr-img i{border-radius:12px;background:var(--bc)}
+@keyframes mr-wipe{0%,4%{clip-path:inset(0 100% 0 0);animation-timing-function:cubic-bezier(.7,0,.2,1)}24%,74%{clip-path:inset(0 0 0 0);animation-timing-function:cubic-bezier(.7,0,.2,1)}90%,100%{clip-path:inset(0 0 0 100%)}}
+.scene:not([data-beat="0"]) .mr-line{overflow:visible;outline:2px dashed var(--c-pink);outline-offset:-1px}
+.scene:not([data-beat="0"]) .mr-line>span{opacity:.85}
+
+/* T10 Scramble */
+.scr{position:absolute;inset:80px 56px 40px;display:flex;flex-direction:column;justify-content:center;gap:26px}
+.scr-l{font:700 64px/1.15 var(--f-mono);color:var(--reel-fg);white-space:pre;min-height:1.15em}
+.scr-l.s2{color:var(--c-yellow);font-size:52px}
+.scr-l.s3{font:900 64px/1.3 var(--f-body);color:var(--c-sky);letter-spacing:.06em}
+.scr-n{display:flex;align-items:baseline;gap:18px;margin-top:10px;padding-top:24px;border-top:1px solid color-mix(in srgb,var(--reel-fg) 18%,transparent)}
+.scr-n b{font:800 92px/1 var(--f-display);color:var(--c-pink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.scr-n span{font:500 22px var(--f-mono);color:color-mix(in srgb,var(--reel-fg) 65%,transparent)}
+
+/* T11 Line Drawing */
+.ld-svg{position:absolute;left:40px;right:40px;top:60px;height:440px;width:calc(100% - 80px)}
+.ld-svg path,.ld-svg circle,.ld-dia path{fill:none;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.ld-svg .ld{stroke-dasharray:1;stroke-dashoffset:1;animation:ld 4.6s infinite;animation-delay:calc(var(--i) * 260ms)}
+@keyframes ld{0%{stroke-dashoffset:1;opacity:1;animation-timing-function:cubic-bezier(.65,0,.35,1)}34%,80%{stroke-dashoffset:0;opacity:1}92%,100%{stroke-dashoffset:0;opacity:0}}
+.s-blue{stroke:var(--c-blue)}
+.s-orange{stroke:var(--c-orange)}
+.s-pink{stroke:var(--c-pink)}
+.s-mint{stroke:var(--c-mint)}
+.s-ink{stroke:var(--fg)}
+.s-yellow{stroke:var(--c-yellow)}
+.ld-dia{position:absolute;left:34px;right:34px;bottom:28px;display:grid;gap:12px;padding-top:18px;border-top:1px solid var(--line)}
+.ld-dia div{display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:center}
+.ld-dia p{font:500 15px var(--f-mono);color:var(--dim)}
+.ld-dia svg{width:100%;height:34px;overflow:visible}
+.ld-dia path{stroke-width:7}
+.ld-dia .ghost{stroke:var(--line-2);stroke-width:2;stroke-dasharray:.012 .012}
+
+/* T12 Shape Morphing */
+.mo-svg{position:absolute;left:50%;top:52%;width:560px;height:560px;translate:-50% -50%;overflow:visible}
+.mo-shape{fill:var(--c-blue)}
+.mo-ghost{fill:none;stroke:var(--c-pink);stroke-width:3;stroke-dasharray:8 10;opacity:0}
+.mo-links line{stroke:var(--c-orange);stroke-width:2;stroke-dasharray:4 6}
+.mo-dots circle{fill:var(--panel);stroke:var(--fg);stroke-width:3}
+.mo-dots circle:first-child{fill:var(--c-orange);stroke:var(--c-orange)}
+.mo-lab{position:absolute;right:28px;top:18px;font:600 16px var(--f-mono);color:var(--fg);font-variant-numeric:tabular-nums}
+.scene[data-beat="0"] .mo-links,.scene[data-beat="0"] .mo-dots{display:none}
+.scene:not([data-beat="0"]) .mo-ghost{opacity:1}
+.scene:not([data-beat="0"]) .mo-shape{fill:color-mix(in srgb,var(--c-blue) 30%,transparent)}
+
+/* T13 Motion Path */
+.mp-box{position:absolute;left:34px;top:70px;width:780px;height:520px}
+.mp-box svg{position:absolute;left:0;top:0;width:780px;height:520px;overflow:visible}
+.mp-path{fill:none;stroke:var(--line-2);stroke-width:3;stroke-dasharray:10 12}
+.mp-key{fill:var(--panel);stroke:var(--accent);stroke-width:3}
+.plane,.mp-dot{position:absolute;left:0;top:0;offset-path:path("M40 440 C160 80 330 60 400 260 S560 480 650 300 S700 60 750 110");offset-rotate:auto;animation:fly 3.6s cubic-bezier(.45,0,.55,1) infinite}
+.plane{width:64px;height:64px;color:var(--c-blue)}
+.plane svg{width:64px;height:64px;position:static}
+.plane.fixed{color:var(--c-orange);offset-rotate:0deg;animation-delay:-1.8s}
+.mp-dot{width:12px;height:12px;border-radius:50%;background:var(--c-pink);animation-delay:calc(var(--i) * 70ms)}
+@keyframes fly{0%{offset-distance:0%;opacity:0}6%,90%{opacity:1}100%{offset-distance:100%;opacity:0}}
+.mp-leg{position:absolute;left:34px;right:34px;bottom:28px;display:flex;gap:30px;flex-wrap:wrap;font:500 15px var(--f-mono);color:var(--dim)}
+.mp-leg span{display:inline-flex;align-items:center;gap:10px}
+.mp-leg i{width:14px;height:14px;border-radius:4px;background:var(--bc)}
+
+/* T14 Gooey */
+.goo-main{position:absolute;left:0;right:0;top:56px;height:430px;filter:url(#goo)}
+.goo-main i,.goo-pane i{position:absolute;left:50%;top:50%;border-radius:50%;background:var(--bc,var(--c-pink))}
+.goo-main i{width:130px;height:130px;margin:-65px 0 0 -65px;animation:orbit 5s cubic-bezier(.65,0,.35,1) infinite;animation-delay:calc(var(--i) * -0.83s)}
+.goo-main i.core{width:190px;height:190px;margin:-95px 0 0 -95px;animation:core 2.5s ease-in-out infinite;--bc:var(--c-blue)}
+@keyframes orbit{0%{transform:rotate(0deg) translateX(0)}30%{transform:rotate(120deg) translateX(230px)}55%{transform:rotate(200deg) translateX(150px)}80%{transform:rotate(300deg) translateX(250px)}100%{transform:rotate(360deg) translateX(0)}}
+@keyframes core{50%{scale:1.12}}
+.goo-panes{position:absolute;left:30px;right:30px;bottom:26px;height:250px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.goo-pane{position:relative;border-radius:14px;background:var(--ink);overflow:hidden}
+.goo-pane .cap{position:absolute;left:14px;top:12px;z-index:2}
+.goo-pane .gb{position:absolute;inset:36px 0 0}
+.goo-pane i{width:84px;height:84px;margin:-42px 0 0 -42px;animation:meet 2.8s ease-in-out infinite}
+.goo-pane i+i{animation-name:meet2;--bc:var(--c-blue)}
+@keyframes meet{0%,100%{transform:translateX(-80px)}50%{transform:translateX(-26px)}}
+@keyframes meet2{0%,100%{transform:translateX(80px)}50%{transform:translateX(26px)}}
+.goo-pane.blur .gb{filter:blur(10px)}
+.goo-pane.goo .gb{filter:url(#goo)}
+
+/* T15 Wipe */
+.wp{position:absolute;inset:66px 30px 30px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:18px}
+.wp-t{position:relative;border-radius:14px;overflow:hidden}
+.wp-t>div{position:absolute;inset:0;display:grid;place-items:center;font:800 40px var(--f-display);letter-spacing:-.02em}
+.wp-a{background:var(--ink);color:var(--fg)}
+.wp-b{background:var(--bc);color:var(--on-accent);animation:var(--an) 3.6s infinite}
+.wp-t .cap{position:absolute;left:14px;bottom:12px;z-index:3;padding:4px 10px;border-radius:6px;background:var(--panel)}
+@keyframes wp-lin{0%,12%{clip-path:inset(0 100% 0 0);animation-timing-function:cubic-bezier(.7,0,.3,1)}42%,62%{clip-path:inset(0 0 0 0);animation-timing-function:cubic-bezier(.7,0,.3,1)}92%,100%{clip-path:inset(0 0 0 100%)}}
+@keyframes wp-iris{0%,12%{clip-path:circle(0% at 50% 50%);animation-timing-function:cubic-bezier(.7,0,.3,1)}42%,62%{clip-path:circle(75% at 50% 50%);animation-timing-function:cubic-bezier(.7,0,.3,1)}92%,100%{clip-path:circle(0% at 50% 50%)}}
+@keyframes wp-diag{0%,12%{clip-path:polygon(0 0,0 0,-30% 100%,0 100%);animation-timing-function:cubic-bezier(.7,0,.3,1)}42%,62%{clip-path:polygon(0 0,130% 0,100% 100%,0 100%);animation-timing-function:cubic-bezier(.7,0,.3,1)}92%,100%{clip-path:polygon(100% 0,130% 0,100% 100%,100% 100%)}}
+.wp-b.blinds{background:none;animation:none;display:grid;grid-template-rows:repeat(6,1fr);place-items:stretch}
+.wp-b.blinds i{background:var(--bc);transform-origin:50% 0;animation:blind 3.6s infinite;animation-delay:calc(var(--i) * 60ms)}
+.wp-b.blinds b{position:absolute;inset:0;display:grid;place-items:center;animation:blindtxt 3.6s infinite}
+@keyframes blind{0%,12%{transform:scaleY(0);animation-timing-function:cubic-bezier(.7,0,.3,1)}38%,62%{transform:scaleY(1);animation-timing-function:cubic-bezier(.7,0,.3,1)}88%,100%{transform:scaleY(0)}}
+@keyframes blindtxt{0%,30%{opacity:0}40%,64%{opacity:1}72%,100%{opacity:0}}
+
+/* T16 FLIP */
+.fl{position:absolute;inset:66px 30px 30px}
+.fl-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:18px}
+.fl-grid>i{border-radius:14px;background:var(--bc);transition:opacity .3s}
+.fl.open .fl-grid>i:not(.sel){opacity:.15}
+.fl-grid>i.sel{position:relative;z-index:2;transform-origin:0 0}
+.fl.open .fl-grid>i.sel{position:absolute;left:0;top:0;width:100%;height:62%}
+.fl-info{position:absolute;left:0;right:0;top:calc(62% + 22px);display:grid;gap:12px;opacity:0;transition:opacity .25s}
+.fl.open.done .fl-info{opacity:1;transition-delay:.05s}
+.fl-info b{font:800 34px var(--f-display);color:var(--fg)}
+.fl-info span{display:block;height:14px;border-radius:7px;background:var(--raise);width:var(--w)}
+.fl-ghost{position:absolute;z-index:3;border:3px dashed var(--c-pink);border-radius:14px;pointer-events:none;opacity:0}
+.fl-ghost.last{border-color:var(--c-mint)}
+.fl-step{position:absolute;right:16px;top:14px;z-index:4;padding:8px 14px;border-radius:9px;background:var(--fg);color:var(--ink);font:700 18px var(--f-mono);opacity:0}
+.flip-steps{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.flip-steps li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:baseline;font-size:17px;line-height:1.5;color:var(--dim);padding:6px 10px;border-radius:10px;transition:background .25s}
+.flip-steps li b{font:700 17px var(--f-mono);color:var(--accent)}
+.flip-steps li.now{background:var(--accent-soft)}
+
+/* T17 Parallax */
+.px{position:absolute;inset:66px 30px 30px;border-radius:14px;overflow:hidden;background:linear-gradient(var(--c-sky),color-mix(in srgb,var(--c-sky) 30%,var(--panel)));animation:scrollp 7s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes scrollp{0%,8%{--p:0}92%,100%{--p:1}}
+.px-l{position:absolute;left:-40px;right:-40px;transform:translateY(calc(var(--p) * var(--sp) * -1px))}
+.px-sun{left:auto;right:120px;top:60px;width:120px;height:120px;border-radius:50%;background:var(--c-yellow)}
+.px-far{top:210px;height:520px;background:color-mix(in srgb,var(--c-blue) 45%,var(--panel));clip-path:polygon(0 30%,14% 12%,30% 26%,46% 6%,62% 24%,78% 10%,100% 28%,100% 100%,0 100%)}
+.px-mid{top:330px;height:560px;background:var(--c-blue);clip-path:polygon(0 22%,20% 6%,38% 24%,56% 2%,76% 20%,100% 6%,100% 100%,0 100%)}
+.px-near{top:460px;height:600px;background:var(--fg);clip-path:polygon(0 14%,26% 0,52% 18%,80% 4%,100% 16%,100% 100%,0 100%)}
+.px-card{left:auto;right:auto;left:80px;top:560px;width:360px;padding:22px 26px;border-radius:16px;background:var(--panel);display:grid;gap:10px}
+.px-card b{font:800 30px var(--f-display);color:var(--fg)}
+.px-card span{height:12px;border-radius:6px;background:var(--raise);width:var(--w)}
+.px-bar{position:absolute;left:0;top:0;height:8px;width:100%;transform-origin:0 0;transform:scaleX(var(--p));background:var(--c-pink);z-index:5}
+.px-thumb{position:absolute;right:8px;top:16px;bottom:16px;width:8px;border-radius:4px;background:color-mix(in srgb,var(--panel) 50%,transparent);z-index:5}
+.px-thumb::after{content:"";position:absolute;left:0;right:0;height:22%;top:calc(var(--p) * 78%);border-radius:4px;background:var(--fg)}
+.px-tag{position:absolute;z-index:6;right:30px;padding:4px 10px;border-radius:6px;background:var(--panel);font:600 14px var(--f-mono);color:var(--fg);opacity:0;transition:opacity .4s}
+.scene:not([data-beat="0"]) .px-tag{opacity:1}
+
+/* T18 Micro-interactions */
+.mi{position:absolute;inset:66px 30px 30px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:18px}
+.mi-t{position:relative;border-radius:14px;background:var(--ink);display:grid;place-items:center}
+.mi-t .cap{position:absolute;left:16px;top:14px}
+.mi-hint{position:absolute;right:16px;top:14px;font:500 13px var(--f-body);color:var(--faint)}
+.like{appearance:none;border:0;background:var(--panel);border-radius:999px;padding:14px 26px;display:flex;align-items:center;gap:14px;font:700 26px var(--f-mono);color:var(--fg);cursor:pointer;position:relative;box-shadow:0 10px 24px -14px color-mix(in srgb,var(--fg) 60%,transparent)}
+.like svg{width:40px;height:40px;overflow:visible}
+.like .hp{fill:none;stroke:var(--fg);stroke-width:2.4;transition:fill .2s,stroke .2s}
+.like.on .hp{fill:var(--c-pink);stroke:var(--c-pink)}
+.like.on svg{animation:pop .45s var(--ez-back)}
+@keyframes pop{0%{scale:.4}100%{scale:1}}
+.like .burst{position:absolute;left:46px;top:50%;width:0;height:0}
+.like .burst i{position:absolute;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--bc,var(--c-pink));opacity:0}
+.like.on .burst i{animation:burst .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes burst{0%{opacity:1;transform:rotate(var(--a)) translateX(10px) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateX(46px) scale(.3)}}
+.like output{font-variant-numeric:tabular-nums;min-width:3ch}
+.tog{appearance:none;border:0;cursor:pointer;width:150px;height:78px;border-radius:999px;background:var(--line-2);position:relative;transition:background .3s}
+.tog::after{content:"";position:absolute;left:8px;top:8px;width:62px;height:62px;border-radius:50%;background:var(--panel);box-shadow:0 4px 10px -4px color-mix(in srgb,var(--fg) 60%,transparent);transition:transform .45s var(--ez-back),width .2s}
+.tog.on{background:var(--c-mint)}
+.tog.on::after{transform:translateX(72px)}
+.chk{appearance:none;border:0;background:none;cursor:pointer;display:flex;align-items:center;gap:18px;font:700 26px var(--f-body);color:var(--fg)}
+.chk svg{width:64px;height:64px}
+.chk rect{fill:var(--panel);stroke:var(--fg);stroke-width:3;transition:fill .25s,stroke .25s}
+.chk path{fill:none;stroke:var(--panel);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .35s cubic-bezier(.65,0,.35,1) .05s}
+.chk.on rect{fill:var(--c-blue);stroke:var(--c-blue)}
+.chk.on path{stroke-dashoffset:0}
+.chk span{position:relative}
+.chk span::after{content:"";position:absolute;left:0;top:52%;height:3px;width:100%;background:var(--fg);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s .15s}
+.chk.on span{color:var(--faint)}
+.chk.on span::after{transform:scaleX(1)}
+.mag{position:relative;width:100%;height:100%;display:grid;place-items:center}
+.mag-btn{padding:20px 34px;border-radius:999px;background:var(--fg);color:var(--ink);font:700 22px var(--f-body);transition:transform .25s var(--ez-out)}
+.mag-cur{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;border:3px solid var(--c-pink);pointer-events:none;transition:opacity .2s}
+
+/* T19 Skeleton */
+.sk-feed{position:absolute;inset:70px 40px 30px;display:grid;gap:18px;align-content:start}
+.sk-card{position:relative;height:150px;border-radius:16px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.sk-layer,.sk-real{position:absolute;inset:0;display:grid;grid-template-columns:110px minmax(0,1fr);gap:22px;padding:20px 24px;align-items:center}
+.sk-layer{animation:sk-out 6s infinite;animation-delay:calc(var(--i) * 150ms)}
+.sk-real{animation:sk-in 6s infinite;animation-delay:calc(var(--i) * 150ms)}
+@keyframes sk-out{0%,40%{opacity:1}48%,92%{opacity:0}100%{opacity:1}}
+@keyframes sk-in{0%,40%{opacity:0;transform:translateY(10px)}50%,90%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
+.sk{border-radius:10px;background:linear-gradient(90deg,var(--raise) 0 40%,color-mix(in srgb,var(--raise) 30%,var(--panel)) 50%,var(--raise) 60%) 0 0/300% 100%;animation:shimmer 1.4s linear infinite}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
+.sk.ph{width:110px;height:110px;border-radius:12px}
+.sk-lines{display:grid;gap:14px}
+.sk-lines .sk{height:16px;width:var(--w)}
+.sk-real .ph{width:110px;height:110px;border-radius:12px;background:var(--bc)}
+.sk-real b{display:block;font:700 24px var(--f-body);color:var(--fg)}
+.sk-real p{font-size:17px;color:var(--dim);margin-top:6px}
+
+/* T20 3D */
+.td3{position:absolute;inset:66px 30px 30px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:420px minmax(0,1fr);gap:18px}
+.flipbox{display:grid;place-items:center;perspective:900px;border-radius:14px;background:var(--ink);position:relative}
+.flipbox .cap,.ringbox .cap{position:absolute;left:14px;top:12px}
+.fcard{position:relative;width:220px;height:300px;transform-style:preserve-3d;animation:flip 4s cubic-bezier(.5,-.3,.5,1.3) infinite}
+.fcard>div{position:absolute;inset:0;border-radius:18px;display:grid;place-items:center;backface-visibility:hidden;font:800 30px var(--f-display);color:var(--on-accent)}
+.fcard .front{background:var(--c-blue)}
+.fcard .back{background:var(--c-orange);transform:rotateY(180deg)}
+@keyframes flip{0%,30%{transform:none}50%,80%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
+.ringbox{position:relative;display:grid;place-items:center;perspective:1000px;border-radius:14px;background:var(--reel);overflow:hidden}
+.ringbox .cap{color:color-mix(in srgb,var(--reel-fg) 62%,transparent)}
+.ring{position:relative;width:120px;height:170px;transform-style:preserve-3d;animation:ring 10s linear infinite}
+.ring i{position:absolute;inset:0;border-radius:12px;background:var(--bc);opacity:.92;transform:rotateY(calc(var(--i) * 45deg)) translateZ(190px)}
+@keyframes ring{from{transform:rotateX(-12deg) rotateY(0)}to{transform:rotateX(-12deg) rotateY(-360deg)}}
+.persp{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.persp>div{position:relative;border-radius:14px;background:var(--ink);display:grid;place-items:center;perspective:var(--pp)}
+.persp>div>i{width:150px;height:150px;border-radius:14px;background:var(--c-mint);animation:tilt 3s ease-in-out infinite alternate}
+.persp .cap{position:absolute;left:14px;top:12px}
+@keyframes tilt{from{transform:rotateY(-55deg)}to{transform:rotateY(55deg)}}
+
+/* T22 Glitch */
+.gl{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:20px}
+.glitch{position:relative;font:900 168px/1 var(--f-display);letter-spacing:-.03em;color:var(--reel-fg)}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;inset:0;mix-blend-mode:screen}
+.glitch::before{color:var(--c-pink);animation:gl1 2.6s steps(1) infinite}
+.glitch::after{color:var(--c-sky);animation:gl2 2.6s steps(1) infinite}
+.glitch.sm{font:900 92px/1.2 var(--f-body);letter-spacing:.08em}
+.glitch.sm::before,.glitch.sm::after{animation-delay:-.4s}
+.glitch{animation:gl0 2.6s steps(1) infinite}
+@keyframes gl0{0%,70%,100%{translate:0 0;opacity:1}72%{translate:-6px 0}76%{translate:5px 2px;opacity:.85}80%{translate:0 0;opacity:1}86%{translate:-3px 0}88%{translate:0 0}}
+@keyframes gl1{0%,70%{clip-path:inset(0 0 100% 0);translate:0 0}72%{clip-path:inset(12% 0 58% 0);translate:-14px 0}75%{clip-path:inset(62% 0 8% 0);translate:10px 0}78%{clip-path:inset(30% 0 40% 0);translate:-8px 0}82%{clip-path:inset(0 0 0 0);translate:-5px 0}84%{clip-path:inset(0 0 100% 0);translate:0 0}87%{clip-path:inset(70% 0 12% 0);translate:12px 0}90%,100%{clip-path:inset(0 0 100% 0);translate:0 0}}
+@keyframes gl2{0%,70%{clip-path:inset(0 0 100% 0);translate:0 0}73%{clip-path:inset(45% 0 30% 0);translate:14px 0}76%{clip-path:inset(5% 0 75% 0);translate:-10px 0}79%{clip-path:inset(55% 0 20% 0);translate:8px 0}82%{clip-path:inset(0 0 0 0);translate:5px 0}84%{clip-path:inset(0 0 100% 0);translate:0 0}88%{clip-path:inset(20% 0 60% 0);translate:-12px 0}91%,100%{clip-path:inset(0 0 100% 0);translate:0 0}}
+.scene:not([data-beat="0"]) .glitch,.scene:not([data-beat="0"]) .glitch::before,.scene:not([data-beat="0"]) .glitch::after{animation-duration:10.4s}
+.scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--reel-fg) 5%,transparent) 0 1px,transparent 1px 4px)}
+
+/* T23 Seamless Loop */
+.lp{position:absolute;inset:66px 30px 30px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:18px}
+.lp-t{position:relative;border-radius:14px;background:var(--ink);display:grid;place-items:center;overflow:hidden}
+.lp-t .cap{position:absolute;left:14px;top:12px}
+.lp-t .tc{position:absolute;right:14px;top:12px;font:600 14px var(--f-mono);color:var(--faint);font-variant-numeric:tabular-nums}
+.sqg{display:grid;grid-template-columns:repeat(5,44px);gap:14px}
+.sqg i{width:44px;height:44px;border-radius:6px;background:var(--bc,var(--c-blue));animation:turn 2s cubic-bezier(.7,0,.3,1) infinite;animation-delay:calc(var(--i) * -.1s)}
+@keyframes turn{to{rotate:90deg}}
+.sqg.bad i{background:var(--faint);animation-name:turnbad}
+@keyframes turnbad{to{rotate:70deg}}
+.orb{position:relative;width:200px;height:200px}
+.orb i{position:absolute;left:50%;top:0;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:var(--bc);transform-origin:13px 100px;animation:spin 2.4s cubic-bezier(.6,0,.4,1) infinite;animation-delay:calc(var(--i) * -.08s)}
+@keyframes spin{to{rotate:360deg}}
+.lp-bar{position:absolute;left:14px;right:14px;bottom:14px;height:6px;border-radius:3px;background:var(--line)}
+.lp-bar::after{content:"";position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:3px;background:var(--accent);transform-origin:0 0;animation:lpbar 2s linear infinite}
+@keyframes lpbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.lp-t.bad .lp-bar::after{background:var(--faint)}
+.lp-t.ok2 .lp-bar::after{animation-duration:2.4s}
+
+/* 收尾：AE 用語、速查表、工具 */
+.wide{gap:24px}
+.wide .sh h2{font:800 54px/1.1 var(--f-display);letter-spacing:-.03em}
+.wide .sub{font-size:21px;color:var(--dim);margin-top:-8px}
+table.xt{width:100%;border-collapse:collapse;font-size:18px;line-height:1.45}
+table.xt th{text-align:left;font:600 14px var(--f-mono);letter-spacing:.08em;color:var(--faint);padding:0 16px 8px 0;border-bottom:2px solid var(--fg)}
+table.xt td{padding:8px 16px 8px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--dim)}
+table.xt td:first-child{color:var(--fg);white-space:nowrap}
+table.xt td:first-child b{font:700 18px var(--f-display);letter-spacing:-.01em}
+table.xt td:first-child span{display:block;font-size:15px;color:var(--faint)}
+table.xt code{color:var(--accent);font-size:.92em}
+.handoff{display:flex;gap:16px;flex-wrap:wrap}
+.handoff p{flex:1;min-width:300px;padding:14px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:17px;line-height:1.55;color:var(--dim)}
+.handoff b{color:var(--fg)}
+.gloss{display:grid;grid-template-columns:1fr 1fr;gap:0 44px}
+.gloss table{border-collapse:collapse;width:100%;font-size:16px}
+.gloss td{padding:6px 12px 6px 0;border-bottom:1px solid var(--line);color:var(--dim);vertical-align:baseline}
+.gloss td:first-child{font:700 16px var(--f-display);letter-spacing:-.01em;color:var(--fg);white-space:nowrap}
+.gloss td:nth-child(2){color:var(--fg);white-space:nowrap}
+.gloss td:last-child{font:400 14px var(--f-mono);color:var(--dim)}
+.gloss td:last-child code{color:var(--accent)}
+.tools{display:grid;grid-template-columns:560px minmax(0,1fr);gap:40px;flex:1;min-height:0}
+.map{position:relative;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map line{stroke:var(--line-2);stroke-width:2}
+.map .ax{font:500 14px var(--f-mono);fill:var(--faint)}
+.map .dot{position:absolute;translate:-50% -50%;padding:7px 14px;border-radius:999px;background:var(--bc);color:var(--on-accent);font:700 16px var(--f-body);white-space:nowrap}
+.map .dot.dk{color:var(--fg)}
+.tcards{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}
+.tcard{padding:16px 20px;border-radius:14px;background:var(--panel);border:1px solid var(--line);display:grid;gap:6px;transition:border-color .3s,opacity .3s}
+.tcard b{font:800 21px var(--f-display);letter-spacing:-.01em;color:var(--fg)}
+.tcard p{font-size:16px;line-height:1.55;color:var(--dim)}
+.tcard em{font-style:normal;font:600 13px var(--f-mono);color:var(--accent);letter-spacing:.04em}
+.again{appearance:none;border:0;cursor:pointer;align-self:start;display:inline-flex;align-items:center;gap:12px;padding:14px 24px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:700 19px var(--f-body)}
+.again:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+.pick{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:17px;line-height:1.5;color:var(--dim)}
+.pick b{color:var(--fg)}
+
+@media (prefers-reduced-motion:reduce){
+  .mon *,.cv-art *,.mon,.rec::before{animation:none!important}
+  .mr-line>span,.kt-l .ch{transform:none!important;opacity:1!important}
+}
+.swap{display:grid}
+.swap>*{grid-area:1/1;align-self:start}
+
+/* 引擎：減少動態 */
+@media (prefers-reduced-motion:reduce){
+  .scene,.fx,.ln,.seg::after{transition:none!important}
+  .typed{width:var(--w)!important;animation:none!important}
+}
+</style>
+
+<div class="app" id="app">
+  <main class="viewport" id="viewport">
+    <div class="stage" id="stage" data-s="0">
+
+      <!-- 00 封面：不放 .fx，靜止時內容完整；右側是持續循環的環境動畫 -->
+      <section class="scene s-cover active" data-title="封面" data-part="" data-dur="6000">
+        <div class="cv-l">
+          <p class="eyebrow">MOTION DESIGN 101 · 動態設計入門</p>
+          <h1 class="title">Motion<br><em>Design</em></h1>
+          <p class="title-sub">先看一支 30 秒的 showreel，再一格一格拆解裡面的 23 個現代動畫技法：它叫什麼、原理是什麼、在網頁上怎麼做出來。</p>
+          <p class="cover-tc"><span>TC 00:00:30:00</span><span>23 TECHNIQUES</span><span>CSS · SVG · CANVAS · WAAPI</span></p>
+          <div class="keys"><span><kbd>→</kbd>下一步</span><span><kbd>←</kbd>上一步</span><span><kbd>P</kbd>自動播放</span><span><kbd>R</kbd>重播</span><span><kbd>N</kbd>講稿</span><span><kbd>F</kbd>全螢幕</span></div>
+        </div>
+        <div class="cv-art" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i></div>
+        <template class="say">
+          <li>操作：→ 或空白鍵下一步、← 上一步、P 自動播放、R 重播這一步、N 開關講稿、F 全螢幕；也可以直接點舞台。</li>
+          <li>這份簡報的玩法：先看一支 30 秒的 motion graphics showreel，接著每一段拆一個技法，告訴你它的英文名稱、中文怎麼說、原理和網頁上的做法。</li>
+          <li>右邊這組方塊就是一個「無縫循環」：每個方塊轉 180 度後和原來一模一樣，所以可以一直播下去。最後一部分會講到。</li>
+        </template>
+      </section>
+
+      <!-- 01 Showreel：Canvas 依時間 t 算出每一格，HUD 顯示 timecode 和目前技法 -->
+      <section class="scene s-reel" data-title="Showreel 0:30" data-part="Showreel" data-hook="reel" data-beats="1" data-dur="31000">
+        <canvas class="reel-cv" width="1600" height="900" aria-label="30 秒 motion graphics showreel"></canvas>
+        <div class="hud">
+          <div class="hud-tl"><span class="pill rec">REC</span><span class="pill" id="reelTc">00:00:00:00</span></div>
+          <div class="hud-tr"><span class="pill">SHOWREEL 2026 · 30 fps</span></div>
+          <div class="hud-now"><span class="pill">NOW PLAYING</span><p class="pill hud-name"><b id="reelName">Kinetic Typography</b><span id="reelZh">動態文字</span></p></div>
+          <div class="scrub" data-interactive aria-label="拖曳時間軸"><div class="scrub-fill" id="reelFill"></div></div>
+        </div>
+        <template class="say">
+          <li>這是一支 30 秒的 showreel：motion designer 找工作時，會把最好的鏡頭剪成一支 30 秒到 1 分鐘的作品集影片，節奏要快、每個鏡頭都要有記憶點。</li>
+          <li>左下角會顯示目前這個鏡頭用了什麼技法，左上是 timecode（時:分:秒:格，每秒 30 格）。後面每一段就是拆解這裡出現過的技法。</li>
+          <li>下方時間軸可以拖曳，回頭看某個鏡頭；放開後從那裡繼續播。看完約 31 秒後會無縫接回開頭。</li>
+          <li>整支 reel 是一個 Canvas，每一格都由時間 t 算出來，沒有用影片檔，也沒有外部函式庫。</li>
+        </template>
+      </section>
+
+      <!-- 02 Easing -->
+      <section class="scene tq" data-title="Easing 緩動" data-part="基礎運動" data-dur="7000,8000,8000">
+        <div class="tl">
+          <p class="eyebrow">T01 · 基礎運動</p>
+          <h2 class="tn">Easing</h2>
+          <p class="td"><b>緩動</b>：控制速度怎麼變化。真實的東西不會瞬間全速、也不會瞬間停住，加上加速與減速，動作才有重量感。</p>
+          <div class="spec">
+            <table class="ez fx" data-in="1">
+              <tr><th>linear</th><td>cubic-bezier(0, 0, 1, 1)</td></tr>
+              <tr><th>ease</th><td>cubic-bezier(.25, .1, .25, 1)</td></tr>
+              <tr><th>ease-in</th><td>cubic-bezier(.42, 0, 1, 1)</td></tr>
+              <tr><th>ease-out</th><td>cubic-bezier(0, 0, .58, 1)</td></tr>
+              <tr><th>ease-in-out</th><td>cubic-bezier(.42, 0, .58, 1)</td></tr>
+            </table>
+            <ul class="rule fx" data-in="2">
+              <li><code>ease-out</code><span>進場：快速出現、慢慢停好</span></li>
+              <li><code>ease-in</code><span>離場：慢慢起步、加速離開</span></li>
+              <li><code>ease-in-out</code><span>畫面內從 A 移到 B</span></li>
+              <li><code>linear</code><span>只給旋轉、進度條、跑馬燈</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="mon">
+          <p class="mon-tag">PREVIEW · 1.3s · 同時出發、同時到達</p>
+          <div class="lanes">
+            <div class="lane" style="--ez:linear;--bc:var(--faint)"><p class="lane-k">linear<small>等速</small></p><svg class="curve" viewBox="0 0 100 100"><rect width="100" height="100"/><path d="M0 100 L100 0"/></svg><div class="track"><i class="ball"></i></div></div>
+            <div class="lane" style="--ez:ease-in;--bc:var(--c-orange)"><p class="lane-k">ease-in<small>慢起快收</small></p><svg class="curve" viewBox="0 0 100 100"><rect width="100" height="100"/><path d="M0 100 C42 100 100 0 100 0"/></svg><div class="track"><i class="ball"></i></div></div>
+            <div class="lane" style="--ez:ease-out;--bc:var(--c-blue)"><p class="lane-k">ease-out<small>快起慢收</small></p><svg class="curve" viewBox="0 0 100 100"><rect width="100" height="100"/><path d="M0 100 C0 100 58 0 100 0"/></svg><div class="track"><i class="ball"></i></div></div>
+            <div class="lane" style="--ez:ease-in-out;--bc:var(--c-mint)"><p class="lane-k">ease-in-out<small>兩頭慢</small></p><svg class="curve" viewBox="0 0 100 100"><rect width="100" height="100"/><path d="M0 100 C42 100 58 0 100 0"/></svg><div class="track"><i class="ball"></i></div></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>四顆球走同樣的距離、花同樣的時間，差別只在速度曲線。看 ease-out（藍）一出發就衝很快、最後慢慢停好；ease-in（橘）相反。</li>
+          <li>左邊小圖是曲線：橫軸是時間、縱軸是進度。曲線越陡代表那一段越快。CSS 的關鍵字其實都是 cubic-bezier 的簡寫，這幾組數字查自 MDN。</li>
+          <li>選用原則：進場用 ease-out、離場用 ease-in、畫面內移動用 ease-in-out；linear 看起來像機器，只留給旋轉和進度條。12 條動畫原則裡叫 Slow In and Slow Out。</li>
+        </template>
+      </section>
+
+      <!-- 03 Timing & Spacing（含 Hold） -->
+      <section class="scene tq" data-title="Timing & Spacing" data-part="基礎運動" data-dur="7500,7500,7500">
+        <div class="tl">
+          <p class="eyebrow">T02 · 基礎運動</p>
+          <h2 class="tn" style="--tn-fs:52px">Timing &amp; Spacing</h2>
+          <p class="td"><b>時間與間距</b>：Timing 是動作花多久（幾格、幾毫秒）；Spacing 是每一格之間移動多遠。間距平均就是等速，前疏後密就是減速。</p>
+          <div class="spec">
+            <dl class="kv fx" data-in="1">
+              <dt>100–200ms</dt><dd>按鈕回饋、切換開關等微互動</dd>
+              <dt>200–400ms</dt><dd>元件出現、消失、展開</dd>
+              <dt>400–600ms</dt><dd>大範圍的頁面轉場</dd>
+              <dt>&gt; 1s</dt><dd>只用在敘事、品牌片頭</dd>
+            </dl>
+            <p class="note fx" data-in="1">經驗值，參考 Material Design 3 的 duration token。</p>
+            <dl class="kv fx" data-in="2">
+              <dt>Linear</dt><dd>AE 線性關鍵影格 ＝ CSS <code>linear</code></dd>
+              <dt>Bezier</dt><dd>AE 貝茲關鍵影格 ＝ <code>cubic-bezier()</code></dd>
+              <dt>Hold</dt><dd>AE 停格關鍵影格 ＝ <code>steps()</code></dd>
+            </dl>
+          </div>
+        </div>
+        <div class="mon">
+          <p class="mon-tag">ONION SKIN · 每個圈是一格的位置</p>
+          <div class="rows">
+            <div class="row" style="--ez:linear;--bc:var(--faint)"><p class="row-k">平均間距<small>linear</small></p><div class="onion" data-ease="linear"><i class="ball"></i></div></div>
+            <div class="row" style="--ez:ease-out;--bc:var(--c-blue)"><p class="row-k">前疏後密<small>ease-out</small></p><div class="onion" data-ease="out"><i class="ball"></i></div></div>
+            <div class="row fx" data-in="1" style="--bc:var(--c-orange)"><p class="row-k">同距離不同時長<small>Timing</small></p>
+              <div class="tm"><div class="track" data-l="150ms"><i class="ball" style="--an:tmA"></i></div><div class="track" data-l="400ms"><i class="ball" style="--an:tmB"></i></div><div class="track" data-l="1200ms"><i class="ball" style="--an:tmC"></i></div></div></div>
+            <div class="row fx" data-in="2" style="--bc:var(--c-pink)"><p class="row-k">停格跳動<small>steps(4)</small></p><div class="track"><i class="ball hold"></i></div></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>動畫師說的 spacing 是「每一格之間差多少」。上面平均分布就是等速；第二排前面間距大、後面越來越密，就是 ease-out 的減速。看間距就能讀出速度。</li>
+          <li>Timing：同樣的距離，150ms 像瞬間彈過去，400ms 剛好，1200ms 就顯得拖。介面動畫大多落在 200–400ms，這些是經驗值。</li>
+          <li>最後一排是 Hold：數值維持不動，時間到就瞬間跳到下一格，After Effects 叫 Hold keyframe，CSS 用 steps()。常用在打字游標、像素風、時鐘。</li>
+        </template>
+      </section>
+
+      <!-- 04 Anticipation -->
+      <section class="scene tq" data-title="Anticipation 預備動作" data-part="基礎運動" data-dur="7500,8000">
+        <div class="tl">
+          <p class="eyebrow">T03 · 基礎運動</p>
+          <h2 class="tn">Anticipation</h2>
+          <p class="td"><b>預備動作</b>：主要動作之前，先往反方向小小蓄力，例如跳之前先蹲、丟之前先往後拉。觀眾會預期接下來的動作，動作也更有力。</p>
+          <div class="spec fx" data-in="1">
+            <p class="note">介面上可以只用一條曲線做到：讓 y 值先小於 0，就會先往回退一點再出發。</p>
+            <div class="win"><div class="win-bar"><span>send.css</span><span>CSS</span></div>
+<pre class="code" data-lang="css">/* easeInBack（easings.net）：先退再衝 */
+.send.go {
+  transform: translateX(480px);
+  transition: transform .6s
+    cubic-bezier(.36, 0, .66, -.56);
+}</pre></div>
+          </div>
+        </div>
+        <div class="mon">
+          <p class="mon-tag">PREVIEW · 同樣的跳躍</p>
+          <div class="ant">
+            <div class="ant-col"><p class="cap">沒有預備：直接起跳</p><div class="ant-floor"><i class="jumper j0"></i></div></div>
+            <div class="ant-col"><p class="cap on">有預備：先蹲再跳</p><div class="ant-floor"><i class="jumper j1"></i></div></div>
+          </div>
+          <div class="ant-ui fx" data-in="1">
+            <svg class="curve" viewBox="0 0 100 100"><rect width="100" height="100"/><path d="M0 100 C36 100 66 156 100 0"/></svg>
+            <div><p class="cap on">cubic-bezier(.36, 0, .66, -.56)</p><div class="track"><i class="ball"></i></div></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>左右兩個方塊跳一樣高。左邊直接起跳，看起來像被線吊上去；右邊先往下蹲、身體壓扁，再彈起來，你會先「預感」它要跳。</li>
+          <li>這是 12 條動畫原則的第二條 Anticipation。介面上常見的例子：送出按鈕先往後縮再飛出去、卡片被拖動前先輕微下沉。</li>
+          <li>只用 CSS 的話，一條 y 值為負的 cubic-bezier 就有「先退一點」的效果，曲線圖底下那段跑出框外就是往回退。這組數字來自 easings.net 的 easeInBack。</li>
+        </template>
+      </section>
+
+      <!-- 05 Squash & Stretch -->
+      <section class="scene tq" data-title="Squash & Stretch" data-part="基礎運動" data-dur="7000,8500">
+        <div class="tl">
+          <p class="eyebrow">T04 · 基礎運動</p>
+          <h2 class="tn" style="--tn-fs:54px">Squash &amp; Stretch</h2>
+          <p class="td"><b>擠壓與伸展</b>：物體受力時會變形：落地被壓扁、高速時被拉長，但看起來體積不變。這是 12 條動畫原則的第一條，讓東西有彈性和重量。</p>
+          <div class="spec fx" data-in="1">
+            <div class="win"><div class="win-bar"><span>bounce.css</span><span>CSS</span></div>
+<pre class="code" data-lang="css">.ball { transform-origin: 50% 100%; }
+@keyframes bounce {
+  0%   { translate: 0 -300px; scale: 1; }
+  44%  { translate: 0 -70px; scale: .84 1.2; }
+  50%  { translate: 0 0;     scale: 1.32 .74; }
+  58%  { translate: 0 -70px; scale: .88 1.14; }
+  100% { translate: 0 -300px; scale: 1; }
+}</pre></div>
+            <p class="note">原則：<code>scaleX × scaleY ≈ 1</code>，壓扁多少就變寬多少。</p>
+          </div>
+        </div>
+        <div class="mon">
+          <p class="mon-tag">PREVIEW · 1.5s 循環</p>
+          <div class="ss">
+            <div class="ss-col"><p class="cap">硬球：形狀不變</p><div class="ss-box"><i class="sball rigid"></i><i class="shadow"></i></div></div>
+            <div class="ss-col"><p class="cap on">彈性球：擠壓與伸展</p><div class="ss-box"><i class="sball soft"></i><i class="shadow"></i></div></div>
+          </div>
+          <div class="poses fx" data-in="1">
+            <div class="pose" style="--s:.84 1.2"><i></i><p><b>伸展 Stretch</b>下墜最快時</p></div>
+            <div class="pose" style="--s:1"><i></i><p><b>原狀</b>最高點</p></div>
+            <div class="pose" style="--s:1.32 .74"><i></i><p><b>擠壓 Squash</b>落地瞬間</p></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>左邊硬球像撞球，右邊有擠壓與伸展，馬上變成橡膠球。差別只是落地那一瞬間壓扁、速度最快時拉長。</li>
+          <li>關鍵是體積守恆：壓扁 0.74 倍就要變寬約 1.32 倍，否則看起來像在縮小。transform-origin 設在底部，球才會貼著地面壓扁。</li>
+          <li>介面上用得比較輕：按鈕按下時 scale(.96)、彈出的通知先拉長再回正。誇張程度要配合品牌個性。</li>
+        </template>
+      </section>
+
+      <!-- 06 Follow-through & Overlap -->
+      <section class="scene tq" data-title="Follow-through & Overlap" data-part="基礎運動" data-dur="7500,8500">
+        <div class="tl">
+          <p class="eyebrow">T05 · 基礎運動</p>
+          <h2 class="tn" style="--tn-fs:50px">Follow-through &amp; Overlap</h2>
+          <p class="td"><b>跟隨與重疊動作</b>：主體停下時，附屬的部分（頭髮、尾巴、內容）會晚一點才停；各部位也不在同一刻開始。介面上就是讓子元素錯開、稍微晃一下再落定。</p>
+          <div class="spec fx" data-in="1">
+            <div class="win"><div class="win-bar"><span>card.css</span><span>CSS</span></div>
+<pre class="code" data-lang="css">.card > * {
+  animation: settle .7s both
+    cubic-bezier(.34, 1.56, .64, 1);
+  animation-delay: calc(var(--i) * 80ms);
+}
+@keyframes settle {
+  from { transform: translateX(120px); }
+}</pre></div>
+          </div>
+        </div>
+        <div class="mon">
+          <p class="mon-tag">PREVIEW · 卡片從右邊滑入、往左離開</p>
+          <div class="fo">
+            <div class="fo-row"><p class="cap on">有 follow-through：內容晚 80ms、衝過頭再回來</p><div class="fo-stage"><div class="fo-card"><i class="av" style="--i:1"></i><b class="l1" style="--i:2"></b><b class="l2" style="--i:3"></b><b class="l3" style="--i:4"></b><span class="bt" style="--i:5">Follow</span></div></div></div>
+            <div class="fo-row fx" data-in="1"><p class="cap">沒有：整張卡片像一塊硬板</p><div class="fo-stage"><div class="fo-card rigid"><i class="av"></i><b class="l1"></b><b class="l2"></b><b class="l3"></b><span class="bt">Follow</span></div></div></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>上面的卡片滑進來停住時，頭像、文字、按鈕各自晚一點到，而且衝過頭一點再彈回；離開時內容也落後一點。這就是跟隨與重疊。</li>
+          <li>下面是對照組：所有東西黏在一起動，看起來像一張圖片在移動，比較沒有生命感。</li>
+          <li>做法很單純：子元素加上依序遞增的 delay，再配一條會衝過頭的曲線（easeOutBack）。delay 抓 40–80ms 就夠，太長會顯得拖。</li>
+        </template>
+      </section>
+
+      <!-- 07 Spring -->
+      <section class="scene tq" data-title="Spring 彈簧" data-part="基礎運動" data-hook="spring" data-dur="8000,9000,8000">
+        <div class="tl">
+          <p class="eyebrow">T06 · 基礎運動</p>
+          <h2 class="tn">Spring</h2>
+          <p class="td"><b>彈簧動畫</b>：不指定時間和曲線，改用物理參數描述，像把元素綁在彈簧上。它會自然地衝過頭再回彈，也能隨時被打斷、從目前的速度接著動。</p>
+          <div class="spec">
+            <dl class="kv fx" data-in="1">
+              <dt>stiffness</dt><dd>彈簧硬度：越大越快、越有力</dd>
+              <dt>damping</dt><dd>阻尼：越大越快停，太小會一直晃</dd>
+              <dt>mass</dt><dd>質量：越大越慢、越沉重</dd>
+            </dl>
+            <div class="win fx" data-in="2"><div class="win-bar"><span>spring.js</span><span>Motion</span></div>
+<pre class="code" data-lang="js">// Motion（前身 Framer Motion）
+animate(el, { x: 300 }, {
+  type: "spring",
+  stiffness: 200, damping: 12, mass: 1,
+});
+// CSS 沒有 spring，可用 linear() 取點近似</pre></div>
+          </div>
+        </div>
+        <div class="mon" data-interactive>
+          <p class="mon-tag">SIMULATION · 目標每 1.8 秒左右切換</p>
+          <canvas></canvas>
+          <div class="sp-ctl fx" data-in="1">
+            <label for="spK"><span>stiffness <output id="spKo">200</output></span><input id="spK" type="range" min="40" max="600" step="10" value="200"></label>
+            <label for="spC"><span>damping <output id="spCo">12</output></span><input id="spC" type="range" min="1" max="60" step="1" value="12"></label>
+            <label for="spM"><span>mass <output id="spMo">1</output></span><input id="spM" type="range" min="0.5" max="5" step="0.5" value="1"></label>
+          </div>
+        </div>
+        <template class="say">
+          <li>三顆球用同一個彈簧公式，只是參數不同：stiff 硬而且阻尼大，乾淨俐落；bouncy 阻尼小，會晃好幾下；heavy 質量大，慢而沉。右邊是每組參數的位移曲線，超過虛線的部分就是衝過頭。</li>
+          <li>第二步可以拖下面的滑桿調整第四顆 custom 球，直接感受三個參數的影響。</li>
+          <li>Spring 的好處是可以中途打斷：使用者在動畫進行中又點一次，元素會帶著目前速度轉向，不會突然跳。iOS、Motion、React Spring 都大量使用。畫面上的參數只是範例值，各函式庫的預設值不同。</li>
+        </template>
+      </section>
+
+      <!-- 08 Stagger -->
+      <section class="scene tq" data-title="Stagger 錯開" data-part="基礎運動" data-dur="7000,8000">
+        <div class="tl">
+          <p class="eyebrow">T07 · 基礎運動</p>
+          <h2 class="tn">Stagger</h2>
+          <p class="td"><b>錯開</b>：同一組元素不要同時出現，而是依序延遲一點點才開始，形成一波接一波的節奏，也替觀眾的視線排好閱讀順序。</p>
+          <div class="spec fx" data-in="1">
+            <div class="win"><div class="win-bar"><span>list.css</span><span>CSS</span></div>
+<pre class="code" data-lang="css">.item {
+  animation: rise .5s both
+    cubic-bezier(.2, .8, .2, 1);
+  animation-delay: calc(var(--i) * 70ms);
+}
+/* 網格：delay ＝ 到中心的距離 × 40ms */</pre></div>
+            <p class="note">項目多時縮短間隔，整組最好在 0.5～0.8 秒內出完。</p>
+          </div>
+        </div>
+        <div class="mon">
+          <p class="mon-tag">PREVIEW · 同樣的 6 個項目</p>
+          <div class="stg">
+            <div class="stg-col"><p class="cap">delay 0：一起出現</p><div class="stg-list"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i></div></div>
+            <div class="stg-col"><p class="cap on">stagger 70ms</p><div class="stg-list on"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i></div></div>
+            <div class="stg-col fx" data-in="1"><p class="cap on">由中心擴散</p><div class="rip" data-rip="9x9"></div></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>左邊六個項目同時出現，眼睛不知道先看哪裡；中間每個晚 70ms，就變成由上往下的一道波，閱讀順序很清楚。</li>
+          <li>錯開的順序本身就是設計：由上到下、由中心向外、由點擊位置擴散。右邊網格的 delay 是「格子到中心的距離 × 40ms」。</li>
+          <li>注意總長：20 個項目 × 70ms 就要 1.4 秒，太久了。項目多時把間隔縮短，或只錯開前幾個。</li>
+        </template>
+      </section>
+
+      <!-- 09 Kinetic Typography（含 Split Text） -->
+      <section class="scene tq" data-title="Kinetic Typography" data-part="文字" data-dur="7500,9000">
+        <div class="tl">
+          <p class="eyebrow">T08 · 文字</p>
+          <h2 class="tn" style="--tn-fs:52px">Kinetic Typography</h2>
+          <p class="td"><b>動態文字</b>：讓文字本身成為主角，用位移、旋轉、縮放和節奏傳達語氣。常見做法是先把字拆成一個個字母或單字（<b>Split Text</b>），再各自做動畫。</p>
+          <div class="spec fx" data-in="1">
+            <div class="win"><div class="win-bar"><span>split.js</span><span>JavaScript</span></div>
+<pre class="code" data-lang="js">// Split Text：每個字包成 span，給它索引 --i
+const text = el.textContent;
+el.setAttribute('aria-label', text);
+el.innerHTML = [...text].map((c, i) =&gt;
+  `&lt;span style="--i:${i}"&gt;${c}&lt;/span&gt;`
+).join('');
+// GSAP 3.13 起免費：SplitText.create(el)</pre></div>
+            <p class="note">拆字後讀螢幕軟體會一個字一個字念，所以要用 <code>aria-label</code> 保留原文。</p>
+          </div>
+        </div>
+        <div class="mon dark">
+          <p class="mon-tag">PREVIEW · 4.4s 循環 · 每個字晚 55ms</p>
+          <div class="kt">
+            <p class="kt-l k1" data-split>MAKE</p>
+            <p class="kt-l k2" data-split>IT</p>
+            <p class="kt-l k3" data-split>MOVE.</p>
+            <p class="kt-l k4" data-split>讓文字動起來</p>
+          </div>
+        </div>
+        <template class="say">
+          <li>每一行用不同的進場方式：MAKE 旋轉著往上浮、IT 從很大砸下來、MOVE 帶著斜切滑進來、中文逐字彈出。同一句話，動法不同語氣就不同。</li>
+          <li>第二步把每個字的外框畫出來：其實每個字母都是獨立的 span，各自有一個索引 --i，delay 就是 --i 乘上 55ms。這個拆字的步驟叫 Split Text。</li>
+          <li>GSAP 的 SplitText 外掛可以依字、詞、行拆，2025 年 3.13 版起連同其他外掛全部免費。自己拆時記得用 aria-label 保留原文。</li>
+        </template>
+      </section>
+
+      <!-- 10 Mask Reveal -->
+      <section class="scene tq" data-title="Mask Reveal 遮罩顯示" data-part="文字" data-dur="7500,9000">
+        <div class="tl">
+          <p class="eyebrow">T09 · 文字</p>
+          <h2 class="tn">Mask Reveal</h2>
+          <p class="td"><b>遮罩顯示</b>：文字或圖片從一條看不見的邊界後面滑出來，像從門縫裡出現。After Effects 用 Mask 或 Track Matte，網頁用 <code>overflow: hidden</code> 或 <code>clip-path</code>。</p>
+          <div class="spec fx" data-in="1">
+            <div class="win"><div class="win-bar"><span>reveal.css</span><span>CSS</span></div>
+<pre class="code" data-lang="css">.line { overflow: hidden; }       /* 遮罩 */
+.line > span {
+  display: block;
+  animation: up .8s cubic-bezier(.2, .8, .2, 1);
+}
+@keyframes up {
+  from { transform: translateY(105%); } }
+.photo { animation: wipe 1s ease-in-out; }
+@keyframes wipe {
+  from { clip-path: inset(0 100% 0 0); } }</pre></div>
+          </div>
+        </div>
+        <div class="mon">
+          <p class="mon-tag">PREVIEW · 5s 循環</p>
+          <div class="mr">
+            <p class="mr-line"><span style="--i:0">Every frame</span></p>
+            <p class="mr-line"><span style="--i:1">is a decision.</span></p>
+            <p class="mr-line zh"><span style="--i:2">每一格都是一個決定。</span></p>
+            <div class="mr-img" aria-hidden="true"><i style="--bc:var(--c-orange)"></i><i style="--bc:var(--c-yellow)"></i><i style="--bc:var(--c-mint)"></i></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>標題一行一行從下方「冒出來」，下面的色塊像被拉開的布幕一樣出現。編輯風格的網站、品牌片頭幾乎都會用。</li>
+          <li>第二步把遮罩的邊界用虛線畫出來，並暫時取消裁切：其實文字一直在框外下方等著，往上移進框裡才被看見。框就是 overflow: hidden。</li>
+          <li>圖片那種從左到右的揭開用 clip-path: inset()，只改裁切範圍，不會影響版面。After Effects 的 Track Matte 是同一個概念：用另一個圖層的形狀決定誰看得見。</li>
+        </template>
+      </section>
+
+      <!-- 11 Scramble / Decode -->
+      <section class="scene tq" data-title="Scramble / Decode" data-part="文字" data-hook="scramble" data-dur="7000,8500">
+        <div class="tl">
+          <p class="eyebrow">T10 · 文字</p>
+          <h2 class="tn" style="--tn-fs:54px">Scramble / Decode</h2>
+          <p class="td"><b>亂碼解碼</b>：文字先以隨機字元閃動，再從左到右一個個定格成正確內容。數字版本叫 <b>Count-up</b>（數字跳動）。常用在科技感標題和數據揭曉。</p>
+          <div class="spec fx" data-in="1">
+            <div class="win"><div class="win-bar"><span>scramble.js</span><span>JavaScript</span></div>
+<pre class="code" data-lang="js">const pool = 'ABCDEFGHJKLMNPQRSTUVWXYZ#%&amp;*';
+function frame(t) {               // t：開始後幾毫秒
+  el.textContent = [...text].map((c, i) =&gt;
+    t &gt; i * 45 ? c                // 時間到：定格
+      : pool[Math.random() * pool.length | 0]
+  ).join('');
+  if (t &lt; text.length * 45) requestAnimationFrame(…);
+}</pre></div>
+            <p class="note">GSAP 的 ScrambleText 外掛也做這件事。等寬字型可以避免字寬跳動。</p>
+          </div>
+        </div>
+        <div class="mon dark">
+          <p class="mon-tag">PREVIEW · 5s 循環</p>
+          <div class="scr">
+            <p class="scr-l" data-text="MOTION DESIGN">MOTION DESIGN</p>
+            <p class="scr-l s2" data-text="SHOWREEL // 2026">SHOWREEL // 2026</p>
+            <p class="scr-l s3" data-text="動態設計入門" data-cjk>動態設計入門</p>
+            <div class="scr-n"><b id="scrNum" data-count="1280000">1,280,000</b><span>views · count-up</span></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>每個字在定格之前，每一格都換成一個隨機字元；定格的時間由左到右遞增，看起來就像被解碼出來。中文用一組中文字當亂碼池。</li>
+          <li>下面的數字從 0 跑到 1,280,000，套 ease-out，前面跑很快、最後慢下來，看起來像在統計。這叫 count-up，儀表板和成果頁很常見。</li>
+          <li>實作重點：用等寬字型避免字寬一直跳；亂碼不要太久，整段 0.5～1 秒就好；讀螢幕軟體要讀到最終文字。</li>
+        </template>
+      </section>
+
+      <!-- 12 Line Drawing -->
+      <section class="scene tq" data-title="Line Drawing 描線" data-part="形狀與線條" data-dur="7000,9000">
+        <div class="tl">
+          <p class="eyebrow">T11 · 形狀與線條</p>
+          <h2 class="tn">Line Drawing</h2>
+          <p class="td"><b>描線動畫</b>：線條像被筆畫出來一樣逐漸出現，常用在 logo、圖示、簽名、路線圖。SVG 用 <code>stroke-dasharray</code> 加 <code>stroke-dashoffset</code> 做到。</p>
+          <div class="spec fx" data-in="1">
+            <div class="win"><div class="win-bar"><span>draw.css</span><span>CSS</span></div>
+<pre class="code" data-lang="css">/* &lt;path pathLength="1" d="…"&gt;：把總長當成 1 */
+path {
+  stroke-dasharray: 1;     /* 一段實線＋一段空白，各長 1 */
+  stroke-dashoffset: 1;    /* 整段推走，只剩空白 */
+  animation: draw 1.6s ease-in-out forwards;
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }</pre></div>
+          </div>
+        </div>
+        <div class="mon">
+          <p class="mon-tag">PREVIEW · 每條線晚 260ms</p>
+          <svg class="ld-svg" viewBox="0 0 760 420" aria-hidden="true">
+            <circle class="ld s-blue" style="--i:0" cx="170" cy="190" r="110" pathLength="1"/>
+            <path class="ld s-blue" style="--i:1" pathLength="1" d="M140 135 L225 190 L140 245 Z"/>
+            <path class="ld s-orange" style="--i:2" pathLength="1" d="M330 190 C370 90 420 90 455 190 S540 290 580 190 S660 90 720 150"/>
+            <path class="ld s-pink" style="--i:3" pathLength="1" d="M60 360 C220 320 420 400 700 340"/>
+            <path class="ld s-mint" style="--i:4" pathLength="1" d="M640 30 L652 66 L688 78 L652 90 L640 126 L628 90 L592 78 L628 66 Z"/>
+          </svg>
+          <div class="ld-dia fx" data-in="1">
+            <div><p>dasharray: .06 .04（虛線）</p><svg viewBox="0 0 400 20" preserveAspectRatio="none"><path class="s-ink" pathLength="1" d="M4 10 H396" style="stroke-dasharray:.06 .04"/></svg></div>
+            <div><p>dasharray: 1; dashoffset: .6</p><svg viewBox="0 0 400 20" preserveAspectRatio="none"><path class="ghost" pathLength="1" d="M4 10 H396"/><path class="s-orange" pathLength="1" d="M4 10 H396" style="stroke-dasharray:1;stroke-dashoffset:.6"/></svg></div>
+            <div><p>dasharray: 1; dashoffset: 0</p><svg viewBox="0 0 400 20" preserveAspectRatio="none"><path class="s-blue" pathLength="1" d="M4 10 H396" style="stroke-dasharray:1;stroke-dashoffset:0"/></svg></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>圓、播放鍵、波浪、底線、星星依序被「畫」出來，其實它們一直都在，只是筆畫被藏起來。</li>
+          <li>原理看下面三條線：stroke-dasharray 控制虛線的實線和空白長度；把實線設成和整條線一樣長，再用 dashoffset 把它推開，就只剩空白；offset 從 1 動到 0，實線就一路滑回來。</li>
+          <li>在 path 上加 pathLength="1"，就可以把任何線的總長當成 1，不用先用 getTotalLength() 量長度。</li>
+        </template>
+      </section>
+
+      <!-- 13 Shape Morphing -->
+      <section class="scene tq" data-title="Shape Morphing" data-part="形狀與線條" data-hook="morph" data-dur="7000,9000">
+        <div class="tl">
+          <p class="eyebrow">T12 · 形狀與線條</p>
+          <h2 class="tn" style="--tn-fs:54px">Shape Morphing</h2>
+          <p class="td"><b>形狀變形</b>：一個形狀平滑地變成另一個形狀。關鍵是兩個形狀的頂點數量和順序要對應，中間每一格就是把每個頂點從 A 的位置內插到 B 的位置。</p>
+          <div class="spec fx" data-in="1">
+            <div class="win"><div class="win-bar"><span>morph.js</span><span>JavaScript</span></div>
+<pre class="code" data-lang="js">// A、B 都取 72 個點，第 i 點對第 i 點
+const p = ease(progress);
+const pts = A.map(([ax, ay], i) =&gt; [
+  ax + (B[i][0] - ax) * p,
+  ay + (B[i][1] - ay) * p,
+]);
+path.setAttribute('d', toPath(pts));</pre></div>
+            <p class="note">點數不同時要先補點。GSAP MorphSVG、flubber 會自動處理。</p>
+          </div>
+        </div>
+        <div class="mon">
+          <p class="mon-tag">PREVIEW · circle → square → star → flower</p>
+          <p class="mo-lab" id="moLab">circle</p>
+          <svg class="mo-svg" viewBox="-300 -300 600 600" aria-hidden="true">
+            <path class="mo-ghost" id="moGhost"/>
+            <path class="mo-shape" id="moShape"/>
+            <g class="mo-links" id="moLinks"></g>
+            <g class="mo-dots" id="moDots"></g>
+          </svg>
+        </div>
+        <template class="say">
+          <li>同一個藍色形狀在圓、方、星、花之間連續變形，中間沒有淡入淡出，是真的每一格都在算新的外框。</li>
+          <li>第二步把頂點畫出來：每個形狀都取一樣多的點，第 i 個點對到第 i 個點，橘色虛線就是每個點要走的路徑，粉紅虛線是下一個目標形狀。</li>
+          <li>如果兩個形狀點數不同、或起點不在同一個位置，就會扭成一團。設計師給 SVG 時，可以請對方讓兩個形狀的節點數一致。</li>
+        </template>
+      </section>
+
+      <!-- 14 Motion Path -->
+      <section class="scene tq" data-title="Motion Path 路徑運動" data-part="形狀與線條" data-dur="7000,8500">
+        <div class="tl">
+          <p class="eyebrow">T13 · 形狀與線條</p>
+          <h2 class="tn">Motion Path</h2>
+          <p class="td"><b>路徑運動</b>：物體沿著一條曲線移動，並自動轉向、跟著路徑的方向。After Effects 的位置路徑、CSS 的 <code>offset-path</code> 都是這個概念。</p>
+          <div class="spec fx" data-in="1">
+            <div class="win"><div class="win-bar"><span>plane.css</span><span>CSS</span></div>
+<pre class="code" data-lang="css">.plane {
+  offset-path: path("M40 440 C160 80 330 60 …");
+  offset-rotate: auto;        /* 跟著切線轉向 */
+  animation: fly 3.6s ease-in-out infinite;
+}
+@keyframes fly { to { offset-distance: 100%; } }</pre></div>
+            <p class="note"><code>offset-rotate: 0deg</code> 就只移動、不轉向（橘色那架）。</p>
+          </div>
+        </div>
+        <div class="mon">
+          <p class="mon-tag">PREVIEW · 3.6s · 虛線是路徑</p>
+          <div class="mp-box">
+            <svg aria-hidden="true"><path class="mp-path" d="M40 440 C160 80 330 60 400 260 S560 480 650 300 S700 60 750 110"/><circle class="mp-key" cx="40" cy="440" r="9"/><circle class="mp-key" cx="400" cy="260" r="9"/><circle class="mp-key" cx="650" cy="300" r="9"/><circle class="mp-key" cx="750" cy="110" r="9"/></svg>
+            <i class="mp-dot" style="--i:1"></i><i class="mp-dot" style="--i:2"></i><i class="mp-dot" style="--i:3"></i><i class="mp-dot" style="--i:4"></i>
+            <div class="plane"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M6 30 L58 32 L6 50 L16 32 Z"/></svg></div>
+            <div class="plane fixed fx fade" data-in="1"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M6 30 L58 32 L6 50 L16 32 Z"/></svg></div>
+          </div>
+          <div class="mp-leg"><span><i style="--bc:var(--c-blue)"></i>offset-rotate: auto</span><span class="fx fade" data-in="1"><i style="--bc:var(--c-orange)"></i>offset-rotate: 0deg</span><span><i style="--bc:var(--accent)"></i>圓點：路徑的節點</span></div>
+        </div>
+        <template class="say">
+          <li>藍色紙飛機沿著虛線飛，機頭一直對著前進方向；後面的粉紅圓點是同一條路徑、晚一點出發，形成尾巴。</li>
+          <li>路徑就是一般的 SVG path 字串，CSS 用 offset-path 套上去，再把 offset-distance 從 0% 動到 100%。圓點是路徑的節點，對應 AE 裡位置關鍵影格拉出來的那條路徑。</li>
+          <li>第二步加上橘色那架：offset-rotate 設成 0deg，它只會平移、不會轉向，對照一下就知道 auto 做了什麼。</li>
+        </template>
+      </section>
+
+      <!-- 15 Gooey / Metaball -->
+      <section class="scene tq" data-title="Gooey / Metaball" data-part="形狀與線條" data-dur="7000,9000">
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceGraphic" stdDeviation="12"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8"/></filter></svg>
+        <div class="tl">
+          <p class="eyebrow">T14 · 形狀與線條</p>
+          <h2 class="tn" style="--tn-fs:54px">Gooey / Metaball</h2>
+          <p class="td"><b>黏液效果</b>：靠近的圓會像水滴一樣黏在一起，分開時拉出細絲。做法是先把圖形模糊，再把透明度的對比拉得很高，模糊的邊緣就變回清楚的輪廓。</p>
+          <div class="spec fx" data-in="1">
+            <div class="win"><div class="win-bar"><span>goo.svg</span><span>SVG</span></div>
+<pre class="code" data-lang="html">&lt;filter id="goo"&gt;
+  &lt;feGaussianBlur stdDeviation="12"/&gt;
+  &lt;feColorMatrix values="1 0 0 0 0
+    0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8"/&gt;
+&lt;/filter&gt;
+&lt;!-- CSS：.blobs { filter: url(#goo); } --&gt;</pre></div>
+            <p class="note">最後一列 <code>20 -8</code>：alpha 乘 20 再減 8，半透明的模糊邊緣不是變全透明、就是變不透明。</p>
+          </div>
+        </div>
+        <div class="mon">
+          <p class="mon-tag">PREVIEW · 7 個圓 ＋ 一個 SVG 濾鏡</p>
+          <div class="goo-main" aria-hidden="true"><i class="core"></i><i style="--i:0"></i><i style="--i:1;--bc:var(--c-orange)"></i><i style="--i:2"></i><i style="--i:3;--bc:var(--c-orange)"></i><i style="--i:4"></i><i style="--i:5;--bc:var(--c-orange)"></i></div>
+          <div class="goo-panes fx" data-in="1">
+            <div class="goo-pane"><p class="cap">1 原始圓形</p><div class="gb"><i></i><i></i></div></div>
+            <div class="goo-pane blur"><p class="cap">2 模糊 feGaussianBlur</p><div class="gb"><i></i><i></i></div></div>
+            <div class="goo-pane goo"><p class="cap on">3 拉高 alpha 對比</p><div class="gb"><i></i><i></i></div></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>這些圓只是普通的圓形 div 在繞圈，但靠近時會黏在一起、分開時拉出細絲，像液體或熔岩燈。</li>
+          <li>第二步拆成三格：先模糊，兩個圓的模糊邊緣疊在一起；再把 alpha 的對比拉到很高，疊起來夠濃的地方變成實心，就黏住了。這組 matrix 參考 CSS-Tricks 的 The Gooey Effect。</li>
+          <li>常見用途：選單展開、載入動畫、拖曳時的水滴感。濾鏡很吃效能，面積不要太大。</li>
+        </template>
+      </section>
+
+      <!-- 16 Wipe Transition -->
+      <section class="scene tq" data-title="Wipe Transition 擦除轉場" data-part="轉場與介面" data-dur="7000,8500">
+        <div class="tl">
+          <p class="eyebrow">T15 · 轉場與介面</p>
+          <h2 class="tn" style="--tn-fs:54px">Wipe Transition</h2>
+          <p class="td"><b>擦除轉場</b>：用一塊移動的遮罩，把舊畫面換成新畫面。方向、形狀、速度都會帶出節奏感；直線、圓形、斜切、百葉窗是最常見的四種。</p>
+          <div class="spec fx" data-in="1">
+            <div class="win"><div class="win-bar"><span>wipe.css</span><span>CSS</span></div>
+<pre class="code" data-lang="css">.next { animation: iris .7s cubic-bezier(.7, 0, .3, 1); }
+@keyframes iris {
+  from { clip-path: circle(0% at 50% 50%); }
+  to   { clip-path: circle(75% at 50% 50%); }
+}
+/* 換頁用 View Transitions（Baseline 2025） */
+::view-transition-new(root) { animation: iris .7s; }</pre></div>
+            <p class="note">JS 端只要包一層：<code>document.startViewTransition(() =&gt; render())</code>，瀏覽器會自動截下新舊畫面。</p>
+          </div>
+        </div>
+        <div class="mon">
+          <p class="mon-tag">PREVIEW · 3.6s 循環 · A → B → A</p>
+          <div class="wp">
+            <div class="wp-t"><div class="wp-a">A</div><div class="wp-b" style="--bc:var(--c-blue);--an:wp-lin">B</div><p class="cap on">Linear wipe · inset()</p></div>
+            <div class="wp-t"><div class="wp-a">A</div><div class="wp-b" style="--bc:var(--c-orange);--an:wp-iris">B</div><p class="cap on">Iris · circle()</p></div>
+            <div class="wp-t"><div class="wp-a">A</div><div class="wp-b" style="--bc:var(--c-pink);--an:wp-diag">B</div><p class="cap on">Diagonal · polygon()</p></div>
+            <div class="wp-t"><div class="wp-a">A</div><div class="wp-b blinds" style="--bc:var(--c-mint)"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><b>B</b></div><p class="cap on">Blinds · 6 條 scaleY</p></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>四格都是從 A 換到 B 再換回來，只差遮罩的形狀：直線推過去、圓形打開（電影裡叫 iris）、斜切、百葉窗。</li>
+          <li>網頁上用 clip-path 最方便：inset() 是矩形、circle() 是圓、polygon() 是任意多邊形，只改裁切範圍、不會讓版面重排。</li>
+          <li>如果是整頁切換，用 View Transitions：document.startViewTransition 會截下新舊畫面，再用 ::view-transition-new 套你的動畫。同一頁內的版本在 2025 年 10 月成為 Baseline；跨頁版本 Firefox 還不支援。</li>
+        </template>
+      </section>
+
+      <!-- 17 Shared Element / FLIP -->
+      <section class="scene tq" data-title="Shared Element / FLIP" data-part="轉場與介面" data-hook="flip" data-dur="8000,10000,9000">
+        <div class="tl">
+          <p class="eyebrow">T16 · 轉場與介面</p>
+          <h2 class="tn" style="--tn-fs:50px">Shared Element / FLIP</h2>
+          <p class="td"><b>共用元素轉場</b>：同一個東西從清單裡的小縮圖，連續長成詳細頁的大圖，觀眾一路跟著它，不會迷路。背後最常用的實作技巧叫 <b>FLIP</b>。</p>
+          <div class="spec">
+            <ol class="flip-steps fx" data-in="1" id="flipSteps">
+              <li><b>First</b><span>記下元素現在的位置與大小</span></li>
+              <li><b>Last</b><span>直接套用最後的版面，再量一次</span></li>
+              <li><b>Invert</b><span>用 transform 把它「假裝」移回起點</span></li>
+              <li><b>Play</b><span>拿掉 transform，讓它動到終點</span></li>
+            </ol>
+            <div class="win fx" data-in="2"><div class="win-bar"><span>flip.js</span><span>WAAPI</span></div>
+<pre class="code" data-lang="js">const f = el.getBoundingClientRect();   // First
+el.classList.add('open');               // 改版面
+const l = el.getBoundingClientRect();   // Last
+el.animate([{                           // Invert
+  transform: `translate(${f.left - l.left}px,
+    ${f.top - l.top}px) scale(${f.width / l.width},
+    ${f.height / l.height})` },
+  { transform: 'none' },                // Play
+], { duration: 500, easing: 'ease-out' });</pre></div>
+          </div>
+        </div>
+        <div class="mon">
+          <p class="mon-tag" id="flipTag">PREVIEW · 點縮圖 → 詳細頁</p>
+          <div class="fl" id="flipBox">
+            <div class="fl-grid"><i style="--bc:var(--c-blue)"></i><i class="sel" style="--bc:var(--c-orange)"></i><i style="--bc:var(--c-mint)"></i><i style="--bc:var(--c-pink)"></i><i style="--bc:var(--c-yellow)"></i><i style="--bc:var(--c-sky)"></i></div>
+            <div class="fl-info"><b>Project 02 · Orange</b><span style="--w:80%"></span><span style="--w:64%"></span><span style="--w:72%"></span></div>
+            <div class="fl-ghost first"></div><div class="fl-ghost last"></div>
+            <p class="fl-step" id="flipStep">First</p>
+          </div>
+        </div>
+        <template class="say">
+          <li>橘色縮圖展開成上方的大圖，其他縮圖淡掉；收回時再縮回原位。因為是同一個元素連續變化，觀眾知道「我點的就是這個」。</li>
+          <li>第二步放慢播放，並畫出 FLIP 的四步：粉紅框是 First（起點），綠框是 Last（終點）。元素其實一開始就被放到終點，再用 transform 假裝還在起點，最後拿掉 transform 讓它滑過去。</li>
+          <li>為什麼這樣繞？直接動 width、top 每一格都要重排版面，很容易卡；transform 只在合成階段處理，便宜很多。FLIP 是 Paul Lewis 提出的名稱。現在也可以用 View Transitions 的 view-transition-name 讓瀏覽器自動做。</li>
+        </template>
+      </section>
+
+      <!-- 18 Parallax / Scroll-driven -->
+      <section class="scene tq" data-title="Parallax / Scroll-driven" data-part="轉場與介面" data-dur="8000,9000">
+        <div class="tl">
+          <p class="eyebrow">T17 · 轉場與介面</p>
+          <h2 class="tn" style="--tn-fs:50px">Parallax / Scroll-driven</h2>
+          <p class="td"><b>視差</b>：遠的東西動得慢、近的東西動得快，平面畫面就有了景深。<b>Scroll-driven</b> 則是讓捲動位置直接當動畫的進度：捲到哪，動畫就播到哪。</p>
+          <div class="spec fx" data-in="1">
+            <div class="win"><div class="win-bar"><span>scroll.css</span><span>CSS</span></div>
+<pre class="code" data-lang="css">.progress {
+  animation: grow linear both;
+  animation-timeline: scroll();       /* 整頁捲動 */
+}
+.card {
+  animation: rise linear both;
+  animation-timeline: view();         /* 進入視窗 */
+  animation-range: entry 0% cover 40%;
+}</pre></div>
+            <p class="note">Chrome 115 起、Safari 26 支援；Firefox 正式版仍要開旗標（2026-10 查核）。用 <code>@supports (animation-timeline: scroll())</code> 包起來，不支援時顯示靜態版面。</p>
+          </div>
+        </div>
+        <div class="mon">
+          <p class="mon-tag">PREVIEW · 模擬捲動 · 上方粉紅條是捲動進度</p>
+          <div class="px" aria-hidden="true">
+            <i class="px-bar"></i><i class="px-thumb"></i>
+            <i class="px-l px-sun" style="--sp:40"></i>
+            <i class="px-l px-far" style="--sp:110"></i>
+            <i class="px-l px-mid" style="--sp:220"></i>
+            <i class="px-l px-near" style="--sp:380"></i>
+            <div class="px-l px-card" style="--sp:520"><b>Scroll story</b><span style="--w:90%"></span><span style="--w:70%"></span></div>
+            <span class="px-tag" style="top:70px">太陽 ×0.1</span><span class="px-tag" style="top:250px">遠山 ×0.3</span><span class="px-tag" style="top:370px">中景 ×0.6</span><span class="px-tag" style="top:500px">近景 ×1</span>
+          </div>
+        </div>
+        <template class="say">
+          <li>畫面往下捲時，太陽幾乎不動、遠山動得慢、近景動得快、文字卡片最快，2D 圖層就有了前後距離。這就是 parallax。</li>
+          <li>第二步標出每一層的速度倍率。視差不要做太猛，倍率差太大會讓人暈，也要尊重系統的「減少動態」設定。</li>
+          <li>Scroll-driven animations 讓 CSS 直接把捲動位置當時間軸，不用寫 scroll 事件。支援度還不完整，Firefox 正式版要開旗標，所以一定要有降級。這裡的示範是用一般動畫模擬捲動。</li>
+        </template>
+      </section>
+
+      <!-- 19 Micro-interactions（含 Magnetic Hover） -->
+      <section class="scene tq" data-title="Micro-interactions 微互動" data-part="轉場與介面" data-hook="micro" data-dur="8000,9000">
+        <div class="tl">
+          <p class="eyebrow">T18 · 轉場與介面</p>
+          <h2 class="tn" style="--tn-fs:50px">Micro-interactions</h2>
+          <p class="td"><b>微互動</b>：回應單一操作的小動畫，例如按讚、切換、勾選。它告訴使用者「收到了、成功了」，時間通常只有 100～300ms。</p>
+          <div class="spec fx" data-in="1">
+            <dl class="kv">
+              <dt>Trigger</dt><dd>觸發：使用者點了愛心</dd>
+              <dt>Rules</dt><dd>規則：沒按過就加一、按過就取消</dd>
+              <dt>Feedback</dt><dd>回饋：愛心彈一下、噴出小點、數字加一</dd>
+              <dt>Loops &amp; Modes</dt><dd>循環與模式：再按一次會怎樣、離線時怎樣</dd>
+            </dl>
+            <p class="note">四要素出自 Dan Saffer《Microinteractions》。右下的 <b>Magnetic Hover</b>：游標靠近時按鈕被「吸」過去，位移 ＝ 游標到中心的距離 × 0.35。</p>
+          </div>
+        </div>
+        <div class="mon">
+          <p class="mon-tag">INTERACTIVE · 可以直接點</p>
+          <div class="mi" data-interactive>
+            <div class="mi-t"><p class="cap">Like</p><span class="mi-hint">點愛心</span><button class="like" id="miLike" type="button" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="hp" d="M20 34 C8 26 3 19 3 12.5 C3 7.5 7 4 11.5 4 C15 4 18 6 20 9 C22 6 25 4 28.5 4 C33 4 37 7.5 37 12.5 C37 19 32 26 20 34 Z"/></svg><span class="burst"><i style="--a:0deg"></i><i style="--a:60deg;--bc:var(--c-orange)"></i><i style="--a:120deg;--bc:var(--c-yellow)"></i><i style="--a:180deg"></i><i style="--a:240deg;--bc:var(--c-orange)"></i><i style="--a:300deg;--bc:var(--c-yellow)"></i></span><output>128</output></button></div>
+            <div class="mi-t"><p class="cap">Toggle</p><span class="mi-hint">點開關</span><button class="tog" id="miTog" type="button" aria-pressed="false" aria-label="切換開關"></button></div>
+            <div class="mi-t"><p class="cap">Checkbox</p><span class="mi-hint">點項目</span><button class="chk" id="miChk" type="button" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="14"/><path pathLength="1" d="M17 33 L28 44 L48 22"/></svg><span>寫完講稿</span></button></div>
+            <div class="mi-t"><p class="cap">Magnetic Hover</p><span class="mi-hint">滑鼠移過來</span><div class="mag" id="miMag"><span class="mag-btn" id="miMagBtn">Get started</span><i class="mag-cur" id="miMagCur"></i></div></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>四個都可以直接點：愛心會彈一下並噴出小點、開關的圓鈕衝過頭再回來、勾勾用描線畫出來、文字劃線。沒人操作時會自動示範。</li>
+          <li>右下是 Magnetic Hover：游標靠近時按鈕被吸過去一點，離開就彈回原位。粉紅圈是自動示範用的假游標，滑鼠移進來就換成真的。</li>
+          <li>Dan Saffer 把微互動拆成四個部分：觸發、規則、回饋、循環與模式。和設計師討論時，用這四格就能把一個按讚按鈕的行為講清楚。</li>
+        </template>
+      </section>
+
+      <!-- 20 Skeleton Loading -->
+      <section class="scene tq" data-title="Skeleton Loading 骨架載入" data-part="轉場與介面" data-dur="7500,8500">
+        <div class="tl">
+          <p class="eyebrow">T19 · 轉場與介面</p>
+          <h2 class="tn" style="--tn-fs:52px">Skeleton Loading</h2>
+          <p class="td"><b>骨架載入</b>：資料還沒回來時，先畫出版面的灰色骨架，加上一道流光（shimmer），讓人知道「正在載入，版面會長這樣」，等待感覺比較短。</p>
+          <div class="spec fx" data-in="1">
+            <div class="win"><div class="win-bar"><span>skeleton.css</span><span>CSS</span></div>
+<pre class="code" data-lang="css">.sk {
+  background: linear-gradient(90deg,
+    var(--sk) 0 40%, var(--sk-hi) 50%, var(--sk) 60%)
+    0 0 / 300% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to   { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .sk { animation: none; } }</pre></div>
+          </div>
+        </div>
+        <div class="mon">
+          <p class="mon-tag">PREVIEW · 6s 循環 · 載入 → 內容淡入</p>
+          <div class="sk-feed">
+            <div class="sk-card" style="--i:0"><div class="sk-layer"><i class="sk ph"></i><div class="sk-lines"><i class="sk" style="--w:70%"></i><i class="sk" style="--w:92%"></i><i class="sk" style="--w:55%"></i></div></div><div class="sk-real"><i class="ph" style="--bc:var(--c-orange)"></i><div><b>Easing 曲線實驗</b><p>同一段位移，換五條曲線比較手感。</p></div></div></div>
+            <div class="sk-card" style="--i:1"><div class="sk-layer"><i class="sk ph"></i><div class="sk-lines"><i class="sk" style="--w:60%"></i><i class="sk" style="--w:86%"></i><i class="sk" style="--w:40%"></i></div></div><div class="sk-real"><i class="ph" style="--bc:var(--c-blue)"></i><div><b>Logo 描線動畫</b><p>pathLength="1" 讓每條線都從 1 動到 0。</p></div></div></div>
+            <div class="sk-card" style="--i:2"><div class="sk-layer"><i class="sk ph"></i><div class="sk-lines"><i class="sk" style="--w:76%"></i><i class="sk" style="--w:90%"></i><i class="sk" style="--w:62%"></i></div></div><div class="sk-real"><i class="ph" style="--bc:var(--c-mint)"></i><div><b>粒子背景</b><p>Canvas 畫 400 個點，只在畫面上時才跑。</p></div></div></div>
+            <div class="sk-card" style="--i:3"><div class="sk-layer"><i class="sk ph"></i><div class="sk-lines"><i class="sk" style="--w:50%"></i><i class="sk" style="--w:80%"></i><i class="sk" style="--w:66%"></i></div></div><div class="sk-real"><i class="ph" style="--bc:var(--c-pink)"></i><div><b>按讚微互動</b><p>彈一下、噴出小點、數字加一。</p></div></div></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>先出現灰色的骨架，一道亮光由左往右掃過，接著真正的內容一張一張淡入，位置和骨架完全對齊，所以不會跳動。</li>
+          <li>和轉圈圈的 spinner 比，骨架先告訴使用者版面長怎樣，感覺比較快。流光就是一條漸層，把背景放大三倍再移動 background-position。</li>
+          <li>經驗上，載入很快（例如三百毫秒以內）時不要顯示骨架，免得一閃而過；開啟減少動態時把流光停掉。顏色用設計系統的 token，例如 --sk 和較亮的 --sk-hi。</li>
+        </template>
+      </section>
+
+      <!-- 21 3D Flip / Perspective -->
+      <section class="scene tq" data-title="3D Flip / Perspective" data-part="空間與質感" data-dur="7500,9000">
+        <div class="tl">
+          <p class="eyebrow">T20 · 空間與質感</p>
+          <h2 class="tn" style="--tn-fs:50px">3D Flip / Perspective</h2>
+          <p class="td"><b>3D 翻轉與透視</b>：在平面畫面加上透視，讓元素像真的卡片一樣翻面、旋轉、往深處退。<code>perspective</code> 是眼睛到畫面的距離，數值越小透視越誇張。</p>
+          <div class="spec fx" data-in="1">
+            <div class="win"><div class="win-bar"><span>flip-card.css</span><span>CSS</span></div>
+<pre class="code" data-lang="css">.scene3d { perspective: 900px; }
+.card {
+  transform-style: preserve-3d;
+  transition: transform .8s
+    cubic-bezier(.5, -.3, .5, 1.3);
+}
+.card.flipped { transform: rotateY(180deg); }
+.face { backface-visibility: hidden; }
+.back { transform: rotateY(180deg); }</pre></div>
+          </div>
+        </div>
+        <div class="mon">
+          <p class="mon-tag">PREVIEW · CSS 3D transform</p>
+          <div class="td3">
+            <div class="flipbox"><p class="cap">Flip card</p><div class="fcard"><div class="front">FRONT</div><div class="back">BACK</div></div></div>
+            <div class="ringbox"><p class="cap">Carousel · translateZ(190px)</p><div class="ring"><i style="--i:0;--bc:var(--c-blue)"></i><i style="--i:1;--bc:var(--c-orange)"></i><i style="--i:2;--bc:var(--c-yellow)"></i><i style="--i:3;--bc:var(--c-mint)"></i><i style="--i:4;--bc:var(--c-pink)"></i><i style="--i:5;--bc:var(--c-sky)"></i><i style="--i:6;--bc:var(--c-blue)"></i><i style="--i:7;--bc:var(--c-orange)"></i></div></div>
+            <div class="persp fx" data-in="1">
+              <div style="--pp:250px"><p class="cap on">perspective: 250px</p><i></i></div>
+              <div style="--pp:800px"><p class="cap on">perspective: 800px</p><i></i></div>
+              <div style="--pp:3000px"><p class="cap on">perspective: 3000px</p><i></i></div>
+            </div>
+          </div>
+        </div>
+        <template class="say">
+          <li>左上的卡片翻到背面再翻回來，曲線前後都超出範圍，所以會先往反方向一點、最後衝過頭再停。右上是 8 張卡片排成一圈，用 rotateY 加 translateZ 擺到圓周上，整圈一起轉。</li>
+          <li>三個必備屬性：父層 perspective 給透視、卡片 preserve-3d 讓子元素留在 3D 空間、正反面 backface-visibility: hidden 才不會互相透出來。</li>
+          <li>第二步比較 perspective：250px 像把臉貼在螢幕上，變形很誇張；3000px 幾乎是平的。介面上多半用 800～1200px。</li>
+        </template>
+      </section>
+
+      <!-- 22 Particles & Flow Field -->
+      <section class="scene tq" data-title="Particles & Flow Field" data-part="空間與質感" data-hook="particles" data-dur="8000,9000">
+        <div class="tl">
+          <p class="eyebrow">T21 · 空間與質感</p>
+          <h2 class="tn" style="--tn-fs:50px">Particles &amp; Flow Field</h2>
+          <p class="td"><b>粒子</b>：成百上千個小點，各自有位置、速度、壽命，合起來就是煙火、火花、灰塵。<b>Flow Field</b>（流場）用雜訊決定每個位置的流向，粒子順著流動，畫出像風或水的線條。</p>
+          <div class="spec swap">
+            <dl class="kv fx fade" data-in="0" data-out="1">
+              <dt>count</dt><dd>一次噴出 90 顆</dd>
+              <dt>velocity</dt><dd>初速 200～900 px/s，方向隨機</dd>
+              <dt>gravity</dt><dd>每秒往下加速 900 px/s²</dd>
+              <dt>drag</dt><dd>每格速度乘 0.985，慢慢停下</dd>
+              <dt>life</dt><dd>1.2～2 秒後淡出、回收</dd>
+            </dl>
+            <div class="win fx" data-in="1"><div class="win-bar"><span>flow.js</span><span>Canvas</span></div>
+<pre class="code" data-lang="js">for (const p of particles) {
+  // 同一個位置永遠得到同一個方向
+  const a = noise(p.x * .004, p.y * .004, t) * Math.PI * 4;
+  p.x += Math.cos(a) * 1.6;
+  p.y += Math.sin(a) * 1.6;
+  ctx.lineTo(p.x, p.y);        // 留下軌跡
+}</pre></div>
+          </div>
+        </div>
+        <div class="mon dark">
+          <p class="mon-tag" id="ptTag">CANVAS · 粒子爆發</p>
+          <canvas></canvas>
+        </div>
+        <template class="say">
+          <li>每一顆粒子只是一筆資料：位置、速度、顏色、剩下多少壽命。每一格更新速度（重力、阻力），再畫出來；壽命到了就回收。煙火、彩帶、火花都是這個模型。</li>
+          <li>第二步換成 Flow Field：畫面上每個位置都由雜訊函式給一個方向，粒子順著方向走並留下軌跡，就畫出像風、水流、毛髮的紋路。雜訊是平滑的亂數，相鄰位置的方向很接近，線條才會順。</li>
+          <li>粒子數量多時用 Canvas 或 WebGL，不要用幾千個 DOM 元素。離開畫面記得停掉迴圈。</li>
+        </template>
+      </section>
+
+      <!-- 23 Glitch -->
+      <section class="scene tq" data-title="Glitch 故障效果" data-part="空間與質感" data-dur="7000,9000">
+        <div class="tl">
+          <p class="eyebrow">T22 · 空間與質感</p>
+          <h2 class="tn">Glitch</h2>
+          <p class="td"><b>故障效果</b>：模擬訊號出錯：畫面切片錯位、紅藍色版分離、短暫閃爍。要短、要有節奏，常用在轉場的一瞬間或科技感標題。</p>
+          <div class="spec fx" data-in="1">
+            <div class="win"><div class="win-bar"><span>glitch.css</span><span>CSS</span></div>
+<pre class="code" data-lang="css">.glitch::before, .glitch::after {
+  content: attr(data-text);           /* 複製兩份 */
+  position: absolute; inset: 0;
+  mix-blend-mode: screen;
+}
+.glitch::before { color: var(--pink);
+  animation: slice 2.6s steps(1) infinite; }
+@keyframes slice {
+  0%, 70% { clip-path: inset(0 0 100% 0); }
+  72% { clip-path: inset(12% 0 58% 0);
+        translate: -14px 0; }       /* 切一條、往左偏 */
+  75% { clip-path: inset(62% 0 8% 0);
+        translate: 10px 0; } }</pre></div>
+          </div>
+        </div>
+        <div class="mon dark">
+          <p class="mon-tag">PREVIEW · 2.6s 循環 · 第二步放慢 4 倍</p>
+          <div class="gl">
+            <p class="glitch" data-text="GLITCH">GLITCH</p>
+            <p class="glitch sm" data-text="訊號故障">訊號故障</p>
+          </div>
+          <div class="scan" aria-hidden="true"></div>
+        </div>
+        <template class="say">
+          <li>大部分時間文字是靜止的，每 2.6 秒突然故障約半秒：切成幾條錯位、粉紅和天藍兩個色版往不同方向偏。正因為大部分時間安靜，故障才有衝擊力。</li>
+          <li>做法：用 ::before、::after 把文字複製兩份，各上一個顏色，用 clip-path: inset() 每次只露出一條，再左右偏移。steps(1) 讓每個關鍵影格直接跳，不要平滑過渡。</li>
+          <li>第二步放慢四倍，可以看清楚每一格切在哪裡。閃爍類效果要注意光敏感族群：避免大面積高頻閃爍，並尊重減少動態設定。</li>
+        </template>
+      </section>
+
+      <!-- 24 Seamless Loop -->
+      <section class="scene tq" data-title="Seamless Loop 無縫循環" data-part="空間與質感" data-dur="7500,9000">
+        <div class="tl">
+          <p class="eyebrow">T23 · 空間與質感</p>
+          <h2 class="tn">Seamless Loop</h2>
+          <p class="td"><b>無縫循環</b>：最後一格接回第一格時看不出接縫，可以一直重播。常用在載入動畫、背景、GIF、社群貼文。祕訣是讓結束狀態和開始狀態完全一樣。</p>
+          <div class="spec fx" data-in="1">
+            <div class="win"><div class="win-bar"><span>loop.css</span><span>CSS</span></div>
+<pre class="code" data-lang="css">.sq {
+  animation: turn 2s cubic-bezier(.7, 0, .3, 1) infinite;
+  /* 負 delay：一開場就在循環的中途 */
+  animation-delay: calc(var(--i) * -.1s);
+}
+/* 正方形轉 90° 和原來一模一樣 */
+@keyframes turn { to { rotate: 90deg; } }</pre></div>
+            <p class="note">檢查方法：把第一格和最後一格疊在一起看，形狀、位置、顏色都要相同。</p>
+          </div>
+        </div>
+        <div class="mon">
+          <p class="mon-tag">PREVIEW · 進度條跑滿就是一個循環</p>
+          <div class="lp">
+            <div class="lp-t"><p class="cap on">rotate 0° → 90°</p><span class="tc">2.0s</span><div class="sqg" data-n="25"></div><i class="lp-bar"></i></div>
+            <div class="lp-t ok2"><p class="cap on">orbit · 負 delay 排隊</p><span class="tc">2.4s</span><div class="orb"><i style="--i:0;--bc:var(--c-blue)"></i><i style="--i:1;--bc:var(--c-sky)"></i><i style="--i:2;--bc:var(--c-mint)"></i><i style="--i:3;--bc:var(--c-yellow)"></i><i style="--i:4;--bc:var(--c-orange)"></i><i style="--i:5;--bc:var(--c-pink)"></i></div><i class="lp-bar"></i></div>
+            <div class="lp-t bad fx" data-in="1"><p class="cap">有接縫：0° → 70° 後跳回 0°</p><span class="tc">2.0s</span><div class="sqg bad" data-n="25"></div><i class="lp-bar"></i></div>
+            <div class="lp-t fx" data-in="1"><p class="cap on">對照：0° → 90°</p><span class="tc">2.0s</span><div class="sqg" data-n="25"></div><i class="lp-bar"></i></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>左上的方塊每 2 秒轉 90 度。正方形轉 90 度和原來長得一樣，所以循環接回開頭時看不出來。右上的圓點繞一整圈 360 度，也是回到原點。</li>
+          <li>負的 animation-delay 是好用的技巧：每個元素「假裝已經播了一段」，一開場就是錯開的狀態，不會先全部擠在一起。</li>
+          <li>第二步對照有接縫的版本：轉到 70 度就跳回 0 度，每 2 秒會抖一下。做 GIF 或背景循環時，先檢查第一格和最後一格是否相同。</li>
+        </template>
+      </section>
+
+      <!-- 25 After Effects → Web -->
+      <section class="scene wide" data-title="After Effects → Web" data-part="收尾" data-dur="9000,8000">
+        <header class="sh"><p class="eyebrow">收尾 · 交接用語</p><h2>After Effects → Web</h2><p class="sub">設計師用 After Effects 做動畫、工程師在網頁上實作時，用這張表對照彼此的用語。</p></header>
+        <table class="xt fx" data-in="0">
+          <tr><th>AE 用語</th><th>意思</th><th>網頁上對應</th></tr>
+          <tr><td><b>Keyframe</b><span>關鍵影格</span></td><td>在某個時間點記下屬性值，中間由軟體補間</td><td><code>@keyframes</code>、WAAPI 的 keyframes 陣列</td></tr>
+          <tr><td><b>Graph Editor</b><span>圖表編輯器（Shift+F3）</span></td><td>Value Graph 看數值、Speed Graph 看速度，拉把手調曲線</td><td><code>cubic-bezier()</code>、<code>linear()</code></td></tr>
+          <tr><td><b>Easy Ease</b><span>F9</span></td><td>一鍵把關鍵影格改成緩入緩出</td><td><code>ease-in-out</code> 這類兩頭慢的曲線</td></tr>
+          <tr><td><b>Hold Keyframe</b><span>停格關鍵影格</span></td><td>數值維持不變，到下一格瞬間跳過去</td><td><code>steps()</code></td></tr>
+          <tr><td><b>Motion Blur</b><span>動態模糊</span></td><td>依移動速度模糊，讓高速移動更順</td><td>沒有直接對應；Canvas 多次取樣，或少量 <code>filter: blur()</code></td></tr>
+          <tr><td><b>Mask</b><span>遮罩</span></td><td>在圖層上畫形狀，只顯示形狀裡面</td><td><code>clip-path</code>、<code>mask-image</code></td></tr>
+          <tr><td><b>Track Matte</b><span>軌道遮罩</span></td><td>用另一個圖層的透明度或亮度當遮罩</td><td><code>mask-image</code>、外層 <code>overflow: hidden</code></td></tr>
+          <tr><td><b>Precomp</b><span>預先合成</span></td><td>把多個圖層包成一個合成，可以重複使用</td><td>元件；巢狀的 timeline</td></tr>
+          <tr><td><b>Null Object</b><span>空物件</span></td><td>看不見的控制層，當父層一起帶動子圖層</td><td>外層容器的 <code>transform</code>、群組</td></tr>
+        </table>
+        <div class="handoff fx" data-in="1">
+          <p><b>要數字，不只要影片。</b>請設計師標出每段的 duration、delay 和曲線（Graph Editor 的 influence 或 cubic-bezier 值）。</p>
+          <p><b>純播放的動畫用 Lottie。</b>AE 用 Bodymovin 匯出 JSON，網頁、iOS、Android 都能播。</p>
+          <p><b>互動多的另外做。</b>狀態多、要回應滑鼠或資料的，用 Rive 或直接用程式寫。</p>
+        </div>
+        <template class="say">
+          <li>這張表是給工程師和設計師的翻譯本。最常見的誤會是「我做好影片了，你照著做」：工程師需要的是每段動畫的時間和曲線數字。</li>
+          <li>幾個 AE 名詞補充：Track Matte 是拿上面一層當遮罩；Precomp 像把圖層打包成元件；Null Object 自己看不見，專門拿來當父層帶動一群圖層，對應到網頁就是外面包一層容器做 transform。</li>
+          <li>Motion Blur 在網頁上沒有直接對應，一般就不做，或在 Canvas 裡多畫幾次半透明的殘影。</li>
+        </template>
+      </section>
+
+      <!-- 26 名詞速查表 -->
+      <section class="scene wide" data-title="名詞速查表" data-part="收尾" data-dur="12000">
+        <header class="sh"><p class="eyebrow">收尾 · 速查表</p><h2>23 個技法速查</h2></header>
+        <div class="gloss">
+          <table>
+            <tr><td>Easing</td><td>緩動</td><td><code>cubic-bezier()</code>、ease-out</td></tr>
+            <tr><td>Timing &amp; Spacing</td><td>時間與間距</td><td>duration、<code>steps()</code></td></tr>
+            <tr><td>Anticipation</td><td>預備動作</td><td>easeInBack、先反向</td></tr>
+            <tr><td>Squash &amp; Stretch</td><td>擠壓與伸展</td><td><code>scale(x, y)</code>、體積守恆</td></tr>
+            <tr><td>Follow-through</td><td>跟隨與重疊</td><td>子元素 delay ＋ overshoot</td></tr>
+            <tr><td>Spring</td><td>彈簧</td><td>stiffness、damping、mass</td></tr>
+            <tr><td>Stagger</td><td>錯開</td><td><code>calc(var(--i) * 70ms)</code></td></tr>
+            <tr><td>Kinetic Typography</td><td>動態文字</td><td>Split Text、SplitText</td></tr>
+            <tr><td>Mask Reveal</td><td>遮罩顯示</td><td><code>overflow: hidden</code>、<code>clip-path</code></td></tr>
+            <tr><td>Scramble / Decode</td><td>亂碼解碼</td><td>逐格換字、count-up</td></tr>
+            <tr><td>Line Drawing</td><td>描線</td><td><code>stroke-dashoffset</code>、<code>pathLength</code></td></tr>
+            <tr><td>Shape Morphing</td><td>形狀變形</td><td>頂點內插、MorphSVG</td></tr>
+          </table>
+          <table>
+            <tr><td>Motion Path</td><td>路徑運動</td><td><code>offset-path</code>、<code>offset-rotate</code></td></tr>
+            <tr><td>Gooey / Metaball</td><td>黏液效果</td><td>模糊 ＋ alpha 對比濾鏡</td></tr>
+            <tr><td>Wipe Transition</td><td>擦除轉場</td><td><code>clip-path</code>、View Transitions</td></tr>
+            <tr><td>Shared Element</td><td>共用元素轉場</td><td>FLIP、<code>view-transition-name</code></td></tr>
+            <tr><td>Parallax</td><td>視差／捲動驅動</td><td>分層速度、<code>animation-timeline</code></td></tr>
+            <tr><td>Micro-interactions</td><td>微互動</td><td>觸發、規則、回饋、循環</td></tr>
+            <tr><td>Skeleton Loading</td><td>骨架載入</td><td>漸層流光 shimmer</td></tr>
+            <tr><td>3D Flip</td><td>3D 翻轉與透視</td><td><code>perspective</code>、<code>rotateY()</code></td></tr>
+            <tr><td>Particles</td><td>粒子與流場</td><td>Canvas、noise</td></tr>
+            <tr><td>Glitch</td><td>故障效果</td><td><code>::before</code>、<code>steps(1)</code></td></tr>
+            <tr><td>Seamless Loop</td><td>無縫循環</td><td>首尾相同、負 delay</td></tr>
+          </table>
+        </div>
+        <template class="say">
+          <li>這頁可以截圖留著用：左欄是英文名稱，中間是中文說法，右欄是網頁上最常用的做法或關鍵字。</li>
+          <li>跟設計師溝通時，直接講英文名稱最不容易誤會，例如「這裡加一點 stagger」「標題用 mask reveal」「按鈕要有 anticipation」。</li>
+        </template>
+      </section>
+
+      <!-- 27 工具定位 -->
+      <section class="scene wide" data-title="工具定位" data-part="收尾" data-dur="9000,9000">
+        <header class="sh"><p class="eyebrow">收尾 · 工具</p><h2>該用哪個工具？</h2></header>
+        <div class="tools">
+          <div class="map" aria-label="工具定位示意圖">
+            <svg viewBox="0 0 560 560" preserveAspectRatio="none" aria-hidden="true">
+              <line x1="40" y1="280" x2="520" y2="280"/><line x1="280" y1="40" x2="280" y2="520"/>
+              <text class="ax" x="44" y="268">播放（線性時間軸）</text><text class="ax" x="516" y="268" text-anchor="end">互動（狀態、輸入）</text>
+              <text class="ax" x="290" y="58">設計師在工具裡做</text><text class="ax" x="290" y="512">工程師寫程式</text>
+            </svg>
+            <span class="dot" style="left:24%;top:20%;--bc:var(--fg)">After Effects</span>
+            <span class="dot" style="left:30%;top:44%;--bc:var(--c-mint)">Lottie</span>
+            <span class="dot" style="left:74%;top:24%;--bc:var(--c-pink)">Rive</span>
+            <span class="dot" style="left:40%;top:70%;--bc:var(--c-blue)">GSAP</span>
+            <span class="dot dk" style="left:74%;top:66%;--bc:var(--c-yellow)">Motion</span>
+            <span class="dot" style="left:56%;top:86%;--bc:var(--c-orange)">CSS／WAAPI</span>
+          </div>
+          <div class="tcards" data-stagger="70">
+            <div class="tcard fx" data-in="0"><em>動畫與影片</em><b>After Effects</b><p>設計師的主力。輸出影片，或用 Bodymovin 匯出給 Lottie。</p></div>
+            <div class="tcard fx" data-in="0"><em>播放 AE 動畫</em><b>Lottie</b><p>AE 動畫存成 JSON（或 .lottie），在網頁、iOS、Android 播放。適合圖示、插畫、載入動畫。</p></div>
+            <div class="tcard fx" data-in="0"><em>互動動畫</em><b>Rive</b><p>自己的編輯器和 .riv 格式，用 State Machine 回應點擊、hover、資料。</p></div>
+            <div class="tcard fx" data-in="0"><em>JS 時間軸</em><b>GSAP</b><p>複雜編排、ScrollTrigger、SplitText、MorphSVG；2025 年 3.13 版起全部免費。</p></div>
+            <div class="tcard fx" data-in="0"><em>React／JS</em><b>Motion</b><p>前身 Framer Motion。宣告式寫法、spring、版面動畫，MIT 授權。</p></div>
+            <div class="tcard fx" data-in="0"><em>瀏覽器內建</em><b>CSS／WAAPI</b><p><code>transition</code>、<code>@keyframes</code>、<code>element.animate()</code>，零依賴，簡單的介面動畫先用它。</p></div>
+            <button class="again fx" data-in="1" type="button" data-interactive id="againBtn">再看一次 Showreel →</button>
+          </div>
+        </div>
+        <template class="say">
+          <li>左邊是示意圖，不是精確量測：橫軸是「播放型 vs 互動型」，縱軸是「設計師在工具裡做 vs 工程師寫程式」。</li>
+          <li>簡單規則：介面上的小動畫先用 CSS／WAAPI；需要複雜編排或捲動敘事用 GSAP；React 專案、要 spring 和版面動畫用 Motion；設計師做好的插畫動畫用 Lottie；要回應使用者輸入的角色或按鈕用 Rive。</li>
+          <li>最後按「再看一次 Showreel」，這次你應該叫得出每一個鏡頭用了什麼技法。</li>
+        </template>
+      </section>
+      <div class="sfoot" aria-hidden="true"><span id="fPart"></span><span class="brand"></span><span id="fIdx"></span></div>
+    </div>
+  </main>
+
+  <nav class="bar" id="bar" aria-label="播放控制">
+    <div class="btns">
+      <button class="btn" id="bPrev" type="button" aria-label="上一步"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="btn" id="bPlay" type="button" aria-pressed="false" aria-label="自動播放"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg><span class="lbl" id="bPlayL">自動播放</span></button>
+      <button class="btn" id="bNext" type="button" aria-label="下一步"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="where"><span id="wIdx">00 / 00</span><span id="wTitle">封面</span></div>
+    <div class="segs" id="segs"></div>
+    <div class="btns">
+      <button class="btn" id="bReplay" type="button" aria-label="重播這一步"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5"/></svg></button>
+      <button class="btn" id="bNotes" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span class="lbl">講稿</span></button>
+      <button class="btn" id="bFull" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">全螢幕</span></button>
+    </div>
+  </nav>
+
+  <aside class="notes" id="notes" hidden><h3 id="notesH"></h3><ul id="notesL"></ul></aside>
+</div>
+
+<script>
+/* ==================== 播放器引擎（複製時整段保留，不放本主題的內容） ==================== */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const app = $('#app'), vp = $('#viewport'), stage = $('#stage');
+  const scenes = $$('.scene', stage);
+  const st = { s: 0, b: 0, playing: false };
+  const pad = n => String(n).padStart(2, '0');
+  const NOTES_KEY = 'deck-notes:' + document.title;
+
+  /* ---------- 程式碼上色（逐行 tokenizer） ---------- */
+  const RULES = {
+    yaml: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['e', /\$\{\{.*?\}\}/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['v', /\$[A-Za-z_]\w*/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    ps: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['v', /\$[A-Za-z_][\w:]*/y],
+      ['k-ps', /(?<![\w-])[A-Z][a-z]+-[A-Z][A-Za-z]+/y],
+      ['x', /(?<=^\s*)(?:git|dotnet|robocopy)\b/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    sh: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['k', /^\s*(?:\$|>|PS>)(?=\s)/y],
+      ['x', /(?<=^\s*(?:(?:\$|>|PS>)\s+)?)[a-z][\w.-]*/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    ts: [
+      ['c', /\/\/.*/y],
+      ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
+      ['p', /(?<![\w$])(?:import|from|const|async|await)\b/y],
+      ['x', /(?<![\w$.])(?:test|expect)\b/y],
+    ],
+    js: [
+      ['c', /\/\/.*|\/\*.*?\*\//y],
+      ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
+      ['p', /(?<![\w$])(?:import|from|export|default|const|let|var|new|function|return|async|await|class|extends|if|else|for|of|while)\b/y],
+      ['x', /(?<![\w$.])(?:THREE|Math|document|window|requestAnimationFrame)\b/y],
+      ['v', /(?<![\w$.])\d+(?:\.\d+)?(?![\w$])/y],
+    ],
+    cs: [
+      ['c', /\/\/.*/y],
+      ['s', /\$?"(?:[^"\\]|\\.)*"/y],
+      ['p', /(?<![\w$])(?:var|new|using|class|static|void|string)\b/y],
+      ['x', /(?<![\w.])(?:Console|File|DateTime)\b/y],
+    ],
+    md: [
+      ['k', /^#{1,6} .*/y],
+      ['p', /^---\s*$/y],
+      ['e', /^[\w-]+(?=:\s)/y],
+      ['v', /^\s*(?:[-*]|\d+\.)(?=\s)/y],
+      ['s', /`[^`]*`/y],
+      ['c', /<!--.*?-->/y],
+    ],
+    css: [
+      ['c', /\/\*.*?\*\//y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['p', /@[\w-]+/y],
+      ['k', /(?<![\w.:#-])-{0,2}[a-z][\w-]*(?=\s*:(?!:))/y],
+      ['x', /(?<![\w-])[a-z][\w-]*(?=\()/y],
+      ['v', /(?<![\w#.-])-?\.?\d[\d.]*(?:ms|s|px|deg|%|turn|em|fr)?(?![\w])/y],
+    ],
+    html: [
+      ['c', /<!--.*?-->/y],
+      ['s', /"[^"]*"/y],
+      ['k', /<\/?[\w-]+|\/?>/y],
+      ['p', /(?<=\s)[\w-]+(?==)/y],
+    ],
+  };
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  function tokenize(line, lang) {
+    const rules = RULES[lang] || [];
+    let out = '', plain = '', i = 0;
+    if (lang === 'yaml') {
+      const m = /^(\s*(?:-\s+)?)([\w.-]+)(?=:(?:\s|$))/.exec(line);
+      if (m) { out = esc(m[1]) + `<span class="t-k">${esc(m[2])}</span>`; i = m[0].length; }
+    }
+    while (i < line.length) {
+      let hit = null;
+      for (const [cls, re] of rules) {
+        re.lastIndex = i;
+        const m = re.exec(line);
+        if (m && m[0].length) { hit = [cls, m[0]]; break; }
+      }
+      if (hit) { out += esc(plain) + `<span class="t-${hit[0]}">${esc(hit[1])}</span>`; plain = ''; i += hit[1].length; }
+      else plain += line[i++];
+    }
+    return out + esc(plain);
+  }
+  $$('pre.code').forEach(pre => {
+    const lines = pre.textContent.replace(/\s+$/, '').split('\n');
+    pre.innerHTML = lines.map(l => `<span class="ln">${tokenize(l, pre.dataset.lang)}</span>`).join('');
+  });
+
+  /* ---------- 進場設定：打字長度、依序延遲 ---------- */
+  $$('.typed').forEach(el => el.style.setProperty('--n', [...el.textContent].length));
+  $$('[data-stagger]').forEach(box => {
+    const step = +box.dataset.stagger, count = {};
+    $$(':scope > .fx', box).forEach(el => {
+      const k = el.dataset.in || '0';
+      count[k] = (count[k] ?? -1) + 1;
+      el.style.setProperty('--d', count[k] * step + 'ms');
+    });
+  });
+
+  /* ---------- 計時器：換步驟時 flush，換場景時 cancel ---------- */
+  let timers = [];
+  function later(ms, fn) {
+    const t = { fn };
+    t.id = setTimeout(() => { timers = timers.filter(x => x !== t); fn(); }, ms);
+    timers.push(t);
+  }
+  function flush() { const ts = timers; timers = []; ts.forEach(t => { clearTimeout(t.id); t.fn(); }); }
+  function cancel() { timers.forEach(t => clearTimeout(t.id)); timers = []; }
+
+  /* ---------- 自訂動畫（hook）
+     deck.hook(name, fn)                       fn(scene, beat, animate)：每一步重建狀態
+     deck.hook(name, { enter, leave, beat })   enter(scene)／leave(scene)：開始、停止持續動畫 ---------- */
+  const HOOKS = {};
+  let entered = null, booted = false;
+  function callHook(sc, kind, ...args) {
+    const h = sc && HOOKS[sc.dataset.hook];
+    if (!h) return;
+    try {
+      if (typeof h === 'function') { if (kind === 'beat') h(sc, ...args); }
+      else h[kind]?.(sc, ...args);
+    } catch (e) { console.error(`[hook ${sc.dataset.hook}.${kind}]`, e); }
+  }
+  function hook(name, h) {
+    HOOKS[name] = h;
+    const sc = scenes[st.s];
+    if (booted && sc.dataset.hook === name) { callHook(sc, 'enter'); callHook(sc, 'beat', st.b, false); }
+  }
+  // 進場時重播 CSS keyframes；不播動畫（倒退、減少動態）時直接跳到結束狀態
+  function restartCss(sc, animate) {
+    if (!sc.getAnimations || !window.CSSAnimation) return;
+    for (const a of sc.getAnimations({ subtree: true })) {
+      if (!(a instanceof CSSAnimation)) continue;
+      try {
+        if (animate) a.currentTime = 0;
+        else if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish();
+      } catch (e) {}
+    }
+  }
+
+  /* ---------- 步驟（beat）套用 ---------- */
+  function beatsOf(sc) {
+    if (sc.dataset.beats) return +sc.dataset.beats;
+    const ks = $$('[data-in],[data-cur]', sc).map(e => +(e.dataset.in ?? e.dataset.cur));
+    $$('pre.code[data-focus]', sc).forEach(p => ks.push(p.dataset.focus.split('|').length - 1));
+    return Math.max(0, ...ks) + 1;
+  }
+  function ranges(str) {
+    const set = new Set();
+    str.split(',').filter(Boolean).forEach(p => {
+      const [a, z] = p.split('-').map(Number);
+      for (let k = a; k <= (z || a); k++) set.add(k);
+    });
+    return set;
+  }
+  function applyBeat(sc, b, animate) {
+    if (!animate) sc.classList.add('instant');
+    $$('.fx', sc).forEach(el => {
+      const i = +(el.dataset.in || 0), o = el.dataset.out;
+      el.classList.toggle('on', b >= i && !(o !== undefined && b >= +o));
+    });
+    $$('.typed', sc).forEach(el => {
+      const on = el.closest('.fx')?.classList.contains('on');
+      if (!on) el.classList.remove('done');
+      else if (!animate) el.classList.add('done');
+    });
+    $$('[data-cur]', sc).forEach(el => el.classList.toggle('cur', +el.dataset.cur === b));
+    $$('pre.code[data-focus]', sc).forEach(pre => {
+      const list = pre.dataset.focus.split('|');
+      const set = ranges(list[Math.min(b, list.length - 1)]);
+      pre.classList.toggle('focused', set.size > 0);
+      $$('.ln', pre).forEach((ln, i) => ln.classList.toggle('hot', set.has(i + 1)));
+    });
+    sc.dataset.beat = b;
+    callHook(sc, 'beat', b, animate);
+    if (!animate) { void sc.offsetWidth; sc.classList.remove('instant'); }
+  }
+  function resetScene(sc) {
+    sc.classList.add('instant');
+    $$('.fx', sc).forEach(e => e.classList.remove('on'));
+    $$('.typed', sc).forEach(e => e.classList.remove('done'));
+    $$('.cur', sc).forEach(e => e.classList.remove('cur'));
+    void sc.offsetWidth;
+    sc.classList.remove('instant');
+  }
+
+  /* ---------- 導覽 ---------- */
+  function enter(s, b, animate) {
+    cancel();
+    const prev = scenes[st.s], sc = scenes[s];
+    animate = animate && !reduce.matches;
+    if (prev !== sc) prev.classList.remove('active');
+    if (entered !== sc) { callHook(entered, 'leave'); entered = sc; callHook(sc, 'enter'); }
+    if (animate) resetScene(sc);
+    sc.classList.add('active');
+    st.s = s; st.b = b;
+    applyBeat(sc, b, animate);
+    restartCss(sc, animate);
+    sync();
+  }
+  function step(dir) {
+    const sc = scenes[st.s];
+    if (dir > 0) {
+      if (st.b + 1 < beatsOf(sc)) { flush(); st.b++; applyBeat(sc, st.b, !reduce.matches); sync(); return true; }
+      if (st.s + 1 < scenes.length) { enter(st.s + 1, 0, true); return true; }
+      return false;
+    }
+    if (st.b > 0) { cancel(); st.b--; applyBeat(sc, st.b, false); sync(); return true; }
+    if (st.s > 0) { enter(st.s - 1, beatsOf(scenes[st.s - 1]) - 1, false); return true; }
+    return false;
+  }
+  // 重播目前這一步：前面的步驟立即完成，這一步重新播放
+  function replay() {
+    const sc = scenes[st.s], animate = !reduce.matches;
+    cancel();
+    callHook(sc, 'leave');
+    resetScene(sc);
+    callHook(sc, 'enter');
+    if (st.b > 0) applyBeat(sc, st.b - 1, false);
+    applyBeat(sc, st.b, animate);
+    restartCss(sc, animate);
+    if (st.playing) arm();
+  }
+  function nav(dir) { step(dir); if (st.playing) arm(); }
+  function jump(s) { enter(s, 0, true); if (st.playing) arm(); }
+
+  /* ---------- 控制列、進度、講稿 ---------- */
+  const segs = $('#segs');
+  const last = scenes.length - 1;
+  scenes.forEach((sc, i) => {
+    const b = document.createElement('button');
+    b.className = 'seg'; b.type = 'button';
+    b.title = `${pad(i)} ${sc.dataset.title}`;
+    b.setAttribute('aria-label', `跳到 ${pad(i)}：${sc.dataset.title}`);
+    b.addEventListener('click', () => jump(i));
+    segs.append(b);
+  });
+  const segEls = [...segs.children];
+  function sync() {
+    const sc = scenes[st.s], n = beatsOf(sc);
+    stage.dataset.s = st.s;
+    $('#wIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    $('#wTitle').textContent = sc.dataset.title;
+    $('#fPart').textContent = sc.dataset.part;
+    $('#fIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    segEls.forEach((el, i) => el.style.setProperty('--p', i < st.s ? 1 : i > st.s ? 0 : (st.b + 1) / n));
+    $('#notesH').textContent = `講稿 · ${pad(st.s)} ${sc.dataset.title}`;
+    $('#notesL').innerHTML = $('template.say', sc)?.innerHTML ?? '';
+    try { history.replaceState(null, '', '#s' + st.s); } catch (e) {}
+  }
+
+  let playT = 0, wake = null;
+  const bPlay = $('#bPlay');
+  function durOf(sc, b) {
+    const d = (sc.dataset.dur || '').split(',').map(Number);
+    return d[Math.min(b, d.length - 1)] || 5500;
+  }
+  function arm() {
+    clearTimeout(playT);
+    if (!st.playing) return;
+    playT = setTimeout(() => { if (step(1)) arm(); else setPlay(false); }, durOf(scenes[st.s], st.b));
+  }
+  async function setPlay(on) {
+    st.playing = on;
+    bPlay.setAttribute('aria-pressed', on);
+    $('#bPlayL').textContent = on ? '暫停' : '自動播放';
+    if (on) {
+      if (st.s === last && st.b === beatsOf(scenes[last]) - 1) enter(0, 0, true);
+      arm();
+      try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
+    } else {
+      clearTimeout(playT);
+      try { await wake?.release(); } catch (e) {}
+      wake = null;
+    }
+  }
+  const notes = $('#notes'), bNotes = $('#bNotes');
+  function showNotes(on) {
+    notes.hidden = !on;
+    bNotes.setAttribute('aria-pressed', on);
+    try { localStorage.setItem(NOTES_KEY, on ? '1' : '0'); } catch (e) {}
+  }
+  async function toggleFull() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await app.requestFullscreen();
+    } catch (e) {}
+  }
+  document.addEventListener('fullscreenchange', () => $('#bFull').setAttribute('aria-pressed', !!document.fullscreenElement));
+
+  $('#bPrev').addEventListener('click', () => nav(-1));
+  $('#bNext').addEventListener('click', () => nav(1));
+  $('#bReplay').addEventListener('click', replay);
+  bPlay.addEventListener('click', () => setPlay(!st.playing));
+  bNotes.addEventListener('click', () => showNotes(notes.hidden));
+  $('#bFull').addEventListener('click', toggleFull);
+  // 滑鼠點按鈕不搶焦點，空白鍵才會一直是「下一步」
+  $('#bar').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+
+  // 場景自己要用的按鍵：在 capture 階段 preventDefault，引擎就不處理
+  addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if ((k === ' ' || k === 'Enter') && e.target.closest?.('button')) return;
+    if (e.target.closest?.('input,textarea,select,[contenteditable]')) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); nav(1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); nav(-1); }
+    else if (k === 'Home') { e.preventDefault(); jump(0); }
+    else if (k === 'End') { e.preventDefault(); jump(last); }
+    else if (k === 'p' || k === 'P') setPlay(!st.playing);
+    else if (k === 'r' || k === 'R') replay();
+    else if (k === 'n' || k === 'N') showNotes(notes.hidden);
+    else if (k === 'f' || k === 'F') toggleFull();
+  });
+
+  // 點舞台前進；左右滑動切換。加了 data-interactive 的區塊（可拖曳、可操作的展示）不觸發換頁
+  let px = null, py = 0;
+  vp.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('[data-interactive]')) { px = null; return; }
+    px = e.clientX; py = e.clientY;
+  });
+  vp.addEventListener('pointerup', e => {
+    if (px === null) return;
+    const dx = e.clientX - px, dy = e.clientY - py;
+    px = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) nav(dx < 0 ? 1 : -1);
+    else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) nav(1);
+  });
+  vp.addEventListener('pointercancel', () => { px = null; });
+
+  /* ---------- 舞台縮放 ---------- */
+  function fit() {
+    const r = vp.getBoundingClientRect();
+    stage.style.setProperty('--s', Math.max(.05, Math.min(r.width / 1600, r.height / 900)));
+  }
+  new ResizeObserver(fit).observe(vp);
+  fit();
+
+  /* ---------- 對外介面：場景腳本、檢查工具用 ---------- */
+  window.deck = {
+    scenes, beatsOf, hook, later, replay,
+    get index() { return { s: st.s, b: st.b }; },
+    go(s, b = 0, animate = false) {
+      s = Math.min(Math.max(s, 0), last);
+      enter(s, Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1), animate);
+    },
+    next: () => nav(1),
+    prev: () => nav(-1),
+    // 讀主題 token，給 Canvas／WebGL 用，例如 deck.css('--accent')
+    css: name => getComputedStyle(stage).getPropertyValue(name).trim(),
+    get reduced() { return reduce.matches; },
+  };
+
+  /* ---------- 啟動 ---------- */
+  try { if (localStorage.getItem(NOTES_KEY) === '1') showNotes(true); } catch (e) {}
+  function boot(data) {
+    let s = 0, b = 0;
+    const m = /^#s(\d+)$/.exec(location.hash);
+    if (data && Number.isInteger(data.s)) { s = data.s; b = data.b | 0; }
+    else if (m) s = +m[1];
+    s = Math.min(Math.max(s, 0), last);
+    b = Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1);
+    enter(s, b, false);
+    booted = true;
+  }
+  window.claude?.hot?.snapshot?.(() => ({ s: st.s, b: st.b }));
+  window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+})();
+</script>
+
+<script>
+/* ==================== 本主題的自訂動畫 ==================== */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const seg = (t, a, b) => clamp((t - a) / (b - a));
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const TAU = Math.PI * 2;
+  // 緩動函式（與畫面上講的曲線同名）
+  const E = {
+    o3: x => 1 - (1 - x) ** 3,
+    i3: x => x ** 3,
+    io3: x => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2,
+    o5: x => 1 - (1 - x) ** 5,
+    oBack: x => 1 + 2.70158 * (x - 1) ** 3 + 1.70158 * (x - 1) ** 2,
+  };
+  // 可重現的亂數：同一個 i 永遠得到同一個值，所以 reel 可以任意拖曳時間
+  const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const PAL = () => ['--c-blue', '--c-orange', '--c-yellow', '--c-mint', '--c-pink', '--c-sky'].map(n => deck.css(n));
+
+  // 極座標形狀：同一個角度 θ 對到同一個頂點，所以任兩個形狀都能逐點內插
+  function polar(kind, th, s = 1) {
+    if (kind === 1) return 175 * s / Math.max(Math.abs(Math.cos(th)), Math.abs(Math.sin(th)));
+    if (kind === 2) {
+      const n = 5, half = Math.PI / n, R = 245 * s, r = 105 * s;
+      let a = ((th + Math.PI / 2) % (2 * half) + 2 * half) % (2 * half);
+      if (a > half) a = 2 * half - a;
+      const x1 = r * Math.cos(half), y1 = r * Math.sin(half), dx = x1 - R, dy = y1;
+      return (R * dy) / (Math.cos(a) * dy - Math.sin(a) * dx);
+    }
+    if (kind === 3) return (185 + 30 * Math.cos(th * 8)) * s;
+    return 200 * s;
+  }
+
+  /* ---------- 載入時建立重複的 DOM ---------- */
+  // Split Text：把字拆成 span，保留 aria-label
+  $$('[data-split]').forEach(el => {
+    const text = el.textContent;
+    el.setAttribute('aria-label', text);
+    el.innerHTML = [...text].map((c, i) => `<span class="ch" aria-hidden="true" style="--i:${i}">${c}</span>`).join('');
+  });
+  // Onion skin：依曲線算出 11 格的位置
+  $$('.onion').forEach(box => {
+    const f = box.dataset.ease === 'out' ? u => 1 - (1 - u) ** 2.4 : u => u;
+    for (let i = 0; i <= 10; i++) {
+      const g = document.createElement('i');
+      g.className = 'ghost';
+      g.style.setProperty('--x', f(i / 10).toFixed(3));
+      box.prepend(g);
+    }
+  });
+  // Stagger 網格：delay = 到中心的距離 × 40ms
+  $$('[data-rip]').forEach(box => {
+    const [c, r] = box.dataset.rip.split('x').map(Number), cols = ['--c-blue', '--c-orange', '--c-pink', '--c-mint', '--c-yellow'];
+    for (let y = 0; y < r; y++) for (let x = 0; x < c; x++) {
+      const d = Math.hypot(x - (c - 1) / 2, y - (r - 1) / 2), i = document.createElement('i');
+      i.style.setProperty('--d', Math.round(d * 40) + 'ms');
+      i.style.setProperty('--bc', `var(${cols[Math.floor(d) % cols.length]})`);
+      box.append(i);
+    }
+  });
+  // 無縫循環的方塊網格
+  $$('.sqg').forEach(box => {
+    const cols = ['--c-blue', '--c-orange', '--c-pink', '--c-mint', '--c-yellow'];
+    for (let k = 0; k < +box.dataset.n; k++) {
+      const i = document.createElement('i'), x = k % 5, y = Math.floor(k / 5);
+      i.style.setProperty('--i', x + y);
+      if (!box.classList.contains('bad')) i.style.setProperty('--bc', `var(${cols[(x + y) % cols.length]})`);
+      box.append(i);
+    }
+  });
+
+  /* ==================== 01 Showreel ==================== */
+  deck.hook('reel', (() => {
+    const W = 1600, H = 900, CX = 800, CY = 450, END = 31;
+    let cv, ctx, raf = 0, start = 0, k = 1, C = {}, F = {}, drag = false, tFix = 0, lastLab = -1, sc0 = null;
+    const LABELS = [
+      [0, 'Kinetic Typography', '動態文字'],
+      [1.45, 'Mask Reveal', '遮罩顯示'],
+      [2.4, 'Stagger', '錯開'],
+      [3.4, 'Wipe Transition', '擦除轉場'],
+      [3.9, 'Shape Morphing', '形狀變形'],
+      [6.6, 'Squash & Stretch', '擠壓與伸展'],
+      [8.2, 'Timing & Spacing', '時間與間距'],
+      [9.8, 'Stagger', '錯開'],
+      [11.1, 'Shape Morphing', '形狀變形'],
+      [13.0, 'Line Drawing', '描線'],
+      [14.4, 'Motion Path', '路徑運動'],
+      [16.2, 'Gooey / Metaball', '黏液效果'],
+      [18.2, 'Particles', '粒子'],
+      [19.4, 'Scramble / Decode', '亂碼解碼'],
+      [21.0, 'Glitch', '故障效果'],
+      [22.6, '3D Perspective', '3D 透視'],
+      [25.8, 'Easing · Spring', '緩動與彈簧'],
+      [27.2, 'Parallax', '視差'],
+      [28.6, 'Seamless Loop', '無縫循環'],
+    ];
+
+    const bg = c => { ctx.fillStyle = c; ctx.fillRect(0, 0, W, H); };
+    const font = (w, px, fam = F.d) => { ctx.font = `${w} ${px}px ${fam}`; };
+    const dot = (x, y, r, c) => { if (r <= 0) return; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+    function spaced(str, cx, y, sp, colorOf) {
+      const ws = [...str].map(c => ctx.measureText(c).width), total = ws.reduce((a, b) => a + b, 0) + sp * (ws.length - 1);
+      let x = cx - total / 2;
+      [...str].forEach((c, i) => { if (colorOf) ctx.fillStyle = colorOf(i); ctx.fillText(c, x + ws[i] / 2, y); x += ws[i] + sp; });
+    }
+
+    /* 鏡頭 1：Kinetic Typography ＋ Mask Reveal（0–3.4s） */
+    function shotType(t) {
+      bg(C.ink);
+      ctx.save();
+      ctx.strokeStyle = C.paper; ctx.globalAlpha = .16; ctx.lineWidth = 2;
+      for (let i = 0; i < 46; i++) {
+        const x = (rnd(i) * W + t * 60 * (.4 + rnd(i + 9))) % W, y = rnd(i + 3) * H;
+        ctx.beginPath(); ctx.moveTo(x - 7, y); ctx.lineTo(x + 7, y); ctx.moveTo(x, y - 7); ctx.lineTo(x, y + 7); ctx.stroke();
+      }
+      ctx.restore();
+      const push = 1 + .07 * E.io3(seg(t, 2.2, 3.5));
+      ctx.save(); ctx.translate(CX, CY); ctx.scale(push, push); ctx.translate(-CX, -CY);
+      const lp = E.o3(seg(t, .05, .6));
+      ctx.fillStyle = C.blue; ctx.fillRect(CX - 600 * lp, 470, 1200 * lp, 6);
+      font(900, 210); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      const word = 'MOTION', ws = [...word].map(c => ctx.measureText(c).width), gap = 4;
+      let x = CX - (ws.reduce((a, b) => a + b, 0) + gap * 5) / 2;
+      [...word].forEach((c, i) => {
+        const p = seg(t, .25 + i * .07, .9 + i * .07);
+        const y = lerp(-120, 440, E.oBack(p)), rot = (1 - E.o3(p)) * (i % 2 ? .5 : -.5);
+        const hit = seg(t, 2.4 + i * .06, 2.62 + i * .06), bump = 1 + .18 * Math.sin(hit * Math.PI);
+        ctx.save(); ctx.translate(x + ws[i] / 2, y); ctx.rotate(rot); ctx.scale(bump, bump);
+        ctx.fillStyle = hit > .5 ? C.pal[i % 6] : (i === 1 ? C.orange : C.paper);
+        ctx.fillText(c, 0, 0); ctx.restore();
+        x += ws[i] + gap;
+      });
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 478, W, 220); ctx.clip();
+      font(500, 92); ctx.fillStyle = C.paper;
+      spaced('DESIGN', CX, 600 + (1 - E.o5(seg(t, 1.45, 2.2))) * 140, 36);
+      ctx.restore();
+      ctx.restore();
+    }
+
+    /* 鏡頭 2：Shape Morphing（3.4–6.6s） */
+    function shapePath(A, B, p, s = 1) {
+      ctx.beginPath();
+      for (let j = 0; j <= 180; j++) {
+        const th = j / 180 * TAU, r = lerp(polar(A, th, s), polar(B, th, s), p);
+        j ? ctx.lineTo(r * Math.cos(th), r * Math.sin(th)) : ctx.moveTo(r * Math.cos(th), r * Math.sin(th));
+      }
+      ctx.closePath();
+    }
+    function shotMorph(t) {
+      bg(C.orange);
+      const s = t - 3.4;
+      let A = 0, B = 0, p = 0;
+      for (const [t0, a, b] of [[.55, 0, 1], [1.3, 1, 2], [2.05, 2, 3], [2.7, 3, 0]]) if (s >= t0) { A = a; B = b; p = E.io3(seg(s, t0, t0 + .45)); }
+      ctx.save(); ctx.translate(CX, CY);
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      for (let i = 0; i < 3; i++) {
+        const r = 300 + i * 46, a0 = s * (1.4 - i * .35) + i * 2;
+        ctx.beginPath(); ctx.arc(0, 0, r, a0, a0 + .9 + .3 * i); ctx.stroke();
+      }
+      ctx.rotate(s * .6);
+      const pulse = 1 + .06 * Math.sin(seg(s, .55, 1.0) * Math.PI) + .06 * Math.sin(seg(s, 1.3, 1.75) * Math.PI);
+      ctx.scale(pulse, pulse);
+      shapePath(A, B, p); ctx.fillStyle = C.ink; ctx.fill();
+      ctx.restore();
+      for (let i = 0; i < 8; i++) {
+        const a = s * 1.3 + i / 8 * TAU, rr = 410 + 24 * Math.sin(s * 3 + i);
+        dot(CX + Math.cos(a) * rr, CY + Math.sin(a) * rr * .82, 15 * E.oBack(seg(s, .1 + i * .05, .55 + i * .05)), i % 2 ? C.paper : C.yellow);
+      }
+      font(600, 22, F.m); ctx.fillStyle = C.ink; ctx.textAlign = 'left';
+      const names = ['circle', 'square', 'star', 'flower'];
+      ctx.fillText(`${names[A]} → ${names[B]}   p = ${p.toFixed(2)}`, 40, 860 - 230);
+    }
+
+    /* 鏡頭 3：Squash & Stretch ＋ Timing & Spacing（6.6–9.8s） */
+    function bounce(s) {
+      const g = 3600; let h0 = 470;
+      if (s < 0) return { h: h0, v: 0, since: 9, imp: 0 };
+      const tf = Math.sqrt(2 * h0 / g);
+      if (s < tf) return { h: h0 - .5 * g * s * s, v: -g * s, since: 9, imp: 0 };
+      s -= tf; let v = g * tf * .68, imp = 1;
+      for (let n = 0; n < 9; n++) {
+        const air = 2 * v / g;
+        if (s < air) return { h: v * s - .5 * g * s * s, v: v - g * s, since: s, imp };
+        s -= air; imp = v / (g * tf); v *= .68;
+      }
+      return { h: 0, v: 0, since: s, imp: 0 };
+    }
+    function ballPose(t) {
+      const s = t - 6.75, b = bounce(s);
+      const x = 170 + 1230 * (1 - Math.exp(-.8 * Math.max(0, s))) / (1 - Math.exp(-.8 * 3));
+      let sx = 1, sy = 1;
+      if (b.since < .1) { const q = (1 - b.since / .1) * b.imp; sx = 1 + .5 * q; sy = 1 / sx; }
+      else { const st = clamp(Math.abs(b.v) / 2400) * .3; sy = 1 + st; sx = 1 / sy; }
+      return { x, h: b.h, sx, sy };
+    }
+    function shotBounce(t) {
+      bg(C.paper);
+      const FL = 720, R = 62;
+      ctx.fillStyle = C.ink; ctx.fillRect(80, FL, W - 160, 4);
+      font(600, 20, F.m); ctx.textAlign = 'left'; ctx.fillText('spacing = 每一格之間的距離', 90, FL + 46);
+      for (let j = 8; j >= 1; j--) {
+        const p = ballPose(t - j * .045);
+        ctx.globalAlpha = .07 + (8 - j) * .025;
+        dot(p.x, FL - p.h - R, R, C.blue);
+      }
+      ctx.globalAlpha = 1;
+      const p = ballPose(t);
+      ctx.fillStyle = C.ink; ctx.globalAlpha = .18;
+      ctx.beginPath(); ctx.ellipse(p.x, FL + 2, R * 1.2 * (1 - p.h / 900), 10, 0, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.save(); ctx.translate(p.x, FL - p.h); ctx.scale(p.sx, p.sy);
+      dot(0, -R, R, C.blue); ctx.restore();
+      // 落地點標成關鍵影格（菱形）
+      let s = t - 6.75, tf = Math.sqrt(2 * 470 / 3600), v = 3600 * tf * .68, tt = tf;
+      for (let n = 0; n < 6 && tt < s; n++) {
+        const x = 170 + 1230 * (1 - Math.exp(-.8 * tt)) / (1 - Math.exp(-.8 * 3));
+        ctx.save(); ctx.translate(x, FL + 2); ctx.rotate(Math.PI / 4); ctx.fillStyle = C.orange; ctx.fillRect(-9, -9, 18, 18); ctx.restore();
+        tt += 2 * v / 3600; v *= .68;
+      }
+    }
+
+    /* 鏡頭 4：Stagger 網格由中心擴散（9.8–13.0s） */
+    function shotGrid(t) {
+      bg(C.blue);
+      const s = t - 9.8, cols = [C.paper, C.yellow, C.pink, C.sky, C.mint];
+      for (let r = 0; r < 9; r++) for (let c = 0; c < 16; c++) {
+        const d = Math.hypot(c - 7.5, r - 4);
+        const p1 = E.oBack(seg(s, .15 + d * .055, .65 + d * .055));
+        const p2 = E.io3(seg(s, 1.3 + d * .045, 1.8 + d * .045));
+        const p3 = E.io3(seg(s, 2.25 + d * .03, 2.7 + d * .03));
+        const size = 66 * p1 * lerp(1, .3, p3);
+        if (size < .5) continue;
+        ctx.save(); ctx.translate(c * 100 + 50, r * 100 + 50); ctx.rotate(p2 * Math.PI / 2);
+        ctx.fillStyle = cols[Math.floor(d) % 5];
+        ctx.beginPath(); ctx.roundRect(-size / 2, -size / 2, size, size, lerp(6, size / 2, p2)); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    /* 鏡頭 5：Line Drawing ＋ Motion Path（13.0–16.2s） */
+    const PATH = (() => {
+      const pts = [], r = 105, d = 168, a0 = Math.PI * .5, a1 = Math.PI * 4.5;
+      for (let j = 0; j <= 700; j++) { const th = lerp(a0, a1, j / 700); pts.push([r * th - d * Math.sin(th), -d * Math.cos(th)]); }
+      const xs = pts.map(q => q[0]), mn = Math.min(...xs), mx = Math.max(...xs);
+      const P = pts.map(([x, y]) => [160 + (x - mn) / (mx - mn) * 1280, 450 + y]);
+      const L = [0];
+      for (let j = 1; j < P.length; j++) L.push(L[j - 1] + Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]));
+      return { P, L, total: L[L.length - 1] };
+    })();
+    function pathAt(u) {
+      const tg = clamp(u) * PATH.total; let lo = 0, hi = PATH.L.length - 1;
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; PATH.L[m] < tg ? lo = m : hi = m; }
+      const f = (tg - PATH.L[lo]) / ((PATH.L[hi] - PATH.L[lo]) || 1), a = PATH.P[lo], b = PATH.P[hi];
+      return [lerp(a[0], b[0], f), lerp(a[1], b[1], f), Math.atan2(b[1] - a[1], b[0] - a[0]), lo];
+    }
+    function strokePath(u) {
+      const [x, y, , lo] = pathAt(u);
+      ctx.beginPath(); ctx.moveTo(PATH.P[0][0], PATH.P[0][1]);
+      for (let j = 1; j <= lo; j++) ctx.lineTo(PATH.P[j][0], PATH.P[j][1]);
+      ctx.lineTo(x, y); ctx.stroke();
+    }
+    function shotLine(t) {
+      bg(C.ink);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.setLineDash([3, 16]); ctx.lineWidth = 3; ctx.strokeStyle = C.paper; ctx.globalAlpha = .25; strokePath(1);
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+      const dp = E.io3(seg(t, 13.15, 14.6));
+      ctx.lineWidth = 12; ctx.strokeStyle = C.yellow; strokePath(dp);
+      [0, .25, .5, .75, 1].forEach((u, i) => {
+        const a = E.oBack(seg(dp, u - .02, u + .08));
+        if (a <= 0 || u > dp + .001) return;
+        const [x, y] = pathAt(u);
+        ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.scale(a, a);
+        ctx.fillStyle = C.sky; ctx.fillRect(-13, -13, 26, 26); ctx.restore();
+      });
+      const u = E.io3(seg(t, 14.4, 16.1));
+      if (t > 14.3) {
+        for (let j = 12; j >= 1; j--) { const [x, y] = pathAt(u - j * .012); ctx.globalAlpha = (12 - j) / 16; dot(x, y, 10 - j * .6, C.pink); }
+        ctx.globalAlpha = 1;
+        const [x, y, a] = pathAt(u);
+        ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = C.paper;
+        ctx.beginPath(); ctx.moveTo(42, 0); ctx.lineTo(-30, -26); ctx.lineTo(-16, 0); ctx.lineTo(-30, 26); ctx.closePath(); ctx.fill(); ctx.restore();
+      }
+    }
+
+    /* 鏡頭 6：Gooey ＋ Particles（16.2–19.4s） */
+    const MB = { w: 400, h: 225 };
+    function rgb(c) { ctx.fillStyle = c; const h = ctx.fillStyle; return h[0] === '#' ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) : [18, 19, 32]; }
+    function metaballs(balls, color) {
+      if (!MB.cv) { MB.cv = document.createElement('canvas'); MB.cv.width = MB.w; MB.cv.height = MB.h; MB.cx = MB.cv.getContext('2d'); MB.img = MB.cx.createImageData(MB.w, MB.h); }
+      const d = MB.img.data, [R, G, B] = rgb(color), sc = W / MB.w;
+      d.fill(0);
+      let x0 = MB.w, x1 = 0, y0 = MB.h, y1 = 0;
+      for (const b of balls) { const m = b.r * 2.6; x0 = Math.min(x0, (b.x - m) / sc); x1 = Math.max(x1, (b.x + m) / sc); y0 = Math.min(y0, (b.y - m) / sc); y1 = Math.max(y1, (b.y + m) / sc); }
+      x0 = Math.max(0, x0 | 0); y0 = Math.max(0, y0 | 0); x1 = Math.min(MB.w, Math.ceil(x1)); y1 = Math.min(MB.h, Math.ceil(y1));
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+        const px = x * sc + sc / 2, py = y * sc + sc / 2; let f = 0;
+        for (const b of balls) { const dx = px - b.x, dy = py - b.y; f += b.r * b.r / (dx * dx + dy * dy + 1); }
+        const a = clamp((f - .92) / .16);
+        if (a) { const o = (y * MB.w + x) * 4; d[o] = R; d[o + 1] = G; d[o + 2] = B; d[o + 3] = a * 255; }
+      }
+      MB.cx.putImageData(MB.img, 0, 0);
+      ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(MB.cv, 0, 0, W, H); ctx.restore();
+    }
+    function shotGoo(t) {
+      bg(C.yellow);
+      const s = t - 16.2, gone = E.i3(seg(s, 1.85, 2.0));
+      if (gone < 1) {
+        const merge = E.io3(seg(s, 1.05, 1.75)), balls = [{ x: CX, y: CY, r: (95 + 40 * merge) * (1 - gone) }];
+        for (let i = 0; i < 6; i++) {
+          const a = s * 1.6 + i / 6 * TAU, rr = (230 + 90 * Math.sin(s * 3.2 + i * 1.7)) * (1 - merge);
+          balls.push({ x: CX + Math.cos(a) * rr, y: CY + Math.sin(a) * rr * .8, r: (58 + 10 * Math.sin(s * 4 + i)) * E.oBack(seg(s, .05 + i * .06, .5 + i * .06)) * (1 - gone) + .01 });
+        }
+        metaballs(balls, C.ink);
+      }
+      const tau0 = s - 1.95;
+      if (tau0 > 0) {
+        const ring = E.o3(seg(tau0, 0, .7));
+        ctx.strokeStyle = C.ink; ctx.lineWidth = 24 * (1 - ring); ctx.beginPath(); ctx.arc(CX, CY, 40 + 640 * ring, 0, TAU); ctx.stroke();
+        const cols = [C.ink, C.blue, C.pink, C.paper];
+        for (let i = 0; i < 220; i++) {
+          const tau = tau0 - rnd(i + 2) * .08; if (tau <= 0) continue;
+          const a = rnd(i) * TAU, v = 350 + rnd(i + 1) * 1000, drag = (1 - Math.exp(-2.2 * tau)) / 2.2;
+          const x = CX + Math.cos(a) * v * drag, y = CY + Math.sin(a) * v * drag + .5 * 900 * tau * tau;
+          const al = 1 - seg(tau, .7 + rnd(i + 4) * .4, 1.3);
+          if (al <= 0) continue;
+          ctx.globalAlpha = al; ctx.fillStyle = cols[i % 4];
+          const sz = 6 + rnd(i + 3) * 14;
+          if (i % 3) { dot(x, y, sz / 2, cols[i % 4]); }
+          else { ctx.save(); ctx.translate(x, y); ctx.rotate(tau * 8 + i); ctx.fillRect(-sz / 2, -sz / 4, sz, sz / 2); ctx.restore(); }
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    /* 鏡頭 7：Scramble ＋ Glitch（19.4–22.6s） */
+    const GLY = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&@*+=?';
+    function scrambleText(str, s, t0, step, f, salt) {
+      return [...str].map((c, i) => c === ' ' ? ' ' : s < t0 + i * .015 ? ' ' : s > t0 + .2 + i * step ? c : GLY[Math.floor(rnd(f * 31 + i * 7 + salt) * GLY.length)]).join('');
+    }
+    function shotScramble(t) {
+      bg(C.ink);
+      const s = t - 19.4, f = Math.floor(t * 24);
+      const big = scrambleText('SHOWREEL', s, .05, .12, f, 1), sub = scrambleText('2026 · MOTION DESIGN · 30 FPS', s, .6, .025, f, 5);
+      const draw = (dx, col) => {
+        font(900, 190); ctx.textAlign = 'center'; ctx.fillStyle = col;
+        spaced(big, CX + dx, 470, 10, col ? null : i => (s > .25 + i * .12 ? C.paper : C.sky));
+        font(600, 34, F.m); ctx.fillStyle = col || C.yellow; ctx.fillText(sub, CX + dx * .6, 560);
+      };
+      const glitch = s > 1.6 && s < 3.0 && rnd(f * 1.7) > .42;
+      if (glitch) {
+        const o = 8 + rnd(f) * 16;
+        ctx.globalCompositeOperation = 'lighter';
+        draw(-o, C.pink); draw(o, C.sky);
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      draw(0, null);
+      if (glitch) {
+        for (let j = 0; j < 5; j++) {
+          const y = 300 + rnd(f * 3 + j) * 300, h = 8 + rnd(f * 5 + j) * 40, dx = (rnd(f * 7 + j) - .5) * 160;
+          ctx.save(); ctx.beginPath(); ctx.rect(0, y, W, h); ctx.clip(); bg(C.ink); draw(dx, j % 2 ? C.paper : C.pink); ctx.restore();
+        }
+      }
+      ctx.fillStyle = C.paper; ctx.globalAlpha = .05;
+      for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1);
+      ctx.globalAlpha = 1;
+    }
+
+    /* 鏡頭 8：3D Perspective 旋轉木馬（22.6–25.8s） */
+    const CARDS = ['EASE', 'SPRING', 'STAGGER', 'MORPH', 'PATH', 'GOO', 'GLITCH', 'LOOP'];
+    function shotCarousel(t) {
+      bg(C.pink);
+      const s = t - 22.6, R = 560, phi = -E.io3(seg(s, .05, 2.9)) * TAU * 1.125 - .08 * s;
+      const cs = [C.blue, C.ink, C.yellow, C.paper, C.mint, C.orange, C.sky, C.ink];
+      const items = CARDS.map((txt, i) => { const th = i / 8 * TAU + phi; return { txt, i, th, z: Math.cos(th) }; }).sort((a, b) => a.z - b.z);
+      for (const it of items) {
+        const sc = 1 / (1 + (1 - it.z) * .42), x = CX + Math.sin(it.th) * R, y = CY + 20 - (1 - it.z) * 70;
+        const w = 260 * sc * Math.max(.04, Math.abs(Math.cos(it.th))), h = 340 * sc;
+        ctx.globalAlpha = .18; ctx.fillStyle = C.ink;
+        ctx.beginPath(); ctx.ellipse(x, y + h / 2 + 24 * sc, w * .55, 12 * sc, 0, 0, TAU); ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = it.z < 0 ? C.ink : cs[it.i];
+        ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 18 * sc); ctx.fill();
+        if (it.z > .2) {
+          ctx.save(); ctx.translate(x, y); ctx.scale(sc * Math.cos(it.th), sc);
+          ctx.fillStyle = (cs[it.i] === C.paper || cs[it.i] === C.yellow || cs[it.i] === C.sky) ? C.ink : C.paper;
+          font(800, 36); ctx.textAlign = 'center'; ctx.fillText(it.txt, 0, 12);
+          font(600, 18, F.m); ctx.fillText(`T${String(it.i * 3 + 1).padStart(2, '0')}`, 0, -120);
+          ctx.restore();
+        }
+      }
+    }
+
+    /* 鏡頭 9：Easing 比較 ＋ Spring ＋ Parallax（25.8–28.6s） */
+    function springX(tau) { if (tau <= 0) return 0; const w = 15, z = .28, wd = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * tau) * (Math.cos(wd * tau) + z * w / wd * Math.sin(wd * tau)); }
+    function shotEase(t) {
+      bg(C.paper);
+      const s = t - 25.8;
+      [[.06, 180, C.sky, 0], [.14, 120, C.mint, 300], [.3, 70, C.yellow, 700]].forEach(([sp, r, c, off]) => {
+        ctx.globalAlpha = .55;
+        for (let i = 0; i < 6; i++) { const x = ((i * 380 + off - s * sp * 4000) % 2280 + 2280) % 2280 - 340; dot(x, 790 - r * .3, r, c); }
+      });
+      ctx.globalAlpha = 1;
+      const lanes = [['linear', u => u, C.ink], ['ease-out', E.o3, C.blue], ['spring', null, C.pink]];
+      lanes.forEach(([name, fn, col], li) => {
+        const y = 250 + li * 165, x0 = 420, x1 = 1380;
+        ctx.fillStyle = C.ink; ctx.globalAlpha = .2; ctx.fillRect(x0, y + 44, x1 - x0, 3); ctx.globalAlpha = 1;
+        font(700, 30, F.m); ctx.textAlign = 'right'; ctx.fillStyle = C.ink; ctx.fillText(name, 360, y + 10);
+        const pos = tt => { const tau = tt - .35; return fn ? fn(seg(tau, 0, 1.1)) : springX(tau); };
+        for (let j = 1; j <= 10; j++) { ctx.globalAlpha = .06 + (10 - j) * .02; dot(lerp(x0, x1, pos(s - j * .05)), y, 38, col); }
+        ctx.globalAlpha = 1; dot(lerp(x0, x1, pos(s)), y, 38, col);
+      });
+    }
+
+    /* 鏡頭 10：結尾卡 ＋ Seamless Loop（28.6–31s） */
+    function shotEnd(t) {
+      bg(C.ink);
+      const s = t - 28.6, out = E.i3(seg(s, 2.0, 2.4));
+      ctx.globalAlpha = 1 - out;
+      const cols = [C.blue, C.orange, C.yellow, C.pink];
+      for (let i = 0; i < 4; i++) {
+        const p = springX(s - .1 - i * .08), x = 420 + (i % 2) * 104, y = 380 + Math.floor(i / 2) * 104;
+        ctx.save(); ctx.translate(x + 45, y + 45); ctx.rotate(E.io3(seg(s, 1.1, 1.7)) * Math.PI / 2); ctx.scale(p, p);
+        ctx.fillStyle = cols[i]; ctx.beginPath(); ctx.roundRect(-45, -45, 90, 90, 12); ctx.fill(); ctx.restore();
+      }
+      ctx.save(); ctx.beginPath(); ctx.rect(660, 330, 900, 140); ctx.clip();
+      font(800, 92); ctx.textAlign = 'left'; ctx.fillStyle = C.paper;
+      ctx.fillText('MOTION DESIGN', 670, 440 + (1 - E.o5(seg(s, .3, .9))) * 130); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.rect(660, 470, 900, 90); ctx.clip();
+      font(500, 36, F.b); ctx.fillStyle = C.yellow;
+      ctx.fillText('23 個技法，接下來逐一拆解 →', 672, 535 + (1 - E.o5(seg(s, .55, 1.15))) * 80); ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    const SHOTS = [
+      { a: 0, draw: shotType },
+      { a: 3.4, tr: ['iris', .55], draw: shotMorph },
+      { a: 6.6, tr: ['wipe', .5], draw: shotBounce },
+      { a: 9.8, tr: ['blinds', .6], draw: shotGrid },
+      { a: 13.0, tr: ['diag', .55], draw: shotLine },
+      { a: 16.2, tr: ['iris', .55, .5, 1.05], draw: shotGoo },
+      { a: 19.4, tr: ['cut', 0], draw: shotScramble },
+      { a: 22.6, tr: ['wipeV', .5], draw: shotCarousel },
+      { a: 25.8, tr: ['diag', .5], draw: shotEase },
+      { a: 28.6, tr: ['iris', .6], draw: shotEnd },
+    ];
+    function clip(type, p, ox = .5, oy = .5) {
+      ctx.beginPath();
+      if (type === 'iris') ctx.arc(W * ox, H * oy, p * 1900, 0, TAU);
+      else if (type === 'wipe') ctx.rect(0, 0, W * p, H);
+      else if (type === 'wipeV') ctx.rect(0, H * (1 - p), W, H * p);
+      else if (type === 'diag') { const x = p * (W + 520); ctx.moveTo(0, 0); ctx.lineTo(x, 0); ctx.lineTo(x - 520, H); ctx.lineTo(0, H); ctx.closePath(); }
+      else if (type === 'blinds') for (let i = 0; i < 8; i++) ctx.rect(0, i * H / 8, W, H / 8 * clamp(p * 1.7 - i * .1));
+      ctx.clip();
+    }
+    function edge(type, p, ox = .5, oy = .5) {
+      ctx.save(); ctx.strokeStyle = C.yellow; ctx.fillStyle = C.yellow; ctx.lineWidth = 18;
+      if (type === 'iris') { ctx.beginPath(); ctx.arc(W * ox, H * oy, p * 1900, 0, TAU); ctx.stroke(); }
+      else if (type === 'wipe') ctx.fillRect(W * p - 9, 0, 18, H);
+      else if (type === 'wipeV') ctx.fillRect(0, H * (1 - p) - 9, W, 18);
+      else if (type === 'diag') { const x = p * (W + 520); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x - 520, H); ctx.stroke(); }
+      ctx.restore();
+    }
+    const pad = (n, l = 2) => String(n).padStart(l, '0');
+    function frame(t) {
+      let i = SHOTS.length - 1;
+      while (i > 0 && t < SHOTS[i].a) i--;
+      const s = SHOTS[i];
+      ctx.setTransform(k, 0, 0, k, 0, 0);
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.setLineDash([]); ctx.textBaseline = 'alphabetic';
+      if (i > 0 && s.tr[1] > 0 && t < s.a + s.tr[1]) {
+        const p = E.io3(seg(t, s.a, s.a + s.tr[1]));
+        SHOTS[i - 1].draw(t);
+        ctx.save(); clip(s.tr[0], p, s.tr[2], s.tr[3]); s.draw(t); ctx.restore();
+        edge(s.tr[0], p, s.tr[2], s.tr[3]);
+      } else s.draw(t);
+      const fr = Math.floor(t * 30);
+      sc0.tc.textContent = `00:00:${pad(Math.floor(fr / 30))}:${pad(fr % 30)}`;
+      sc0.fill.style.setProperty('--t', (t / END).toFixed(4));
+      let li = 0;
+      while (li + 1 < LABELS.length && t >= LABELS[li + 1][0]) li++;
+      if (li !== lastLab) {
+        lastLab = li;
+        sc0.name.textContent = LABELS[li][1]; sc0.zh.textContent = LABELS[li][2];
+        if (!deck.reduced) sc0.box.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      }
+    }
+    function readTheme() {
+      const pal = PAL();
+      C = { ink: deck.css('--reel'), paper: deck.css('--reel-fg'), blue: pal[0], orange: pal[1], yellow: pal[2], mint: pal[3], pink: pal[4], sky: pal[5], pal: [pal[0], pal[1], pal[2], pal[4], pal[3], pal[5]] };
+      F = { d: deck.css('--f-display'), b: deck.css('--f-body'), m: deck.css('--f-mono') };
+    }
+    function scrubTo(e) {
+      const r = sc0.scrub.getBoundingClientRect();
+      tFix = clamp((e.clientX - r.left) / r.width) * (END - .01);
+      if (deck.reduced || !raf) frame(tFix);
+    }
+    let bound = false;
+    function bind(sc) {
+      if (bound) return; bound = true;
+      sc0.scrub.addEventListener('pointerdown', e => { drag = true; sc0.scrub.setPointerCapture(e.pointerId); scrubTo(e); });
+      sc0.scrub.addEventListener('pointermove', e => { if (drag) scrubTo(e); });
+      const up = () => { if (!drag) return; drag = false; start = performance.now() - tFix * 1000; };
+      sc0.scrub.addEventListener('pointerup', up);
+      sc0.scrub.addEventListener('pointercancel', up);
+    }
+    return {
+      enter(sc) {
+        cv = $('canvas', sc); ctx = cv.getContext('2d');
+        sc0 = { tc: $('#reelTc'), fill: $('#reelFill'), name: $('#reelName'), zh: $('#reelZh'), box: $('.hud-name', sc), scrub: $('.scrub', sc) };
+        if (!sc0.scrub.querySelector('.scrub-tick')) SHOTS.slice(1).forEach(s => { const i = document.createElement('i'); i.className = 'scrub-tick'; i.style.left = (s.a / END * 100) + '%'; sc0.scrub.append(i); });
+        bind(sc);
+        const r = cv.getBoundingClientRect();
+        k = clamp(r.width / W * (devicePixelRatio || 1), 1, 2);
+        cv.width = Math.round(W * k); cv.height = Math.round(H * k);
+        readTheme(); lastLab = -1;
+        ['900 100px Unbounded', '800 100px Unbounded', '500 100px Unbounded', '600 20px "JetBrains Mono"', '500 30px "Noto Sans TC"'].forEach(f => document.fonts?.load(f).catch(() => {}));
+        start = performance.now(); drag = false;
+        if (deck.reduced) { frame(2.95); return; }
+        const loop = now => {
+          frame(drag ? tFix : ((now - start) / 1000) % END);
+          raf = requestAnimationFrame(loop);
+        };
+        raf = requestAnimationFrame(loop);
+      },
+      leave() { cancelAnimationFrame(raf); raf = 0; drag = false; },
+    };
+  })());
+
+  /* ==================== 07 Spring：三組預設 ＋ 可調整的 custom ==================== */
+  deck.hook('spring', (() => {
+    let raf = 0, cv, ctx, k = 1, beat = 0, last = 0, flipAt = 0, target = 1, C, F;
+    const PRE = [
+      { n: 'stiff', k: 400, c: 32, m: 1 },
+      { n: 'bouncy', k: 200, c: 6, m: 1 },
+      { n: 'heavy', k: 120, c: 14, m: 3 },
+      { n: 'custom', k: 200, c: 12, m: 1 },
+    ];
+    PRE.forEach(p => { p.x = 0; p.v = 0; });
+    function step(p, dt) { const a = (-p.k * (p.x - target) - p.c * p.v) / p.m; p.v += a * dt; p.x += p.v * dt; }
+    function curve(p) {
+      const q = { ...p, x: 0, v: 0 }, out = [], save = target; target = 1;
+      for (let i = 0; i <= 160; i++) { out.push(q.x); for (let j = 0; j < 4; j++) step(q, 1 / 400); }
+      target = save; return out;
+    }
+    function draw(now) {
+      const w = cv.clientWidth, h = cv.clientHeight;
+      ctx.setTransform(k, 0, 0, k, 0, 0); ctx.clearRect(0, 0, w, h);
+      const rows = beat >= 1 ? 4 : 3, top = 70, rowH = beat >= 1 ? 118 : 150;
+      for (let r = 0; r < rows; r++) {
+        const p = PRE[r], y = top + r * rowH + rowH / 2, x0 = 60, x1 = 440, col = [C.blue, C.pink, C.orange, C.mint][r];
+        ctx.fillStyle = C.fg; ctx.font = `700 17px ${F.m}`; ctx.textAlign = 'left';
+        ctx.fillText(p.n, x0, y - 40);
+        ctx.fillStyle = C.faint; ctx.font = `500 14px ${F.m}`;
+        ctx.fillText(`k ${p.k} · c ${p.c} · m ${p.m}`, x0 + 90, y - 40);
+        ctx.fillStyle = C.line; ctx.fillRect(x0, y + 26, x1 - x0, 2);
+        [x0, x1].forEach(x => { ctx.save(); ctx.translate(x, y + 27); ctx.rotate(Math.PI / 4); ctx.fillStyle = C.faint; ctx.fillRect(-6, -6, 12, 12); ctx.restore(); });
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(lerp(x0, x1, p.x), y, 22, 0, TAU); ctx.fill();
+        const gx = 500, gw = w - gx - 40, gh = rowH - 50, gy = y - gh / 2 + 4, pts = curve(p);
+        ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(gx, gy, gw, gh);
+        const yv = v => gy + gh - v / 1.6 * gh;
+        ctx.setLineDash([5, 6]); ctx.beginPath(); ctx.moveTo(gx, yv(1)); ctx.lineTo(gx + gw, yv(1)); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath();
+        pts.forEach((v, i) => { const X = gx + i / 160 * gw, Y = yv(clamp(v, -.2, 1.6)); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+        ctx.stroke();
+      }
+      ctx.fillStyle = C.faint; ctx.font = `500 13px ${F.m}`; ctx.textAlign = 'right';
+      ctx.fillText('位移曲線 0–1.6s，虛線 = 目標', w - 40, top - 10);
+    }
+    function sizeCanvas() { const r = cv.getBoundingClientRect(), s = r.width / cv.clientWidth || 1; k = clamp(s * (devicePixelRatio || 1), 1, 2); cv.width = cv.clientWidth * k; cv.height = cv.clientHeight * k; }
+    const inputs = [['spK', 'k'], ['spC', 'c'], ['spM', 'm']];
+    inputs.forEach(([id, key]) => {
+      const el = document.getElementById(id);
+      el?.addEventListener('input', () => { PRE[3][key] = +el.value; document.getElementById(id + 'o').textContent = el.value; if (!raf) { draw(); } });
+    });
+    return {
+      enter(sc) {
+        cv = $('canvas', sc); ctx = cv.getContext('2d'); sizeCanvas();
+        C = { fg: deck.css('--fg'), faint: deck.css('--faint'), line: deck.css('--line-2'), blue: deck.css('--c-blue'), pink: deck.css('--c-pink'), orange: deck.css('--c-orange'), mint: deck.css('--c-mint') };
+        F = { m: deck.css('--f-mono') };
+        PRE.forEach(p => { p.x = 0; p.v = 0; }); target = 1; last = performance.now(); flipAt = last + 400;
+        if (deck.reduced) { PRE.forEach(p => { p.x = 1; }); draw(); return; }
+        const loop = now => {
+          if (now > flipAt) { target = 1 - target; flipAt = now + 1900; }
+          const dt = Math.min(.05, (now - last) / 1000); last = now;
+          for (let j = 0; j < 8; j++) PRE.forEach(p => step(p, dt / 8));
+          draw(now); raf = requestAnimationFrame(loop);
+        };
+        target = 0; raf = requestAnimationFrame(loop);
+      },
+      leave() { cancelAnimationFrame(raf); raf = 0; },
+      beat(sc, b) { beat = b; if (!raf && cv) draw(); },
+    };
+  })());
+
+  /* ==================== 11 Scramble ==================== */
+  deck.hook('scramble', (() => {
+    let raf = 0, t0 = 0, els = [], num;
+    const GL = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*+=?';
+    const CJK = '動態設計入門影格曲線遮罩路徑粒子彈簧錯開節奏轉場緩動';
+    function render(t, final) {
+      els.forEach((el, n) => {
+        const txt = el.dataset.text, pool = el.hasAttribute('data-cjk') ? CJK : GL, st = n * 380, f = Math.floor(t / 50);
+        el.textContent = final ? txt : [...txt].map((c, i) => c === ' ' ? ' ' : t < st + i * 20 ? ' ' : t > st + 350 + i * 45 ? c : pool[Math.floor(rnd(f * 13 + i * 7 + n) * pool.length)]).join('');
+      });
+      const p = final ? 1 : E.o3(seg(t, 1300, 3000));
+      num.textContent = Math.round(+num.dataset.count * p).toLocaleString('en-US');
+    }
+    return {
+      enter(sc) {
+        els = $$('.scr-l', sc); num = $('#scrNum', sc); t0 = performance.now();
+        if (deck.reduced) { render(0, true); return; }
+        const loop = now => { const t = (now - t0) % 5000; render(t, t > 4200); raf = requestAnimationFrame(loop); };
+        raf = requestAnimationFrame(loop);
+      },
+      leave() { cancelAnimationFrame(raf); raf = 0; if (els.length) render(0, true); },
+    };
+  })());
+
+  /* ==================== 13 Shape Morphing ==================== */
+  deck.hook('morph', (() => {
+    let raf = 0, t0 = 0;
+    const N = 72, NAMES = ['circle', 'square', 'star', 'flower'], SEQ = [0, 1, 2, 3];
+    const pts = (kind, s) => Array.from({ length: N }, (_, i) => { const th = i / N * TAU - Math.PI / 2, r = polar(kind, th, s); return [r * Math.cos(th), r * Math.sin(th)]; });
+    const toPath = P => 'M' + P.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z';
+    const SH = SEQ.map(k => pts(k, 1.05));
+    let shape, ghost, links, dots, lab;
+    function render(t) {
+      const cyc = 1.6, idx = Math.floor(t / cyc) % 4, u = (t % cyc) / cyc, p = E.io3(seg(u, .35, 1));
+      const A = SH[idx], B = SH[(idx + 1) % 4], P = A.map((a, i) => [lerp(a[0], B[i][0], p), lerp(a[1], B[i][1], p)]);
+      shape.setAttribute('d', toPath(P)); ghost.setAttribute('d', toPath(B));
+      lab.textContent = `${NAMES[idx]} → ${NAMES[(idx + 1) % 4]} · p = ${p.toFixed(2)}`;
+      if (!links.childElementCount) {
+        for (let i = 0; i < N; i += 3) {
+          links.insertAdjacentHTML('beforeend', '<line/>');
+          dots.insertAdjacentHTML('beforeend', '<circle r="7"/>');
+        }
+      }
+      [...links.children].forEach((l, j) => { const i = j * 3; l.setAttribute('x1', A[i][0]); l.setAttribute('y1', A[i][1]); l.setAttribute('x2', B[i][0]); l.setAttribute('y2', B[i][1]); });
+      [...dots.children].forEach((c, j) => { const i = j * 3; c.setAttribute('cx', P[i][0].toFixed(1)); c.setAttribute('cy', P[i][1].toFixed(1)); });
+    }
+    return {
+      enter(sc) {
+        shape = $('#moShape', sc); ghost = $('#moGhost', sc); links = $('#moLinks', sc); dots = $('#moDots', sc); lab = $('#moLab', sc);
+        t0 = performance.now();
+        if (deck.reduced) { render(1.6 * 1.99); return; }
+        const loop = now => { render((now - t0) / 1000 * (sc.dataset.beat === '1' ? .6 : 1)); raf = requestAnimationFrame(loop); };
+        raf = requestAnimationFrame(loop);
+      },
+      leave() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  })());
+
+  /* ==================== 17 FLIP ==================== */
+  deck.hook('flip', (() => {
+    let gen = 0;
+    function rel(el, box) { const a = el.getBoundingClientRect(), b = box.getBoundingClientRect(), s = b.width / box.offsetWidth || 1; return { x: (a.left - b.left) / s, y: (a.top - b.top) / s, w: a.width / s, h: a.height / s }; }
+    function place(g, r) { Object.assign(g.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' }); }
+    function run(sc, slow, g) {
+      if (g !== gen) return;
+      const box = $('#flipBox', sc), el = $('.sel', box), steps = $$('#flipSteps li', sc), lab = $('#flipStep', sc);
+      const gF = $('.fl-ghost.first', box), gL = $('.fl-ghost.last', box);
+      const mark = i => { steps.forEach((li, j) => li.classList.toggle('now', j === i)); lab.textContent = ['First', 'Last', 'Invert', 'Play'][i] ?? ''; lab.style.opacity = slow && i >= 0 ? 1 : 0; };
+      const open = !box.classList.contains('open'), dur = slow ? 1600 : 520;
+      const f = rel(el, box);
+      box.classList.toggle('open', open); box.classList.remove('done');
+      const l = rel(el, box);
+      const anim = () => el.animate([{ transform: `translate(${f.x - l.x}px,${f.y - l.y}px) scale(${f.w / l.w},${f.h / l.h})` }, { transform: 'none' }], { duration: dur, easing: 'cubic-bezier(.2,.8,.2,1)' }).finished.then(() => { if (g === gen && open) box.classList.add('done'); }).catch(() => {});
+      if (!slow) { anim(); gF.style.opacity = gL.style.opacity = 0; mark(-1); deck.later(open ? 2000 : 1300, () => run(sc, slow, g)); return; }
+      // 慢動作：逐步標出 First → Last → Invert → Play
+      place(gF, f); place(gL, l);
+      el.style.transform = `translate(${f.x - l.x}px,${f.y - l.y}px) scale(${f.w / l.w},${f.h / l.h})`;
+      gF.style.opacity = 1; gL.style.opacity = 0; mark(0);
+      deck.later(900, () => { if (g !== gen) return; gL.style.opacity = 1; mark(1); });
+      deck.later(1800, () => { if (g !== gen) return; mark(2); });
+      deck.later(2700, () => { if (g !== gen) return; mark(3); el.style.transform = ''; anim(); });
+      deck.later(2700 + dur + 1200, () => { if (g !== gen) return; gF.style.opacity = gL.style.opacity = 0; run(sc, slow, g); });
+    }
+    function reset(sc) {
+      const box = $('#flipBox', sc), el = $('.sel', box);
+      el.getAnimations().forEach(a => a.cancel()); el.style.transform = '';
+      box.classList.remove('open', 'done');
+      $$('.fl-ghost', box).forEach(g => g.style.opacity = 0);
+      $('#flipStep', sc).style.opacity = 0;
+      $$('#flipSteps li', sc).forEach(li => li.classList.remove('now'));
+    }
+    return {
+      enter(sc) { reset(sc); },
+      leave(sc) { gen++; reset(sc); },
+      beat(sc, b) {
+        const g = ++gen; reset(sc);
+        if (deck.reduced) { $('#flipBox', sc).classList.add('open', 'done'); return; }
+        deck.later(500, () => run(sc, b === 1, g));
+      },
+    };
+  })());
+
+  /* ==================== 19 Micro-interactions ==================== */
+  const like = $('#miLike'), tog = $('#miTog'), chk = $('#miChk');
+  const setOn = (el, on) => {
+    el.classList.toggle('on', on); el.setAttribute('aria-pressed', on);
+    if (el === like) like.querySelector('output').textContent = on ? 129 : 128;
+  };
+  const touched = new Set();
+  [like, tog, chk].forEach(el => el?.addEventListener('click', () => { touched.add(el); setOn(el, !el.classList.contains('on')); }));
+  // Magnetic Hover：位移 = 游標到按鈕中心的距離 × 0.35
+  const mag = $('#miMag'), magBtn = $('#miMagBtn'), magCur = $('#miMagCur');
+  let magReal = false;
+  function magTo(x, y) { // x、y：相對於 mag 中心，舞台座標
+    const d = Math.hypot(x, y), pull = d < 220 ? .35 : 0;
+    magBtn.style.transform = pull ? `translate(${x * pull}px, ${y * pull}px)` : '';
+  }
+  mag?.addEventListener('pointermove', e => {
+    const r = mag.getBoundingClientRect(), s = r.width / mag.offsetWidth || 1;
+    magReal = true; magCur.style.opacity = 0;
+    magTo((e.clientX - r.left - r.width / 2) / s, (e.clientY - r.top - r.height / 2) / s);
+  });
+  mag?.addEventListener('pointerleave', () => { magReal = false; magBtn.style.transform = ''; magCur.style.opacity = 1; });
+  deck.hook('micro', (() => {
+    let raf = 0, gen = 0;
+    function auto(g, n) {
+      if (g !== gen) return;
+      const el = [like, tog, chk][n % 3];
+      if (!touched.has(el)) setOn(el, !el.classList.contains('on'));
+      deck.later(900, () => auto(g, n + 1));
+    }
+    return {
+      enter() {
+        touched.clear(); [like, tog, chk].forEach(el => setOn(el, false));
+        if (deck.reduced) { [like, tog, chk].forEach(el => setOn(el, true)); return; }
+        const g = ++gen; deck.later(700, () => auto(g, 0));
+        const t0 = performance.now();
+        const loop = now => {
+          if (!magReal) {
+            const t = (now - t0) / 1000, x = Math.cos(t * 1.1) * 190, y = Math.sin(t * 1.7) * 70;
+            magCur.style.transform = `translate(${x}px, ${y}px)`; magTo(x, y);
+          }
+          raf = requestAnimationFrame(loop);
+        };
+        raf = requestAnimationFrame(loop);
+      },
+      leave() { gen++; cancelAnimationFrame(raf); raf = 0; },
+    };
+  })());
+
+  /* ==================== 22 Particles & Flow Field ==================== */
+  deck.hook('particles', (() => {
+    let raf = 0, cv, ctx, k = 1, mode = 0, ps = [], fl = [], last = 0, nextBurst = 0, C, w = 0, h = 0, T = 0;
+    // 2D value noise：平滑的亂數，相鄰位置的值很接近
+    const hash = (x, y) => rnd(x * 57.13 + y * 113.7);
+    const sm = t => t * t * (3 - 2 * t);
+    function noise(x, y) {
+      const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+      const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+      return lerp(lerp(a, b, sm(xf)), lerp(c, d, sm(xf)), sm(yf));
+    }
+    function burst(x, y) {
+      for (let i = 0; i < 90; i++) {
+        const a = Math.random() * TAU, v = 200 + Math.random() * 700;
+        ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 250, life: 1.2 + Math.random() * .8, age: 0, c: C.pal[i % C.pal.length], r: 2 + Math.random() * 4 });
+      }
+    }
+    function seedFlow() { fl = Array.from({ length: 900 }, () => ({ x: Math.random() * w, y: Math.random() * h, age: Math.random() * 200 })); }
+    function size() { const r = cv.getBoundingClientRect(), s = r.width / cv.clientWidth || 1; k = clamp(s * (devicePixelRatio || 1), 1, 2); w = cv.clientWidth; h = cv.clientHeight; cv.width = w * k; cv.height = h * k; }
+    function tick(now) {
+      const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
+      ctx.setTransform(k, 0, 0, k, 0, 0);
+      if (mode === 0) {
+        ctx.fillStyle = C.bg; ctx.fillRect(0, 0, w, h);
+        if (now > nextBurst) { burst(w * (.25 + Math.random() * .5), h * (.3 + Math.random() * .3)); nextBurst = now + 1100; }
+        ps = ps.filter(p => (p.age += dt) < p.life);
+        for (const p of ps) {
+          p.vy += 900 * dt; p.vx *= .985; p.vy *= .985; p.x += p.vx * dt; p.y += p.vy * dt;
+          ctx.globalAlpha = 1 - p.age / p.life; ctx.fillStyle = p.c;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      } else {
+        ctx.fillStyle = C.bg; ctx.globalAlpha = .06; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = .9;
+        ctx.lineWidth = 1.6;
+        fl.forEach((p, i) => {
+          const a = noise(p.x * .004 + 10, p.y * .004 + T * .08) * TAU * 2;
+          const nx = p.x + Math.cos(a) * 1.6, ny = p.y + Math.sin(a) * 1.6;
+          ctx.strokeStyle = C.pal[i % C.pal.length];
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(nx, ny); ctx.stroke();
+          p.x = nx; p.y = ny;
+          if (++p.age > 260 || p.x < 0 || p.x > w || p.y < 0 || p.y > h) { p.x = Math.random() * w; p.y = Math.random() * h; p.age = 0; }
+        });
+        ctx.globalAlpha = 1;
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    function still() {
+      ctx.setTransform(k, 0, 0, k, 0, 0); ctx.fillStyle = C.bg; ctx.fillRect(0, 0, w, h);
+      if (mode === 0) { burst(w / 2, h / 2); ps.forEach(p => { ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x + p.vx * .35, p.y + p.vy * .35 + 50, p.r, 0, TAU); ctx.fill(); }); ps = []; }
+      else { seedFlow(); ctx.lineWidth = 1.6; fl.forEach((p, i) => { ctx.strokeStyle = C.pal[i % C.pal.length]; ctx.beginPath(); ctx.moveTo(p.x, p.y); for (let j = 0; j < 40; j++) { const a = noise(p.x * .004 + 10, p.y * .004) * TAU * 2; p.x += Math.cos(a) * 1.6; p.y += Math.sin(a) * 1.6; ctx.lineTo(p.x, p.y); } ctx.stroke(); }); }
+    }
+    return {
+      enter(sc) {
+        cv = $('canvas', sc); ctx = cv.getContext('2d'); size();
+        const pal = PAL(); C = { bg: deck.css('--reel'), pal: [pal[0], pal[1], pal[2], pal[3], pal[4], pal[5], deck.css('--reel-fg')] };
+        ps = []; seedFlow(); last = performance.now(); nextBurst = 0; T = 0;
+        if (!deck.reduced) raf = requestAnimationFrame(tick);
+      },
+      leave() { cancelAnimationFrame(raf); raf = 0; ps = []; },
+      beat(sc, b) {
+        mode = b; ps = [];
+        $('#ptTag', sc).textContent = b ? 'CANVAS · Flow Field · 900 條軌跡' : 'CANVAS · 粒子爆發';
+        if (ctx) { ctx.setTransform(k, 0, 0, k, 0, 0); ctx.fillStyle = C.bg; ctx.fillRect(0, 0, w, h); if (b) seedFlow(); if (deck.reduced) still(); }
+      },
+    };
+  })());
+
+  // 最後一頁：回到 Showreel
+  $('#againBtn')?.addEventListener('click', () => deck.go(1, 0, true));
+})();
+</script>
