@@ -107,7 +107,7 @@ CSS keyframes 動畫：場景進場時自動從頭播放，倒退或開啟「減
 <pre class="code" data-lang="yaml" data-focus="4-6|10|12-15" style="--ln0:20">…</pre>
 ```
 
-- `data-lang`：`yaml`、`ps`、`sh`、`ts`、`js`、`cs`、`md`。沒有對應規則就不上色。要支援新語言，在 JS 的 `RULES` 加規則。
+- `data-lang`：`yaml`、`ps`、`sh`、`ts`、`js`、`cs`、`md`、`css`、`html`。沒有對應規則就不上色。要支援新語言，在 JS 的 `RULES` 加規則。
 - `data-focus`：每一步要標亮的行，用 `|` 分隔各步，例如 `4-6`、`2-3,10`。空字串表示不標亮。
 - `--ln0`：行號起始偏移，用於「接續」的程式碼。`--cfs` 調整字級。
 - 程式碼內容從行首開始寫，不要縮排對齊 HTML。
