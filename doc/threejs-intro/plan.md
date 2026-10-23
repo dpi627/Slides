@@ -3,7 +3,7 @@
 | 項目 | 內容 |
 |---|---|
 | slug | `threejs-intro` |
-| 狀態 | 製作中 |
+| 狀態 | v1 完成（未發佈） |
 | 資料蒐集 | [research.md](research.md) |
 | 輸出 | `pub/threejs-intro/index.html` |
 | 線上版本 | （發佈後填入） |
@@ -23,7 +23,7 @@
 ## 3. 形式
 
 - 類型：互動式網頁簡報（自製 HTML 播放器），現場逐步解說，也可自動播放。
-- 規模：19 段、約 57 步，自動播放約 6 分鐘。
+- 規模：19 段、59 步，自動播放約 7 分鐘。
 - 講稿：每段附講稿（`N` 鍵開啟）。
 - 3D 展示：three.js r186（`three@0.186.1`，importmap 指向 jsDelivr），共用一個 `WebGLRenderer`；展示區可以拖曳旋轉，遊戲可以用滑鼠或 A／D 鍵操作。
 - 其他輸出：無。
@@ -53,7 +53,7 @@
 | 06 | 二 | 最小可執行範例 | 26 行程式逐段標亮，右邊即時畫面同步長出來 | 6 |
 | 07 | 二 | 座標與 transform | 右手座標系 Y 朝上；position、rotation（弧度）、scale、Group | 5 |
 | 08 | 三 · 材質、光影、互動 | 材質家族 | Basic、Lambert／Phong、Standard、Physical | 4 |
-| 09 | 三 | 展示 · Studio Light | 環境光 → SpotLight → 陰影 → RoomEnvironment → PBR 比較 | 5 |
+| 09 | 三 | 展示 · Studio Light | 環境光 → SpotLight → 陰影（四個開關）→ RoomEnvironment → PBR 比較 | 5 |
 | 10 | 三 | 互動 | OrbitControls、Raycaster 指到的方塊發光 | 3 |
 | 11 | 四 · 展示 | 展示 · Liquid Glass | 球 → noise 位移 → transmission → iridescence → 滑鼠推動 | 5 |
 | 12 | 四 | Liquid Glass 怎麼做的 | `onBeforeCompile` 在內建材質插入 noise；uniforms 每格更新；WebGPU 要改用 TSL | 3 |
@@ -91,4 +91,4 @@
 
 | 版本 | 日期 | 變更 | 原因 |
 |---|---|---|---|
-| v1 | 2026-10-23 | 初版：19 段，四個 three.js 展示（Studio Light、Liquid Glass、Spiral Galaxy、Orb Runner） | 新主題 |
+| v1 | 2026-10-23 | 初版：19 段、59 步，四個 three.js 展示（Studio Light、Liquid Glass、Spiral Galaxy、Orb Runner）；check-deck 通過後調整攝影棚曝光（SpotLight 600 → 300、背景改深）、材質球改中間色、文字段落放大字級 | 新主題 |

@@ -169,7 +169,8 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
   --t3-floor:#2B2D32;
   --t3-grid:#34373E;
   --t3-grid-2:#4A4E57;
-  --t3-cyc:#8A8E98;
+  --t3-cyc:#5E626B;
+  --t3-mat:#4F8FD9;
   --t3-key:#FFE2C4;
   --t3-rim:#9CC2FF;
   --t3-glass:#DCE8FF;
@@ -291,11 +292,11 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .loadcol{display:grid;gap:16px}
 
 /* 05 六個角色 */
-.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.role{padding:22px 24px;display:grid;gap:8px;align-content:start}
-.role code{font:500 15px var(--f-mono);color:var(--accent)}
-.role h3{font:700 25px var(--f-body)}
-.role p{font-size:18px;line-height:1.6;color:var(--dim)}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.role{padding:30px 32px;display:grid;gap:10px;align-content:start}
+.role code{font:500 16px var(--f-mono);color:var(--accent)}
+.role h3{font:700 29px var(--f-body)}
+.role p{font-size:20.5px;line-height:1.65;color:var(--dim)}
 
 /* 06 最小範例、07 座標、10 互動、12 原理：程式碼＋即時畫面 */
 .split{flex:1;min-height:0;display:grid;gap:32px}
@@ -357,38 +358,38 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 /* 15 實務 */
 .tips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
 .tips h3{margin:0 0 6px;font:600 15px var(--f-mono);letter-spacing:.08em;color:var(--faint)}
-.tip{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;padding:10px 0;border-top:1px solid var(--line)}
-.tip b{font-size:17.5px;line-height:1.55}
-.tip p{font-size:16.5px;line-height:1.6;color:var(--dim)}
+.tip{display:grid;grid-template-columns:156px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.tip b{font-size:19.5px;line-height:1.55}
+.tip p{font-size:18.5px;line-height:1.6;color:var(--dim)}
 .tip code{color:var(--fg)}
-.old{width:100%;border-collapse:collapse;font-size:16.5px;line-height:1.55}
+.old{width:100%;border-collapse:collapse;font-size:18.5px;line-height:1.55}
 .old th{padding:0 12px 8px 0;text-align:left;font:600 14px var(--f-mono);color:var(--faint)}
-.old td{padding:10px 12px 10px 0;border-top:1px solid var(--line);vertical-align:top;color:var(--dim)}
+.old td{padding:14px 12px 14px 0;border-top:1px solid var(--line);vertical-align:top;color:var(--dim)}
 .old td:first-child code{color:var(--faint)}
 .old td:last-child code{color:var(--fg)}
 .old .v{font:500 13px var(--f-mono);color:var(--accent);white-space:nowrap}
 
 /* 16 生態系、17 何時用、18 學習路徑 */
-.eco{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.eco .card{padding:18px 22px;display:grid;gap:8px;align-content:start}
+.eco{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.eco .card{padding:28px 30px;display:grid;gap:10px;align-content:start}
 .eco .k{font:600 13px var(--f-mono);letter-spacing:.1em;color:var(--faint)}
-.eco h3{font:700 22px var(--f-body)}
-.eco p{font-size:16.5px;line-height:1.6;color:var(--dim)}
+.eco h3{font:700 27px var(--f-body)}
+.eco p{font-size:19.5px;line-height:1.65;color:var(--dim)}
 .eco p code{color:var(--fg)}
 .when{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
-.when .card{padding:24px 28px;display:grid;gap:14px;align-content:start}
-.when h3{font:700 26px var(--f-body)}
-.when ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
-.when li{display:grid;grid-template-columns:10px minmax(0,1fr);gap:14px;font-size:19px;line-height:1.55}
+.when .card{padding:32px 36px;display:grid;gap:20px;align-content:start}
+.when h3{font:700 30px var(--f-body)}
+.when ul{margin:0;padding:0;list-style:none;display:grid;gap:18px}
+.when li{display:grid;grid-template-columns:10px minmax(0,1fr);gap:16px;font-size:21.5px;line-height:1.55}
 .when li::before{content:"";width:10px;height:10px;margin-top:.55em;border-radius:2px;background:var(--ok)}
 .when .no li::before{background:var(--faint)}
 .when li span{color:var(--dim)}
 .when li code{color:var(--fg)}
-.path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;counter-reset:p}
-.pth{padding:20px 22px;display:grid;gap:8px;align-content:start}
+.path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;counter-reset:p}
+.pth{padding:28px 28px;display:grid;gap:12px;align-content:start}
 .pth::before{counter-increment:p;content:"STEP " counter(p);font:600 13px var(--f-mono);letter-spacing:.12em;color:var(--accent)}
-.pth h3{font:700 22px var(--f-body)}
-.pth p{font-size:16.5px;line-height:1.6;color:var(--dim)}
+.pth h3{font:700 26px var(--f-body)}
+.pth p{font-size:19.5px;line-height:1.65;color:var(--dim)}
 .pth code{color:var(--fg)}
 
 @media (prefers-reduced-motion:reduce){
@@ -720,7 +721,7 @@ scene.add(group);
             <ol class="steps">
               <li data-cur="0"><span><b>AmbientLight</b>：到處一樣亮，看不出立體</span></li>
               <li data-cur="1"><span><b>SpotLight</b>：有方向的主光</span></li>
-              <li data-cur="2"><span><b>陰影</b>：要開三個地方</span></li>
+              <li data-cur="2"><span><b>陰影</b>：要開四個地方</span></li>
               <li data-cur="3"><span><b>環境光照</b>：RoomEnvironment 讓金屬有東西可反射</span></li>
               <li data-cur="4"><span><b>PBR 比較</b>：roughness × metalness</span></li>
             </ol>
@@ -728,7 +729,7 @@ scene.add(group);
               <div class="win fx fade" data-in="0" data-out="1"><div class="win-bar"><span>01 · AmbientLight</span></div>
 <pre class="code" data-lang="js">scene.add(new THREE.AmbientLight('#ffffff', 1));</pre></div>
               <div class="win fx fade" data-in="1" data-out="2"><div class="win-bar"><span>02 · SpotLight</span><span>r155 起是物理單位</span></div>
-<pre class="code" data-lang="js">const key = new THREE.SpotLight('#ffe2c4', 600);
+<pre class="code" data-lang="js">const key = new THREE.SpotLight('#ffe2c4', 300);
 key.position.set(-4, 7, 4);
 key.angle = Math.PI / 7;
 key.penumbra = 0.6;  // 光圈邊緣變柔
@@ -755,7 +756,7 @@ scene.environment = pmrem.fromScene(
         </div>
         <template class="say">
           <li>拖曳可以轉動視角。第 1 步只有 AmbientLight：每個面一樣亮，看不出形狀。</li>
-          <li>第 2 步加 SpotLight。r155 起光的強度是物理單位，聚光燈會隨距離衰減，所以強度要設到幾百；舊教學的 1 或 2 會暗到看不見。</li>
+          <li>第 2 步加 SpotLight。r155 起光的強度是物理單位，聚光燈會隨距離衰減，所以強度要設到幾百（這裡距離約 9，用 300）；舊教學的 1 或 2 會暗到看不見。</li>
           <li>第 3 步陰影：renderer、光源、物件、地板四個地方都要打開，少一個就沒有影子。陰影會多畫一次場景，所以預設是關的。</li>
           <li>第 4 步環境光照：RoomEnvironment 是 three.js 內建的程序化攝影棚，PMREMGenerator 把它處理成可以給 PBR 材質用的環境貼圖。注意後排的金屬球：前面幾步幾乎是黑的，因為金屬只反射環境，現在才有東西可以反射。</li>
           <li>第 5 步看材質球：左邊 roughness 0 像鏡面，右邊 1 完全霧面；前排是塑膠，後排是金屬。這兩個數字就能描述大部分真實材質。</li>
@@ -833,8 +834,10 @@ material.roughness = 0.05;</pre></div>
 material.iridescenceIOR = 1.3;</pre></div>
               <div class="win fx fade" data-in="4"><div class="win-bar"><span>05 · 滑鼠互動</span></div>
 <pre class="code" data-lang="js">raycaster.setFromCamera(pointer, camera);
-const hit = raycaster.ray.intersectSphere(bounds, point);
-if (hit) uniforms.uMouse.value.copy(blob.worldToLocal(point));</pre></div>
+if (raycaster.ray.intersectSphere(bounds, point)) {
+  blob.worldToLocal(point);  // 換成球的本地座標
+  uniforms.uMouse.value.copy(point);
+}</pre></div>
             </div>
           </div>
         </div>
@@ -1069,7 +1072,7 @@ renderer.setAnimationLoop((time) =&gt; {
           <div class="card pth fx" data-in="0"><h3>拆官方 examples</h3><p><code>threejs.org/examples</code> 每個範例都能看原始碼，找一個喜歡的改參數。</p></div>
           <div class="card pth fx" data-in="0"><h3>做一個小作品</h3><p>用 GLTFLoader 載入一個 <code>.glb</code>，加上 OrbitControls 和 RoomEnvironment。</p></div>
         </div>
-        <p class="small fx" data-in="0" style="--d:500ms">遇到問題：官方論壇 <code>discourse.threejs.org</code>。想系統學習：Three.js Journey（Bruno Simon 的付費課程，含 WebGPU／TSL）、Discover three.js（免費線上書）。</p>
+        <p class="lead fx" data-in="0" style="--d:500ms;font-size:20px">遇到問題：官方論壇 <code>discourse.threejs.org</code>。想系統學習：Three.js Journey（Bruno Simon 的付費課程，含 WebGPU／TSL）、Discover three.js（免費線上書）。</p>
         <p class="punch fx" data-in="1">3D 也是程式：場景是一棵物件樹，每一格改一點狀態再畫一次。<em>其他的效果，都是一層一層加上去的。</em></p>
         <template class="say">
           <li>建議的順序：先讓最小範例在自己的電腦跑起來，再讀官方 manual 的 Fundamentals，接著拆官方 examples，最後做一個載入模型的小作品。</li>
@@ -1571,10 +1574,10 @@ function setup(T) {
     tex.colorSpace = T.SRGBColorSpace;
     return tex;
   }
-  function textMesh(text, w, h) {
+  function textMesh(text, w, h, color) {
     const tex = canvasTex(512, Math.round(512 * h / w), (g, cw, ch) => {
       g.font = `600 ${Math.round(ch * 0.62)}px ${deck.css('--f-mono')}`;
-      g.fillStyle = deck.css('--dim');
+      g.fillStyle = color;
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText(text, cw / 2, ch / 2 + 2);
     });
@@ -1860,14 +1863,14 @@ function setup(T) {
   demo('materials', { fov: 20, orbit: { enableZoom: false }, toneMapping: ACES }, ({ scene, camera }) => {
     scene.background = C('--t3-bg');
     scene.environment = env();
-    scene.environmentIntensity = 0.6;
+    scene.environmentIntensity = 0.35;
     camera.position.set(0, 0, 10);
-    const color = C('--t3-clay');
-    const geo = new T.SphereGeometry(0.8, 64, 32);
+    const color = C('--t3-mat');
+    const geo = new T.SphereGeometry(0.64, 64, 32);
     const mats = [
       new T.MeshBasicMaterial({ color }),
       new T.MeshLambertMaterial({ color }),
-      new T.MeshPhongMaterial({ color, shininess: 60 }),
+      new T.MeshPhongMaterial({ color, shininess: 60, specular: C('--t3-clay') }),
       new T.MeshStandardMaterial({ color, roughness: 0.35 }),
       new T.MeshPhysicalMaterial({ color, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05, iridescence: 1, iridescenceIOR: 1.4 }),
     ];
@@ -1879,8 +1882,8 @@ function setup(T) {
       scene.add(s);
       return h;
     });
-    const key = new T.DirectionalLight(C('--t3-light'), 2.4);
-    scene.add(key, new T.AmbientLight(C('--t3-light'), 0.25));
+    const key = new T.DirectionalLight(C('--t3-light'), 2);
+    scene.add(key, new T.AmbientLight(C('--t3-light'), 0.15));
     const sel = [[0], [1, 2], [3], [4]];
     return {
       // 讓五顆球剛好落在下方五張卡片的中心：x = ±4 投影到畫面的 10% 與 90%
@@ -1923,8 +1926,9 @@ function setup(T) {
       m.castShadow = m.receiveShadow = true;
       scene.add(m);
     }
+    const KEY = 300;  // r155 起是物理單位：距離約 9，強度要用數百
     const amb = new T.AmbientLight(C('--t3-light'), 1);
-    const key = new T.SpotLight(C('--t3-key'), 600);
+    const key = new T.SpotLight(C('--t3-key'), KEY);
     key.position.set(-4, 7, 4);
     key.angle = Math.PI / 7;
     key.penumbra = 0.6;
@@ -1933,15 +1937,15 @@ function setup(T) {
     key.shadow.bias = -0.0003;
     key.shadow.normalBias = 0.02;
     scene.add(amb, key, key.target);
-    const labels = new T.Group();
+    const labels = new T.Group(), ink = deck.css('--ink');
     ['0', '0.25', '0.5', '0.75', '1'].forEach((v, i) => {
-      const m = textMesh('R ' + v, 0.9, 0.22);
+      const m = textMesh('R ' + v, 0.9, 0.22, ink);
       m.rotation.x = -Math.PI / 2;
       m.position.set((i - 2) * 1.12, 0.005, 1.72);
       labels.add(m);
     });
     [['M 0', 0.95], ['M 1', -0.3]].forEach(([s, z]) => {
-      const m = textMesh(s, 0.9, 0.22);
+      const m = textMesh(s, 0.9, 0.22, ink);
       m.rotation.x = -Math.PI / 2;
       m.position.set(-3.25, 0.005, z);
       labels.add(m);
@@ -1950,14 +1954,14 @@ function setup(T) {
     const tgt = { amb: 1, key: 0, env: 0, lab: 0 }, cur = { ...tgt };
     function apply() {
       amb.intensity = cur.amb;
-      key.intensity = cur.key * 600;
+      key.intensity = cur.key * KEY;
       scene.environmentIntensity = cur.env;
       labels.children.forEach(m => { m.material.opacity = cur.lab; });
       labels.visible = cur.lab > 0.01;
     }
     return {
       beat(b, animate) {
-        Object.assign(tgt, { amb: b === 0 ? 1 : b >= 3 ? 0 : 0.06, key: b >= 1 ? 1 : 0, env: b >= 3 ? 0.55 : 0, lab: b >= 4 ? 1 : 0 });
+        Object.assign(tgt, { amb: b === 0 ? 1 : b >= 3 ? 0 : 0.06, key: b >= 1 ? 1 : 0, env: b >= 3 ? 0.4 : 0, lab: b >= 4 ? 1 : 0 });
         key.castShadow = b >= 2;
         scene.environment = b >= 3 ? env() : null;
         if (!animate) Object.assign(cur, tgt);
