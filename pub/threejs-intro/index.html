@@ -1,0 +1,2385 @@
+<meta charset="utf-8">
+<title>three.js 入門</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* THEME:BEGIN viewport
+   主題區塊：只放字型與 tokens。換公司 CIS 時整塊替換，見 doc/_theme/README.md。
+   這個區塊以外的 CSS 一律用這裡的 token 或由它衍生的顏色，不寫死色碼。
+   本主題：3D 編輯器的 viewport。石墨灰底、選取物件的橘色當強調色。 */
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap");
+:root{
+  color-scheme:dark;
+  --void:#101113;
+  --ink:#1C1D21;
+  --panel:#25272C;
+  --raise:#31343B;
+  --line:rgba(206,212,224,.10);
+  --line-2:rgba(206,212,224,.20);
+  --grid:rgba(206,212,224,.045);
+  --fg:#ECEDEF;
+  --dim:#AEB2BB;
+  --faint:#7C818C;
+  --accent:#FF8A3D;
+  --on-accent:#1C1D21;
+  --ok:#6CCB5F;
+  --fail:#F2545B;
+  --run:#5AA9FF;
+  --code:#151619;
+  --code-fg:#E1E3E8;
+  --syn-c:#80868F;
+  --syn-k:#86B9FF;
+  --syn-s:#E9C27D;
+  --syn-e:#F08DB4;
+  --syn-v:#B6DC7E;
+  --syn-p:#C6A6FF;
+  --syn-x:#64D2C4;
+  --ps:#012456;
+  --f-display:"Archivo","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono","Cascadia Mono",Consolas,"Noto Sans TC",monospace;
+  --radius:10px;
+  --radius-sm:6px;
+  --brand-logo:none;
+  --brand-w:0px;
+}
+/* THEME:END */
+
+/* ---------- 衍生 token：由主題計算，換主題時自動跟著變 ---------- */
+:root{
+  --accent-soft:color-mix(in srgb,var(--accent) 12%,transparent);
+  --accent-line:color-mix(in srgb,var(--accent) 50%,transparent);
+  --ok-soft:color-mix(in srgb,var(--ok) 12%,transparent);
+  --fail-soft:color-mix(in srgb,var(--fail) 12%,transparent);
+  --run-soft:color-mix(in srgb,var(--run) 12%,transparent);
+  --ease:cubic-bezier(.2,.75,.2,1);
+}
+/* Layout：1600×900 固定舞台，依視窗等比縮放置中；下方為播放控制列與可收合講稿 */
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--void);color:var(--fg);font-family:var(--f-body);-webkit-font-smoothing:antialiased;overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+p{margin:0}
+code{font-family:var(--f-mono)}
+
+/* ---------- 外框：舞台 + 控制列 + 講稿 ---------- */
+.app{height:100%;box-sizing:border-box;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:10px;padding-block:14px;background:var(--void)}
+.app:fullscreen{padding:14px 16px}
+.viewport{position:relative;min-height:0;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,.5));border-radius:20px;overflow:hidden;
+  background:radial-gradient(1100px 520px at 88% -8%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 62%),radial-gradient(900px 600px at -8% 108%,color-mix(in srgb,var(--run) 8%,transparent),transparent 60%),var(--ink);
+  box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px var(--line)}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%)}
+.sfoot{position:absolute;z-index:5;left:84px;right:84px;bottom:22px;display:flex;justify-content:space-between;align-items:center;font:500 15px var(--f-mono);color:var(--faint);pointer-events:none;transition:opacity .4s}
+.brand{width:var(--brand-w);height:22px;background:var(--brand-logo) center/contain no-repeat}
+.stage[data-s="0"] .sfoot{opacity:0}
+
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}
+.btns{display:flex;gap:8px}
+.btn{appearance:none;background:var(--panel);color:var(--fg);border:1px solid var(--line-2);border-radius:var(--radius-sm);height:40px;min-width:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 14px var(--f-body);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn .i-pause{display:none}
+.btn[aria-pressed="true"] .i-play{display:none}
+.btn[aria-pressed="true"] .i-pause{display:inline}
+.where{display:flex;gap:12px;align-items:baseline;min-width:0;max-width:280px;font-size:14px;color:var(--dim)}
+#wIdx{font:600 14px var(--f-mono);color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+#wTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.segs{flex:1;display:flex;gap:4px;min-width:180px}
+.seg{flex:1;height:24px;padding:0;background:none;border:0;cursor:pointer;position:relative;border-radius:3px}
+.seg::before,.seg::after{content:"";position:absolute;left:0;top:10px;height:4px;border-radius:2px}
+.seg::before{right:0;background:var(--line-2)}
+.seg::after{width:calc(var(--p,0)*100%);background:var(--accent);transition:width .35s var(--ease)}
+.seg:hover::before{background:var(--faint)}
+.notes{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 20px;max-height:26vh;overflow:auto;font-size:15px;line-height:1.75;color:var(--dim)}
+.notes h3{margin:0 0 6px;font:600 13px var(--f-mono);letter-spacing:.1em;color:var(--accent)}
+.notes ul{margin:0;padding-left:1.2em}
+.notes code{color:var(--fg);font-size:.92em}
+@media (max-width:760px){
+  .segs{order:5;flex-basis:100%}
+  #wTitle{display:none}
+  .btn .lbl{display:none}
+}
+
+/* ---------- 場景與進場 ---------- */
+.scene{position:absolute;inset:0;padding:60px 84px 64px;display:flex;flex-direction:column;gap:30px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.scene.active{opacity:1;visibility:visible;transition:opacity .45s ease}
+/* 不在畫面上的場景暫停 CSS 動畫，避免同時跑幾十個循環 */
+.scene:not(.active),.scene:not(.active) *{animation-play-state:paused!important}
+.sh{display:flex;flex-direction:column;gap:12px}
+.eyebrow{font:600 17px/1 var(--f-mono);letter-spacing:.14em;color:var(--accent)}
+.sh h2{margin:0;font:800 52px/1.15 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
+.fx{opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease) var(--d,0ms),transform .6s var(--ease) var(--d,0ms)}
+.fx.fade{transform:none}
+.fx.on{opacity:1;transform:none}
+.scene.instant .fx,.scene.instant .ln,.scene.instant .seg::after{transition:none!important}
+.typed{--w:calc(var(--n)*1ch);display:inline-block;vertical-align:bottom;white-space:nowrap;overflow:hidden;width:0;max-width:100%}
+.typed.em{--w:calc(var(--n)*1em)}
+.fx.on .typed:not(.done){animation:typing calc(var(--n)*26ms + 120ms) steps(var(--n),end) calc(var(--d,0ms) + 250ms) both}
+.typed.done{width:var(--w)}
+@keyframes typing{from{width:0}to{width:var(--w)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.chip{font:500 15px var(--f-body);color:var(--dim);border:1px solid var(--line-2);border-radius:7px;padding:3px 10px;white-space:nowrap}
+.punch{font:700 28px/1.45 var(--f-display);color:var(--fg)}
+.punch em{font-style:normal;color:var(--accent)}
+
+/* ---------- 程式碼視窗 ---------- */
+.win{background:var(--code);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.win-bar{flex:none;height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border-bottom:1px solid var(--line);font:500 14px var(--f-mono);color:var(--dim)}
+.win-bar span:last-child{color:var(--faint)}
+.win.ps{background:var(--ps)}
+.win.ps .win-bar{border-color:rgba(255,255,255,.12);color:#C9D6F2}
+pre.code{margin:0;padding:14px 0;font:400 var(--cfs,16px)/1.55 var(--f-mono);color:var(--code-fg);white-space:pre;overflow:hidden;counter-reset:ln var(--ln0,0);tab-size:2}
+.ln{display:block;padding-right:18px;transition:opacity .35s,background-color .35s,box-shadow .35s}
+.ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2ch;margin-right:2ch;text-align:right;color:var(--faint);opacity:.65}
+pre.code.focused .ln{opacity:.3}
+pre.code.focused .ln.hot{opacity:1;background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:inset 3px 0 var(--accent)}
+.t-c{color:var(--syn-c)}
+.t-k{color:var(--syn-k)}
+.t-s{color:var(--syn-s)}
+.t-e{color:var(--syn-e)}
+.t-v{color:var(--syn-v)}
+.t-p{color:var(--syn-p)}
+.t-x{color:var(--syn-x)}
+.win.ps .t-k,.t-k-ps{color:#FFFFFF;font-weight:600}
+
+/* ---------- 封面 ---------- */
+.s-title{justify-content:center;gap:34px;padding-left:110px}
+.s-title .eyebrow{font-size:20px}
+.title{margin:0;font:800 124px/1.04 var(--f-display);letter-spacing:-.02em}
+.title em{font-style:normal;color:var(--accent)}
+.title-sub{font-size:27px;line-height:1.65;color:var(--dim);max-width:31em}
+.keys{display:flex;flex-wrap:wrap;gap:26px;color:var(--faint);font-size:17px}
+kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:6px;padding:2px 8px;margin-right:6px;color:var(--dim)}
+
+/* TOPIC tokens：3D 展示內容的配色。JS 用 deck.css('--t3-…') 讀，值必須是 three.js 能直接解析的色碼。
+   座標軸色（X 紅、Y 綠、Z 藍）只用來標示座標資訊。 */
+:root{
+  --axis-x:#EE4B5E;
+  --axis-y:#7DC242;
+  --axis-z:#3E8EF7;
+  --t3-select:var(--accent);
+  --t3-light:#FFFFFF;
+  --t3-bg:#202226;
+  --t3-cube:#FF8A3D;
+  --t3-clay:#C9CCD3;
+  --t3-floor:#2B2D32;
+  --t3-grid:#34373E;
+  --t3-grid-2:#4A4E57;
+  --t3-cyc:#8A8E98;
+  --t3-key:#FFE2C4;
+  --t3-rim:#9CC2FF;
+  --t3-glass:#DCE8FF;
+  --t3-bar-a:#FFB06B;
+  --t3-bar-b:#6FA8FF;
+  --t3-bar-c:#F4F1EA;
+  --t3-space:#0C0D10;
+  --t3-core:#FFB36B;
+  --t3-arm:#4C74FF;
+  --t3-hazard:#EE4B5E;
+  --t3-gem:#6EE0C0;
+  --t3-orb:#FF8A3D;
+}
+
+/* ===================== 以下是本主題的場景 CSS（3D 編輯器 viewport） ===================== */
+.stage{background:radial-gradient(1000px 560px at 74% 14%,color-mix(in srgb,var(--fg) 5%,transparent),transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--ink) 90%,var(--fg)) 0%,var(--ink) 60%)}
+.eyebrow::before{content:"";display:inline-block;width:30px;height:4px;margin-right:14px;vertical-align:.22em;border-radius:2px;background:linear-gradient(90deg,var(--axis-x) 0 33.3%,var(--axis-y) 0 66.6%,var(--axis-z) 0)}
+.sh h2,.title{font-variation-settings:"wdth" 112}
+.sh h2 .zh{margin-left:16px;font:700 34px var(--f-body);color:var(--dim);letter-spacing:0}
+.ax-x{color:var(--axis-x)}
+.ax-y{color:var(--axis-y)}
+.ax-z{color:var(--axis-z)}
+.lead{font-size:23px;line-height:1.7;color:var(--dim)}
+.lead b{color:var(--fg)}
+.small{font-size:16px;line-height:1.6;color:var(--faint)}
+.small code,.lead code{color:var(--fg)}
+.card h3{margin:0}
+
+/* 3D 展示區：canvas＋HUD（相機、座標軸 gizmo、renderer.info） */
+.vp{position:relative;min-height:0;border-radius:var(--radius);overflow:hidden;background:var(--code);border:1px solid var(--line-2)}
+.vp>canvas{position:absolute;inset:0;display:block;width:100%!important;height:100%!important}
+.vp-msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px 40px;text-align:center;font:500 18px/1.7 var(--f-body);color:var(--faint)}
+.vp.live .vp-msg{display:none}
+.vp.off>canvas,.vp.off .hud,.vp.off .gizmo{visibility:hidden}
+.vp.off .vp-msg{display:grid}
+.vp:not(.live) .hud,.vp:not(.live) .gizmo,.vp:not(.live) .ghud{display:none}
+.hud{position:absolute;z-index:2;font:500 13px/1.55 var(--f-mono);color:var(--dim);pointer-events:none;text-shadow:0 1px 2px var(--void)}
+.hud.tl{top:11px;left:14px}
+.hud.bl{bottom:9px;left:14px;color:var(--faint);font-variant-numeric:tabular-nums}
+.gizmo{position:absolute;z-index:2;top:8px;right:8px;width:70px;height:70px;pointer-events:none;overflow:visible}
+.gizmo .g-x{color:var(--axis-x)}
+.gizmo .g-y{color:var(--axis-y)}
+.gizmo .g-z{color:var(--axis-z)}
+.gizmo line{stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.gizmo circle{fill:currentColor}
+.gizmo circle.neg{fill:color-mix(in srgb,currentColor 30%,transparent);stroke:currentColor;stroke-width:1.2}
+.gizmo text{fill:var(--ink);font:700 9.5px var(--f-mono);text-anchor:middle;dominant-baseline:central}
+.xf{display:grid;grid-template-columns:auto repeat(3,4.4em);gap:1px 8px;text-align:right;font-variant-numeric:tabular-nums}
+.xf span:nth-child(4n+1){text-align:left;color:var(--faint);padding-right:6px}
+
+/* 封面：即時 viewport 當背景 */
+.s-title{padding-left:110px}
+.s-title .vp{position:absolute;inset:0;z-index:0;border:0;border-radius:0;background:transparent}
+.s-title>:not(.vp){position:relative;z-index:1}
+.s-title .title{font-size:150px;letter-spacing:-.035em}
+.s-title .title-sub{max-width:19em}
+.s-title .hud.bl{left:auto;right:42px;bottom:26px}
+.s-title .gizmo{top:30px;right:34px}
+
+/* 01 GPU 流程 */
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:44px}
+.pstep{position:relative;margin:0;display:flex;flex-direction:column;gap:12px;padding:16px 18px 22px}
+.pstep+.pstep::before{content:"→";position:absolute;left:-35px;top:84px;font:500 26px var(--f-mono);color:var(--faint)}
+.pstep h3{font:700 24px var(--f-body)}
+.pstep p{font-size:17.5px;line-height:1.65;color:var(--dim)}
+.pstep p b{color:var(--fg)}
+.ill{display:block;width:100%;height:auto}
+.ill .fr{fill:var(--code);stroke:var(--line-2);stroke-width:1.5}
+.ill .bar{fill:var(--raise)}
+.ill .cv{fill:none;stroke:var(--accent-line);stroke-width:1.5;stroke-dasharray:6 5}
+.ill .ax{stroke:var(--line-2);stroke-width:1.2}
+.ill .pt{fill:var(--accent)}
+.ill .tri{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+.ill .gl{stroke:var(--line);stroke-width:1}
+.ill .px{fill:var(--accent)}
+.ill .px0{fill:none;stroke:var(--line);stroke-width:1}
+.ill text{font:500 13px var(--f-mono);fill:var(--dim);text-anchor:middle}
+.ill .big{font:600 22px var(--f-mono);fill:var(--fg)}
+
+/* 02 直接寫 WebGL */
+.raw{display:grid;grid-template-columns:560px minmax(0,1fr);gap:44px;align-items:start}
+.raw .wins{display:grid;gap:16px}
+.rawr{display:grid;gap:22px}
+.calls{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:9px;counter-reset:c}
+.calls li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:baseline;font-size:17px;line-height:1.6;color:var(--dim)}
+.calls li::before{counter-increment:c;content:counter(c);font:600 14px var(--f-mono);color:var(--faint);text-align:right}
+.calls code{color:var(--fg)}
+.missing{padding:20px 24px;display:grid;gap:14px}
+.missing .lead{font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+
+/* 03 分層 */
+.layers{display:grid;grid-template-columns:800px minmax(0,1fr);gap:44px;align-items:start}
+.stack{display:grid;gap:10px}
+.lyr{display:grid;grid-template-columns:116px 1fr;gap:16px;align-items:center;padding:14px 18px;border:1px solid var(--line-2);border-radius:var(--radius);background:var(--panel)}
+.lyr>span{font:600 14px var(--f-mono);letter-spacing:.06em;color:var(--faint)}
+.lyr.three{border-color:var(--accent-line);background:color-mix(in srgb,var(--accent) 6%,var(--panel))}
+.lyr.three>span{color:var(--accent)}
+.cells{display:flex;flex-wrap:wrap;gap:8px}
+.cells+.cells{margin-top:8px}
+.cells.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cell{padding:9px 14px;border-radius:var(--radius-sm);background:var(--raise);font:500 16.5px var(--f-mono);color:var(--dim);text-align:center;transition:background-color .35s,color .35s,box-shadow .35s}
+.cell.cur{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent-line)}
+.lyr-arrow{justify-self:center;font:500 18px var(--f-mono);color:var(--faint);line-height:1}
+.facts{display:grid;gap:14px}
+.fact{padding:18px 22px;display:grid;gap:8px;transition:border-color .35s}
+.fact h3{font:700 21px var(--f-body)}
+.fact p{font-size:17px;line-height:1.65;color:var(--dim)}
+.fact.cur{border-color:var(--accent-line)}
+
+/* 04 基本資料 */
+.propwrap{display:grid;grid-template-columns:660px minmax(0,1fr);gap:40px;align-items:start}
+.props{overflow:hidden}
+.props-h{display:flex;justify-content:space-between;padding:10px 18px;background:var(--raise);font:500 14px var(--f-mono);color:var(--dim)}
+.props dl{margin:0;display:grid;grid-template-columns:112px minmax(0,1fr)}
+.props dt,.props dd{margin:0;padding:10px 18px;border-top:1px solid var(--line);font-size:18px;line-height:1.5}
+.props dt{font-size:16px;color:var(--faint)}
+.props dd code{color:var(--accent)}
+.loadcol{display:grid;gap:16px}
+
+/* 05 六個角色 */
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.role{padding:22px 24px;display:grid;gap:8px;align-content:start}
+.role code{font:500 15px var(--f-mono);color:var(--accent)}
+.role h3{font:700 25px var(--f-body)}
+.role p{font-size:18px;line-height:1.6;color:var(--dim)}
+
+/* 06 最小範例、07 座標、10 互動、12 原理：程式碼＋即時畫面 */
+.split{flex:1;min-height:0;display:grid;gap:32px}
+.split>.win{align-self:start}
+.minx{grid-template-columns:780px minmax(0,1fr)}
+.col{display:flex;flex-direction:column;gap:14px;min-height:0}
+.minx .vp{height:330px;flex:none}
+.outl{overflow:hidden}
+.outl-h{padding:8px 16px;background:var(--raise);font:500 13px var(--f-mono);color:var(--dim)}
+.outl ul{margin:0;padding:4px 0;list-style:none}
+.outl li{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:6px 16px;font-size:16.5px;line-height:1.45;color:var(--dim);transition:background-color .3s}
+.outl li code{color:var(--fg)}
+.outl li.cur{background:var(--accent-soft);color:var(--fg)}
+.outl li.cur code{color:var(--accent)}
+.axx{grid-template-columns:610px minmax(0,1fr)}
+.legend{display:grid;gap:8px;font-size:18px;line-height:1.5;color:var(--dim)}
+.legend b{display:inline-block;width:64px;font:700 16px var(--f-mono)}
+.pickx{grid-template-columns:740px minmax(0,1fr)}
+.lqx{grid-template-columns:850px minmax(0,1fr)}
+.why{display:grid;gap:14px;align-content:start}
+
+/* 08 材質 */
+.matx{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px}
+.matx .vp{flex:1}
+.mats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.mat{padding:12px 16px;display:grid;gap:4px;align-content:start;transition:border-color .3s,background-color .3s}
+.mat code{font:600 15px var(--f-mono);color:var(--fg)}
+.mat p{font-size:16px;line-height:1.55;color:var(--dim)}
+.mat.cur{border-color:var(--accent-line);background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
+.mat.cur code{color:var(--accent)}
+
+/* 展示：大 viewport＋側欄（說明、步驟、這一步的程式） */
+.show{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:28px}
+.side{display:flex;flex-direction:column;gap:16px;min-height:0}
+.side .desc{font-size:18.5px;line-height:1.65;color:var(--dim)}
+.side .desc b{color:var(--fg)}
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:2px;counter-reset:st}
+.steps li{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:baseline;padding:6px 10px;border-radius:var(--radius-sm);font-size:17px;line-height:1.45;color:var(--faint);transition:background-color .3s,color .3s}
+.steps li::before{counter-increment:st;content:counter(st,decimal-leading-zero);font:600 13px var(--f-mono)}
+.steps li b{color:var(--dim)}
+.steps li.cur{background:var(--accent-soft);color:var(--fg)}
+.steps li.cur::before{color:var(--accent)}
+.steps li.cur b{color:var(--fg)}
+.snip{position:relative;flex:1;min-height:0}
+.snip>.win{position:absolute;left:0;right:0;top:0}
+.snip .win-bar{height:32px;font-size:12.5px}
+.snip pre.code{--cfs:13px;padding:10px 0}
+
+/* 遊戲 HUD */
+.ghud{position:absolute;z-index:2;top:12px;left:14px;display:flex;gap:20px;font:500 14px var(--f-mono);color:var(--dim);pointer-events:none;text-shadow:0 1px 2px var(--void)}
+.ghud b{color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
+.ghud .lives{color:var(--axis-x);letter-spacing:.15em}
+.ghud .mode{color:var(--accent)}
+.gmsg{position:absolute;z-index:2;left:50%;top:40%;transform:translate(-50%,-50%);padding:12px 22px;border-radius:var(--radius-sm);background:color-mix(in srgb,var(--void) 78%,transparent);font:600 22px var(--f-body);color:var(--fg);pointer-events:none;white-space:nowrap}
+.gmsg:empty,.vp:not(.live) .gmsg{display:none}
+.vp.hit::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 0 4px var(--axis-x),inset 0 0 90px color-mix(in srgb,var(--axis-x) 40%,transparent)}
+.keyline{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:16px;color:var(--dim)}
+
+/* 15 實務 */
+.tips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+.tips h3{margin:0 0 6px;font:600 15px var(--f-mono);letter-spacing:.08em;color:var(--faint)}
+.tip{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+.tip b{font-size:17.5px;line-height:1.55}
+.tip p{font-size:16.5px;line-height:1.6;color:var(--dim)}
+.tip code{color:var(--fg)}
+.old{width:100%;border-collapse:collapse;font-size:16.5px;line-height:1.55}
+.old th{padding:0 12px 8px 0;text-align:left;font:600 14px var(--f-mono);color:var(--faint)}
+.old td{padding:10px 12px 10px 0;border-top:1px solid var(--line);vertical-align:top;color:var(--dim)}
+.old td:first-child code{color:var(--faint)}
+.old td:last-child code{color:var(--fg)}
+.old .v{font:500 13px var(--f-mono);color:var(--accent);white-space:nowrap}
+
+/* 16 生態系、17 何時用、18 學習路徑 */
+.eco{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.eco .card{padding:18px 22px;display:grid;gap:8px;align-content:start}
+.eco .k{font:600 13px var(--f-mono);letter-spacing:.1em;color:var(--faint)}
+.eco h3{font:700 22px var(--f-body)}
+.eco p{font-size:16.5px;line-height:1.6;color:var(--dim)}
+.eco p code{color:var(--fg)}
+.when{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.when .card{padding:24px 28px;display:grid;gap:14px;align-content:start}
+.when h3{font:700 26px var(--f-body)}
+.when ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.when li{display:grid;grid-template-columns:10px minmax(0,1fr);gap:14px;font-size:19px;line-height:1.55}
+.when li::before{content:"";width:10px;height:10px;margin-top:.55em;border-radius:2px;background:var(--ok)}
+.when .no li::before{background:var(--faint)}
+.when li span{color:var(--dim)}
+.when li code{color:var(--fg)}
+.path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;counter-reset:p}
+.pth{padding:20px 22px;display:grid;gap:8px;align-content:start}
+.pth::before{counter-increment:p;content:"STEP " counter(p);font:600 13px var(--f-mono);letter-spacing:.12em;color:var(--accent)}
+.pth h3{font:700 22px var(--f-body)}
+.pth p{font-size:16.5px;line-height:1.6;color:var(--dim)}
+.pth code{color:var(--fg)}
+
+@media (prefers-reduced-motion:reduce){
+  .scene,.fx,.ln,.seg::after{transition:none!important}
+  .typed{width:var(--w)!important;animation:none!important}
+}
+</style>
+
+<div class="app" id="app">
+  <main class="viewport" id="viewport">
+    <div class="stage" id="stage" data-s="0">
+
+      <!-- 00 封面：背景是即時 3D viewport，文字不放 .fx -->
+      <section class="scene s-title active" data-title="封面" data-part="" data-dur="6000" data-hook="cover" data-beats="1">
+        <div class="vp" aria-hidden="true"></div>
+        <p class="eyebrow">給工程師的 3D 入門 · three.js r186</p>
+        <h1 class="title">three<em>.js</em></h1>
+        <p class="title-sub">在瀏覽器裡畫 3D：從一個會轉的方塊開始，一路做到液態玻璃、發光星系和一個可以玩的小遊戲。</p>
+        <div class="keys"><span><kbd>→</kbd>下一步</span><span><kbd>←</kbd>上一步</span><span><kbd>P</kbd>自動播放</span><span><kbd>R</kbd>重播</span><span><kbd>N</kbd>講稿</span><span><kbd>F</kbd>全螢幕</span></div>
+        <template class="say">
+          <li>操作：→ 或空白鍵下一步、← 上一步、P 自動播放、R 重播這一步、N 開關講稿、F 全螢幕；也可以直接點舞台。展示區可以用滑鼠拖曳旋轉，拖曳時不會換頁。</li>
+          <li>背景就是 three.js 即時畫出來的：一個有選取外框的物件、地板格線、紅色 X 軸和藍色 Z 軸，右上角是跟著相機轉的座標軸，右下角是這一格畫了多少三角形。</li>
+          <li>今天的目標：看懂一份 20 多行的 three.js 程式，並知道後面那些漂亮的效果是怎麼一層一層加上去的。</li>
+        </template>
+      </section>
+
+      <!-- 01 GPU 流程 -->
+      <section class="scene" data-title="GPU 畫圖的流程" data-part="一 · 瀏覽器怎麼畫 3D" data-dur="7000,6500,8000">
+        <header class="sh"><p class="eyebrow">一 · 瀏覽器怎麼畫 3D</p><h2>GPU 只做一件事：把三角形畫成像素</h2></header>
+        <div class="pipe">
+          <figure class="card pstep fx" data-in="0">
+            <svg class="ill" viewBox="0 0 320 200" aria-hidden="true">
+              <rect class="fr" x="16" y="14" width="288" height="172" rx="10"/>
+              <path class="bar" d="M26 14h268a10 10 0 0 1 10 10v14H16V24a10 10 0 0 1 10-10z"/>
+              <rect class="cv" x="42" y="60" width="236" height="104" rx="4"/>
+              <text class="big" x="160" y="120">&lt;canvas&gt;</text>
+            </svg>
+            <h3>&lt;canvas&gt;</h3>
+            <p>網頁上的一塊畫布。<code>canvas.getContext('webgl2')</code> 取得 GPU 的繪圖介面。</p>
+          </figure>
+          <figure class="card pstep fx" data-in="0">
+            <svg class="ill" viewBox="0 0 320 200" aria-hidden="true">
+              <line class="ax" x1="40" y1="110" x2="280" y2="110"/>
+              <line class="ax" x1="160" y1="18" x2="160" y2="192"/>
+              <circle class="pt" cx="160" cy="54" r="6"/><circle class="pt" cx="104" cy="166" r="6"/><circle class="pt" cx="216" cy="166" r="6"/>
+              <text x="204" y="50">(0, 0.8)</text><text x="94" y="190">(-0.8, -0.8)</text><text x="226" y="190">(0.8, -0.8)</text>
+            </svg>
+            <h3>頂點</h3>
+            <p>你交給 GPU 一串座標。<b>vertex shader</b> 對每個頂點執行一次，算出它落在畫面哪裡。</p>
+          </figure>
+          <figure class="card pstep fx" data-in="1">
+            <svg class="ill" viewBox="0 0 320 200" aria-hidden="true" id="illTri">
+              <polygon class="tri" points="160,54 104,166 216,166"/>
+            </svg>
+            <h3>三角形</h3>
+            <p>每三個頂點組成一個三角形，GPU 找出它蓋住哪些像素，這一步叫 <b>rasterization</b>。</p>
+          </figure>
+          <figure class="card pstep fx" data-in="2">
+            <svg class="ill" viewBox="0 0 320 200" aria-hidden="true" id="illPx"></svg>
+            <h3>像素</h3>
+            <p><b>fragment shader</b> 對每個像素執行一次，算出顏色。光照、貼圖都在這裡算。</p>
+          </figure>
+        </div>
+        <p class="punch fx" data-in="2">球、人物、地形，到了 GPU 都是一堆三角形。<em>three.js 負責把它們準備好，交給 GPU。</em></p>
+        <template class="say">
+          <li>瀏覽器裡畫 3D 的入口是 <code>&lt;canvas&gt;</code>。2D 繪圖用 <code>getContext('2d')</code>；要用 GPU 就拿 <code>webgl2</code> context。</li>
+          <li>GPU 的工作很單純：拿到頂點座標，每三個組成三角形，算出蓋住哪些像素，再決定每個像素的顏色。</li>
+          <li>vertex shader 和 fragment shader 是跑在 GPU 上的小程式，用 GLSL 寫。一個畫面有幾百萬個像素，GPU 會同時平行執行。</li>
+          <li>重點：不管多複雜的模型，到 GPU 都是三角形。等一下的右下角數字會顯示每一格畫了多少個三角形。</li>
+        </template>
+      </section>
+
+      <!-- 02 直接寫 WebGL -->
+      <section class="scene" data-title="直接寫 WebGL" data-part="一 · 瀏覽器怎麼畫 3D" data-dur="7000,7500,7500">
+        <header class="sh"><p class="eyebrow">一 · 瀏覽器怎麼畫 3D</p><h2>直接寫 WebGL：只為了一個不會動的三角形</h2></header>
+        <div class="raw">
+          <div class="wins fx" data-in="0">
+            <div class="win"><div class="win-bar"><span>vertex shader</span><span>GLSL · 每個頂點執行一次</span></div>
+<pre class="code" data-lang="js" style="--cfs:15px">#version 300 es
+in vec2 aPos;
+void main() {
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}</pre>
+            </div>
+            <div class="win"><div class="win-bar"><span>fragment shader</span><span>GLSL · 每個像素執行一次</span></div>
+<pre class="code" data-lang="js" style="--cfs:15px">#version 300 es
+precision mediump float;
+out vec4 color;
+void main() {
+  color = vec4(1.0, 0.54, 0.24, 1.0);
+}</pre>
+            </div>
+          </div>
+          <div class="rawr">
+            <div class="fx" data-in="1">
+              <p class="lead">再用 JavaScript 依序呼叫這些 API：</p>
+              <ol class="calls">
+                <li><span><code>canvas.getContext('webgl2')</code></span></li>
+                <li><span><code>createShader</code> → <code>shaderSource</code> → <code>compileShader</code>，兩個 shader 各一次</span></li>
+                <li><span><code>createProgram</code> → <code>attachShader</code> → <code>linkProgram</code></span></li>
+                <li><span><code>createBuffer</code> → <code>bindBuffer</code> → <code>bufferData</code>：放進三個頂點座標</span></li>
+                <li><span><code>createVertexArray</code> → <code>enableVertexAttribArray</code> → <code>vertexAttribPointer</code>：告訴 GPU 怎麼讀這些數字</span></li>
+                <li><span><code>useProgram</code> → <code>drawArrays(gl.TRIANGLES, 0, 3)</code></span></li>
+              </ol>
+            </div>
+            <div class="card missing fx" data-in="2">
+              <p class="lead">做完這些，只有一個靜止的三角形。還沒有：</p>
+              <div class="chips"><span class="chip">相機與透視（矩陣運算）</span><span class="chip">光照公式</span><span class="chip">陰影</span><span class="chip">材質與貼圖</span><span class="chip">載入 3D 模型</span><span class="chip">滑鼠拖曳旋轉</span><span class="chip">視窗縮放</span></div>
+            </div>
+          </div>
+        </div>
+        <template class="say">
+          <li>WebGL 是很底層的 API：你要自己寫 shader、自己編譯連結、自己把數字搬進 GPU 的 buffer，再告訴 GPU 怎麼解讀。</li>
+          <li>左邊兩段 GLSL 加上右邊這串呼叫，才畫得出一個橘色三角形，而且它不會動、沒有光、沒有相機。</li>
+          <li>想要「從斜上方看一個有光影的方塊」，還要自己寫投影矩陣、光照公式、陰影。這些每個 3D 程式都要，所以有了 three.js。</li>
+        </template>
+      </section>
+
+      <!-- 03 three.js 在哪一層 -->
+      <section class="scene" data-title="three.js 在哪一層" data-part="一 · 瀏覽器怎麼畫 3D" data-dur="7000,7500,8500">
+        <header class="sh"><p class="eyebrow">一 · 瀏覽器怎麼畫 3D</p><h2>three.js 在你的程式和 GPU 之間</h2></header>
+        <div class="layers">
+          <div class="stack">
+            <div class="lyr"><span>你的程式</span><div class="cells"><span class="cell">new THREE.Mesh(…)</span><span class="cell">scene.add(…)</span><span class="cell">renderer.render(…)</span></div></div>
+            <span class="lyr-arrow">↓</span>
+            <div class="lyr three"><span>three.js</span><div><div class="cells"><span class="cell">Scene</span><span class="cell">Camera</span><span class="cell">Material</span><span class="cell">Light</span><span class="cell">Loader</span><span class="cell">Controls</span></div><div class="cells two"><span class="cell" data-cur="1">WebGLRenderer</span><span class="cell" data-cur="2">WebGPURenderer</span></div></div></div>
+            <span class="lyr-arrow">↓</span>
+            <div class="lyr"><span>瀏覽器 API</span><div class="cells two"><span class="cell" data-cur="1">WebGL 2</span><span class="cell" data-cur="2">WebGPU</span></div></div>
+            <span class="lyr-arrow">↓</span>
+            <div class="lyr"><span>硬體</span><div class="cells"><span class="cell">顯示卡驅動程式</span><span class="cell">GPU</span></div></div>
+          </div>
+          <div class="facts">
+            <div class="card fact fx" data-in="0" data-cur="0"><h3>你描述「場景裡有什麼」</h3><p>three.js 把物件、相機、材質、光源轉成 shader 和 GPU 指令。你不用碰 <code>createShader</code>。</p></div>
+            <div class="card fact fx" data-in="1" data-cur="1"><h3>WebGL 2：現在的預設</h3><p>Chrome 56、Firefox 51、Safari 15 起都支援。r163 起 <code>WebGLRenderer</code> 只用 WebGL 2。本簡報的展示都用它。</p></div>
+            <div class="card fact fx" data-in="2" data-cur="2"><h3>WebGPU：下一代 API</h3><p>Chrome／Edge 113（2023）、Safari 26（2025）、Firefox 141（2025，Windows 先）。<code>WebGPURenderer</code> 沒有 WebGPU 時會退回 WebGL 2；自訂 shader 改用 <b>TSL</b> 寫，再轉成 WGSL 或 GLSL。</p></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>three.js 是一層 JavaScript 函式庫。你寫的是「場景裡有一個方塊、一盞燈、一台相機」，它負責變成上一頁那些 WebGL 呼叫。</li>
+          <li>WebGL 2 是目前最穩的選擇，主流瀏覽器都支援；three.js 從 r163 開始不再支援 WebGL 1。</li>
+          <li>WebGPU 是新的 GPU API，三大瀏覽器都已經陸續上線。three.js 的 WebGPURenderer 會自動退回 WebGL 2，所以不必等所有使用者都升級。</li>
+          <li>差別在自訂 shader：WebGPURenderer 要用 TSL（Three.js Shading Language）寫，舊的 GLSL 寫法和 onBeforeCompile 不能用。入門先用 WebGLRenderer，範例和教學最多。</li>
+        </template>
+      </section>
+
+      <!-- 04 基本資料 -->
+      <section class="scene" data-title="three.js 基本資料" data-part="一 · 瀏覽器怎麼畫 3D" data-dur="8000,8000">
+        <header class="sh"><p class="eyebrow">一 · 瀏覽器怎麼畫 3D</p><h2>three.js 是什麼專案</h2></header>
+        <div class="propwrap">
+          <div class="card props fx" data-in="0">
+            <div class="props-h"><span>Properties</span><span>three</span></div>
+            <dl>
+              <dt>作者</dt><dd>Ricardo Cabello（mrdoob）與社群貢獻者</dd>
+              <dt>開始</dt><dd>2010 年 4 月放上 GitHub</dd>
+              <dt>授權</dt><dd>MIT，可以商用</dd>
+              <dt>版本</dt><dd>r186 ＝ npm <code>three@0.186.x</code>；<code>0.186.1</code> 發佈於 2026-09-24</dd>
+              <dt>節奏</dt><dd>約 1～2 個月一個 r 版本，可能有不相容的修改，升級前看 Migration Guide</dd>
+              <dt>格式</dt><dd>ES module；r161 起移除 <code>build/three.js</code>，舊的 <code>&lt;script src&gt;</code> 寫法不能用</dd>
+              <dt>addons</dt><dd><code>three/addons/…</code>：OrbitControls、GLTFLoader、EffectComposer 等</dd>
+            </dl>
+          </div>
+          <div class="loadcol fx" data-in="1">
+            <div class="win"><div class="win-bar"><span>index.html</span><span>importmap</span></div>
+<pre class="code" data-lang="js" style="--cfs:13px">&lt;script type="importmap"&gt;
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+  }
+}
+&lt;/script&gt;
+&lt;script type="module"&gt;
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+&lt;/script&gt;</pre>
+            </div>
+            <p class="small">不想打包時用 importmap 指向 CDN，記得鎖定版本。專案用 npm 時是 <code>npm install three</code>，搭配 Vite 等工具，import 的寫法一樣。</p>
+          </div>
+        </div>
+        <template class="say">
+          <li>three.js 由 mrdoob 在 2010 年開始，MIT 授權，現在是網頁 3D 最常用的函式庫。</li>
+          <li>版本號叫 r 加數字，npm 上寫成 0.186.x。大約一兩個月出一版，不保證向下相容，所以一定要鎖版本；升級時看官方的 Migration Guide。</li>
+          <li>網路上很多舊教學用 <code>&lt;script src="three.min.js"&gt;</code>，這個檔案在 r161 已經移除，現在只有 ES module。</li>
+          <li>右邊是不用打包工具的寫法：importmap 告訴瀏覽器 'three' 這個名字要去哪裡下載。本簡報就是這樣載入 r186 的。</li>
+        </template>
+      </section>
+
+      <!-- 05 六個角色 -->
+      <section class="scene" data-title="六個角色" data-part="二 · 第一個場景" data-dur="9000">
+        <header class="sh"><p class="eyebrow">二 · 第一個場景</p><h2>每個 three.js 程式都有這六個角色</h2></header>
+        <div class="roles" data-stagger="110">
+          <div class="card role fx"><code>THREE.Scene</code><h3>Scene 場景</h3><p>放所有物件的容器。物件可以有子物件，整個場景是一棵樹。</p></div>
+          <div class="card role fx"><code>THREE.PerspectiveCamera</code><h3>Camera 相機</h3><p>決定從哪裡看、看向哪裡、視角多寬。近大遠小。</p></div>
+          <div class="card role fx"><code>THREE.WebGLRenderer</code><h3>Renderer 渲染器</h3><p>建立 <code>&lt;canvas&gt;</code>，把 scene 從 camera 的角度畫出來。</p></div>
+          <div class="card role fx"><code>Mesh = Geometry + Material</code><h3>Mesh 物件</h3><p>形狀（一堆三角形）加上外觀（材質決定怎麼上色）。</p></div>
+          <div class="card role fx"><code>THREE.DirectionalLight</code><h3>Light 光源</h3><p>多數材質要有光才看得到，光的方向決定亮面和暗面。</p></div>
+          <div class="card role fx"><code>renderer.setAnimationLoop</code><h3>Loop 迴圈</h3><p>每一格改一點狀態，再畫一次。螢幕每秒更新幾次，它就跑幾次。</p></div>
+        </div>
+        <p class="punch fx" data-in="0" style="--d:700ms">下一段把這六個依序寫出來，<em>總共 26 行。</em></p>
+        <template class="say">
+          <li>先記住這六個名字，後面每個展示都是它們的組合。</li>
+          <li>Scene 是一棵樹：把物件 add 進去才會被畫出來。Camera 不一定要放進 scene。</li>
+          <li>Mesh 是最常見的物件：Geometry 是形狀，Material 是外觀。同一個形狀換材質，看起來就完全不同。</li>
+          <li>Loop 就是遊戲迴圈：每一格更新狀態、再 render 一次。螢幕 60Hz 就是每秒 60 次。</li>
+        </template>
+      </section>
+
+      <!-- 06 最小可執行範例 -->
+      <section class="scene" data-title="最小可執行範例" data-part="二 · 第一個場景" data-hook="minimal" data-beats="6" data-dur="6500,6500,6500,7000,6500,7000">
+        <header class="sh"><p class="eyebrow">二 · 第一個場景</p><h2>26 行：一個會轉的方塊</h2></header>
+        <div class="split minx">
+          <div class="win"><div class="win-bar"><span>main.js</span><span>JavaScript · three r186</span></div>
+<pre class="code" data-lang="js" style="--cfs:14px" data-focus="1,3-4|5-7|9-11|13-17|19-21|23-26">import * as THREE from 'three';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#202226');
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 1.5, 4);
+camera.lookAt(0, 0, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.append(renderer.domElement);
+
+const cube = new THREE.Mesh(
+  new THREE.BoxGeometry(1, 1, 1),
+  new THREE.MeshStandardMaterial({ color: '#ff8a3d' })
+);
+scene.add(cube);
+
+const light = new THREE.DirectionalLight('#ffffff', 3);
+light.position.set(2, 3, 4);
+scene.add(light);
+
+renderer.setAnimationLoop((time) =&gt; {
+  cube.rotation.y = time / 1000;
+  renderer.render(scene, camera);
+});</pre>
+          </div>
+          <div class="col">
+            <div class="vp"><p class="vp-msg">正在載入 three.js…</p><div class="hud tl" data-cam></div></div>
+            <div class="card outl">
+              <div class="outl-h">這一步之後</div>
+              <ul>
+                <li class="fx fade" data-in="0" data-cur="0"><code>scene</code><span>一個空的容器，背景色 #202226</span></li>
+                <li class="fx fade" data-in="1" data-cur="1"><code>camera</code><span>在 (0, 1.5, 4)，看向原點</span></li>
+                <li class="fx fade" data-in="2" data-cur="2"><code>renderer</code><span>有了 &lt;canvas&gt;，畫出空的場景</span></li>
+                <li class="fx fade" data-in="3" data-cur="3"><code>cube</code><span>12 個三角形；沒有光，所以是黑的</span></li>
+                <li class="fx fade" data-in="4" data-cur="4"><code>light</code><span>Standard 材質受光，顏色出現了</span></li>
+                <li class="fx fade" data-in="5" data-cur="5"><code>loop</code><span>每一格轉一點，再畫一次</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <template class="say">
+          <li>右邊是同一段程式的即時畫面，跟著左邊標亮的行一步一步長出來。</li>
+          <li>第 1 步 Scene：只是容器。第 2 步 Camera：50 是垂直視角（度），後面是長寬比和可見距離 0.1～100。這時還沒有 renderer，所以畫面上什麼都沒有。</li>
+          <li>第 3 步 Renderer：建立 canvas 放進頁面，畫出只有背景色的場景；右下角是 0 個三角形。</li>
+          <li>第 4 步 Mesh：BoxGeometry 是 6 個面、12 個三角形。MeshStandardMaterial 會計算光照，現在沒有光，所以方塊是黑的。這是新手最常遇到的「畫面全黑」原因之一。</li>
+          <li>第 5 步 Light：DirectionalLight 像太陽，從 (2, 3, 4) 的方向照過來，強度 3。第 6 步 Loop：<code>time</code> 是毫秒，除以 1000 就是每秒轉 1 弧度。</li>
+          <li>要在網頁跑起來，把這段放進 <code>&lt;script type="module"&gt;</code>，再加上前一頁的 importmap。</li>
+        </template>
+      </section>
+
+      <!-- 07 座標與 transform -->
+      <section class="scene" data-title="座標與 transform" data-part="二 · 第一個場景" data-hook="axes" data-beats="5" data-dur="6500,5500,5500,5500,7000">
+        <header class="sh"><p class="eyebrow">二 · 第一個場景</p><h2>位置、旋轉、縮放，都相對於父物件</h2></header>
+        <div class="split axx">
+          <div class="col">
+            <div class="win"><div class="win-bar"><span>transform.js</span><span>接續前一段</span></div>
+<pre class="code" data-lang="js" style="--cfs:15px" data-focus="1-4|5|6|7|9-12">const box = new THREE.Mesh(
+  new THREE.BoxGeometry(1, 1, 1),
+  new THREE.MeshStandardMaterial({ color: '#ff8a3d' })
+);
+box.position.set(2, 0, 0);     // 往 +X 移 2 個單位
+box.rotation.y = Math.PI / 4;  // 繞 Y 軸轉 45°（弧度）
+box.scale.set(1, 2, 1);        // Y 方向拉長成 2 倍
+
+const group = new THREE.Group();
+group.add(box);                // box 的座標改成相對 group
+scene.add(group);
+// 迴圈裡：group.rotation.y = time / 1000;</pre>
+            </div>
+            <div class="legend">
+              <span><b class="ax-x">X 紅</b>向右</span>
+              <span><b class="ax-y">Y 綠</b>向上</span>
+              <span><b class="ax-z">Z 藍</b>朝向你（相機預設看向 -Z）</span>
+            </div>
+            <p class="small">右手座標系。單位沒有規定，多數專案把 1 當成 1 公尺。</p>
+          </div>
+          <div class="vp" data-interactive><p class="vp-msg">正在載入 three.js…</p><div class="hud tl xf" data-xf></div></div>
+        </div>
+        <template class="say">
+          <li>three.js 用右手座標系：X 向右、Y 向上、Z 朝向觀眾。3D 軟體慣例用紅綠藍標示 XYZ，右邊的箭頭和右上角的 gizmo 都是這個配色。可以拖曳旋轉看看。</li>
+          <li>每個物件都有 position、rotation、scale 三組值，左上角即時顯示方塊目前的數值。</li>
+          <li>rotation 的單位是弧度：Math.PI 是 180°，所以 Math.PI / 4 是 45°。</li>
+          <li>最後一步把方塊放進 Group，再轉 Group：方塊的 position (2, 0, 0) 變成相對 Group 的位置，所以它繞著原點公轉。太陽系、機械手臂、車子的輪子都是這樣做。</li>
+        </template>
+      </section>
+
+      <!-- 08 材質家族 -->
+      <section class="scene" data-title="材質家族" data-part="三 · 材質、光影、互動" data-hook="materials" data-beats="4" data-dur="6500,6500,7000,7500">
+        <header class="sh"><p class="eyebrow">三 · 材質、光影、互動</p><h2>同一顆球，換五種材質</h2></header>
+        <div class="matx">
+          <div class="vp" data-interactive><p class="vp-msg">正在載入 three.js…</p><div class="hud tl" data-cam></div></div>
+          <div class="mats">
+            <div class="card mat" data-cur="0"><code>MeshBasicMaterial</code><p>不受光，永遠同一個顏色。適合線框、UI、發光物。</p></div>
+            <div class="card mat" data-cur="1"><code>MeshLambertMaterial</code><p>便宜的光照，只有漫射，沒有亮點。</p></div>
+            <div class="card mat" data-cur="1"><code>MeshPhongMaterial</code><p>多了 specular 亮點，舊式但快。</p></div>
+            <div class="card mat" data-cur="2"><code>MeshStandardMaterial</code><p>PBR：用 roughness、metalness 描述真實材質。</p></div>
+            <div class="card mat" data-cur="3"><code>MeshPhysicalMaterial</code><p>再加 clearcoat、transmission、iridescence。</p></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>五顆球形狀一樣、顏色一樣，只換材質。光源在繞圈移動，注意每顆球的反應。</li>
+          <li>Basic 完全不受光，看起來像一個平面圓形。Lambert、Phong 是傳統的光照模型，計算便宜。</li>
+          <li>Standard 是 PBR（physically based rendering）：用 roughness（粗糙度）和 metalness（金屬感）描述材質，在不同光線下都自然。一般專案預設用它。</li>
+          <li>Physical 是 Standard 的加強版：clearcoat 像車漆的透明保護層，transmission 是透光的玻璃，iridescence 是肥皂泡的彩虹薄膜。最寫實也最耗效能，後面的液態玻璃就是用它。</li>
+        </template>
+      </section>
+
+      <!-- 09 展示：Studio Light -->
+      <section class="scene" data-title="展示 · Studio Light" data-part="三 · 材質、光影、互動" data-hook="studio" data-beats="5" data-dur="6000,7000,7000,7500,8000">
+        <header class="sh"><p class="eyebrow">展示 · Light &amp; Shadow</p><h2>Studio Light<span class="zh">攝影棚的光與影</span></h2></header>
+        <div class="show">
+          <div class="vp" data-interactive><p class="vp-msg">正在載入 three.js…</p><div class="hud tl" data-cam></div></div>
+          <div class="side">
+            <p class="desc">一個攝影棚：彎曲的無縫背景、十顆材質球。<b>前排</b>不是金屬、<b>後排</b>是金屬，由左到右越來越粗糙。光一盞一盞加上去。</p>
+            <ol class="steps">
+              <li data-cur="0"><span><b>AmbientLight</b>：到處一樣亮，看不出立體</span></li>
+              <li data-cur="1"><span><b>SpotLight</b>：有方向的主光</span></li>
+              <li data-cur="2"><span><b>陰影</b>：要開三個地方</span></li>
+              <li data-cur="3"><span><b>環境光照</b>：RoomEnvironment 讓金屬有東西可反射</span></li>
+              <li data-cur="4"><span><b>PBR 比較</b>：roughness × metalness</span></li>
+            </ol>
+            <div class="snip">
+              <div class="win fx fade" data-in="0" data-out="1"><div class="win-bar"><span>01 · AmbientLight</span></div>
+<pre class="code" data-lang="js">scene.add(new THREE.AmbientLight('#ffffff', 1));</pre></div>
+              <div class="win fx fade" data-in="1" data-out="2"><div class="win-bar"><span>02 · SpotLight</span><span>r155 起是物理單位</span></div>
+<pre class="code" data-lang="js">const key = new THREE.SpotLight('#ffe2c4', 600);
+key.position.set(-4, 7, 4);
+key.angle = Math.PI / 7;
+key.penumbra = 0.6;  // 光圈邊緣變柔
+scene.add(key);</pre></div>
+              <div class="win fx fade" data-in="2" data-out="3"><div class="win-bar"><span>03 · 陰影</span></div>
+<pre class="code" data-lang="js">renderer.shadowMap.enabled = true;
+key.castShadow = true;      // 光源會投影
+ball.castShadow = true;     // 物件會擋光
+floor.receiveShadow = true; // 地板會接住影子</pre></div>
+              <div class="win fx fade" data-in="3" data-out="4"><div class="win-bar"><span>04 · 環境光照</span></div>
+<pre class="code" data-lang="js">import { RoomEnvironment } from
+  'three/addons/environments/RoomEnvironment.js';
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(
+  new RoomEnvironment(), 0.04).texture;</pre></div>
+              <div class="win fx fade" data-in="4"><div class="win-bar"><span>05 · 材質球</span></div>
+<pre class="code" data-lang="js">new THREE.MeshStandardMaterial({
+  color: '#c9ccd3',
+  roughness: i / 4,  // 0, 0.25 … 1
+  metalness: row,    // 前排 0、後排 1
+});</pre></div>
+            </div>
+          </div>
+        </div>
+        <template class="say">
+          <li>拖曳可以轉動視角。第 1 步只有 AmbientLight：每個面一樣亮，看不出形狀。</li>
+          <li>第 2 步加 SpotLight。r155 起光的強度是物理單位，聚光燈會隨距離衰減，所以強度要設到幾百；舊教學的 1 或 2 會暗到看不見。</li>
+          <li>第 3 步陰影：renderer、光源、物件、地板四個地方都要打開，少一個就沒有影子。陰影會多畫一次場景，所以預設是關的。</li>
+          <li>第 4 步環境光照：RoomEnvironment 是 three.js 內建的程序化攝影棚，PMREMGenerator 把它處理成可以給 PBR 材質用的環境貼圖。注意後排的金屬球：前面幾步幾乎是黑的，因為金屬只反射環境，現在才有東西可以反射。</li>
+          <li>第 5 步看材質球：左邊 roughness 0 像鏡面，右邊 1 完全霧面；前排是塑膠，後排是金屬。這兩個數字就能描述大部分真實材質。</li>
+        </template>
+      </section>
+
+      <!-- 10 互動 -->
+      <section class="scene" data-title="互動" data-part="三 · 材質、光影、互動" data-hook="picking" data-beats="3" data-dur="6500,7000,7500">
+        <header class="sh"><p class="eyebrow">三 · 材質、光影、互動</p><h2>互動：拖曳相機、知道滑鼠指到誰</h2></header>
+        <div class="split pickx">
+          <div class="win"><div class="win-bar"><span>interact.js</span><span>boxes 是一組 Mesh</span></div>
+<pre class="code" data-lang="js" style="--cfs:14px" data-focus="1-4|6-12|14-22">import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;  // 放開滑鼠後慢慢停下
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+renderer.domElement.addEventListener('pointermove', (e) =&gt; {
+  const r = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+  pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+});
+
+renderer.setAnimationLoop(() =&gt; {
+  controls.update();  // 開了 damping 就要每一格呼叫
+  raycaster.setFromCamera(pointer, camera);
+  const hit = raycaster.intersectObjects(boxes)[0];
+  for (const box of boxes) {
+    box.material.emissive.set(box === hit?.object ? '#ff8a3d' : '#000000');
+  }
+  renderer.render(scene, camera);
+});</pre>
+          </div>
+          <div class="vp" data-interactive><p class="vp-msg">正在載入 three.js…</p><div class="hud tl" data-cam></div></div>
+        </div>
+        <template class="say">
+          <li>OrbitControls 是 addons 裡的相機控制：左鍵拖曳旋轉、滾輪縮放。開了 damping 會有慣性，但每一格要呼叫 <code>controls.update()</code>。</li>
+          <li>Raycaster 從相機穿過滑鼠位置射出一條線，回傳碰到的物件，依距離排序。滑鼠座標要先換成 -1 到 1 的範圍，Y 軸向上所以要加負號。</li>
+          <li>迴圈裡每一格檢查一次：指到的方塊 emissive 設成橘色（自己發光），其他設回黑色（不發光）。從第 2 步開始，把滑鼠移到右邊的方塊上試試看。</li>
+        </template>
+      </section>
+
+      <!-- 11 展示：Liquid Glass -->
+      <section class="scene" data-title="展示 · Liquid Glass" data-part="四 · 展示" data-hook="liquid" data-beats="5" data-dur="6000,7000,7000,7000,8000">
+        <header class="sh"><p class="eyebrow">展示 · Liquid / Organic</p><h2>Liquid Glass<span class="zh">會呼吸的液態玻璃</span></h2></header>
+        <div class="show">
+          <div class="vp" data-interactive><p class="vp-msg">正在載入 three.js…</p><div class="hud tl" data-cam></div></div>
+          <div class="side">
+            <p class="desc">一顆球，加上 noise 讓表面像液體一樣流動，再打開玻璃的透光和薄膜干涉。最後一步<b>把滑鼠移到球上</b>，表面會被推出來。</p>
+            <ol class="steps">
+              <li data-cur="0"><span><b>球體</b>：IcosahedronGeometry，約 4.8 萬個三角形</span></li>
+              <li data-cur="1"><span><b>Noise 位移</b>：每個頂點沿法線推出去</span></li>
+              <li data-cur="2"><span><b>Transmission</b>：光穿透並折射後面的燈條</span></li>
+              <li data-cur="3"><span><b>Iridescence</b>：肥皂泡的彩虹薄膜</span></li>
+              <li data-cur="4"><span><b>滑鼠互動</b>：指到的地方鼓起來</span></li>
+            </ol>
+            <div class="snip">
+              <div class="win fx fade" data-in="0" data-out="1"><div class="win-bar"><span>01 · 球體</span></div>
+<pre class="code" data-lang="js">const geometry = new THREE.IcosahedronGeometry(1.2, 48);
+const material = new THREE.MeshPhysicalMaterial({
+  color: '#dce8ff', roughness: 0.2,
+});</pre></div>
+              <div class="win fx fade" data-in="1" data-out="2"><div class="win-bar"><span>02 · Noise 位移</span><span>下一段拆解</span></div>
+<pre class="code" data-lang="js">material.onBeforeCompile = injectNoise;
+// 迴圈裡
+uniforms.uTime.value = time / 1000;
+uniforms.uAmp.value = 0.22;  // 位移幅度</pre></div>
+              <div class="win fx fade" data-in="2" data-out="3"><div class="win-bar"><span>03 · Transmission</span></div>
+<pre class="code" data-lang="js">material.transmission = 1;  // 光穿透
+material.thickness = 1.5;   // 折射的厚度
+material.roughness = 0.05;</pre></div>
+              <div class="win fx fade" data-in="3" data-out="4"><div class="win-bar"><span>04 · Iridescence</span></div>
+<pre class="code" data-lang="js">material.iridescence = 1;      // 薄膜干涉
+material.iridescenceIOR = 1.3;</pre></div>
+              <div class="win fx fade" data-in="4"><div class="win-bar"><span>05 · 滑鼠互動</span></div>
+<pre class="code" data-lang="js">raycaster.setFromCamera(pointer, camera);
+const hit = raycaster.ray.intersectSphere(bounds, point);
+if (hit) uniforms.uMouse.value.copy(blob.worldToLocal(point));</pre></div>
+            </div>
+          </div>
+        </div>
+        <template class="say">
+          <li>第 1 步只是一顆細分很多次的二十面體，看起來就是球。拖曳可以轉動。</li>
+          <li>第 2 步在 GPU 上用 noise 函式推動每個頂點，uTime 每一格改變，表面就像液體一樣流動。JS 只改一個數字，十幾萬個頂點的計算都在 GPU 上。</li>
+          <li>第 3 步 transmission：three.js 先把後面不透明的東西畫到一張貼圖，再依厚度和折射率扭曲取樣，所以後面的燈條會彎曲。這很耗效能，手機上要節制。</li>
+          <li>第 4 步 iridescence：模擬肥皂泡、油膜那種隨角度變色的薄膜。</li>
+          <li>第 5 步把滑鼠移到球上：用 Raycaster 求出射線和包圍球的交點，換成球的本地座標傳給 shader，那一帶就會鼓起來。沒有移動滑鼠時，會有一個自動游標示範。</li>
+        </template>
+      </section>
+
+      <!-- 12 Liquid Glass 原理 -->
+      <section class="scene" data-title="Liquid Glass 怎麼做的" data-part="四 · 展示" data-dur="7500,8000,7000">
+        <header class="sh"><p class="eyebrow">四 · 展示</p><h2>在內建材質的 shader 裡插幾行</h2></header>
+        <div class="split lqx">
+          <div class="win"><div class="win-bar"><span>liquid.js</span><span>簡化版：沒有重算法線</span></div>
+<pre class="code" data-lang="js" style="--cfs:14.5px" data-focus="1-5|7-15|17-18">const uniforms = { uTime: { value: 0 }, uAmp: { value: 0.22 } };
+const material = new THREE.MeshPhysicalMaterial({
+  color: '#dce8ff', roughness: 0.05,
+  transmission: 1, thickness: 1.5, iridescence: 1,
+});
+
+material.onBeforeCompile = (shader) =&gt; {
+  Object.assign(shader.uniforms, uniforms);
+  shader.vertexShader = shader.vertexShader
+    .replace('void main() {', `uniform float uTime;
+uniform float uAmp;
+${simplexNoise}
+void main() {`)
+    .replace('#include &lt;begin_vertex&gt;', `#include &lt;begin_vertex&gt;
+transformed += normal * snoise(position * 1.6 + uTime * 0.4) * uAmp;`);
+};
+
+// 迴圈裡每一格
+uniforms.uTime.value = time / 1000;</pre>
+          </div>
+          <div class="why">
+            <div class="card fact" data-cur="0"><h3>光照交給內建材質</h3><p>PBR、透光、薄膜干涉都由 <code>MeshPhysicalMaterial</code> 處理，不用自己寫光照公式。</p></div>
+            <div class="card fact" data-cur="1"><h3>onBeforeCompile 改 shader 字串</h3><p>three.js 編譯 shader 前會把原始碼交給你。在 <code>begin_vertex</code> 之後，把頂點沿法線推出 noise 的距離。<code>simplexNoise</code> 是一段 GLSL 函式字串（stegu/webgl-noise，MIT）。</p></div>
+            <div class="card fact" data-cur="2"><h3>uniforms：JS 傳給 GPU 的參數</h3><p>每一格只更新 <code>uTime</code> 一個數字，所有頂點在 GPU 上同時重算。</p></div>
+            <p class="small fx" data-in="2">展示用的完整版還多取兩個鄰近點重算法線，光影才會貼合新形狀。<code>WebGPURenderer</code> 不支援 <code>onBeforeCompile</code>，要改用 TSL 寫。</p>
+          </div>
+        </div>
+        <template class="say">
+          <li>漂亮的效果不一定要從零寫 shader。這裡用內建的 MeshPhysicalMaterial，只在它的 vertex shader 裡插兩行。</li>
+          <li><code>onBeforeCompile</code> 會在 three.js 編譯這個材質前呼叫，<code>shader.vertexShader</code> 是 GLSL 原始碼字串。<code>#include &lt;begin_vertex&gt;</code> 那一行宣告了 <code>transformed</code>，也就是這個頂點的位置，我們在它後面加上 noise 位移。</li>
+          <li>uniforms 是從 JavaScript 傳進 GPU 的值。每一格只改 uTime，GPU 會用新的時間重算所有頂點。</li>
+          <li>只移動頂點、不改法線的話，光影還是照著原本的圓球算。展示版用鄰近兩點的位移重算法線。未來改用 WebGPURenderer 時，這段要改寫成 TSL。</li>
+        </template>
+      </section>
+
+      <!-- 13 展示：Spiral Galaxy -->
+      <section class="scene" data-title="展示 · Spiral Galaxy" data-part="四 · 展示" data-hook="galaxy" data-beats="5" data-dur="6000,6000,6500,6500,8000">
+        <header class="sh"><p class="eyebrow">展示 · Particles &amp; Bloom</p><h2>Spiral Galaxy<span class="zh">六萬顆粒子的星系</span></h2></header>
+        <div class="show">
+          <div class="vp" data-interactive><p class="vp-msg">正在載入 three.js…</p><div class="hud tl" data-cam></div></div>
+          <div class="side">
+            <p class="desc">沒有任何模型檔：六萬個點的位置和顏色都用 JavaScript 算出來，每一步只改一個參數，最後用後製加上光暈。</p>
+            <ol class="steps">
+              <li data-cur="0"><span><b>Points</b>：隨機散在圓盤上的粒子</span></li>
+              <li data-cur="1"><span><b>分支</b>：粒子分配到 3 條直線上</span></li>
+              <li data-cur="2"><span><b>旋臂</b>：離中心越遠轉越多</span></li>
+              <li data-cur="3"><span><b>顏色</b>：中心暖、外圍冷，疊加混色</span></li>
+              <li data-cur="4"><span><b>Bloom</b>：EffectComposer 後製光暈</span></li>
+            </ol>
+            <div class="snip">
+              <div class="win fx fade" data-in="0" data-out="1"><div class="win-bar"><span>01 · Points</span></div>
+<pre class="code" data-lang="js">const positions = new Float32Array(count * 3);
+// 每個粒子填入 x, y, z
+geometry.setAttribute('position',
+  new THREE.BufferAttribute(positions, 3));
+scene.add(new THREE.Points(geometry, material));</pre></div>
+              <div class="win fx fade" data-in="1" data-out="2"><div class="win-bar"><span>02 · 分支</span></div>
+<pre class="code" data-lang="js">const branch = (i % branches) / branches;
+const angle = branch * Math.PI * 2;
+x = Math.cos(angle) * radius;
+z = Math.sin(angle) * radius;</pre></div>
+              <div class="win fx fade" data-in="2" data-out="3"><div class="win-bar"><span>03 · 旋臂</span></div>
+<pre class="code" data-lang="js">const spinAngle = radius * spin;
+x = Math.cos(angle + spinAngle) * radius;
+z = Math.sin(angle + spinAngle) * radius;</pre></div>
+              <div class="win fx fade" data-in="3" data-out="4"><div class="win-bar"><span>04 · 顏色</span></div>
+<pre class="code" data-lang="js">color.lerpColors(inside, outside, radius / maxRadius);
+colors.set([color.r, color.g, color.b], i * 3);
+// PointsMaterial：vertexColors: true,
+//   blending: THREE.AdditiveBlending</pre></div>
+              <div class="win fx fade" data-in="4"><div class="win-bar"><span>05 · Bloom</span></div>
+<pre class="code" data-lang="js">const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(size, 1.1, 0.5, 0);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+// 迴圈裡改呼叫 composer.render()</pre></div>
+            </div>
+          </div>
+        </div>
+        <template class="say">
+          <li>Points 是另一種物件：每個頂點畫成一個點，不組成三角形。六萬個點只有一次 draw call，GPU 處理起來很輕鬆。</li>
+          <li>第 2 步把粒子平均分配到 3 條分支；第 3 步讓角度加上「半徑 × spin」，離中心越遠轉越多，直線就變成旋臂。每一步只是重算 Float32Array，再設 <code>needsUpdate</code>。</li>
+          <li>第 4 步顏色依半徑從暖色漸變到冷色。AdditiveBlending 讓重疊的點顏色相加，中心自然變亮。</li>
+          <li>第 5 步 Bloom 是後製：先把場景畫到一張貼圖，再把亮的地方模糊後疊回去。EffectComposer 串起 RenderPass、UnrealBloomPass、OutputPass，迴圈裡改呼叫 <code>composer.render()</code>。</li>
+        </template>
+      </section>
+
+      <!-- 14 展示：Orb Runner -->
+      <section class="scene" data-title="展示 · Orb Runner" data-part="四 · 展示" data-hook="game" data-beats="2" data-dur="9000,12000">
+        <header class="sh"><p class="eyebrow">展示 · Game</p><h2>Orb Runner<span class="zh">閃避方塊、收集寶石</span></h2></header>
+        <div class="show">
+          <div class="vp" data-interactive>
+            <p class="vp-msg">正在載入 three.js…</p>
+            <div class="ghud"><span class="mode" data-g="mode">DEMO</span><span>SCORE <b data-g="score">0</b></span><span>BEST <b data-g="best">0</b></span><span class="lives" data-g="lives">●●●</span></div>
+            <p class="gmsg" data-g="msg"></p>
+          </div>
+          <div class="side">
+            <p class="desc">撞到<b class="ax-x">紅色方塊</b>扣一條命，吃到<b>綠色寶石</b>加 10 分，速度會越來越快。拖曳可以轉視角。</p>
+            <ol class="steps">
+              <li data-cur="0"><span><b>自動示範</b>：電腦看前方 16 單位內的障礙物選車道</span></li>
+              <li data-cur="1"><span><b>換你玩</b>：A／D 鍵或滑鼠左右移動</span></li>
+            </ol>
+            <div class="keyline"><span><kbd>A</kbd><kbd>D</kbd>左右移動</span><span>或在畫面上左右移動滑鼠</span></div>
+            <div class="win"><div class="win-bar"><span>遊戲迴圈</span><span>每一格做四件事</span></div>
+<pre class="code" data-lang="js" style="--cfs:13px">let last = 0;
+renderer.setAnimationLoop((time) =&gt; {
+  const dt = Math.min((time - last) / 1000, 0.05);
+  last = time;
+  readInput(dt);   // A／D、滑鼠 → 球的 x
+  moveWorld(dt);   // 障礙物往鏡頭移動
+  checkHits();     // 距離小於兩者半徑和就算撞到
+  renderer.render(scene, camera);
+});</pre>
+            </div>
+          </div>
+        </div>
+        <template class="say">
+          <li>這是真的可以玩的遊戲。第 1 步電腦自動玩：它看前方一段距離內的方塊和寶石，替每條車道打分數，選最好的一條。</li>
+          <li>第 2 步換你玩：按 A、D 或在畫面上左右移動滑鼠。方向鍵仍然是換頁，所以遊戲用 A、D。</li>
+          <li>遊戲迴圈和第 06 段的 loop 是同一個東西，只是每一格多做三件事：讀輸入、移動世界、檢查碰撞。dt 是距離上一格的秒數，用它乘速度，畫面更新率不同時速度才一致。</li>
+          <li>碰撞判定用最簡單的距離比較：兩個物件中心的距離小於半徑和就算撞到。小遊戲不一定需要物理引擎。</li>
+        </template>
+      </section>
+
+      <!-- 15 一定會遇到的事 -->
+      <section class="scene" data-title="一定會遇到的事" data-part="五 · 下一步" data-dur="9000,9000">
+        <header class="sh"><p class="eyebrow">五 · 下一步</p><h2>自己寫的時候，一定會遇到這些</h2></header>
+        <div class="tips">
+          <div class="fx" data-in="0">
+            <h3>實務</h3>
+            <div class="tip"><b>視窗大小改變</b><p>更新 <code>camera.aspect</code>、呼叫 <code>camera.updateProjectionMatrix()</code>，再 <code>renderer.setSize()</code>。</p></div>
+            <div class="tip"><b>高解析螢幕</b><p><code>renderer.setPixelRatio(Math.min(devicePixelRatio, 2))</code>，上限 2 以免手機太燙。</p></div>
+            <div class="tip"><b>貼圖顏色偏淡</b><p>顏色貼圖要設 <code>texture.colorSpace = THREE.SRGBColorSpace</code>。</p></div>
+            <div class="tip"><b>記憶體</b><p>geometry、material、texture 不用時要 <code>dispose()</code>，GPU 記憶體不會自動釋放。</p></div>
+            <div class="tip"><b>物件很多就變慢</b><p>每個 Mesh 至少一次 draw call。大量相同物件改用 <code>InstancedMesh</code>。</p></div>
+            <div class="tip"><b>載入模型失敗</b><p>用 <code>file://</code> 直接開 HTML 不能載入模型檔，要用本機 web server 開。</p></div>
+          </div>
+          <div class="fx" data-in="1">
+            <h3>舊教學的過時寫法</h3>
+            <table class="old">
+              <thead><tr><th>舊寫法</th><th>現在</th><th>版本</th></tr></thead>
+              <tbody>
+                <tr><td><code>&lt;script src="three.min.js"&gt;</code></td><td>importmap 或 npm 的 ES module</td><td class="v">r161 移除</td></tr>
+                <tr><td><code>new THREE.Clock()</code></td><td><code>setAnimationLoop((time) =&gt; …)</code> 或 <code>Timer</code></td><td class="v">r183 deprecated</td></tr>
+                <tr><td><code>PCFSoftShadowMap</code></td><td>預設的 <code>PCFShadowMap</code></td><td class="v">r186 移除</td></tr>
+                <tr><td>光源 <code>intensity: 1</code> 就夠亮</td><td>物理單位，SpotLight、PointLight 要設到數百</td><td class="v">r155 起</td></tr>
+                <tr><td>WebGL 1</td><td>只支援 WebGL 2</td><td class="v">r163 起</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <template class="say">
+          <li>左邊是每個專案都會遇到的事。最常見的兩個：視窗縮放後畫面被拉長，是因為沒有更新 camera.aspect；貼圖顏色偏淡，是色彩空間沒設。</li>
+          <li>three.js 不會自動釋放 GPU 記憶體。單頁應用切換畫面時要記得 dispose，這份簡報每離開一段也會這樣做。</li>
+          <li>右邊是查資料時要注意的事：three.js 改版快，很多教學還在用已經移除的寫法。看到 three.min.js、Clock、PCFSoftShadowMap，就知道那份教學比較舊。</li>
+        </template>
+      </section>
+
+      <!-- 16 生態系 -->
+      <section class="scene" data-title="生態系" data-part="五 · 下一步" data-dur="8000,8500">
+        <header class="sh"><p class="eyebrow">五 · 下一步</p><h2>three.js 周邊的工具</h2></header>
+        <div class="eco" data-stagger="100">
+          <div class="card fx" data-in="0"><span class="k">ADDONS</span><h3>官方附加模組</h3><p><code>three/addons/</code> 底下：OrbitControls、GLTFLoader、EffectComposer、RoomEnvironment。今天的展示都只用到這些。</p></div>
+          <div class="card fx" data-in="0"><span class="k">FORMAT</span><h3>glTF 模型格式</h3><p>Khronos 制定的 3D 傳輸格式，被稱為「3D 的 JPEG」。Blender 可以匯出 <code>.glb</code>，用 GLTFLoader 載入。</p></div>
+          <div class="card fx" data-in="0"><span class="k">NEXT</span><h3>WebGPURenderer 與 TSL</h3><p>從 <code>three/webgpu</code> 匯入，沒有 WebGPU 時退回 WebGL 2。自訂 shader 用 TSL 寫一次，兩種 backend 都能跑。</p></div>
+          <div class="card fx" data-in="1"><span class="k">REACT</span><h3>React Three Fiber＋Drei</h3><p>用 React 元件寫 three.js 場景（<code>@react-three/fiber</code> 9.x），Drei 提供大量現成元件。底層仍是 three.js。</p></div>
+          <div class="card fx" data-in="1"><span class="k">ENGINE</span><h3>Babylon.js</h3><p>Microsoft 主導的另一套網頁 3D 引擎，內建物理、XR 與編輯工具。功能更完整，也比較重。</p></div>
+          <div class="card fx" data-in="1"><span class="k">VIEWER</span><h3>&lt;model-viewer&gt;</h3><p>Google 的 web component。只要展示一個 glTF 模型讓人轉，一個 HTML 標籤就夠了。</p></div>
+        </div>
+        <template class="say">
+          <li>第一排是 three.js 本身：addons 是官方維護的附加模組；glTF 是建議的模型格式，設計師用 Blender 匯出 .glb 就能直接載入。</li>
+          <li>WebGPURenderer 和 TSL 是 three.js 正在推進的方向。新專案如果需要大量自訂 shader，可以直接從 TSL 開始。</li>
+          <li>第二排是周邊選擇：團隊已經用 React，就看 React Three Fiber；需要完整遊戲引擎功能，可以比較 Babylon.js；只要放一個模型，用 &lt;model-viewer&gt; 最省事。</li>
+        </template>
+      </section>
+
+      <!-- 17 什麼時候用 -->
+      <section class="scene" data-title="什麼時候用 three.js" data-part="五 · 下一步" data-dur="8000,8500">
+        <header class="sh"><p class="eyebrow">五 · 下一步</p><h2>什麼時候用 three.js，什麼時候不用</h2></header>
+        <div class="when">
+          <div class="card fx" data-in="0">
+            <h3>適合</h3>
+            <ul>
+              <li><span><b>產品 3D 檢視、配置器</b>：換顏色、換零件、旋轉看細節</span></li>
+              <li><span><b>3D 資料視覺化</b>：地形、點雲、設備配置、網路關係</span></li>
+              <li><span><b>有互動的網頁視覺</b>：活動頁、作品集、教學展示</span></li>
+              <li><span><b>快速驗證 3D 想法</b>：幾十行就能看到結果</span></li>
+              <li><span><b>已經用 React</b>：改用 React Three Fiber，底層一樣</span></li>
+            </ul>
+          </div>
+          <div class="card no fx" data-in="1">
+            <h3>不需要</h3>
+            <ul>
+              <li><span><b>2D 圖表、儀表板</b>：SVG、Canvas 2D 或圖表函式庫更簡單</span></li>
+              <li><span><b>只放一個模型讓人轉</b>：<code>&lt;model-viewer&gt;</code> 一個標籤就好</span></li>
+              <li><span><b>大型遊戲</b>：需要關卡編輯、物理、資產流程時，選完整的遊戲引擎</span></li>
+              <li><span><b>沒有 GPU 的環境</b>：遠端桌面、很舊的裝置，WebGL 可能很慢或不能用</span></li>
+            </ul>
+          </div>
+        </div>
+        <template class="say">
+          <li>three.js 是繪圖函式庫，不是遊戲引擎。它擅長「在網頁上把 3D 畫出來並加上互動」。</li>
+          <li>判斷方式：需要自己控制場景、材質、互動時用它；只是展示模型或畫 2D 圖表，有更簡單的工具；要做大型遊戲，引擎的編輯器和工具鏈會省很多時間。</li>
+          <li>還要考慮使用者的環境：公司有些電腦透過遠端桌面使用，GPU 加速可能被關掉，上線前要實際測試。</li>
+        </template>
+      </section>
+
+      <!-- 18 學習路徑 -->
+      <section class="scene" data-title="學習路徑" data-part="五 · 下一步" data-dur="9000,7000">
+        <header class="sh"><p class="eyebrow">五 · 下一步</p><h2>從這裡開始</h2></header>
+        <div class="path" data-stagger="110">
+          <div class="card pth fx" data-in="0"><h3>跑起最小範例</h3><p>把第 06 段的 26 行放進 HTML，加上 importmap。改顏色、改位置、換成 <code>TorusKnotGeometry</code>。</p></div>
+          <div class="card pth fx" data-in="0"><h3>讀官方 manual</h3><p><code>threejs.org/manual</code> 的 Fundamentals 依序讀：場景圖、材質、光源、陰影。</p></div>
+          <div class="card pth fx" data-in="0"><h3>拆官方 examples</h3><p><code>threejs.org/examples</code> 每個範例都能看原始碼，找一個喜歡的改參數。</p></div>
+          <div class="card pth fx" data-in="0"><h3>做一個小作品</h3><p>用 GLTFLoader 載入一個 <code>.glb</code>，加上 OrbitControls 和 RoomEnvironment。</p></div>
+        </div>
+        <p class="small fx" data-in="0" style="--d:500ms">遇到問題：官方論壇 <code>discourse.threejs.org</code>。想系統學習：Three.js Journey（Bruno Simon 的付費課程，含 WebGPU／TSL）、Discover three.js（免費線上書）。</p>
+        <p class="punch fx" data-in="1">3D 也是程式：場景是一棵物件樹，每一格改一點狀態再畫一次。<em>其他的效果，都是一層一層加上去的。</em></p>
+        <template class="say">
+          <li>建議的順序：先讓最小範例在自己的電腦跑起來，再讀官方 manual 的 Fundamentals，接著拆官方 examples，最後做一個載入模型的小作品。</li>
+          <li>官方 docs 是 API 參考，examples 是最好的範例庫。遇到問題先搜尋官方論壇，很多舊問題已經有人回答過；但要注意回答的版本。</li>
+          <li>收尾：今天所有展示，包括液態玻璃、星系、小遊戲，都是 Scene、Camera、Renderer、Mesh、Light、Loop 這六個角色的組合。</li>
+        </template>
+      </section>
+
+      <div class="sfoot" aria-hidden="true"><span id="fPart"></span><span class="brand"></span><span id="fIdx"></span></div>
+    </div>
+  </main>
+
+  <nav class="bar" id="bar" aria-label="播放控制">
+    <div class="btns">
+      <button class="btn" id="bPrev" type="button" aria-label="上一步"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="btn" id="bPlay" type="button" aria-pressed="false" aria-label="自動播放"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg><span class="lbl" id="bPlayL">自動播放</span></button>
+      <button class="btn" id="bNext" type="button" aria-label="下一步"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="where"><span id="wIdx">00 / 00</span><span id="wTitle">封面</span></div>
+    <div class="segs" id="segs"></div>
+    <div class="btns">
+      <button class="btn" id="bReplay" type="button" aria-label="重播這一步"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5"/></svg></button>
+      <button class="btn" id="bNotes" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span class="lbl">講稿</span></button>
+      <button class="btn" id="bFull" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">全螢幕</span></button>
+    </div>
+  </nav>
+
+  <aside class="notes" id="notes" hidden><h3 id="notesH"></h3><ul id="notesL"></ul></aside>
+</div>
+
+<script>
+/* ==================== 播放器引擎（複製時整段保留，不放本主題的內容） ==================== */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const app = $('#app'), vp = $('#viewport'), stage = $('#stage');
+  const scenes = $$('.scene', stage);
+  const st = { s: 0, b: 0, playing: false };
+  const pad = n => String(n).padStart(2, '0');
+  const NOTES_KEY = 'deck-notes:' + document.title;
+
+  /* ---------- 程式碼上色（逐行 tokenizer） ---------- */
+  const RULES = {
+    yaml: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['e', /\$\{\{.*?\}\}/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['v', /\$[A-Za-z_]\w*/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    ps: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['v', /\$[A-Za-z_][\w:]*/y],
+      ['k-ps', /(?<![\w-])[A-Z][a-z]+-[A-Z][A-Za-z]+/y],
+      ['x', /(?<=^\s*)(?:git|dotnet|robocopy)\b/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    sh: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['k', /^\s*(?:\$|>|PS>)(?=\s)/y],
+      ['x', /(?<=^\s*(?:(?:\$|>|PS>)\s+)?)[a-z][\w.-]*/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    ts: [
+      ['c', /\/\/.*/y],
+      ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
+      ['p', /(?<![\w$])(?:import|from|const|async|await)\b/y],
+      ['x', /(?<![\w$.])(?:test|expect)\b/y],
+    ],
+    js: [
+      ['c', /\/\/.*|\/\*.*?\*\//y],
+      ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
+      ['p', /(?<![\w$])(?:import|from|export|default|const|let|var|new|function|return|async|await|class|extends|if|else|for|of|while)\b/y],
+      ['x', /(?<![\w$.])(?:THREE|Math|document|window|requestAnimationFrame)\b/y],
+      ['v', /(?<![\w$.])\d+(?:\.\d+)?(?![\w$])/y],
+    ],
+    cs: [
+      ['c', /\/\/.*/y],
+      ['s', /\$?"(?:[^"\\]|\\.)*"/y],
+      ['p', /(?<![\w$])(?:var|new|using|class|static|void|string)\b/y],
+      ['x', /(?<![\w.])(?:Console|File|DateTime)\b/y],
+    ],
+    md: [
+      ['k', /^#{1,6} .*/y],
+      ['p', /^---\s*$/y],
+      ['e', /^[\w-]+(?=:\s)/y],
+      ['v', /^\s*(?:[-*]|\d+\.)(?=\s)/y],
+      ['s', /`[^`]*`/y],
+      ['c', /<!--.*?-->/y],
+    ],
+  };
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  function tokenize(line, lang) {
+    const rules = RULES[lang] || [];
+    let out = '', plain = '', i = 0;
+    if (lang === 'yaml') {
+      const m = /^(\s*(?:-\s+)?)([\w.-]+)(?=:(?:\s|$))/.exec(line);
+      if (m) { out = esc(m[1]) + `<span class="t-k">${esc(m[2])}</span>`; i = m[0].length; }
+    }
+    while (i < line.length) {
+      let hit = null;
+      for (const [cls, re] of rules) {
+        re.lastIndex = i;
+        const m = re.exec(line);
+        if (m && m[0].length) { hit = [cls, m[0]]; break; }
+      }
+      if (hit) { out += esc(plain) + `<span class="t-${hit[0]}">${esc(hit[1])}</span>`; plain = ''; i += hit[1].length; }
+      else plain += line[i++];
+    }
+    return out + esc(plain);
+  }
+  $$('pre.code').forEach(pre => {
+    const lines = pre.textContent.replace(/\s+$/, '').split('\n');
+    pre.innerHTML = lines.map(l => `<span class="ln">${tokenize(l, pre.dataset.lang)}</span>`).join('');
+  });
+
+  /* ---------- 進場設定：打字長度、依序延遲 ---------- */
+  $$('.typed').forEach(el => el.style.setProperty('--n', [...el.textContent].length));
+  $$('[data-stagger]').forEach(box => {
+    const step = +box.dataset.stagger, count = {};
+    $$(':scope > .fx', box).forEach(el => {
+      const k = el.dataset.in || '0';
+      count[k] = (count[k] ?? -1) + 1;
+      el.style.setProperty('--d', count[k] * step + 'ms');
+    });
+  });
+
+  /* ---------- 計時器：換步驟時 flush，換場景時 cancel ---------- */
+  let timers = [];
+  function later(ms, fn) {
+    const t = { fn };
+    t.id = setTimeout(() => { timers = timers.filter(x => x !== t); fn(); }, ms);
+    timers.push(t);
+  }
+  function flush() { const ts = timers; timers = []; ts.forEach(t => { clearTimeout(t.id); t.fn(); }); }
+  function cancel() { timers.forEach(t => clearTimeout(t.id)); timers = []; }
+
+  /* ---------- 自訂動畫（hook）
+     deck.hook(name, fn)                       fn(scene, beat, animate)：每一步重建狀態
+     deck.hook(name, { enter, leave, beat })   enter(scene)／leave(scene)：開始、停止持續動畫 ---------- */
+  const HOOKS = {};
+  let entered = null, booted = false;
+  function callHook(sc, kind, ...args) {
+    const h = sc && HOOKS[sc.dataset.hook];
+    if (!h) return;
+    try {
+      if (typeof h === 'function') { if (kind === 'beat') h(sc, ...args); }
+      else h[kind]?.(sc, ...args);
+    } catch (e) { console.error(`[hook ${sc.dataset.hook}.${kind}]`, e); }
+  }
+  function hook(name, h) {
+    HOOKS[name] = h;
+    const sc = scenes[st.s];
+    if (booted && sc.dataset.hook === name) { callHook(sc, 'enter'); callHook(sc, 'beat', st.b, false); }
+  }
+  // 進場時重播 CSS keyframes；不播動畫（倒退、減少動態）時直接跳到結束狀態
+  function restartCss(sc, animate) {
+    if (!sc.getAnimations || !window.CSSAnimation) return;
+    for (const a of sc.getAnimations({ subtree: true })) {
+      if (!(a instanceof CSSAnimation)) continue;
+      try {
+        if (animate) a.currentTime = 0;
+        else if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish();
+      } catch (e) {}
+    }
+  }
+
+  /* ---------- 步驟（beat）套用 ---------- */
+  function beatsOf(sc) {
+    if (sc.dataset.beats) return +sc.dataset.beats;
+    const ks = $$('[data-in],[data-cur]', sc).map(e => +(e.dataset.in ?? e.dataset.cur));
+    $$('pre.code[data-focus]', sc).forEach(p => ks.push(p.dataset.focus.split('|').length - 1));
+    return Math.max(0, ...ks) + 1;
+  }
+  function ranges(str) {
+    const set = new Set();
+    str.split(',').filter(Boolean).forEach(p => {
+      const [a, z] = p.split('-').map(Number);
+      for (let k = a; k <= (z || a); k++) set.add(k);
+    });
+    return set;
+  }
+  function applyBeat(sc, b, animate) {
+    if (!animate) sc.classList.add('instant');
+    $$('.fx', sc).forEach(el => {
+      const i = +(el.dataset.in || 0), o = el.dataset.out;
+      el.classList.toggle('on', b >= i && !(o !== undefined && b >= +o));
+    });
+    $$('.typed', sc).forEach(el => {
+      const on = el.closest('.fx')?.classList.contains('on');
+      if (!on) el.classList.remove('done');
+      else if (!animate) el.classList.add('done');
+    });
+    $$('[data-cur]', sc).forEach(el => el.classList.toggle('cur', +el.dataset.cur === b));
+    $$('pre.code[data-focus]', sc).forEach(pre => {
+      const list = pre.dataset.focus.split('|');
+      const set = ranges(list[Math.min(b, list.length - 1)]);
+      pre.classList.toggle('focused', set.size > 0);
+      $$('.ln', pre).forEach((ln, i) => ln.classList.toggle('hot', set.has(i + 1)));
+    });
+    sc.dataset.beat = b;
+    callHook(sc, 'beat', b, animate);
+    if (!animate) { void sc.offsetWidth; sc.classList.remove('instant'); }
+  }
+  function resetScene(sc) {
+    sc.classList.add('instant');
+    $$('.fx', sc).forEach(e => e.classList.remove('on'));
+    $$('.typed', sc).forEach(e => e.classList.remove('done'));
+    $$('.cur', sc).forEach(e => e.classList.remove('cur'));
+    void sc.offsetWidth;
+    sc.classList.remove('instant');
+  }
+
+  /* ---------- 導覽 ---------- */
+  function enter(s, b, animate) {
+    cancel();
+    const prev = scenes[st.s], sc = scenes[s];
+    animate = animate && !reduce.matches;
+    if (prev !== sc) prev.classList.remove('active');
+    if (entered !== sc) { callHook(entered, 'leave'); entered = sc; callHook(sc, 'enter'); }
+    if (animate) resetScene(sc);
+    sc.classList.add('active');
+    st.s = s; st.b = b;
+    applyBeat(sc, b, animate);
+    restartCss(sc, animate);
+    sync();
+  }
+  function step(dir) {
+    const sc = scenes[st.s];
+    if (dir > 0) {
+      if (st.b + 1 < beatsOf(sc)) { flush(); st.b++; applyBeat(sc, st.b, !reduce.matches); sync(); return true; }
+      if (st.s + 1 < scenes.length) { enter(st.s + 1, 0, true); return true; }
+      return false;
+    }
+    if (st.b > 0) { cancel(); st.b--; applyBeat(sc, st.b, false); sync(); return true; }
+    if (st.s > 0) { enter(st.s - 1, beatsOf(scenes[st.s - 1]) - 1, false); return true; }
+    return false;
+  }
+  // 重播目前這一步：前面的步驟立即完成，這一步重新播放
+  function replay() {
+    const sc = scenes[st.s], animate = !reduce.matches;
+    cancel();
+    callHook(sc, 'leave');
+    resetScene(sc);
+    callHook(sc, 'enter');
+    if (st.b > 0) applyBeat(sc, st.b - 1, false);
+    applyBeat(sc, st.b, animate);
+    restartCss(sc, animate);
+    if (st.playing) arm();
+  }
+  function nav(dir) { step(dir); if (st.playing) arm(); }
+  function jump(s) { enter(s, 0, true); if (st.playing) arm(); }
+
+  /* ---------- 控制列、進度、講稿 ---------- */
+  const segs = $('#segs');
+  const last = scenes.length - 1;
+  scenes.forEach((sc, i) => {
+    const b = document.createElement('button');
+    b.className = 'seg'; b.type = 'button';
+    b.title = `${pad(i)} ${sc.dataset.title}`;
+    b.setAttribute('aria-label', `跳到 ${pad(i)}：${sc.dataset.title}`);
+    b.addEventListener('click', () => jump(i));
+    segs.append(b);
+  });
+  const segEls = [...segs.children];
+  function sync() {
+    const sc = scenes[st.s], n = beatsOf(sc);
+    stage.dataset.s = st.s;
+    $('#wIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    $('#wTitle').textContent = sc.dataset.title;
+    $('#fPart').textContent = sc.dataset.part;
+    $('#fIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    segEls.forEach((el, i) => el.style.setProperty('--p', i < st.s ? 1 : i > st.s ? 0 : (st.b + 1) / n));
+    $('#notesH').textContent = `講稿 · ${pad(st.s)} ${sc.dataset.title}`;
+    $('#notesL').innerHTML = $('template.say', sc)?.innerHTML ?? '';
+    try { history.replaceState(null, '', '#s' + st.s); } catch (e) {}
+  }
+
+  let playT = 0, wake = null;
+  const bPlay = $('#bPlay');
+  function durOf(sc, b) {
+    const d = (sc.dataset.dur || '').split(',').map(Number);
+    return d[Math.min(b, d.length - 1)] || 5500;
+  }
+  function arm() {
+    clearTimeout(playT);
+    if (!st.playing) return;
+    playT = setTimeout(() => { if (step(1)) arm(); else setPlay(false); }, durOf(scenes[st.s], st.b));
+  }
+  async function setPlay(on) {
+    st.playing = on;
+    bPlay.setAttribute('aria-pressed', on);
+    $('#bPlayL').textContent = on ? '暫停' : '自動播放';
+    if (on) {
+      if (st.s === last && st.b === beatsOf(scenes[last]) - 1) enter(0, 0, true);
+      arm();
+      try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
+    } else {
+      clearTimeout(playT);
+      try { await wake?.release(); } catch (e) {}
+      wake = null;
+    }
+  }
+  const notes = $('#notes'), bNotes = $('#bNotes');
+  function showNotes(on) {
+    notes.hidden = !on;
+    bNotes.setAttribute('aria-pressed', on);
+    try { localStorage.setItem(NOTES_KEY, on ? '1' : '0'); } catch (e) {}
+  }
+  async function toggleFull() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await app.requestFullscreen();
+    } catch (e) {}
+  }
+  document.addEventListener('fullscreenchange', () => $('#bFull').setAttribute('aria-pressed', !!document.fullscreenElement));
+
+  $('#bPrev').addEventListener('click', () => nav(-1));
+  $('#bNext').addEventListener('click', () => nav(1));
+  $('#bReplay').addEventListener('click', replay);
+  bPlay.addEventListener('click', () => setPlay(!st.playing));
+  bNotes.addEventListener('click', () => showNotes(notes.hidden));
+  $('#bFull').addEventListener('click', toggleFull);
+  // 滑鼠點按鈕不搶焦點，空白鍵才會一直是「下一步」
+  $('#bar').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+
+  // 場景自己要用的按鍵：在 capture 階段 preventDefault，引擎就不處理
+  addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if ((k === ' ' || k === 'Enter') && e.target.closest?.('button')) return;
+    if (e.target.closest?.('input,textarea,select,[contenteditable]')) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); nav(1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); nav(-1); }
+    else if (k === 'Home') { e.preventDefault(); jump(0); }
+    else if (k === 'End') { e.preventDefault(); jump(last); }
+    else if (k === 'p' || k === 'P') setPlay(!st.playing);
+    else if (k === 'r' || k === 'R') replay();
+    else if (k === 'n' || k === 'N') showNotes(notes.hidden);
+    else if (k === 'f' || k === 'F') toggleFull();
+  });
+
+  // 點舞台前進；左右滑動切換。加了 data-interactive 的區塊（可拖曳、可操作的展示）不觸發換頁
+  let px = null, py = 0;
+  vp.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('[data-interactive]')) { px = null; return; }
+    px = e.clientX; py = e.clientY;
+  });
+  vp.addEventListener('pointerup', e => {
+    if (px === null) return;
+    const dx = e.clientX - px, dy = e.clientY - py;
+    px = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) nav(dx < 0 ? 1 : -1);
+    else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) nav(1);
+  });
+  vp.addEventListener('pointercancel', () => { px = null; });
+
+  /* ---------- 舞台縮放 ---------- */
+  function fit() {
+    const r = vp.getBoundingClientRect();
+    stage.style.setProperty('--s', Math.max(.05, Math.min(r.width / 1600, r.height / 900)));
+  }
+  new ResizeObserver(fit).observe(vp);
+  fit();
+
+  /* ---------- 對外介面：場景腳本、檢查工具用 ---------- */
+  window.deck = {
+    scenes, beatsOf, hook, later, replay,
+    get index() { return { s: st.s, b: st.b }; },
+    go(s, b = 0, animate = false) {
+      s = Math.min(Math.max(s, 0), last);
+      enter(s, Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1), animate);
+    },
+    next: () => nav(1),
+    prev: () => nav(-1),
+    // 讀主題 token，給 Canvas／WebGL 用，例如 deck.css('--accent')
+    css: name => getComputedStyle(stage).getPropertyValue(name).trim(),
+    get reduced() { return reduce.matches; },
+  };
+
+  /* ---------- 啟動 ---------- */
+  try { if (localStorage.getItem(NOTES_KEY) === '1') showNotes(true); } catch (e) {}
+  function boot(data) {
+    let s = 0, b = 0;
+    const m = /^#s(\d+)$/.exec(location.hash);
+    if (data && Number.isInteger(data.s)) { s = data.s; b = data.b | 0; }
+    else if (m) s = +m[1];
+    s = Math.min(Math.max(s, 0), last);
+    b = Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1);
+    enter(s, b, false);
+    booted = true;
+  }
+  window.claude?.hot?.snapshot?.(() => ({ s: st.s, b: st.b }));
+  window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+})();
+</script>
+
+<script>
+/* ==================== 本主題：01 段的像素插圖、3D 載入失敗時的說明 ==================== */
+(() => {
+  const A = [160, 54], B = [104, 166], D = [216, 166];
+  const side = (p, a, b) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+  const inside = p => {
+    const s = [side(p, A, B), side(p, B, D), side(p, D, A)];
+    return !(s.some(v => v < 0) && s.some(v => v > 0));
+  };
+  let cells = '', lines = '';
+  for (let y = 30; y < 186; y += 12) for (let x = 64; x < 256; x += 12) {
+    cells += `<rect class="${inside([x + 6, y + 6]) ? 'px' : 'px0'}" x="${x + 1}" y="${y + 1}" width="10" height="10" rx="1.5"/>`;
+  }
+  for (let x = 64; x <= 256; x += 12) lines += `<line class="gl" x1="${x}" y1="30" x2="${x}" y2="186"/>`;
+  for (let y = 30; y <= 186; y += 12) lines += `<line class="gl" x1="64" y1="${y}" x2="256" y2="${y}"/>`;
+  document.getElementById('illPx').innerHTML = cells;
+  document.getElementById('illTri').insertAdjacentHTML('afterbegin', lines);
+
+  // three.js 從 CDN 載入失敗或太久沒回應時，展示區顯示說明文字
+  const say = t => document.querySelectorAll('.vp-msg').forEach(m => { m.textContent = t; });
+  window.__t3fail = say;
+  setTimeout(() => { if (!window.__t3ok) say('three.js 還沒載入完成。如果一直停在這裡，請確認網路可以連到 cdn.jsdelivr.net。'); }, 10000);
+})();
+</script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+/* ==================== 本主題的 3D 展示（three.js r186，WebGLRenderer） ====================
+   全場共用一個 WebGLRenderer：進場時把 canvas 移進該段的 .vp，離場時停止迴圈並 dispose 該段的資源。 */
+let THREE, OrbitControls, RoomEnvironment, EffectComposer, RenderPass, UnrealBloomPass, OutputPass;
+try {
+  THREE = await import('three');
+  [{ OrbitControls }, { RoomEnvironment }, { EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }] = await Promise.all([
+    import('three/addons/controls/OrbitControls.js'),
+    import('three/addons/environments/RoomEnvironment.js'),
+    import('three/addons/postprocessing/EffectComposer.js'),
+    import('three/addons/postprocessing/RenderPass.js'),
+    import('three/addons/postprocessing/UnrealBloomPass.js'),
+    import('three/addons/postprocessing/OutputPass.js'),
+  ]);
+  window.__t3ok = true;
+} catch (e) {
+  THREE = null;
+  window.__t3fail?.('無法從 CDN 載入 three.js（cdn.jsdelivr.net），這段的 3D 展示無法顯示；其他內容不受影響。');
+}
+if (THREE) setup(THREE);
+
+function setup(T) {
+  const C = name => new T.Color(deck.css(name));
+  const ACES = T.ACESFilmicToneMapping;
+  const SVGNS = 'http://www.w3.org/2000/svg';
+
+  /* ---------- 共用 renderer 與環境貼圖 ---------- */
+  let R = null, failed = false, ENV = null;
+  function getRenderer() {
+    if (R || failed) return R;
+    try {
+      R = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    } catch (e) { failed = true; return null; }
+    R.setPixelRatio(Math.min(devicePixelRatio, 2));
+    R.shadowMap.enabled = true;
+    R.info.autoReset = false;
+    return R;
+  }
+  // RoomEnvironment：程序化的攝影棚，PMREM 處理後給 PBR 材質當環境光照；全場共用一份
+  function env() {
+    if (!ENV) {
+      const pm = new T.PMREMGenerator(R), room = new RoomEnvironment();
+      ENV = pm.fromScene(room, 0.04);
+      room.dispose();
+      pm.dispose();
+    }
+    return ENV.texture;
+  }
+
+  /* ---------- 小工具 ---------- */
+  const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
+  function rng(seed) {
+    return () => {
+      seed = seed + 0x6D2B79F5 | 0;
+      let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function canvasTex(w, h, draw) {
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    draw(cv.getContext('2d'), w, h);
+    const tex = new T.CanvasTexture(cv);
+    tex.colorSpace = T.SRGBColorSpace;
+    return tex;
+  }
+  function textMesh(text, w, h) {
+    const tex = canvasTex(512, Math.round(512 * h / w), (g, cw, ch) => {
+      g.font = `600 ${Math.round(ch * 0.62)}px ${deck.css('--f-mono')}`;
+      g.fillStyle = deck.css('--dim');
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(text, cw / 2, ch / 2 + 2);
+    });
+    return new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
+  }
+  function sprite(text, color, size = 0.42) {
+    const tex = canvasTex(128, 128, g => {
+      g.font = `700 84px ${deck.css('--f-mono')}`;
+      g.fillStyle = color;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(text, 64, 70);
+    });
+    const s = new T.Sprite(new T.SpriteMaterial({ map: tex, toneMapped: false }));
+    s.scale.set(size, size, 1);
+    return s;
+  }
+  // 選取外框：反向殼（inverted hull）。沿法線推出一點、只畫背面，像 3D 軟體裡選取的物件
+  function outline(geometry, width) {
+    const m = new T.MeshBasicMaterial({ color: C('--t3-select'), side: T.BackSide, toneMapped: false });
+    m.onBeforeCompile = s => {
+      s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n  transformed += normal * ${width.toFixed(3)};`);
+    };
+    m.customProgramCacheKey = () => 'outline' + width;
+    return new T.Mesh(geometry, m);
+  }
+  function shadowCatcher(size, opacity) {
+    const m = new T.Mesh(new T.PlaneGeometry(size, size), new T.ShadowMaterial({ opacity }));
+    m.rotation.x = -Math.PI / 2;
+    m.receiveShadow = true;
+    return m;
+  }
+  function ortho(light, half, far) {
+    Object.assign(light.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 0.5, far });
+    light.shadow.camera.updateProjectionMatrix();
+  }
+  function setMsg(vp, text) { const m = vp.querySelector('.vp-msg'); if (m) m.textContent = text; }
+  function disposeScene(scene) {
+    scene.traverse(o => {
+      o.geometry?.dispose();
+      for (const m of [].concat(o.material || [])) {
+        for (const v of Object.values(m)) if (v && v.isTexture) v.dispose();
+        m.dispose();
+      }
+    });
+    if (scene.background?.isTexture) scene.background.dispose();
+  }
+
+  // 右上角的座標軸 gizmo：把世界的 XYZ 轉到相機座標，畫成 SVG
+  function makeGizmo(vp) {
+    const svg = document.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('class', 'gizmo');
+    svg.setAttribute('viewBox', '-35 -35 70 70');
+    svg.setAttribute('aria-hidden', 'true');
+    const v = new T.Vector3(), q = new T.Quaternion();
+    const axes = ['x', 'y', 'z'].map((k, i) => {
+      const g = document.createElementNS(SVGNS, 'g');
+      g.setAttribute('class', 'g-' + k);
+      g.innerHTML = `<circle class="neg" r="4.5"/><line x1="0" y1="0"/><circle r="7.5"/><text>${k.toUpperCase()}</text>`;
+      svg.append(g);
+      const [neg, line, dot, text] = g.children;
+      return { g, neg, line, dot, text, dir: new T.Vector3(+(i === 0), +(i === 1), +(i === 2)) };
+    });
+    vp.append(svg);
+    return camera => {
+      q.copy(camera.quaternion).invert();
+      axes.map(a => {
+        v.copy(a.dir).applyQuaternion(q);
+        const x = +(v.x * 24).toFixed(1), y = +(-v.y * 24).toFixed(1);
+        a.line.setAttribute('x2', x); a.line.setAttribute('y2', y);
+        a.dot.setAttribute('cx', x); a.dot.setAttribute('cy', y);
+        a.text.setAttribute('x', x); a.text.setAttribute('y', y);
+        a.neg.setAttribute('cx', -x); a.neg.setAttribute('cy', -y);
+        return [v.z, a.g];
+      }).sort((m, n) => m[0] - n[0]).forEach(([, g]) => svg.append(g));
+    };
+  }
+
+  /* ---------- 展示的共用流程：enter 建立、beat 改參數、leave 停止並釋放 ---------- */
+  function demo(name, opts, build) {
+    let run = null;
+    deck.hook(name, {
+      enter(sc) { run = start(sc, opts, build); },
+      leave() { run?.stop(); run = null; },
+      beat(sc, b, animate) { run?.beat(b, animate); },
+    });
+  }
+
+  function start(sc, opts, build) {
+    const vp = sc.querySelector('.vp');
+    const r = getRenderer();
+    if (!r) { setMsg(vp, '這個瀏覽器無法建立 WebGL 2，3D 展示無法顯示。'); return null; }
+    const ac = new AbortController();
+    const scene = new T.Scene();
+    const camera = new T.PerspectiveCamera(opts.fov ?? 45, 1, opts.near ?? 0.1, opts.far ?? 200);
+    r.toneMapping = opts.toneMapping ?? T.NoToneMapping;
+    r.toneMappingExposure = opts.exposure ?? 1;
+    vp.prepend(r.domElement);
+    vp.classList.add('live');
+    const gizmo = opts.gizmo === false ? null : (vp._gizmo ??= makeGizmo(vp));
+    const stats = vp._stats ??= vp.appendChild(Object.assign(document.createElement('div'), { className: 'hud bl' }));
+    const camEl = vp.querySelector('[data-cam]');
+    let pending = false, alive = true, last = 0, frames = 0, fps = 0;
+    const t0 = performance.now();
+    let fpsT = t0;
+    const ctx = { scene, camera, renderer: r, vp, sc, signal: ac.signal, controls: null, invalidate };
+    if (opts.orbit) {
+      const c = new OrbitControls(camera, r.domElement);
+      c.enableDamping = !deck.reduced;
+      c.dampingFactor = 0.08;
+      c.enablePan = false;
+      Object.assign(c, opts.orbit);
+      if (deck.reduced) c.autoRotate = false;
+      c.addEventListener('change', invalidate);
+      ctx.controls = c;
+    }
+    const api = build(ctx) || {};
+    ctx.controls?.update();
+
+    function frame(now) {
+      pending = false;
+      if (!alive) return;
+      const t = deck.reduced ? (opts.still ?? 2) : (now - t0) / 1000;
+      const dt = deck.reduced ? 0 : Math.min(Math.max(t - last, 0), 0.05);
+      last = t;
+      ctx.controls?.update();
+      api.update?.(t, dt);
+      r.info.reset();
+      if (api.render) api.render(); else r.render(scene, camera);
+      gizmo?.(camera);
+      frames++;
+      if (deck.reduced || now - fpsT > 500) {
+        fps = Math.round(frames * 1000 / Math.max(now - fpsT, 1));
+        frames = 0; fpsT = now;
+        hud();
+      }
+    }
+    function hud() {
+      const i = r.info.render, f = n => n.toLocaleString('en-US');
+      stats.textContent = `${f(i.triangles)} tris · ${i.points ? f(i.points) + ' points · ' : ''}${f(i.calls)} calls${deck.reduced ? '' : ' · ' + fps + ' fps'}`;
+      if (camEl) camEl.textContent = `Perspective · ${Math.round(camera.fov)}°`;
+    }
+    function invalidate() {
+      if (deck.reduced && alive && !pending) { pending = true; requestAnimationFrame(frame); }
+    }
+    function size() {
+      const w = vp.clientWidth, h = vp.clientHeight;
+      if (!w || !h) return;
+      r.setSize(w, h);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      api.resize?.(w, h);
+      invalidate();
+    }
+    const ro = new ResizeObserver(size);
+    ro.observe(vp);
+    size();
+    if (!deck.reduced) r.setAnimationLoop(frame);
+    return {
+      beat(b, animate) { api.beat?.(b, animate && !deck.reduced); invalidate(); },
+      stop() {
+        alive = false;
+        r.setAnimationLoop(null);
+        ro.disconnect();
+        ac.abort();
+        ctx.controls?.dispose();
+        api.dispose?.();
+        disposeScene(scene);
+        r.domElement.remove();
+        vp.classList.remove('live', 'off', 'hit');
+      },
+    };
+  }
+
+  /* ---------- 00 封面：選取中的物件、地板格線與 X／Z 軸 ---------- */
+  demo('cover', { fov: 32, toneMapping: ACES }, ({ scene, camera }) => {
+    scene.fog = new T.Fog(C('--ink'), 9, 24);
+    scene.environment = env();
+    scene.environmentIntensity = 0.8;
+    camera.position.set(4.6, 3.1, 7.2);
+    camera.lookAt(0, 1.05, 0);
+    scene.add(new T.GridHelper(40, 40, C('--t3-grid-2'), C('--t3-grid')));
+    const axis = (a, b, tok) => {
+      const l = new T.Line(new T.BufferGeometry().setFromPoints([a, b]), new T.LineBasicMaterial({ color: C(tok), toneMapped: false }));
+      l.position.y = 0.002;
+      return l;
+    };
+    scene.add(axis(new T.Vector3(-20, 0, 0), new T.Vector3(20, 0, 0), '--axis-x'), axis(new T.Vector3(0, 0, -20), new T.Vector3(0, 0, 20), '--axis-z'));
+    const geo = new T.TorusKnotGeometry(0.75, 0.26, 240, 40);
+    const knot = new T.Mesh(geo, new T.MeshPhysicalMaterial({ color: C('--t3-clay'), roughness: 0.28, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.08, iridescence: 1, iridescenceIOR: 1.35 }));
+    knot.castShadow = true;
+    knot.add(outline(geo, 0.022));
+    scene.add(knot, shadowCatcher(14, 0.35));
+    const sun = new T.DirectionalLight(C('--t3-key'), 2.2);
+    sun.position.set(-3, 7, 4);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    ortho(sun, 3, 20);
+    scene.add(sun);
+    return {
+      resize(w, h) { camera.setViewOffset(w, h, -w * 0.21, 0, w, h); },
+      update(t) {
+        knot.rotation.set(Math.sin(t * 0.37) * 0.35, t * 0.32, 0);
+        knot.position.y = 1.25 + Math.sin(t * 0.9) * 0.07;
+      },
+    };
+  });
+
+  /* ---------- 06 最小範例：和左邊 26 行程式相同的場景，依步驟長出來 ---------- */
+  demo('minimal', { fov: 50 }, ({ scene, camera, vp }) => {
+    scene.background = C('--t3-bg');
+    camera.position.set(0, 1.5, 4);
+    camera.lookAt(0, 0, 0);
+    const cube = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial({ color: C('--t3-cube') }));
+    const light = new T.DirectionalLight(C('--t3-light'), 3);
+    light.position.set(2, 3, 4);
+    let spin = false;
+    return {
+      beat(b) {
+        vp.classList.toggle('off', b < 2);
+        setMsg(vp, b === 0 ? '只有 scene：還沒有 renderer，也就沒有 <canvas>。' : '有了 camera，但還沒有 renderer：畫面上仍然什麼都沒有。');
+        if (b >= 3) scene.add(cube); else scene.remove(cube);
+        if (b >= 4) scene.add(light); else scene.remove(light);
+        spin = b >= 5;
+        if (!spin) cube.rotation.y = 0;
+      },
+      update(t) { if (spin) cube.rotation.y = t; },
+      dispose() { cube.geometry.dispose(); cube.material.dispose(); },
+    };
+  });
+
+  /* ---------- 07 座標與 transform ---------- */
+  demo('axes', { fov: 40, orbit: { minDistance: 6, maxDistance: 20 }, toneMapping: ACES }, ({ scene, camera, controls, vp }) => {
+    scene.background = C('--t3-bg');
+    scene.environment = env();
+    scene.environmentIntensity = 0.5;
+    camera.position.set(5.5, 4.2, 8.5);
+    controls.target.set(0.8, 0.4, 0);
+    scene.add(new T.GridHelper(12, 12, C('--t3-grid-2'), C('--t3-grid')));
+    for (const [tok, d, k] of [['--axis-x', [1, 0, 0], 'X'], ['--axis-y', [0, 1, 0], 'Y'], ['--axis-z', [0, 0, 1], 'Z']]) {
+      const dir = new T.Vector3(...d);
+      scene.add(new T.ArrowHelper(dir, new T.Vector3(), 3.2, C(tok), 0.32, 0.18));
+      const s = sprite(k, deck.css(tok));
+      s.position.copy(dir).multiplyScalar(3.62);
+      scene.add(s);
+    }
+    const box = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial({ color: C('--t3-cube'), roughness: 0.5 }));
+    const group = new T.Group();
+    group.add(box);
+    const origin = new T.Mesh(new T.SphereGeometry(0.08, 16, 8), new T.MeshBasicMaterial({ color: C('--t3-select'), depthTest: false, toneMapped: false }));
+    origin.renderOrder = 2;
+    const sun = new T.DirectionalLight(C('--t3-light'), 2);
+    sun.position.set(3, 5, 4);
+    scene.add(group, origin, sun);
+    const xf = vp.querySelector('[data-xf]');
+    const tgt = { px: 0, ry: 0, sy: 1 }, cur = { ...tgt };
+    let spin = false;
+    const f = v => v.toFixed(2), deg = v => Math.round((v * 180 / Math.PI) % 360) + '°';
+    const row = (k, a, b, c) => `<span>${k}</span><span class="ax-x">${a}</span><span class="ax-y">${b}</span><span class="ax-z">${c}</span>`;
+    function show() {
+      box.position.set(cur.px, 0, 0);
+      box.rotation.y = cur.ry;
+      box.scale.set(1, cur.sy, 1);
+      xf.innerHTML = row('Location', f(cur.px), f(0), f(0)) + row('Rotation', '0°', deg(cur.ry), '0°') + row('Scale', f(1), f(cur.sy), f(1)) + row('Group rot', '0°', deg(group.rotation.y), '0°');
+    }
+    return {
+      beat(b, animate) {
+        Object.assign(tgt, { px: b >= 1 ? 2 : 0, ry: b >= 2 ? Math.PI / 4 : 0, sy: b >= 3 ? 2 : 1 });
+        spin = b >= 4;
+        origin.visible = spin;
+        if (!animate) Object.assign(cur, tgt);
+        if (!spin) group.rotation.y = 0;
+        show();
+      },
+      update(t, dt) {
+        for (const k in tgt) cur[k] = damp(cur[k], tgt[k], 5, dt);
+        if (spin) group.rotation.y += dt;
+        show();
+      },
+    };
+  });
+
+  /* ---------- 08 材質家族：同一顆球、五種材質，光源繞圈 ---------- */
+  demo('materials', { fov: 20, orbit: { enableZoom: false }, toneMapping: ACES }, ({ scene, camera }) => {
+    scene.background = C('--t3-bg');
+    scene.environment = env();
+    scene.environmentIntensity = 0.6;
+    camera.position.set(0, 0, 10);
+    const color = C('--t3-clay');
+    const geo = new T.SphereGeometry(0.8, 64, 32);
+    const mats = [
+      new T.MeshBasicMaterial({ color }),
+      new T.MeshLambertMaterial({ color }),
+      new T.MeshPhongMaterial({ color, shininess: 60 }),
+      new T.MeshStandardMaterial({ color, roughness: 0.35 }),
+      new T.MeshPhysicalMaterial({ color, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05, iridescence: 1, iridescenceIOR: 1.4 }),
+    ];
+    const hulls = mats.map((m, i) => {
+      const s = new T.Mesh(geo, m);
+      s.position.x = (i - 2) * 2;
+      const h = outline(geo, 0.045);
+      s.add(h);
+      scene.add(s);
+      return h;
+    });
+    const key = new T.DirectionalLight(C('--t3-light'), 2.4);
+    scene.add(key, new T.AmbientLight(C('--t3-light'), 0.25));
+    const sel = [[0], [1, 2], [3], [4]];
+    return {
+      // 讓五顆球剛好落在下方五張卡片的中心：x = ±4 投影到畫面的 10% 與 90%
+      resize(w, h) { camera.fov = 2 * Math.atan(0.5 / (w / h)) * 180 / Math.PI; camera.updateProjectionMatrix(); },
+      beat(b) { hulls.forEach((h, i) => { h.visible = sel[b].includes(i); }); },
+      update(t) {
+        const a = t * 0.6;
+        key.position.set(Math.cos(a) * 6, 3 + Math.sin(a * 0.7) * 2, 5 + Math.sin(a) * 2);
+      },
+    };
+  });
+
+  /* ---------- 09 Studio Light：無縫背景、材質球、逐步加光 ---------- */
+  function cyclorama(width, front, radius, height) {
+    const zc = -2, L1 = front - zc, L2 = Math.PI / 2 * radius, L3 = height - radius, L = L1 + L2 + L3;
+    const geo = new T.PlaneGeometry(width, L, 1, 72);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const s = pos.getY(i) + L / 2;
+      let y, z;
+      if (s <= L1) { y = 0; z = front - s; }
+      else if (s <= L1 + L2) { const a = (s - L1) / radius; y = radius - radius * Math.cos(a); z = zc - radius * Math.sin(a); }
+      else { y = radius + (s - L1 - L2); z = zc - radius; }
+      pos.setXYZ(i, pos.getX(i), y, z);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+  demo('studio', { fov: 36, orbit: { minDistance: 5, maxDistance: 14, maxPolarAngle: 1.45 }, toneMapping: ACES }, ({ scene, camera, controls }) => {
+    scene.background = C('--t3-bg');
+    camera.position.set(1.2, 3.0, 8.4);
+    controls.target.set(0, 0.6, 0);
+    const cyc = new T.Mesh(cyclorama(24, 7, 3, 9), new T.MeshStandardMaterial({ color: C('--t3-cyc'), roughness: 0.92 }));
+    cyc.receiveShadow = true;
+    scene.add(cyc);
+    const sphere = new T.SphereGeometry(0.42, 64, 32);
+    for (let row = 0; row < 2; row++) for (let i = 0; i < 5; i++) {
+      const m = new T.Mesh(sphere, new T.MeshStandardMaterial({ color: C('--t3-clay'), roughness: i / 4, metalness: row }));
+      m.position.set((i - 2) * 1.12, 0.42, row ? -0.3 : 0.95);
+      m.castShadow = m.receiveShadow = true;
+      scene.add(m);
+    }
+    const amb = new T.AmbientLight(C('--t3-light'), 1);
+    const key = new T.SpotLight(C('--t3-key'), 600);
+    key.position.set(-4, 7, 4);
+    key.angle = Math.PI / 7;
+    key.penumbra = 0.6;
+    key.target.position.set(0, 0.3, 0.3);
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.bias = -0.0003;
+    key.shadow.normalBias = 0.02;
+    scene.add(amb, key, key.target);
+    const labels = new T.Group();
+    ['0', '0.25', '0.5', '0.75', '1'].forEach((v, i) => {
+      const m = textMesh('R ' + v, 0.9, 0.22);
+      m.rotation.x = -Math.PI / 2;
+      m.position.set((i - 2) * 1.12, 0.005, 1.72);
+      labels.add(m);
+    });
+    [['M 0', 0.95], ['M 1', -0.3]].forEach(([s, z]) => {
+      const m = textMesh(s, 0.9, 0.22);
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(-3.25, 0.005, z);
+      labels.add(m);
+    });
+    scene.add(labels);
+    const tgt = { amb: 1, key: 0, env: 0, lab: 0 }, cur = { ...tgt };
+    function apply() {
+      amb.intensity = cur.amb;
+      key.intensity = cur.key * 600;
+      scene.environmentIntensity = cur.env;
+      labels.children.forEach(m => { m.material.opacity = cur.lab; });
+      labels.visible = cur.lab > 0.01;
+    }
+    return {
+      beat(b, animate) {
+        Object.assign(tgt, { amb: b === 0 ? 1 : b >= 3 ? 0 : 0.06, key: b >= 1 ? 1 : 0, env: b >= 3 ? 0.55 : 0, lab: b >= 4 ? 1 : 0 });
+        key.castShadow = b >= 2;
+        scene.environment = b >= 3 ? env() : null;
+        if (!animate) Object.assign(cur, tgt);
+        apply();
+      },
+      update(t, dt) {
+        for (const k in tgt) cur[k] = damp(cur[k], tgt[k], 4, dt);
+        apply();
+      },
+    };
+  });
+
+  /* ---------- 10 互動：OrbitControls＋Raycaster（和左邊程式相同的邏輯） ---------- */
+  demo('picking', { fov: 40, orbit: { minDistance: 6, maxDistance: 18, maxPolarAngle: 1.35 }, toneMapping: ACES }, ({ scene, camera, controls, renderer: r, signal, invalidate }) => {
+    scene.background = C('--t3-bg');
+    scene.environment = env();
+    scene.environmentIntensity = 0.45;
+    camera.position.set(5.5, 6.5, 8);
+    controls.target.set(0, 0.4, 0);
+    scene.add(new T.GridHelper(14, 14, C('--t3-grid-2'), C('--t3-grid')), shadowCatcher(14, 0.3));
+    const sun = new T.DirectionalLight(C('--t3-light'), 2);
+    sun.position.set(-4, 8, 5);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    ortho(sun, 6, 25);
+    scene.add(sun);
+    const rand = rng(11), geo = new T.BoxGeometry(0.9, 1, 0.9), boxes = [];
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) {
+      const b = new T.Mesh(geo, new T.MeshStandardMaterial({ color: C('--t3-clay'), roughness: 0.55 }));
+      const h = 0.35 + rand() * 1.4;
+      b.scale.y = h;
+      b.position.set((i - 2.5) * 1.2, h / 2, (j - 1.5) * 1.2);
+      b.castShadow = true;
+      scene.add(b);
+      boxes.push(b);
+    }
+    const raycaster = new T.Raycaster(), pointer = new T.Vector2(), sel = C('--t3-select'), none = new T.Color(0, 0, 0);
+    r.domElement.addEventListener('pointermove', e => {
+      const rc = r.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rc.left) / rc.width) * 2 - 1;
+      pointer.y = -((e.clientY - rc.top) / rc.height) * 2 + 1;
+      invalidate();
+    }, { signal });
+    let pick = false;
+    return {
+      beat(b) { pick = b >= 1; },
+      update() {
+        let hit = null;
+        if (pick) { raycaster.setFromCamera(pointer, camera); hit = raycaster.intersectObjects(boxes)[0]; }
+        for (const box of boxes) box.material.emissive.copy(box === hit?.object ? sel : none);
+      },
+    };
+  });
+
+  /* ---------- 11 Liquid Glass：MeshPhysicalMaterial＋onBeforeCompile 的 noise 位移 ---------- */
+  // 3D simplex noise：stegu/webgl-noise（Ashima Arts、Stefan Gustavson，MIT）
+  const NOISE = `
+vec3 lqMod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+vec4 lqMod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+vec4 lqPermute(vec4 x) { return lqMod289(((x * 34.0) + 10.0) * x); }
+vec4 lqInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+float snoise(vec3 v) {
+  const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);
+  const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+  vec3 i = floor(v + dot(v, C.yyy));
+  vec3 x0 = v - i + dot(i, C.xxx);
+  vec3 g = step(x0.yzx, x0.xyz);
+  vec3 l = 1.0 - g;
+  vec3 i1 = min(g.xyz, l.zxy);
+  vec3 i2 = max(g.xyz, l.zxy);
+  vec3 x1 = x0 - i1 + C.xxx;
+  vec3 x2 = x0 - i2 + C.yyy;
+  vec3 x3 = x0 - D.yyy;
+  i = lqMod289(i);
+  vec4 p = lqPermute(lqPermute(lqPermute(i.z + vec4(0.0, i1.z, i2.z, 1.0)) + i.y + vec4(0.0, i1.y, i2.y, 1.0)) + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+  float n_ = 0.142857142857;
+  vec3 ns = n_ * D.wyz - D.xzx;
+  vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+  vec4 x_ = floor(j * ns.z);
+  vec4 y_ = floor(j - 7.0 * x_);
+  vec4 x = x_ * ns.x + ns.yyyy;
+  vec4 y = y_ * ns.x + ns.yyyy;
+  vec4 h = 1.0 - abs(x) - abs(y);
+  vec4 b0 = vec4(x.xy, y.xy);
+  vec4 b1 = vec4(x.zw, y.zw);
+  vec4 s0 = floor(b0) * 2.0 + 1.0;
+  vec4 s1 = floor(b1) * 2.0 + 1.0;
+  vec4 sh = -step(h, vec4(0.0));
+  vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;
+  vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;
+  vec3 p0 = vec3(a0.xy, h.x);
+  vec3 p1 = vec3(a0.zw, h.y);
+  vec3 p2 = vec3(a1.xy, h.z);
+  vec3 p3 = vec3(a1.zw, h.w);
+  vec4 norm = lqInvSqrt(vec4(dot(p0, p0), dot(p1, p1), dot(p2, p2), dot(p3, p3)));
+  p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+  vec4 m = max(0.5 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.0);
+  m = m * m;
+  return 105.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
+}`;
+  const LIQUID_HEAD = `
+uniform float uTime;
+uniform float uAmp;
+uniform float uFreq;
+uniform vec3 uMouse;
+uniform float uPush;
+${NOISE}
+float lqField(vec3 p) {
+  vec3 q = p * uFreq + vec3(0.0, uTime * 0.35, uTime * 0.22);
+  float n = snoise(q) * uAmp + snoise(q * 2.3 - uTime * 0.3) * uAmp * 0.3;
+  n += uPush * 0.42 * smoothstep(0.85, 0.0, distance(normalize(p), normalize(uMouse)));
+  return n;
+}
+vec3 lqDisplace(vec3 p) { return p + normalize(p) * lqField(p); }
+`;
+  // 位移後用鄰近兩點重算法線，光影才會貼合新形狀
+  const LIQUID_NORMAL = `#include <beginnormal_vertex>
+  vec3 lqP = lqDisplace(position);
+  vec3 lqT = normalize(cross(objectNormal, abs(objectNormal.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)));
+  vec3 lqB = normalize(cross(objectNormal, lqT));
+  objectNormal = normalize(cross(lqDisplace(position + lqT * 0.01) - lqP, lqDisplace(position + lqB * 0.01) - lqP));`;
+
+  demo('liquid', { fov: 32, orbit: { minDistance: 4.5, maxDistance: 11 }, toneMapping: ACES }, ({ scene, camera, renderer: r, signal }) => {
+    scene.background = C('--t3-bg');
+    scene.environment = env();
+    camera.position.set(0, 0.35, 7);
+    // 背後一圈燈條：透過玻璃時看得出折射
+    const bars = ['--t3-bar-a', '--t3-bar-c', '--t3-bar-b'].map(tok => new T.MeshBasicMaterial({ color: C(tok) }));
+    const barGeo = new T.BoxGeometry(0.14, 5.5, 0.14);
+    for (let i = 0; i < 11; i++) {
+      const a = (i - 5) / 5;
+      const m = new T.Mesh(barGeo, bars[i % 3]);
+      m.position.set(Math.sin(a) * 5, 0, 0.5 - Math.cos(a) * 5);
+      scene.add(m);
+    }
+    const uniforms = { uTime: { value: 0 }, uAmp: { value: 0 }, uFreq: { value: 1.25 }, uMouse: { value: new T.Vector3(0, 0, 1.2) }, uPush: { value: 0 } };
+    const material = new T.MeshPhysicalMaterial({ color: C('--t3-glass'), roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.08, ior: 1.45, thickness: 1.5, iridescenceIOR: 1.3 });
+    material.onBeforeCompile = shader => {
+      Object.assign(shader.uniforms, uniforms);
+      shader.vertexShader = shader.vertexShader
+        .replace('void main() {', LIQUID_HEAD + '\nvoid main() {')
+        .replace('#include <beginnormal_vertex>', LIQUID_NORMAL)
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed = lqP;');
+    };
+    material.customProgramCacheKey = () => 'liquid';
+    const blob = new T.Mesh(new T.IcosahedronGeometry(1.2, 48), material);
+    scene.add(blob);
+    const raycaster = new T.Raycaster(), pointer = new T.Vector2(), point = new T.Vector3(), bounds = new T.Sphere(new T.Vector3(), 1.45), aim = new T.Vector3(0, 0, 1.2);
+    let pointerT = -1e9, interact = false;
+    r.domElement.addEventListener('pointermove', e => {
+      const rc = r.domElement.getBoundingClientRect();
+      pointer.set(((e.clientX - rc.left) / rc.width) * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
+      pointerT = performance.now();
+    }, { signal });
+    const tgt = { amp: 0, tr: 0, ir: 0, rough: 0.2 }, cur = { ...tgt };
+    function apply() {
+      uniforms.uAmp.value = cur.amp;
+      material.transmission = cur.tr;
+      material.iridescence = cur.ir;
+      material.roughness = cur.rough;
+    }
+    return {
+      beat(b, animate) {
+        Object.assign(tgt, { amp: b >= 1 ? 0.22 : 0, tr: b >= 2 ? 1 : 0, ir: b >= 3 ? 1 : 0, rough: b >= 2 ? 0.05 : 0.2 });
+        interact = b >= 4;
+        if (!animate) Object.assign(cur, tgt);
+        apply();
+      },
+      update(t, dt) {
+        uniforms.uTime.value = t;
+        for (const k in tgt) cur[k] = damp(cur[k], tgt[k], 3, dt);
+        apply();
+        let push = 0;
+        if (interact) {
+          if (performance.now() - pointerT < 2500) {
+            raycaster.setFromCamera(pointer, camera);
+            if (raycaster.ray.intersectSphere(bounds, point)) { aim.copy(blob.worldToLocal(point)); push = 1; }
+          } else {
+            // 沒有移動滑鼠時，用自動游標在球的前方繞圈示範
+            const a = t * 0.8;
+            aim.set(Math.cos(a) * 0.9, Math.sin(a * 1.3) * 0.7, 0.8).setLength(1.2);
+            push = 1;
+          }
+        }
+        uniforms.uMouse.value.lerp(aim, 1 - Math.exp(-8 * dt));
+        uniforms.uPush.value = damp(uniforms.uPush.value, push, 5, dt);
+      },
+    };
+  });
+
+  /* ---------- 13 Spiral Galaxy：程序化粒子＋Bloom 後製 ---------- */
+  demo('galaxy', { fov: 50, far: 100, orbit: { minDistance: 3, maxDistance: 16, autoRotate: true, autoRotateSpeed: 0.35 }, toneMapping: ACES }, ({ scene, camera, renderer: r }) => {
+    scene.background = C('--t3-space');
+    camera.position.set(0, 4.6, 7.4);
+    const N = 60000, RAD = 5, rand = rng(3);
+    const baseR = new Float32Array(N), baseA = new Float32Array(N), off = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) {
+      baseR[i] = Math.pow(rand(), 0.9) * RAD;
+      baseA[i] = rand();
+      for (let k = 0; k < 3; k++) off[i * 3 + k] = Math.pow(rand(), 3) * (rand() < 0.5 ? 1 : -1);
+    }
+    const inside = C('--t3-core'), outside = C('--t3-arm'), plain = C('--t3-bar-c'), c = new T.Color(), g = new T.Color();
+    function gen(p, pos, col) {
+      for (let i = 0; i < N; i++) {
+        const radius = baseR[i];
+        const angle = p.arms ? (i % p.branches) / p.branches * Math.PI * 2 : baseA[i] * Math.PI * 2;
+        const spinAngle = radius * p.spin, rs = p.randomness * radius;
+        pos[i * 3] = Math.cos(angle + spinAngle) * radius + off[i * 3] * rs;
+        pos[i * 3 + 1] = off[i * 3 + 1] * rs * 0.6;
+        pos[i * 3 + 2] = Math.sin(angle + spinAngle) * radius + off[i * 3 + 2] * rs;
+        g.lerpColors(inside, outside, radius / RAD);
+        c.copy(plain).lerp(g, p.color).multiplyScalar(0.8);
+        col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+      }
+    }
+    const pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+    const from = [new Float32Array(N * 3), new Float32Array(N * 3)], to = [new Float32Array(N * 3), new Float32Array(N * 3)];
+    const geo = new T.BufferGeometry();
+    const pa = new T.BufferAttribute(pos, 3).setUsage(T.DynamicDrawUsage), ca = new T.BufferAttribute(col, 3).setUsage(T.DynamicDrawUsage);
+    geo.setAttribute('position', pa);
+    geo.setAttribute('color', ca);
+    geo.boundingSphere = new T.Sphere(new T.Vector3(), RAD * 1.5);
+    const dot = canvasTex(64, 64, (ctx, w) => {
+      const gr = ctx.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+      gr.addColorStop(0, deck.css('--t3-light'));
+      gr.addColorStop(0.2, deck.css('--t3-light'));
+      gr.addColorStop(1, 'transparent');
+      ctx.fillStyle = gr;
+      ctx.fillRect(0, 0, w, w);
+    });
+    const points = new T.Points(geo, new T.PointsMaterial({ size: 0.05, sizeAttenuation: true, map: dot, vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
+    scene.add(points);
+    const composer = new EffectComposer(r);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloom = new UnrealBloomPass(new T.Vector2(256, 256), 0, 0.5, 0);
+    composer.addPass(bloom);
+    composer.addPass(new OutputPass());
+    const P = [
+      { arms: false, branches: 3, spin: 0, randomness: 0.3, color: 0 },
+      { arms: true, branches: 3, spin: 0, randomness: 0.3, color: 0 },
+      { arms: true, branches: 3, spin: 1, randomness: 0.3, color: 0 },
+      { arms: true, branches: 3, spin: 1, randomness: 0.3, color: 1 },
+      { arms: true, branches: 3, spin: 1, randomness: 0.3, color: 1 },
+    ];
+    let tween = 1, glow = 0;
+    return {
+      resize(w, h) { composer.setPixelRatio(r.getPixelRatio()); composer.setSize(w, h); },
+      render() { composer.render(); },
+      beat(b, animate) {
+        gen(P[b], to[0], to[1]);
+        glow = b >= 4 ? 1.1 : 0;
+        if (animate) { from[0].set(pos); from[1].set(col); tween = 0; }
+        else { pos.set(to[0]); col.set(to[1]); pa.needsUpdate = ca.needsUpdate = true; tween = 1; bloom.strength = glow; }
+      },
+      update(t, dt) {
+        if (tween < 1) {
+          tween = Math.min(1, tween + dt / 1.1);
+          const e = tween < 0.5 ? 2 * tween * tween : 1 - Math.pow(-2 * tween + 2, 2) / 2;
+          for (let i = 0; i < pos.length; i++) {
+            pos[i] = from[0][i] + (to[0][i] - from[0][i]) * e;
+            col[i] = from[1][i] + (to[1][i] - from[1][i]) * e;
+          }
+          pa.needsUpdate = ca.needsUpdate = true;
+        }
+        bloom.strength = damp(bloom.strength, glow, 3, dt);
+      },
+      dispose() { composer.passes.forEach(p => p.dispose?.()); composer.dispose(); },
+    };
+  });
+
+  /* ---------- 14 Orb Runner：閃避／收集小遊戲 ---------- */
+  demo('game', { fov: 50, far: 120, orbit: { enableZoom: false, minAzimuthAngle: -0.7, maxAzimuthAngle: 0.7, minPolarAngle: 0.55, maxPolarAngle: 1.42 }, toneMapping: ACES, still: 0 }, ({ scene, camera, controls, renderer: r, vp, sc, signal }) => {
+    const bg = C('--t3-bg');
+    scene.background = bg;
+    scene.fog = new T.Fog(bg, 18, 50);
+    camera.position.set(0, 3.6, 6.8);
+    controls.target.set(0, 0.3, -5);
+    const sun = new T.DirectionalLight(C('--t3-key'), 2.4);
+    sun.position.set(3, 9, 4);
+    sun.target.position.set(0, 0, -4);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    ortho(sun, 12, 30);
+    scene.add(new T.HemisphereLight(C('--t3-rim'), C('--t3-floor'), 1.3), sun, sun.target);
+    // 地板：格線貼圖往鏡頭捲動，看起來像在前進
+    const TILE = 1.2, LEN = 80;
+    const tex = canvasTex(128, 128, (g, w, h) => {
+      g.fillStyle = deck.css('--t3-floor'); g.fillRect(0, 0, w, h);
+      g.strokeStyle = deck.css('--t3-grid-2'); g.lineWidth = 4; g.strokeRect(0, 0, w, h);
+    });
+    tex.wrapS = tex.wrapT = T.RepeatWrapping;
+    tex.repeat.set(5, LEN / TILE);
+    tex.anisotropy = r.capabilities.getMaxAnisotropy();
+    const floor = new T.Mesh(new T.PlaneGeometry(6, LEN), new T.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.z = 6 - LEN / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+    const orbTex = canvasTex(256, 128, (g, w, h) => {
+      g.fillStyle = deck.css('--t3-orb'); g.fillRect(0, 0, w, h);
+      g.fillStyle = deck.css('--t3-bar-c');
+      for (let i = 0; i < 8; i += 2) g.fillRect(i * w / 8, 0, w / 16, h);
+    });
+    const orb = new T.Mesh(new T.SphereGeometry(0.45, 48, 24), new T.MeshPhysicalMaterial({ map: orbTex, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 }));
+    orb.position.y = 0.45;
+    orb.castShadow = true;
+    scene.add(orb);
+    const boxGeo = new T.BoxGeometry(0.9, 0.9, 0.9), gemGeo = new T.OctahedronGeometry(0.32);
+    const boxMat = new T.MeshStandardMaterial({ color: C('--t3-hazard'), roughness: 0.45, emissive: C('--t3-hazard'), emissiveIntensity: 0.2 });
+    const gemMat = new T.MeshStandardMaterial({ color: C('--t3-gem'), roughness: 0.2, metalness: 0.1, emissive: C('--t3-gem'), emissiveIntensity: 0.55 });
+    const pool = [];
+    const add = (kind, n, geo, mat) => { for (let i = 0; i < n; i++) { const m = new T.Mesh(geo, mat); m.castShadow = true; m.visible = false; scene.add(m); pool.push({ kind, m, on: false }); } };
+    add('box', 40, boxGeo, boxMat);
+    add('gem', 16, gemGeo, gemMat);
+    const LANES = [-2.4, -1.2, 0, 1.2, 2.4];
+    const hud = Object.fromEntries([...vp.querySelectorAll('[data-g]')].map(e => [e.dataset.g, e]));
+    const st = { x: 0, speed: 10, score: 0, lives: 3, best: 0, over: 0, hitT: 0, msgT: 0, mode: 'demo' };
+    const keys = { a: false, d: false };
+    let ptrX = 0, ptrT = -1e9;
+
+    function take(kind) { return pool.find(o => o.kind === kind && !o.on); }
+    function spawnRow(z) {
+      const lanes = [...LANES];
+      for (let i = lanes.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [lanes[i], lanes[j]] = [lanes[j], lanes[i]]; }
+      const n = Math.random() < 0.35 ? 2 : 1;
+      for (let k = 0; k < n; k++) { const o = take('box'); if (o) { o.on = o.m.visible = true; o.m.position.set(lanes[k], 0.45, z); } }
+      if (Math.random() < 0.6) { const o = take('gem'); if (o) { o.on = o.m.visible = true; o.m.position.set(lanes[n], 0.55, z); } }
+    }
+    function reset(mode) {
+      Object.assign(st, { x: 0, speed: 10, score: 0, lives: 3, over: 0, hitT: 0, msgT: mode === 'player' ? 2.5 : 0, mode });
+      pool.forEach(o => { o.on = o.m.visible = false; });
+      for (let z = -14; z > -50; z -= 7) spawnRow(z);
+      keys.a = keys.d = false;
+    }
+    // 自動示範：前方 16 單位內，方塊扣分、寶石加分，選分數最高的車道
+    function aiLane() {
+      let best = st.x, bestScore = -Infinity;
+      for (const lane of LANES) {
+        let s = -Math.abs(lane - st.x) * 2;
+        for (const o of pool) {
+          const p = o.m.position;
+          if (!o.on || p.z < -16 || p.z > 0.6 || Math.abs(p.x - lane) > 0.9) continue;
+          s += (o.kind === 'box' ? -100 : 25) / (1 + Math.abs(p.z) * 0.15);
+        }
+        if (s > bestScore) { bestScore = s; best = lane; }
+      }
+      return best;
+    }
+    function readInput(dt) {
+      const v = (keys.d ? 1 : 0) - (keys.a ? 1 : 0);
+      let target = null;
+      if (v) st.x += v * 7 * dt;
+      else if (st.mode === 'player' && performance.now() - ptrT < 4000) target = ptrX * 2.7;
+      else if (st.mode === 'demo') target = aiLane();
+      if (target !== null) st.x += Math.sign(target - st.x) * Math.min(Math.abs(target - st.x), 9 * dt);
+      st.x = Math.max(-2.6, Math.min(2.6, st.x));
+      orb.position.x = st.x;
+      orb.rotation.x -= st.speed * dt / 0.45;
+    }
+    function moveWorld(dt) {
+      const d = st.speed * dt;
+      st.score += d * 0.5;
+      st.speed = Math.min(26, st.speed + dt * 0.35);
+      tex.offset.y += d / TILE;
+      let far = 0;
+      for (const o of pool) {
+        if (!o.on) continue;
+        o.m.position.z += d;
+        if (o.kind === 'gem') o.m.rotation.y += dt * 3;
+        if (o.m.position.z > 4) o.on = o.m.visible = false;
+        else far = Math.min(far, o.m.position.z);
+      }
+      if (far > -43) spawnRow(far - 7);
+    }
+    function checkHits() {
+      for (const o of pool) {
+        const p = o.m.position;
+        if (!o.on || Math.abs(p.z) > 0.8 || Math.abs(p.x - st.x) > 0.8) continue;
+        o.on = o.m.visible = false;
+        if (o.kind === 'gem') { st.score += 10; continue; }
+        st.lives--;
+        st.hitT = 0.35;
+        if (st.lives <= 0) { st.over = 2.4; st.best = Math.max(st.best, Math.floor(st.score)); }
+      }
+    }
+    const put = (el, v) => { v = String(v); if (el.textContent !== v) el.textContent = v; };
+    function sync() {
+      const lives = Math.max(st.lives, 0);
+      put(hud.mode, st.mode === 'demo' ? 'DEMO' : 'PLAYER');
+      put(hud.score, Math.floor(st.score));
+      put(hud.best, st.best);
+      put(hud.lives, '●'.repeat(lives) + '○'.repeat(3 - lives));
+      put(hud.msg, deck.reduced ? '減少動態模式：遊戲已暫停' : st.over > 0 ? `GAME OVER · ${Math.floor(st.score)} 分` : st.msgT > 0 ? '按 A／D 或左右移動滑鼠' : '');
+      vp.classList.toggle('hit', st.hitT > 0);
+    }
+    // A／D 只在這一段 active 時攔截；方向鍵保留給換頁
+    const onKey = e => {
+      if (!sc.classList.contains('active') || e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (k !== 'a' && k !== 'd') return;
+      e.preventDefault();
+      keys[k] = e.type === 'keydown';
+      if (keys[k] && st.mode === 'demo') st.mode = 'player';
+    };
+    addEventListener('keydown', onKey, { capture: true, signal });
+    addEventListener('keyup', onKey, { capture: true, signal });
+    r.domElement.addEventListener('pointermove', e => {
+      if (e.buttons) return;
+      const rc = r.domElement.getBoundingClientRect();
+      ptrX = ((e.clientX - rc.left) / rc.width) * 2 - 1;
+      ptrT = performance.now();
+    }, { signal });
+    return {
+      beat(b) { reset(b === 0 ? 'demo' : 'player'); sync(); },
+      update(t, dt) {
+        if (st.over > 0) { st.over -= dt; if (st.over <= 0) reset(st.mode); }
+        else if (dt > 0) { readInput(dt); moveWorld(dt); checkHits(); }
+        st.hitT -= dt;
+        st.msgT -= dt;
+        sync();
+      },
+    };
+  });
+}
+</script>
