@@ -95,6 +95,7 @@
 | MCP | 2024-11-25 Anthropic 發表開放標準，含規格、SDK、Claude Desktop 本機 server 支援 | Anthropic News 2024-11-25 | 2026-10-23 |
 | MCP 捐給 Agentic AI Foundation | 2025-12-09，Linux Foundation 底下的 directed fund，Anthropic、Block、OpenAI 共同成立 | Anthropic News 2025-12-09、MCP Blog | 2026-10-23 |
 | Karpathy vibe coding 推文 | 2025-02-02。原文開頭：「There's a new kind of coding I call "vibe coding", where you fully give in to the vibes, embrace exponentials, and forget that the code even exists.」他事後稱這是「shower of thoughts throwaway tweet」 | Karpathy X、Wikipedia Vibe coding | 2026-10-23 |
+| Karpathy 推文的其他描述 | 同一則推文描述做法：「I "Accept All" always, I don't read the diffs anymore.」「When I get error messages I just copy paste them in with no comment」，並說「It's not too bad for throwaway weekend projects」；簡報只引用這三句的意思 | Karpathy X、Wikipedia Vibe coding | 2026-10-23 |
 | Vibe coding 成為年度詞 | Collins English Dictionary 2025 年度詞 | Wikipedia Vibe coding | 2026-10-23 |
 | Claude Code 研究預覽 | 2025-02-24，與 Claude 3.7 Sonnet 同時發表（limited research preview） | 社群時間軸（多來源一致） | 2026-10-23 |
 | Claude Code GA | 2025-05-22，與 Claude 4 同時 | 社群時間軸（多來源一致） | 2026-10-23 |
