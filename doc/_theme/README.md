@@ -33,7 +33,7 @@
 | `--radius` / `--radius-sm` | 卡片／按鈕圓角 | `16px` / `10px` |
 | `--brand-logo` / `--brand-w` | 頁尾中間的 logo（`url(data:…)`）與寬度，`0px` 表示不顯示 | `none` / `0px` |
 
-引擎另外從這些 token 算出 `--accent-soft`、`--accent-line`、`--ok-soft`、`--fail-soft`、`--run-soft`，換主題時不需要改。
+引擎另外從這些 token 算出 `--accent-soft`、`--accent-line`、`--ok-soft`、`--fail-soft`、`--run-soft`，以及程式碼視窗內的 `--code-dim`、`--code-faint`、`--code-line`（由 `--code`、`--code-fg` 算出，淺色主題下深色視窗的標題列與行號也看得清楚），換主題時不需要改。
 
 ## 寫內容時的規則
 

@@ -64,6 +64,8 @@ slug 規則：
 
 引擎有修正或新功能時，先改範本，再視需要同步到各簡報，並在各自的版本紀錄註明。`cicd-intro` v4 起也使用這套引擎。
 
+引擎用到的 class 是保留名稱，場景 CSS 不要重複使用，否則會改到外框或控制列：`app`、`viewport`、`stage`、`sfoot`、`brand`、`bar`、`btns`、`btn`、`where`、`segs`、`seg`、`notes`、`scene`、`active`、`instant`、`sh`、`eyebrow`、`fx`、`fade`、`on`、`cur`、`typed`、`done`、`card`、`chip`、`punch`、`win`、`win-bar`、`ps`、`code`、`ln`、`hot`、`focused`、`t-*`、`s-title`、`title`、`title-sub`、`keys`。
+
 ### 場景標記
 
 ```html

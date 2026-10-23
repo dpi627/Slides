@@ -3,7 +3,7 @@
 | 項目 | 內容 |
 |---|---|
 | slug | `oad-ai-dev` |
-| 狀態 | 製作中 |
+| 狀態 | v1 完成 |
 | 資料蒐集 | [research.md](research.md) |
 | 輸出 | `pub/oad-ai-dev/index.html` |
 | 線上版本 | （發佈後填入） |
@@ -82,7 +82,7 @@
 | Vibe coding 的定位 | 放在光譜一端，承認它在週末專案、原型的價值，不貶低 | Karpathy 原文本來就說適合 throwaway weekend projects |
 | 範例程式 | 沿用 `ReportTool`（.NET Console），終端機示範用 `dotnet test` | 受眾熟悉 .NET；與 `cicd-intro` 同一個代稱，同仁看過會有連結 |
 | 終端機示範用哪個 CLI | 以 `claude` 指令示範，講稿說明其他 CLI 操作類似 | 部門主要使用 Claude Code（commit 紀錄可見）；介面用自己畫的示意，不模仿產品樣式 |
-| 視覺識別 | 淺色冷灰底、深墨色文字、群青色單一強調色；標題 Archivo（加寬）、內文 Noto Sans TC、等寬 IBM Plex Mono | 和預設的深藍＋琥珀明顯不同；淺色底讓深色的 IDE、終端機示意成為畫面主角；避開奶油底＋襯線＋赤陶色、近黑底＋螢光色等常見樣式 |
+| 視覺識別 | 帶綠調的石色淺底、深墨綠字、深青綠單一強調色；標題 Bricolage Grotesque、內文 Noto Sans TC、等寬 Red Hat Mono（主題名 `oad-stone`） | 初版用淺冷灰＋群青、Archivo＋IBM Plex Mono，合併時發現和 `motion-design` 配色、`threejs-intro` 字型撞在一起，改成各主題可以一眼分辨；改法是用 `tools/apply-theme.mjs` 整塊替換 THEME 區塊，內容層沒有改，也驗證了換 CIS 的流程 |
 | 時間軸的形式 | git 線圖：主線上的 commit 點代表時代，最後分岔成平行分支 | 是這個題材自己的語彙（commit、branch、worktree），也預告「平行 session 各自一個 worktree」 |
 | 介面示意 | 聊天框、IDE、終端機、桌面 app 都用 HTML／CSS 自己畫，配色放在 TOPIC tokens，由主題 token 衍生 | 不冒充真實產品；之後換公司 CIS 時，介面也會一起換色 |
 | 引擎 | 從 `doc/_template/player.html` 複製，引擎（CSS 與第一個 `<script>`）不改 | 規範要求。淺色主題下引擎的 `.win-bar`、行號用 `--dim`／`--faint`，在深色程式碼視窗上太暗，改在內容層用 `.win .win-bar`、`.win .ln::before` 覆寫；範本是否要改由需求方決定 |
@@ -98,4 +98,4 @@
 
 | 版本 | 日期 | 變更 | 原因 |
 |---|---|---|---|
-| v1 | 2026-10-23 | 初版：28 段、84 步，五個時代＋harness＋價值＋案例＋OAD 做法；`check-deck` 通過 | 新主題 |
+| v1 | 2026-10-23 | 初版：28 段、84 步，五個時代＋harness＋價值＋案例＋OAD 做法；`check-deck` 通過。合併時改用 `oad-stone` 主題、`<title>` 改為「Optimized AI Development」，程式碼視窗的淺色主題修正移到引擎（`--code-dim` 等 token） | 新主題；和其他主題區隔 |

@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>three.js 入門</title>
+<title>three.js</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* THEME:BEGIN viewport
@@ -51,6 +51,10 @@
   --ok-soft:color-mix(in srgb,var(--ok) 12%,transparent);
   --fail-soft:color-mix(in srgb,var(--fail) 12%,transparent);
   --run-soft:color-mix(in srgb,var(--run) 12%,transparent);
+  /* 程式碼視窗內的次要文字與分隔線：由視窗自己的顏色算出，淺色主題下深色視窗也看得清楚 */
+  --code-dim:color-mix(in srgb,var(--code-fg) 66%,var(--code));
+  --code-faint:color-mix(in srgb,var(--code-fg) 46%,var(--code));
+  --code-line:color-mix(in srgb,var(--code-fg) 13%,transparent);
   --ease:cubic-bezier(.2,.75,.2,1);
 }
 /* Layout：1600×900 固定舞台，依視窗等比縮放置中；下方為播放控制列與可收合講稿 */
@@ -128,13 +132,13 @@ code{font-family:var(--f-mono)}
 
 /* ---------- 程式碼視窗 ---------- */
 .win{background:var(--code);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
-.win-bar{flex:none;height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border-bottom:1px solid var(--line);font:500 14px var(--f-mono);color:var(--dim)}
-.win-bar span:last-child{color:var(--faint)}
+.win-bar{flex:none;height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border-bottom:1px solid var(--code-line);font:500 14px var(--f-mono);color:var(--code-dim)}
+.win-bar span:last-child{color:var(--code-faint)}
 .win.ps{background:var(--ps)}
 .win.ps .win-bar{border-color:rgba(255,255,255,.12);color:#C9D6F2}
 pre.code{margin:0;padding:14px 0;font:400 var(--cfs,16px)/1.55 var(--f-mono);color:var(--code-fg);white-space:pre;overflow:hidden;counter-reset:ln var(--ln0,0);tab-size:2}
 .ln{display:block;padding-right:18px;transition:opacity .35s,background-color .35s,box-shadow .35s}
-.ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2ch;margin-right:2ch;text-align:right;color:var(--faint);opacity:.65}
+.ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2ch;margin-right:2ch;text-align:right;color:var(--code-faint);opacity:.8}
 pre.code.focused .ln{opacity:.3}
 pre.code.focused .ln.hot{opacity:1;background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:inset 3px 0 var(--accent)}
 .t-c{color:var(--syn-c)}

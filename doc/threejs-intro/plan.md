@@ -3,7 +3,7 @@
 | 項目 | 內容 |
 |---|---|
 | slug | `threejs-intro` |
-| 狀態 | v1 完成（未發佈） |
+| 狀態 | v1 完成 |
 | 資料蒐集 | [research.md](research.md) |
 | 輸出 | `pub/threejs-intro/index.html` |
 | 線上版本 | （發佈後填入） |
@@ -91,4 +91,4 @@
 
 | 版本 | 日期 | 變更 | 原因 |
 |---|---|---|---|
-| v1 | 2026-10-23 | 初版：19 段、59 步，四個 three.js 展示（Studio Light、Liquid Glass、Spiral Galaxy、Orb Runner）；check-deck 通過後調整攝影棚曝光（SpotLight 600 → 300、背景改深）、材質球改中間色、文字段落放大字級 | 新主題 |
+| v1 | 2026-10-23 | 初版：19 段、59 步，四個 three.js 展示（Studio Light、Liquid Glass、Spiral Galaxy、Orb Runner）；check-deck 通過後調整攝影棚曝光（SpotLight 600 → 300、背景改深）、材質球改中間色、文字段落放大字級。發佈時 `<title>` 改為「three.js」 | 新主題 |
