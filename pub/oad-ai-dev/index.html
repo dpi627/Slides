@@ -568,8 +568,8 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .ch-lab span{font-size:15px;line-height:1.45;color:var(--dim)}
 .ch-plot{position:relative;border-top:1px solid var(--line);min-height:76px;background-image:linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:calc(100% / 7) 100%;background-position:calc(100% / 14 * 0) 0}
 .ch-zero{position:absolute;top:0;bottom:0;left:var(--z);width:2px;background:var(--fg);margin-left:-1px}
-.bar{position:absolute;top:50%;height:22px;margin-top:-11px;border-radius:0 4px 4px 0;background:var(--accent)}
-.bar.neg{border-radius:4px 0 0 4px;background:var(--fail)}
+.hbar{position:absolute;top:50%;height:22px;margin-top:-11px;border-radius:0 4px 4px 0;background:var(--accent)}
+.hbar.neg{border-radius:4px 0 0 4px;background:var(--fail)}
 .whisk{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--fg)}
 .whisk::before,.whisk::after{content:"";position:absolute;top:-6px;width:2px;height:14px;background:var(--fg)}
 .whisk::before{left:0}
@@ -666,6 +666,15 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 
 /* ---------- 補充 ---------- */
 .ide.with-chat .ed{font-size:14px}
+.ann > .dates{display:flex}
+/* 淺色主題下，引擎的程式碼視窗標題列與行號用 --dim／--faint 會太暗：改用深色介面的次要色 */
+.win .win-bar{color:var(--m-dark-dim);border-color:var(--m-dark-line)}
+.win .win-bar span:last-child{color:var(--m-dark-dim);opacity:.8}
+.win .ln::before{color:var(--m-dark-dim)}
+.s-cover .title-sub{max-width:29em}
+.tl{align-content:center}
+.apps,.pair{align-content:start}
+.ch-plot{min-height:92px}
 .tl-dot.now{stroke:var(--accent)}
 .dlg > div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;font-size:18px;line-height:1.6}
 .dlg > div > span:first-child{font:600 13px/1.9 var(--f-mono);color:var(--faint)}
@@ -1402,11 +1411,11 @@ description: |
           <div class="ch fx" data-in="0">
             <div class="ch-axis" aria-hidden="true"><span style="left:0%">−40%</span><span style="left:14.286%">−20%</span><span style="left:28.571%">0</span><span style="left:42.857%">+20%</span><span style="left:57.143%">+40%</span><span style="left:71.429%">+60%</span><span style="left:85.714%">+80%</span><span style="left:100%">+100%</span></div>
             <div class="ch-lab"><b>Copilot 對照實驗（2022）</b><span>約 95 人寫一個 JavaScript HTTP server：小型、獨立的任務</span></div>
-            <div class="ch-plot" title="快 55.8%（95% 信賴區間 21%～89%）"><i class="ch-zero" style="--z:28.571%"></i><i class="whisk" style="left:43.571%;width:48.571%"></i><i class="bar" style="left:28.571%;width:39.857%"></i><span class="val pos" style="left:68.428%">快 55.8%</span></div>
+            <div class="ch-plot" title="快 55.8%（95% 信賴區間 21%～89%）"><i class="ch-zero" style="--z:28.571%"></i><i class="whisk" style="left:43.571%;width:48.571%"></i><i class="hbar" style="left:28.571%;width:39.857%"></i><span class="val pos" style="left:68.428%">快 55.8%</span></div>
             <div class="ch-lab"><b>METR（2025 上半年）</b><span>16 位資深開源開發者，在自己熟悉的大型 repo 做真實 issue</span></div>
-            <div class="ch-plot" title="慢 19%（95% 信賴區間 2%～39%）"><i class="ch-zero" style="--z:28.571%"></i><i class="whisk" style="left:.714%;width:26.429%"></i><i class="bar neg" style="left:15%;width:13.571%"></i><span class="val" style="left:15%">慢 19%</span></div>
+            <div class="ch-plot" title="慢 19%（95% 信賴區間 2%～39%）"><i class="ch-zero" style="--z:28.571%"></i><i class="whisk" style="left:.714%;width:26.429%"></i><i class="hbar neg" style="left:15%;width:13.571%"></i><span class="val" style="left:15%">慢 19%</span></div>
             <div class="ch-lab fx" data-in="1"><b>METR 更新（2025 下半年）</b><span>同一批開發者再測：估計快 18%，但區間跨過 0，證據很弱</span></div>
-            <div class="ch-plot fx" data-in="1" title="快 18%（95% 信賴區間：慢 9%～快 38%）"><i class="ch-zero" style="--z:28.571%"></i><i class="whisk" style="left:22.143%;width:33.571%"></i><i class="bar" style="left:28.571%;width:12.857%"></i><span class="val pos" style="left:41.428%">快 18%</span></div>
+            <div class="ch-plot fx" data-in="1" title="快 18%（95% 信賴區間：慢 9%～快 38%）"><i class="ch-zero" style="--z:28.571%"></i><i class="whisk" style="left:22.143%;width:33.571%"></i><i class="hbar" style="left:28.571%;width:12.857%"></i><span class="val pos" style="left:41.428%">快 18%</span></div>
             <div class="ch-lab fx" data-in="1"><b>METR 2025：開發者的感覺</b><span>事前預期、事後自評，和實際量到的</span></div>
             <div class="ch-plot fx" data-in="1"><i class="ch-zero" style="--z:28.571%"></i><i class="pdot" style="left:45.714%" title="事前預期快 24%"></i><span class="plab up" style="left:47.5%">預期 +24%</span><i class="pdot" style="left:42.857%" title="事後自評快 20%"></i><span class="plab dn" style="left:41%">自評 +20%</span><i class="pdot act" style="left:15%" title="實測慢 19%"></i><span class="plab up" style="left:15%">實測 −19%</span></div>
           </div>
@@ -1464,23 +1473,23 @@ description: |
           <article class="appc fx" data-in="0">
             <div class="shot"><div class="pill"><i></i><i></i>4 個 AI session · 2 工作中</div></div>
             <h3>Ophanim</h3>
-            <p>螢幕頂端的「靈動島」，監看各家 AI CLI 的 session 狀態與 token 用量。</p>
+            <p>螢幕頂端的「靈動島」，監看各家 AI CLI 的 session 狀態與 token 用量。2026-06 起。</p>
             <div class="chips"><span>Tauri v2</span><span>Rust</span><span>TypeScript</span></div>
-            <div class="nums"><div><b>474</b><span>commits，2026-06 起</span></div><div><b>3.5 萬</b><span>行 Rust</span></div><div><b>497</b><span>個 Rust 測試</span></div></div>
+            <div class="nums"><div><b>474</b><span>commits</span></div><div><b>3.5 萬</b><span>行 Rust</span></div><div><b>497</b><span>個 Rust 測試</span></div></div>
           </article>
           <article class="appc fx" data-in="1">
             <div class="shot"><div class="quota"><div>Claude<u style="--w:62%"></u>62%</div><div>Codex<u style="--w:35%"></u>35%</div><div>Copilot<u style="--w:80%"></u>80%</div></div></div>
             <h3>QuotAI</h3>
-            <p>系統匣常駐的用量配額監控，回答「現在還能用哪個 AI 工具」。</p>
+            <p>系統匣常駐的用量配額監控，回答「現在還能用哪個 AI 工具」。2026-07 起。</p>
             <div class="chips"><span>SvelteKit</span><span>Svelte 5</span><span>Tauri 2</span><span>Rust</span></div>
-            <div class="nums"><div><b>458</b><span>commits，2026-07 起</span></div><div><b>2.9 萬</b><span>行 Rust</span></div><div><b>406</b><span>個 Rust 測試</span></div></div>
+            <div class="nums"><div><b>458</b><span>commits</span></div><div><b>2.9 萬</b><span>行 Rust</span></div><div><b>406</b><span>個 Rust 測試</span></div></div>
           </article>
           <article class="appc fx" data-in="2">
             <div class="shot"><div class="pop"><small>pair programming</small><b>結對程式設計</b></div></div>
             <h3>TranslatR</h3>
-            <p>系統匣翻譯工具：全域快捷鍵抓選取的文字，用 Google 或 AI 翻譯。</p>
+            <p>系統匣翻譯工具：全域快捷鍵抓選取的文字，用 Google 或 AI 翻譯。2026-04 起。</p>
             <div class="chips"><span>Svelte 5</span><span>Tauri v2</span><span>Rust</span><span>Win32 API</span></div>
-            <div class="nums"><div><b>294</b><span>commits，2026-04 起</span></div><div><b>9,600</b><span>行 Rust</span></div><div><b>84</b><span>個 Rust 測試</span></div></div>
+            <div class="nums"><div><b>294</b><span>commits</span></div><div><b>9,600</b><span>行 Rust</span></div><div><b>84</b><span>個 Rust 測試</span></div></div>
           </article>
           <p class="punch apps-foot fx" data-in="2">部門 repo 裡有 43 個 .csproj，這三個是 Rust。<em>不熟的語言 AI 幫忙寫；架構、取捨、驗收還是人決定。</em></p>
         </div>
