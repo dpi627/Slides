@@ -33,7 +33,8 @@ Slides/
 
 | 主題 | 說明 | 資料 | 計畫 | 輸出 | 線上版本 | 狀態 |
 |---|---|---|---|---|---|---|
-| `cicd-intro` | 從手動部署到 CI/CD（.NET Console 發行到網芳） | [research.md](doc/cicd-intro/research.md) | [plan.md](doc/cicd-intro/plan.md) | [index.html](pub/cicd-intro/index.html) | [Artifact](https://claude.ai/artifact/D6i1U74YwLsnJoEvKkDfLy) | v3 完成 |
+| `cicd-intro` | 從手動部署到 CI/CD（.NET Console 發行到網芳） | [research.md](doc/cicd-intro/research.md) | [plan.md](doc/cicd-intro/plan.md) | [index.html](pub/cicd-intro/index.html) | [Artifact](https://claude.ai/artifact/D6i1U74YwLsnJoEvKkDfLy) | v4 完成（線上仍是 v3） |
+| `motion-design` | Motion Design：30 秒 showreel 與 23 個動畫技法 | [research.md](doc/motion-design/research.md) | [plan.md](doc/motion-design/plan.md) | [index.html](pub/motion-design/index.html) | [Artifact](https://claude.ai/artifact/31r5yetdFTJKXvvDmFkYZ5) | v1 完成 |
 
 ## 新增主題
 

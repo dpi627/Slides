@@ -3,10 +3,10 @@
 | 項目 | 內容 |
 |---|---|
 | slug | `motion-design` |
-| 狀態 | 完成（未發佈） |
+| 狀態 | v1 完成 |
 | 資料蒐集 | [research.md](research.md) |
 | 輸出 | `pub/motion-design/index.html` |
-| 線上版本 | （發佈後填入） |
+| 線上版本 | https://claude.ai/artifact/31r5yetdFTJKXvvDmFkYZ5 |
 | 最後更新 | 2026-10-23 |
 
 ## 1. 目標
@@ -91,4 +91,4 @@ Showreel 就是主軸：第 01 段先完整播一次 30 秒 reel，畫面角落�
 
 | 版本 | 日期 | 變更 | 原因 |
 |---|---|---|---|
-| v1 | 2026-10-23 | 初版：封面、30 秒 Canvas Showreel（可拖曳時間軸）、23 個技法、AE 用語對照、速查表、工具定位，共 28 段 57 步；check-deck 通過，減少動態模式無錯誤 | 新主題 |
+| v1 | 2026-10-23 | 初版：封面、30 秒 Canvas Showreel（可拖曳時間軸）、23 個技法、AE 用語對照、速查表、工具定位，共 28 段 57 步；check-deck 通過，減少動態模式無錯誤。發佈時 `<title>` 改為「Motion Design」；`css`、`html` 上色規則已同步回範本 | 新主題 |
