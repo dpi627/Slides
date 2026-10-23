@@ -3,7 +3,7 @@
 | 項目 | 內容 |
 |---|---|
 | slug | `motion-design` |
-| 狀態 | 製作中 |
+| 狀態 | 完成（未發佈） |
 | 資料蒐集 | [research.md](research.md) |
 | 輸出 | `pub/motion-design/index.html` |
 | 線上版本 | （發佈後填入） |
@@ -24,7 +24,7 @@
 ## 3. 形式
 
 - 類型：互動式網頁簡報（逐步解說為主，可自動播放）
-- 規模：28 段、約 70 步，自動播放約 7 分鐘（Showreel 本身 31 秒）
+- 規模：28 段、57 步，自動播放約 8 分鐘（Showreel 本身 31 秒）
 - 講稿：每段附講稿（`N` 鍵開啟）
 - 其他輸出：無。需求方 prompt 寫的是「30 秒影片」，這裡做成簡報內一段真的 30 秒、可拖曳時間軸的 Canvas showreel，不另外輸出影片檔（見關鍵決策）。
 
@@ -78,16 +78,17 @@ Showreel 就是主軸：第 01 段先完整播一次 30 秒 reel，畫面角落�
 | 版面 | 技法頁固定「左欄名稱與參數、右欄示範」 | 每頁位置一致，觀眾知道去哪裡找名稱和示範 |
 | 視覺識別 | 淺色「工作室白板」：冷調淺灰底、深墨字、鈷藍強調；展示用多色（橘、黃、薄荷綠、粉紅、天藍）放 TOPIC tokens；Reel 用深墨底 | 和預設深藍＋琥珀明顯不同；多色像 motion studio 作品集，也方便在示範裡區分元素 |
 | 字型 | 標題 Unbounded（寬體幾何）、內文 Noto Sans TC、程式 JetBrains Mono | Unbounded 有個性、適合大字英文名稱；避開 Inter／Space Grotesk |
-| 程式碼上色 | 引擎 `RULES` 新增 `css` 規則 | 多數片段是 CSS；規範寫明新語言在 `RULES` 加規則 |
+| 程式碼上色 | 引擎 `RULES` 新增 `css`、`html` 規則（只加規則，引擎其他部分與範本相同） | 多數片段是 CSS，Gooey 的濾鏡是 SVG；規範寫明新語言在 `RULES` 加規則 |
 | 互動 | Spring 滑桿、Micro-interactions 可點、Reel 時間軸可拖曳，皆加 `data-interactive` | 讓觀眾自己調參數最容易理解 |
 
 ## 7. 待辦與後續
 
 - [ ] 發佈到 claude.ai Artifact，連結寫進本計畫與 README 主題索引（本次不發佈）
-- [ ] 視需要把 `css` 上色規則同步回 `doc/_template/player.html`
+- [ ] 視需要把 `css`、`html` 上色規則同步回 `doc/_template/player.html`
+- [ ] 在實體投影機上看一次淺色主題的對比與 Showreel 的流暢度
 
 ## 8. 版本紀錄
 
 | 版本 | 日期 | 變更 | 原因 |
 |---|---|---|---|
-| v1 | 2026-10-23 | 初版：封面、30 秒 Showreel、23 個技法、AE 用語對照、速查表、工具定位，共 28 段 | 新主題 |
+| v1 | 2026-10-23 | 初版：封面、30 秒 Canvas Showreel（可拖曳時間軸）、23 個技法、AE 用語對照、速查表、工具定位，共 28 段 57 步；check-deck 通過，減少動態模式無錯誤 | 新主題 |

@@ -96,6 +96,8 @@
 - 不載入 GSAP：Artifact 只能用 cdnjs，失敗時要有替代內容；這份簡報的效果都能用原生技術做到，也比較能讓觀眾看懂原理。GSAP 改在工具定位頁介紹。
 - Showreel 用單一 Canvas 依時間 `t` 算出每一格（純函式），可以拖曳時間軸、截圖穩定、減少動態時畫一格靜止畫面。
 - 自動檢查會量每個元素的外框，Showreel 的畫面元素放在 Canvas 裡，HUD 文字才是 DOM，避免「超出舞台」誤報。
+- 製作中發現：`requestAnimationFrame` 回呼的時間戳可能早於 `enter` 時記下的 `performance.now()`，算出負的時間會讓陣列索引變成 -1；所有 Canvas／SVG 迴圈都把經過時間夾到 0 以上。
+- 製作中發現：Canvas 的 `textAlign` 等狀態會跨格保留，Showreel 每一格開頭重設，避免前一個鏡頭的對齊方式影響下一個。
 
 ## 5. 完成確認
 
