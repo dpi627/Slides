@@ -218,6 +218,7 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .td{font-size:22px;line-height:1.62;color:var(--dim)}
 .td b{color:var(--fg)}
 .spec{display:flex;flex-direction:column;gap:16px;margin-top:4px;min-height:0}
+.sp-ctl{z-index:2}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:9px 18px;margin:0;font-size:18px;line-height:1.5}
 .kv dt{font:600 16px/1.7 var(--f-mono);color:var(--accent);white-space:nowrap}
 .kv dd{margin:0;color:var(--dim)}
@@ -607,13 +608,13 @@ table.ez tr+tr th,table.ez tr+tr td{border-top:1px solid var(--line)}
 .wide .sub{font-size:21px;color:var(--dim);margin-top:-8px}
 table.xt{width:100%;border-collapse:collapse;font-size:18px;line-height:1.45}
 table.xt th{text-align:left;font:600 14px var(--f-mono);letter-spacing:.08em;color:var(--faint);padding:0 16px 8px 0;border-bottom:2px solid var(--fg)}
-table.xt td{padding:8px 16px 8px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--dim)}
+table.xt td{padding:5px 16px 5px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--dim)}
 table.xt td:first-child{color:var(--fg);white-space:nowrap}
 table.xt td:first-child b{font:700 18px var(--f-display);letter-spacing:-.01em}
 table.xt td:first-child span{display:block;font-size:15px;color:var(--faint)}
 table.xt code{color:var(--accent);font-size:.92em}
 .handoff{display:flex;gap:16px;flex-wrap:wrap}
-.handoff p{flex:1;min-width:300px;padding:14px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:17px;line-height:1.55;color:var(--dim)}
+.handoff p{flex:1;min-width:300px;padding:12px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:16px;line-height:1.55;color:var(--dim)}
 .handoff b{color:var(--fg)}
 .gloss{display:grid;grid-template-columns:1fr 1fr;gap:0 44px}
 .gloss table{border-collapse:collapse;width:100%;font-size:16px}
@@ -626,11 +627,11 @@ table.xt code{color:var(--accent);font-size:.92em}
 .map{position:relative;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line)}
 .map svg{position:absolute;inset:0;width:100%;height:100%}
 .map line{stroke:var(--line-2);stroke-width:2}
-.map .ax{font:500 14px var(--f-mono);fill:var(--faint)}
+.map .ax{position:absolute;font:500 15px var(--f-body);color:var(--faint);white-space:nowrap}
 .map .dot{position:absolute;translate:-50% -50%;padding:7px 14px;border-radius:999px;background:var(--bc);color:var(--on-accent);font:700 16px var(--f-body);white-space:nowrap}
 .map .dot.dk{color:var(--fg)}
 .tcards{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}
-.tcard{padding:16px 20px;border-radius:14px;background:var(--panel);border:1px solid var(--line);display:grid;gap:6px;transition:border-color .3s,opacity .3s}
+.tcard{align-content:start;padding:16px 20px;border-radius:14px;background:var(--panel);border:1px solid var(--line);display:grid;gap:6px;transition:border-color .3s,opacity .3s}
 .tcard b{font:800 21px var(--f-display);letter-spacing:-.01em;color:var(--fg)}
 .tcard p{font-size:16px;line-height:1.55;color:var(--dim)}
 .tcard em{font-style:normal;font:600 13px var(--f-mono);color:var(--accent);letter-spacing:.04em}
@@ -642,6 +643,8 @@ table.xt code{color:var(--accent);font-size:.92em}
 @media (prefers-reduced-motion:reduce){
   .mon *,.cv-art *,.mon,.rec::before{animation:none!important}
   .mr-line>span,.kt-l .ch{transform:none!important;opacity:1!important}
+  .ld-svg .ld{stroke-dashoffset:0}
+  .sk-layer{opacity:0}
 }
 .swap{display:grid}
 .swap>*{grid-area:1/1;align-self:start}
@@ -893,10 +896,10 @@ animate(el, { x: 300 }, {
 // CSS 沒有 spring，可用 linear() 取點近似</pre></div>
           </div>
         </div>
-        <div class="mon" data-interactive>
+        <div class="mon">
           <p class="mon-tag">SIMULATION · 目標每 1.8 秒左右切換</p>
           <canvas></canvas>
-          <div class="sp-ctl fx" data-in="1">
+          <div class="sp-ctl fx" data-in="1" data-interactive>
             <label for="spK"><span>stiffness <output id="spKo">200</output></span><input id="spK" type="range" min="40" max="600" step="10" value="200"></label>
             <label for="spC"><span>damping <output id="spCo">12</output></span><input id="spC" type="range" min="1" max="60" step="1" value="12"></label>
             <label for="spM"><span>mass <output id="spMo">1</output></span><input id="spM" type="range" min="0.5" max="5" step="0.5" value="1"></label>
@@ -1196,7 +1199,9 @@ path.setAttribute('d', toPath(pts));</pre></div>
           <p class="td"><b>擦除轉場</b>：用一塊移動的遮罩，把舊畫面換成新畫面。方向、形狀、速度都會帶出節奏感；直線、圓形、斜切、百葉窗是最常見的四種。</p>
           <div class="spec fx" data-in="1">
             <div class="win"><div class="win-bar"><span>wipe.css</span><span>CSS</span></div>
-<pre class="code" data-lang="css">.next { animation: iris .7s cubic-bezier(.7, 0, .3, 1); }
+<pre class="code" data-lang="css">.next {
+  animation: iris .7s cubic-bezier(.7, 0, .3, 1);
+}
 @keyframes iris {
   from { clip-path: circle(0% at 50% 50%); }
   to   { clip-path: circle(75% at 50% 50%); }
@@ -1426,7 +1431,8 @@ el.animate([{                           // Invert
             <div class="win fx" data-in="1"><div class="win-bar"><span>flow.js</span><span>Canvas</span></div>
 <pre class="code" data-lang="js">for (const p of particles) {
   // 同一個位置永遠得到同一個方向
-  const a = noise(p.x * .004, p.y * .004, t) * Math.PI * 4;
+  const n = noise(p.x * .004, p.y * .004, t);
+  const a = n * Math.PI * 4;    // 0～1 換成角度
   p.x += Math.cos(a) * 1.6;
   p.y += Math.sin(a) * 1.6;
   ctx.lineTo(p.x, p.y);        // 留下軌跡
@@ -1491,7 +1497,8 @@ el.animate([{                           // Invert
           <div class="spec fx" data-in="1">
             <div class="win"><div class="win-bar"><span>loop.css</span><span>CSS</span></div>
 <pre class="code" data-lang="css">.sq {
-  animation: turn 2s cubic-bezier(.7, 0, .3, 1) infinite;
+  animation: turn 2s infinite
+    cubic-bezier(.7, 0, .3, 1);
   /* 負 delay：一開場就在循環的中途 */
   animation-delay: calc(var(--i) * -.1s);
 }
@@ -1588,11 +1595,10 @@ el.animate([{                           // Invert
           <div class="map" aria-label="工具定位示意圖">
             <svg viewBox="0 0 560 560" preserveAspectRatio="none" aria-hidden="true">
               <line x1="40" y1="280" x2="520" y2="280"/><line x1="280" y1="40" x2="280" y2="520"/>
-              <text class="ax" x="44" y="268">播放（線性時間軸）</text><text class="ax" x="516" y="268" text-anchor="end">互動（狀態、輸入）</text>
-              <text class="ax" x="290" y="58">設計師在工具裡做</text><text class="ax" x="290" y="512">工程師寫程式</text>
             </svg>
+            <span class="ax" style="left:8%;top:51.5%">← 播放（線性時間軸）</span><span class="ax" style="right:8%;top:51.5%">互動（狀態、輸入）→</span><span class="ax" style="left:52%;top:6%">↑ 設計師在工具裡做</span><span class="ax" style="left:52%;bottom:6%">↓ 工程師寫程式</span>
             <span class="dot" style="left:24%;top:20%;--bc:var(--fg)">After Effects</span>
-            <span class="dot" style="left:30%;top:44%;--bc:var(--c-mint)">Lottie</span>
+            <span class="dot" style="left:28%;top:36%;--bc:var(--c-mint)">Lottie</span>
             <span class="dot" style="left:74%;top:24%;--bc:var(--c-pink)">Rive</span>
             <span class="dot" style="left:40%;top:70%;--bc:var(--c-blue)">GSAP</span>
             <span class="dot dk" style="left:74%;top:66%;--bc:var(--c-yellow)">Motion</span>
@@ -2221,7 +2227,7 @@ el.animate([{                           // Invert
       bg(C.paper);
       const FL = 720, R = 62;
       ctx.fillStyle = C.ink; ctx.fillRect(80, FL, W - 160, 4);
-      font(600, 20, F.m); ctx.textAlign = 'left'; ctx.fillText('spacing = 每一格之間的距離', 90, FL + 46);
+      font(600, 22, F.m); ctx.textAlign = 'right'; ctx.fillText('spacing = 每一格之間的距離', W - 90, FL + 50);
       for (let j = 8; j >= 1; j--) {
         const p = ballPose(t - j * .045);
         ctx.globalAlpha = .07 + (8 - j) * .025;
@@ -2320,7 +2326,7 @@ el.animate([{                           // Invert
       for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
         const px = x * sc + sc / 2, py = y * sc + sc / 2; let f = 0;
         for (const b of balls) { const dx = px - b.x, dy = py - b.y; f += b.r * b.r / (dx * dx + dy * dy + 1); }
-        const a = clamp((f - .92) / .16);
+        const a = clamp((f - .95) / .1);
         if (a) { const o = (y * MB.w + x) * 4; d[o] = R; d[o + 1] = G; d[o + 2] = B; d[o + 3] = a * 255; }
       }
       MB.cx.putImageData(MB.img, 0, 0);
@@ -2367,7 +2373,7 @@ el.animate([{                           // Invert
       const s = t - 19.4, f = Math.floor(t * 24);
       const big = scrambleText('SHOWREEL', s, .05, .12, f, 1), sub = scrambleText('2026 · MOTION DESIGN · 30 FPS', s, .6, .025, f, 5);
       const draw = (dx, col) => {
-        font(900, 190); ctx.textAlign = 'center'; ctx.fillStyle = col;
+        font(900, 158); ctx.textAlign = 'center'; ctx.fillStyle = col;
         spaced(big, CX + dx, 470, 10, col ? null : i => (s > .25 + i * .12 ? C.paper : C.sky));
         font(600, 34, F.m); ctx.fillStyle = col || C.yellow; ctx.fillText(sub, CX + dx * .6, 560);
       };
@@ -2421,13 +2427,14 @@ el.animate([{                           // Invert
       bg(C.paper);
       const s = t - 25.8;
       [[.06, 180, C.sky, 0], [.14, 120, C.mint, 300], [.3, 70, C.yellow, 700]].forEach(([sp, r, c, off]) => {
+        const cy = H - r * .35;
         ctx.globalAlpha = .55;
-        for (let i = 0; i < 6; i++) { const x = ((i * 380 + off - s * sp * 4000) % 2280 + 2280) % 2280 - 340; dot(x, 790 - r * .3, r, c); }
+        for (let i = 0; i < 6; i++) { const x = ((i * 380 + off - s * sp * 4000) % 2280 + 2280) % 2280 - 340; dot(x, cy, r, c); }
       });
       ctx.globalAlpha = 1;
       const lanes = [['linear', u => u, C.ink], ['ease-out', E.o3, C.blue], ['spring', null, C.pink]];
       lanes.forEach(([name, fn, col], li) => {
-        const y = 250 + li * 165, x0 = 420, x1 = 1380;
+        const y = 210 + li * 150, x0 = 420, x1 = 1380;
         ctx.fillStyle = C.ink; ctx.globalAlpha = .2; ctx.fillRect(x0, y + 44, x1 - x0, 3); ctx.globalAlpha = 1;
         font(700, 30, F.m); ctx.textAlign = 'right'; ctx.fillStyle = C.ink; ctx.fillText(name, 360, y + 10);
         const pos = tt => { const tau = tt - .35; return fn ? fn(seg(tau, 0, 1.1)) : springX(tau); };
@@ -2443,16 +2450,16 @@ el.animate([{                           // Invert
       ctx.globalAlpha = 1 - out;
       const cols = [C.blue, C.orange, C.yellow, C.pink];
       for (let i = 0; i < 4; i++) {
-        const p = springX(s - .1 - i * .08), x = 420 + (i % 2) * 104, y = 380 + Math.floor(i / 2) * 104;
+        const p = springX(s - .1 - i * .08), x = 290 + (i % 2) * 104, y = 352 + Math.floor(i / 2) * 104;
         ctx.save(); ctx.translate(x + 45, y + 45); ctx.rotate(E.io3(seg(s, 1.1, 1.7)) * Math.PI / 2); ctx.scale(p, p);
         ctx.fillStyle = cols[i]; ctx.beginPath(); ctx.roundRect(-45, -45, 90, 90, 12); ctx.fill(); ctx.restore();
       }
-      ctx.save(); ctx.beginPath(); ctx.rect(660, 330, 900, 140); ctx.clip();
-      font(800, 92); ctx.textAlign = 'left'; ctx.fillStyle = C.paper;
-      ctx.fillText('MOTION DESIGN', 670, 440 + (1 - E.o5(seg(s, .3, .9))) * 130); ctx.restore();
-      ctx.save(); ctx.beginPath(); ctx.rect(660, 470, 900, 90); ctx.clip();
-      font(500, 36, F.b); ctx.fillStyle = C.yellow;
-      ctx.fillText('23 個技法，接下來逐一拆解 →', 672, 535 + (1 - E.o5(seg(s, .55, 1.15))) * 80); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.rect(540, 330, 1020, 140); ctx.clip();
+      font(800, 76); ctx.textAlign = 'left'; ctx.fillStyle = C.paper;
+      ctx.fillText('MOTION DESIGN', 550, 430 + (1 - E.o5(seg(s, .3, .9))) * 130); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.rect(540, 470, 1020, 90); ctx.clip();
+      font(500, 36, F.b); ctx.fillStyle = C.yellow; ctx.textAlign = 'left';
+      ctx.fillText('23 個技法，接下來逐一拆解 →', 552, 530 + (1 - E.o5(seg(s, .55, 1.15))) * 80); ctx.restore();
       ctx.globalAlpha = 1;
     }
 
@@ -2491,7 +2498,7 @@ el.animate([{                           // Invert
       while (i > 0 && t < SHOTS[i].a) i--;
       const s = SHOTS[i];
       ctx.setTransform(k, 0, 0, k, 0, 0);
-      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.setLineDash([]); ctx.textBaseline = 'alphabetic';
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.setLineDash([]); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
       if (i > 0 && s.tr[1] > 0 && t < s.a + s.tr[1]) {
         const p = E.io3(seg(t, s.a, s.a + s.tr[1]));
         SHOTS[i - 1].draw(t);
@@ -2542,7 +2549,7 @@ el.animate([{                           // Invert
         start = performance.now(); drag = false;
         if (deck.reduced) { frame(2.95); return; }
         const loop = now => {
-          frame(drag ? tFix : ((now - start) / 1000) % END);
+          frame(drag ? tFix : (Math.max(0, now - start) / 1000) % END);
           raf = requestAnimationFrame(loop);
         };
         raf = requestAnimationFrame(loop);
@@ -2572,15 +2579,15 @@ el.animate([{                           // Invert
       ctx.setTransform(k, 0, 0, k, 0, 0); ctx.clearRect(0, 0, w, h);
       const rows = beat >= 1 ? 4 : 3, top = 70, rowH = beat >= 1 ? 118 : 150;
       for (let r = 0; r < rows; r++) {
-        const p = PRE[r], y = top + r * rowH + rowH / 2, x0 = 60, x1 = 440, col = [C.blue, C.pink, C.orange, C.mint][r];
+        const p = PRE[r], y = top + r * rowH + rowH / 2, x0 = 60, x1 = 380, col = [C.blue, C.pink, C.orange, C.mint][r];
         ctx.fillStyle = C.fg; ctx.font = `700 17px ${F.m}`; ctx.textAlign = 'left';
         ctx.fillText(p.n, x0, y - 40);
         ctx.fillStyle = C.faint; ctx.font = `500 14px ${F.m}`;
         ctx.fillText(`k ${p.k} · c ${p.c} · m ${p.m}`, x0 + 90, y - 40);
-        ctx.fillStyle = C.line; ctx.fillRect(x0, y + 26, x1 - x0, 2);
-        [x0, x1].forEach(x => { ctx.save(); ctx.translate(x, y + 27); ctx.rotate(Math.PI / 4); ctx.fillStyle = C.faint; ctx.fillRect(-6, -6, 12, 12); ctx.restore(); });
+        ctx.fillStyle = C.line; ctx.fillRect(x0, y + 22, x1 - x0, 2);
+        [x0, x1].forEach(x => { ctx.save(); ctx.translate(x, y + 23); ctx.rotate(Math.PI / 4); ctx.fillStyle = C.faint; ctx.fillRect(-6, -6, 12, 12); ctx.restore(); });
         ctx.fillStyle = col; ctx.beginPath(); ctx.arc(lerp(x0, x1, p.x), y, 22, 0, TAU); ctx.fill();
-        const gx = 500, gw = w - gx - 40, gh = rowH - 50, gy = y - gh / 2 + 4, pts = curve(p);
+        const gx = 520, gw = w - gx - 40, gh = rowH - 50, gy = y - gh / 2 + 4, pts = curve(p);
         ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(gx, gy, gw, gh);
         const yv = v => gy + gh - v / 1.6 * gh;
         ctx.setLineDash([5, 6]); ctx.beginPath(); ctx.moveTo(gx, yv(1)); ctx.lineTo(gx + gw, yv(1)); ctx.stroke(); ctx.setLineDash([]);
@@ -2606,7 +2613,7 @@ el.animate([{                           // Invert
         if (deck.reduced) { PRE.forEach(p => { p.x = 1; }); draw(); return; }
         const loop = now => {
           if (now > flipAt) { target = 1 - target; flipAt = now + 1900; }
-          const dt = Math.min(.05, (now - last) / 1000); last = now;
+          const dt = clamp((now - last) / 1000, 0, .05); last = now;
           for (let j = 0; j < 8; j++) PRE.forEach(p => step(p, dt / 8));
           draw(now); raf = requestAnimationFrame(loop);
         };
@@ -2634,7 +2641,7 @@ el.animate([{                           // Invert
       enter(sc) {
         els = $$('.scr-l', sc); num = $('#scrNum', sc); t0 = performance.now();
         if (deck.reduced) { render(0, true); return; }
-        const loop = now => { const t = (now - t0) % 5000; render(t, t > 4200); raf = requestAnimationFrame(loop); };
+        const loop = now => { const t = Math.max(0, now - t0) % 5000; render(t, t > 4200); raf = requestAnimationFrame(loop); };
         raf = requestAnimationFrame(loop);
       },
       leave() { cancelAnimationFrame(raf); raf = 0; if (els.length) render(0, true); },
@@ -2668,7 +2675,8 @@ el.animate([{                           // Invert
         shape = $('#moShape', sc); ghost = $('#moGhost', sc); links = $('#moLinks', sc); dots = $('#moDots', sc); lab = $('#moLab', sc);
         t0 = performance.now();
         if (deck.reduced) { render(1.6 * 1.99); return; }
-        const loop = now => { render((now - t0) / 1000 * (sc.dataset.beat === '1' ? .6 : 1)); raf = requestAnimationFrame(loop); };
+        // rAF 的時間戳可能早於 enter 時的 performance.now()，所以夾到 0 以上
+        const loop = now => { render(Math.max(0, now - t0) / 1000 * (sc.dataset.beat === '1' ? .6 : 1)); raf = requestAnimationFrame(loop); };
         raf = requestAnimationFrame(loop);
       },
       leave() { cancelAnimationFrame(raf); raf = 0; },
@@ -2787,7 +2795,7 @@ el.animate([{                           // Invert
     function seedFlow() { fl = Array.from({ length: 900 }, () => ({ x: Math.random() * w, y: Math.random() * h, age: Math.random() * 200 })); }
     function size() { const r = cv.getBoundingClientRect(), s = r.width / cv.clientWidth || 1; k = clamp(s * (devicePixelRatio || 1), 1, 2); w = cv.clientWidth; h = cv.clientHeight; cv.width = w * k; cv.height = h * k; }
     function tick(now) {
-      const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
+      const dt = clamp((now - last) / 1000, 0, .05); last = now; T += dt;
       ctx.setTransform(k, 0, 0, k, 0, 0);
       if (mode === 0) {
         ctx.fillStyle = C.bg; ctx.fillRect(0, 0, w, h);
