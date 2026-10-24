@@ -187,6 +187,7 @@ deck.hook('orbit', {
 ## 6. 發佈前檢查清單
 
 - [ ] `node tools/check-deck.mjs pub/<slug>/index.html` 通過（沒有 console 錯誤、超出舞台、文字被裁切），並看過總覽圖
+- [ ] 加 `--reduced` 再跑一次，確認減少動態時每段都有靜止的完成畫面；用到外部函式庫的簡報再加 `--block-cdn`，確認載入失敗時有替代內容
 - [ ] 每段內容不超出內容區，特別是程式碼視窗的行數和最長一行
 - [ ] THEME 區塊以外沒有寫死的色碼（展示內容的 TOPIC tokens 除外）
 - [ ] 畫面上的指令、版本號都已查核，記在 `research.md`，包含製作中新增的

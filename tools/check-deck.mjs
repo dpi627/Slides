@@ -2,6 +2,10 @@
 // 簡報自動檢查：逐段播放、收集 console 錯誤、找出超出舞台或被裁切的元素，輸出每段截圖與總覽圖。
 //
 //   node tools/check-deck.mjs pub/<slug>/index.html [--out <dir>] [--wait 900] [--only 3,5-7] [--no-shots]
+//                                                  [--reduced] [--block-cdn]
+//
+//   --reduced    模擬作業系統的「減少動態」，確認每段都有靜止的完成畫面
+//   --block-cdn  擋掉 cdnjs、jsDelivr 等外部函式庫，確認載入失敗時場景有替代內容
 //
 // 需要 Playwright：在任一資料夾 `npm i -D playwright` 後，用 PLAYWRIGHT_DIR 指向那個資料夾（含 node_modules），
 // 例如 PLAYWRIGHT_DIR=C:/dev/SparkR。結束代碼：0 通過、1 有錯誤、2 執行失敗。
@@ -23,6 +27,9 @@ const slug = path.basename(path.dirname(path.resolve(deckPath)));
 const outDir = path.resolve(opt('--out', path.join(os.tmpdir(), 'deck-check', slug)));
 const settle = +opt('--wait', 900);
 const shots = !args.includes('--no-shots');
+const reduced = args.includes('--reduced');
+const blockCdn = args.includes('--block-cdn');
+const CDN = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com|cdn\.tailwindcss\.com|code\.jquery\.com)\//;
 const only = (() => {
   const v = opt('--only');
   if (!v) return null;
@@ -44,14 +51,20 @@ const { chromium } = loadPlaywright();
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const errors = [], warnings = [];
 // 舞台 1600×900 剛好 1:1：寬 = 1600 + 左右 16；高 = 900 + 上下 14 + 間距 10 + 控制列 40
-const page = await browser.newPage({ viewport: { width: 1632, height: 978 } });
+async function deckPage() {
+  const p = await browser.newPage({ viewport: { width: 1632, height: 978 }, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+  if (blockCdn) await p.route(CDN, r => r.abort());
+  return p;
+}
+const page = await deckPage();
 page.on('console', m => {
   const t = m.type(), text = m.text();
+  if (blockCdn && /Failed to load resource|ERR_FAILED/.test(text)) return;
   if (t === 'error') errors.push(`console: ${text}`);
   else if (t === 'warning' && !/GPU stall|WebGL|swiftshader|GroupMarkerNotSet/i.test(text)) warnings.push(`console: ${text}`);
 });
 page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
-page.on('requestfailed', r => errors.push(`載入失敗: ${r.url()} (${r.failure()?.errorText})`));
+page.on('requestfailed', r => { if (!(blockCdn && CDN.test(r.url()))) errors.push(`載入失敗: ${r.url()} (${r.failure()?.errorText})`); });
 
 const url = pathToFileURL(path.resolve(deckPath)).href;
 await page.goto(url, { waitUntil: 'load' });
@@ -143,7 +156,7 @@ if (hasApi && !only) {
 let hashOk = true;
 if (hasApi && info.length > 2) {
   const n = Math.min(3, info.length - 1);
-  const p2 = await browser.newPage({ viewport: { width: 1632, height: 978 } });
+  const p2 = await deckPage();
   await p2.goto(url + '#s' + n, { waitUntil: 'load' });
   await p2.waitForTimeout(400);
   hashOk = (await p2.evaluate(() => deck.index.s)) === n;
@@ -164,7 +177,8 @@ await browser.close();
 
 // 輸出
 let bad = errors.length > 0 || !hashOk;
-console.log(`簡報：${deckPath}（${info.length} 段、${info.reduce((n, s) => n + s.beats, 0)} 步）`);
+const mode = [reduced && '減少動態', blockCdn && '擋掉 CDN'].filter(Boolean).join('、');
+console.log(`簡報：${deckPath}（${info.length} 段、${info.reduce((n, s) => n + s.beats, 0)} 步）${mode ? `　模式：${mode}` : ''}`);
 for (const r of report) {
   const errs = r.issues.filter(x => x.kind === 'error');
   const warns = r.issues.filter(x => x.kind === 'warn');

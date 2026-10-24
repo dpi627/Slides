@@ -66,6 +66,8 @@ node tools/apply-theme.mjs doc/_theme/<name>.css         # 套用到 pub/ 底下
 PLAYWRIGHT_DIR=C:/dev/SparkR node tools/check-deck.mjs pub/<slug>/index.html --out <截圖資料夾>
 ```
 
+加 `--reduced` 模擬作業系統的「減少動態」；加 `--block-cdn` 擋掉 cdnjs、jsDelivr 等外部函式庫，檢查載入失敗時的替代畫面。
+
 ## 播放
 
 用瀏覽器開 `pub/<slug>/index.html`（需要連網載入字型），或開線上版本。
