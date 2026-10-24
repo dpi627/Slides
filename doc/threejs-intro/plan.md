@@ -3,7 +3,7 @@
 | 項目 | 內容 |
 |---|---|
 | slug | `threejs-intro` |
-| 狀態 | v1 完成 |
+| 狀態 | v1.1 完成 |
 | 資料蒐集 | [research.md](research.md) |
 | 輸出 | `pub/threejs-intro/index.html` |
 | 線上版本 | https://claude.ai/artifact/TC516TZGT2K21krVzgPWfN |
@@ -92,3 +92,4 @@
 | 版本 | 日期 | 變更 | 原因 |
 |---|---|---|---|
 | v1 | 2026-10-23 | 初版：19 段、59 步，四個 three.js 展示（Studio Light、Liquid Glass、Spiral Galaxy、Orb Runner）；check-deck 通過後調整攝影棚曝光（SpotLight 600 → 300、背景改深）、材質球改中間色、文字段落放大字級。發佈時 `<title>` 改為「three.js」 | 新主題 |
+| v1.1 | 2026-10-24 | 材質段不再轉動相機，改成滑鼠移到展示區時光源跟著指標，離開後恢復自動繞圈；右下角加操作提示。另外用 `--block-cdn`、`--reduced` 實測 CDN 失敗與減少動態的畫面 | 原本拖曳相機後，五顆球會和下方的材質卡片錯位 |

@@ -35,7 +35,7 @@ Slides/
 |---|---|---|---|---|---|---|
 | `cicd-intro` | 從手動部署到 CI/CD（.NET Console 發行到網芳） | [research.md](doc/cicd-intro/research.md) | [plan.md](doc/cicd-intro/plan.md) | [index.html](pub/cicd-intro/index.html) | [Artifact](https://claude.ai/artifact/D6i1U74YwLsnJoEvKkDfLy) | v4 完成 |
 | `motion-design` | Motion Design：30 秒 showreel 與 23 個動畫技法 | [research.md](doc/motion-design/research.md) | [plan.md](doc/motion-design/plan.md) | [index.html](pub/motion-design/index.html) | [Artifact](https://claude.ai/artifact/31r5yetdFTJKXvvDmFkYZ5) | v1 完成 |
-| `threejs-intro` | three.js 入門：WebGL 原理、最小範例與四個 3D 展示 | [research.md](doc/threejs-intro/research.md) | [plan.md](doc/threejs-intro/plan.md) | [index.html](pub/threejs-intro/index.html) | [Artifact](https://claude.ai/artifact/TC516TZGT2K21krVzgPWfN) | v1 完成 |
+| `threejs-intro` | three.js 入門：WebGL 原理、最小範例與四個 3D 展示 | [research.md](doc/threejs-intro/research.md) | [plan.md](doc/threejs-intro/plan.md) | [index.html](pub/threejs-intro/index.html) | [Artifact](https://claude.ai/artifact/TC516TZGT2K21krVzgPWfN) | v1.1 完成 |
 | `oad-ai-dev` | OAD：Optimized AI Development，2021～2026 AI 開發演進與部門做法 | [research.md](doc/oad-ai-dev/research.md) | [plan.md](doc/oad-ai-dev/plan.md) | [index.html](pub/oad-ai-dev/index.html) | [Artifact](https://claude.ai/artifact/Mr5S2CLPvZEg3QHfcZ2mNF) | v1 完成 |
 
 ## 新增主題
