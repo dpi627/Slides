@@ -214,6 +214,7 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .hud{position:absolute;z-index:2;font:500 13px/1.55 var(--f-mono);color:var(--dim);pointer-events:none;text-shadow:0 1px 2px var(--void)}
 .hud.tl{top:11px;left:14px}
 .hud.bl{bottom:9px;left:14px;color:var(--faint);font-variant-numeric:tabular-nums}
+.hud.br{bottom:9px;right:14px;color:var(--faint)}
 .gizmo{position:absolute;z-index:2;top:8px;right:8px;width:70px;height:70px;pointer-events:none;overflow:visible}
 .gizmo .g-x{color:var(--axis-x)}
 .gizmo .g-y{color:var(--axis-y)}
@@ -698,7 +699,7 @@ scene.add(group);
       <section class="scene" data-title="材質家族" data-part="三 · 材質、光影、互動" data-hook="materials" data-beats="4" data-dur="6500,6500,7000,7500">
         <header class="sh"><p class="eyebrow">三 · 材質、光影、互動</p><h2>同一顆球，換五種材質</h2></header>
         <div class="matx">
-          <div class="vp" data-interactive><p class="vp-msg">正在載入 three.js…</p><div class="hud tl" data-cam></div></div>
+          <div class="vp" data-interactive><p class="vp-msg">正在載入 three.js…</p><div class="hud tl" data-cam></div><div class="hud br">滑鼠移到這裡＝移動光源</div></div>
           <div class="mats">
             <div class="card mat" data-cur="0"><code>MeshBasicMaterial</code><p>不受光，永遠同一個顏色。適合線框、UI、發光物。</p></div>
             <div class="card mat" data-cur="1"><code>MeshLambertMaterial</code><p>便宜的光照，只有漫射，沒有亮點。</p></div>
@@ -708,7 +709,7 @@ scene.add(group);
           </div>
         </div>
         <template class="say">
-          <li>五顆球形狀一樣、顏色一樣，只換材質。光源在繞圈移動，注意每顆球的反應。</li>
+          <li>五顆球形狀一樣、顏色一樣，只換材質。光源在繞圈移動，注意每顆球的反應；滑鼠移到畫面上，光源會跟著指標走，可以現場示範打光角度的差別。</li>
           <li>Basic 完全不受光，看起來像一個平面圓形。Lambert、Phong 是傳統的光照模型，計算便宜。</li>
           <li>Standard 是 PBR（physically based rendering）：用 roughness（粗糙度）和 metalness（金屬感）描述材質，在不同光線下都自然。一般專案預設用它。</li>
           <li>Physical 是 Standard 的加強版：clearcoat 像車漆的透明保護層，transmission 是透光的玻璃，iridescence 是肥皂泡的彩虹薄膜。最寫實也最耗效能，後面的液態玻璃就是用它。</li>
@@ -1864,7 +1865,8 @@ function setup(T) {
   });
 
   /* ---------- 08 材質家族：同一顆球、五種材質，光源繞圈 ---------- */
-  demo('materials', { fov: 20, orbit: { enableZoom: false }, toneMapping: ACES }, ({ scene, camera }) => {
+  // 這一段不讓相機轉動，五顆球才會一直對齊下方的五張卡片；改成用滑鼠擺光源
+  demo('materials', { fov: 20, toneMapping: ACES }, ({ scene, camera, vp, signal, invalidate }) => {
     scene.background = C('--t3-bg');
     scene.environment = env();
     scene.environmentIntensity = 0.35;
@@ -1889,13 +1891,27 @@ function setup(T) {
     const key = new T.DirectionalLight(C('--t3-light'), 2);
     scene.add(key, new T.AmbientLight(C('--t3-light'), 0.15));
     const sel = [[0], [1, 2], [3], [4]];
+    // 指標在展示區內：光源跟著指標（觸控則是拖曳時）；離開後回到自動繞圈
+    let aim = null;
+    const goal = new T.Vector3();
+    const point = e => {
+      const box = vp.getBoundingClientRect();
+      const x = (e.clientX - box.left) / box.width * 2 - 1, y = 1 - (e.clientY - box.top) / box.height * 2;
+      aim = [x * 7, 1 + y * 5, 5];
+      invalidate();
+    };
+    vp.addEventListener('pointermove', point, { signal });
+    vp.addEventListener('pointerdown', point, { signal });
+    vp.addEventListener('pointerleave', () => { aim = null; invalidate(); }, { signal });
     return {
       // 讓五顆球剛好落在下方五張卡片的中心：x = ±4 投影到畫面的 10% 與 90%
       resize(w, h) { camera.fov = 2 * Math.atan(0.5 / (w / h)) * 180 / Math.PI; camera.updateProjectionMatrix(); },
       beat(b) { hulls.forEach((h, i) => { h.visible = sel[b].includes(i); }); },
       update(t) {
         const a = t * 0.6;
-        key.position.set(Math.cos(a) * 6, 3 + Math.sin(a * 0.7) * 2, 5 + Math.sin(a) * 2);
+        if (aim) goal.set(...aim);
+        else goal.set(Math.cos(a) * 6, 3 + Math.sin(a * 0.7) * 2, 5 + Math.sin(a) * 2);
+        key.position.lerp(goal, deck.reduced ? 1 : 0.15);
       },
     };
   });
