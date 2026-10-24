@@ -50,8 +50,9 @@
    - 字型：只能用 Google Fonts。CIS 字型不在 Google Fonts 時，改用 `@font-face` 搭配 data URI，或選最接近的 Google Fonts 字型並在 DESIGN.md 對照表註明。
    - logo：轉成 SVG data URI 填進 `--brand-logo`，再設定 `--brand-w`。
 3. 先看會改哪些檔案：`node tools/apply-theme.mjs doc/_theme/cis.css --dry`
-4. 套用：`node tools/apply-theme.mjs doc/_theme/cis.css`（不指定檔案就套用到 `pub/` 底下全部）
+4. 套用：`node tools/apply-theme.mjs doc/_theme/cis.css`（不指定檔案就套用到 `pub/` 底下全部，包含入口頁 `pub/index.html`）
 5. 每份簡報跑 `node tools/check-deck.mjs pub/<slug>/index.html`，看總覽圖確認對比和版面。
 6. 在各主題計畫的「版本紀錄」記一筆，用原本的連結重新發佈。
+7. 跑 `node tools/build-portal.mjs` 重拍入口頁的封面，再重新發佈入口頁。
 
 `node tools/apply-theme.mjs --list` 會列出每份簡報目前用的主題名稱。

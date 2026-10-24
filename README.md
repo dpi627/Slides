@@ -22,21 +22,25 @@ Slides/
 │       ├── plan.md          製作計畫與版本紀錄
 │       └── sources/         原始資料（需要時才建立）
 ├── pub/
+│   ├── index.html           入口頁：列出所有簡報，清單由 tools/build-portal.mjs 產生
 │   └── <slug>/
 │       └── index.html       輸出：互動式網頁簡報（單一 HTML）
 └── tools/
     ├── check-deck.mjs       自動檢查：逐段播放、找錯誤與超出版面、輸出截圖
-    └── apply-theme.mjs      換主題：把主題檔套用到各簡報的 THEME 區塊
+    ├── build-portal.mjs     入口頁：依主題索引更新 pub/index.html 的簡報清單與封面
+    └── apply-theme.mjs      換主題：把主題檔套用到各簡報與入口頁的 THEME 區塊
 ```
 
 ## 主題索引
 
-| 主題 | 說明 | 資料 | 計畫 | 輸出 | 線上版本 | 狀態 |
-|---|---|---|---|---|---|---|
-| `cicd-intro` | 從手動部署到 CI/CD（.NET Console 發行到網芳） | [research.md](doc/cicd-intro/research.md) | [plan.md](doc/cicd-intro/plan.md) | [index.html](pub/cicd-intro/index.html) | [Artifact](https://claude.ai/artifact/D6i1U74YwLsnJoEvKkDfLy) | v4 完成 |
-| `motion-design` | Motion Design：30 秒 showreel 與 23 個動畫技法 | [research.md](doc/motion-design/research.md) | [plan.md](doc/motion-design/plan.md) | [index.html](pub/motion-design/index.html) | [Artifact](https://claude.ai/artifact/31r5yetdFTJKXvvDmFkYZ5) | v1 完成 |
-| `threejs-intro` | three.js 入門：WebGL 原理、最小範例與四個 3D 展示 | [research.md](doc/threejs-intro/research.md) | [plan.md](doc/threejs-intro/plan.md) | [index.html](pub/threejs-intro/index.html) | [Artifact](https://claude.ai/artifact/TC516TZGT2K21krVzgPWfN) | v1.1 完成 |
-| `oad-ai-dev` | OAD：Optimized AI Development，2021～2026 AI 開發演進與部門做法 | [research.md](doc/oad-ai-dev/research.md) | [plan.md](doc/oad-ai-dev/plan.md) | [index.html](pub/oad-ai-dev/index.html) | [Artifact](https://claude.ai/artifact/Mr5S2CLPvZEg3QHfcZ2mNF) | v1 完成 |
+入口頁：[pub/index.html](pub/index.html)，線上版本 [Artifact](https://claude.ai/artifact/A1zFLTBuomcfgNkg1dJWoy)。入口頁依下表的順序列出簡報，「分類」是入口頁的篩選標籤（多個用「、」分隔），有「線上版本」的才能從線上開啟。
+
+| 主題 | 說明 | 分類 | 資料 | 計畫 | 輸出 | 線上版本 | 狀態 |
+|---|---|---|---|---|---|---|---|
+| `cicd-intro` | 從手動部署到 CI/CD（.NET Console 發行到網芳） | 開發流程 | [research.md](doc/cicd-intro/research.md) | [plan.md](doc/cicd-intro/plan.md) | [index.html](pub/cicd-intro/index.html) | [Artifact](https://claude.ai/artifact/D6i1U74YwLsnJoEvKkDfLy) | v4 完成 |
+| `motion-design` | Motion Design：30 秒 showreel 與 23 個動畫技法 | 前端、設計 | [research.md](doc/motion-design/research.md) | [plan.md](doc/motion-design/plan.md) | [index.html](pub/motion-design/index.html) | [Artifact](https://claude.ai/artifact/31r5yetdFTJKXvvDmFkYZ5) | v1 完成 |
+| `threejs-intro` | three.js 入門：WebGL 原理、最小範例與四個 3D 展示 | 前端、3D | [research.md](doc/threejs-intro/research.md) | [plan.md](doc/threejs-intro/plan.md) | [index.html](pub/threejs-intro/index.html) | [Artifact](https://claude.ai/artifact/TC516TZGT2K21krVzgPWfN) | v1.1 完成 |
+| `oad-ai-dev` | OAD：Optimized AI Development，2021～2026 AI 開發演進與部門做法 | AI、開發流程 | [research.md](doc/oad-ai-dev/research.md) | [plan.md](doc/oad-ai-dev/plan.md) | [index.html](pub/oad-ai-dev/index.html) | [Artifact](https://claude.ai/artifact/Mr5S2CLPvZEg3QHfcZ2mNF) | v1 完成 |
 
 ## 新增主題
 
@@ -47,7 +51,8 @@ Slides/
 3. 寫大綱，確認方向。
 4. 複製 `doc/_template/player.html` 製作 `pub/<slug>/index.html`。
 5. 跑 `node tools/check-deck.mjs pub/<slug>/index.html` 檢查，看總覽圖。
-6. 發佈後回填上面的主題索引。
+6. 發佈後回填上面的主題索引，「分類」盡量沿用既有的標籤。
+7. 更新入口頁：`PLAYWRIGHT_DIR=… node tools/build-portal.mjs`，再用入口頁的連結重新發佈 `pub/index.html`。
 
 ## 換主題（公司 CIS）
 
@@ -55,8 +60,10 @@ Slides/
 
 ```
 node tools/apply-theme.mjs doc/_theme/<name>.css --dry   # 先看會改哪些檔案
-node tools/apply-theme.mjs doc/_theme/<name>.css         # 套用到 pub/ 底下所有簡報
+node tools/apply-theme.mjs doc/_theme/<name>.css         # 套用到 pub/ 底下所有簡報與入口頁
 ```
+
+換完主題後跑一次 `node tools/build-portal.mjs`，入口頁的封面會依新主題重拍。
 
 ## 檢查
 
@@ -68,9 +75,21 @@ PLAYWRIGHT_DIR=C:/dev/SparkR node tools/check-deck.mjs pub/<slug>/index.html --o
 
 加 `--reduced` 模擬作業系統的「減少動態」；加 `--block-cdn` 擋掉 cdnjs、jsDelivr 等外部函式庫，檢查載入失敗時的替代畫面。
 
+## 入口頁
+
+`pub/index.html` 列出主題索引裡的每份簡報：封面截圖、章節、段數、自動播放時間、版本與日期，點了就開啟簡報。上方可以搜尋、依「分類」篩選、切換清單或電視牆（只排封面）；網址加 `#wall` 直接開電視牆。清單夾在 `<!-- DECKS:BEGIN -->` 和 `<!-- DECKS:END -->` 之間，由工具產生，不要手動修改；區塊以外的版面可以直接改。
+
+```
+PLAYWRIGHT_DIR=C:/dev/SparkR node tools/build-portal.mjs   # 更新清單；簡報有變更的才重拍封面
+node tools/build-portal.mjs --shots                         # 全部重拍封面
+node tools/build-portal.mjs --check                         # 只檢查入口頁是不是最新的
+```
+
+資料來源：順序、分類、線上連結、版本取自上面的主題索引；標題、封面文字、章節（`data-part`）、段數取自簡報本身；自動播放時間取自計畫「形式」的「規模」，日期取計畫裡最新的一筆。封面以 data URI 嵌進入口頁，所以入口頁仍是單一 HTML。本機開啟時連到同資料夾的簡報檔，線上版本連到各簡報的 Artifact。
+
 ## 播放
 
-用瀏覽器開 `pub/<slug>/index.html`（需要連網載入字型），或開線上版本。
+用瀏覽器開 `pub/index.html` 或 `pub/<slug>/index.html`（需要連網載入字型），或開線上版本。
 
 | 按鍵 | 動作 |
 |---|---|

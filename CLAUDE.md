@@ -12,3 +12,4 @@
 - 樣式分兩層：`<style>` 開頭的 THEME 區塊（字型、顏色、logo 的 token，可整塊換成公司 CIS）和內容。內容只用 token，不寫死色碼，見 `doc/_theme/README.md`。
 - 製作完跑 `node tools/check-deck.mjs pub/<slug>/index.html`（需要 `PLAYWRIGHT_DIR` 指向裝了 playwright 的資料夾），看總覽圖再發佈。
 - 發佈到 claude.ai Artifact：更新既有主題時，用 README 主題索引中的連結當 `url` 發佈，保留同一個網址。發佈後更新計畫的「版本紀錄」和 README 的主題索引。
+- 入口頁 `pub/index.html` 列出所有簡報。每次新增或改版簡報、更新 README 主題索引之後，都要跑 `node tools/build-portal.mjs`（需要 `PLAYWRIGHT_DIR`，用來拍封面），再用 README 裡入口頁的連結重新發佈。清單區塊由工具產生，不要手改。
