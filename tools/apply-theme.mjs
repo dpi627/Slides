@@ -2,7 +2,7 @@
 // 把主題檔整塊換進簡報的 THEME 區塊（/* THEME:BEGIN … */ 到 /* THEME:END */）。
 //
 //   node tools/apply-theme.mjs --list                          列出每份簡報目前的主題名稱
-//   node tools/apply-theme.mjs doc/_theme/cis.css              套用到 pub/ 底下所有簡報
+//   node tools/apply-theme.mjs doc/_theme/cis.css              套用到 pub/ 底下所有簡報與入口頁 pub/index.html
 //   node tools/apply-theme.mjs doc/_theme/cis.css pub/a/index.html pub/b/index.html
 //   加 --dry 只顯示會改哪些檔案
 import { readFile, writeFile, readdir } from 'node:fs/promises';
@@ -21,6 +21,7 @@ async function allDecks() {
     const f = path.join('pub', d.name, 'index.html');
     if (d.isDirectory() && existsSync(f)) out.push(f);
   }
+  if (existsSync('pub/index.html')) out.push(path.join('pub', 'index.html')); // 入口頁
   return out;
 }
 const nameOf = block => /THEME:BEGIN\s+([\w.-]+)/.exec(block)?.[1] ?? '(未命名)';
