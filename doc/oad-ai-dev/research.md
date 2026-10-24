@@ -5,7 +5,7 @@
 | slug | `oad-ai-dev` |
 | 狀態 | 完成 |
 | 計畫 | [plan.md](plan.md) |
-| 最後更新 | 2026-10-23 |
+| 最後更新 | 2026-10-24 |
 
 本主題用到的來源資料都記在這裡。第 5 節全部打勾、狀態改成「完成」後，才開始寫大綱和製作簡報。
 
@@ -91,7 +91,7 @@
 | Cursor 首次公開 | 2023-03 發表 v0.1，VS Code 的 fork；codebase indexing 在背景建索引，確切上線日期查不到（簡報不寫日期） | Wikipedia Cursor | 2026-10-23 |
 | Aider | 2023 年開始（2023-05-09 建 repo，最早有紀錄的版本 0.6.0 為 2023-06-15），自稱「AI pair programming in your terminal」，整合 git | Aider wiki、GitHub | 2026-10-23 |
 | GitHub Copilot Chat GA | 2023-12-29，VS Code 與 Visual Studio | GitHub Blog 2023-12-29、TechCrunch 2023-12-29 | 2026-10-23 |
-| `@workspace` 推出時間 | 待查核（確定存在於 VS Code Copilot Chat，推出日期沒查到；簡報只說「2023～2024 年 IDE 聊天開始能引用整個 workspace」，不寫日期） | — | 2026-10-23 |
+| `@workspace` 推出時間 | 2023-10 的 VS Code 1.84 以預覽功能推出，當時只有 `@workspace`、`@vscode` 兩個 agent；簡報寫「2023～2024 年 IDE 聊天開始能引用整個 workspace」，與此相符 | [Visual Studio Magazine：VS Code 1.84](https://visualstudiomagazine.com/Articles/2023/11/02/vs-code-1-84.aspx) | 2026-10-24 |
 | MCP | 2024-11-25 Anthropic 發表開放標準，含規格、SDK、Claude Desktop 本機 server 支援 | Anthropic News 2024-11-25 | 2026-10-23 |
 | MCP 捐給 Agentic AI Foundation | 2025-12-09，Linux Foundation 底下的 directed fund，Anthropic、Block、OpenAI 共同成立 | Anthropic News 2025-12-09、MCP Blog | 2026-10-23 |
 | Karpathy vibe coding 推文 | 2025-02-02。原文開頭：「There's a new kind of coding I call "vibe coding", where you fully give in to the vibes, embrace exponentials, and forget that the code even exists.」他事後稱這是「shower of thoughts throwaway tweet」 | Karpathy X、Wikipedia Vibe coding | 2026-10-23 |
@@ -104,10 +104,10 @@
 | Codex（雲端） | 2025-05-16 research preview，每個任務在自己的雲端 sandbox 執行，預載 repo，執行時預設不能上網 | OpenAI Introducing Codex | 2026-10-23 |
 | Copilot coding agent | 2025-05-19 public preview：把 issue 指派給 Copilot，在 GitHub Actions 環境背景執行，完成後開 PR | GitHub Changelog 2025-05-19 | 2026-10-23 |
 | Gemini CLI | 2025-06-25 發表，Apache 2.0 開源，支援 MCP；README 註明 2026-06-18 起免費層改由 Antigravity CLI 接手 | Google Blog、gemini-cli README | 2026-10-23 |
-| Claude Code hooks | 1.0.38 推出，時間約 2025-06-30（發表貼文時間 2025-07-01，時區差）；在生命週期的特定時點執行 shell 指令 | Ian Nuttall X、CometAPI | 2026-10-23 |
+| Claude Code hooks | 官方 release notes 2025-06-30 記載支援 hooks（版本號 1.0.38 來自第三方 changelog）；在生命週期的特定時點執行 shell 指令 | [Claude Code release notes](https://docs.anthropic.com/en/release-notes/claude-code) | 2026-10-24 |
 | Claude Code subagents | 2025-07（僅社群時間軸，月份級；簡報寫「2025 年中」） | 社群時間軸 | 2026-10-23 |
-| Claude Code plugins | 2025-10（v2.0.12 changelog「Plugin System Released」；確切日期待查核，簡報只寫 2025-10） | Claude Code changelog | 2026-10-23 |
-| AGENTS.md | 2025 年中由 OpenAI、Google、Cursor、Factory、Sourcegraph 等推動的開放格式；確切發表日待查核（簡報寫「2025 年」）；2025-12 一起交給 Agentic AI Foundation | Factory、agents.md、socket.dev | 2026-10-23 |
+| Claude Code plugins | 2025-10-09 公開 beta，可打包 slash commands、subagents、MCP servers、hooks，用 `/plugin` 安裝 | [Customize Claude Code with plugins](https://claude.com/blog/claude-code-plugins) | 2026-10-24 |
+| AGENTS.md | 2025-08 由 OpenAI 等推出的開放格式（確切日 2025-08-20 只有二手來源）；2025-12-09 交給 Linux Foundation 底下的 Agentic AI Foundation | [InfoQ 2025-08](https://infoq.com/news/2025/08/agents-md/)、[OpenAI：Agentic AI Foundation](https://openai.com/index/agentic-ai-foundation/) | 2026-10-24 |
 | Copilot CLI | 2025-09-25 public preview，支援 MCP，每個動作執行前可預覽 | GitHub Changelog 2025-09-25 | 2026-10-23 |
 | Simon Willison 對照說法 | 2025-03-19「Not all AI-assisted programming is vibe coding」：有審查、有測試、能解釋的就是軟體開發；2025-10-07 提出「vibe engineering」 | simonwillison.net | 2026-10-23 |
 | Agent Skills | 2025-10-16 推出（Claude apps、Claude Code、API）；skill 是含 `SKILL.md` 的資料夾，YAML frontmatter（name、description）＋說明；平時只載入 metadata，需要時才讀全文（progressive disclosure） | Anthropic 文件、Claude Blog、arXiv 引用 | 2026-10-23 |
@@ -115,7 +115,7 @@
 | Claude Code on the web | 2025-10-20 beta research preview：從瀏覽器指派多個任務，在 Anthropic 管理的雲端各自的 sandbox 平行執行 | Anthropic News、VentureBeat | 2026-10-23 |
 | Cursor 2.0 | 2025-10-29，可同時跑最多 8 個 agent，以 git worktree 或遠端 sandbox 隔離 | InfoWorld、Cursor Wikipedia（月份） | 2026-10-23 |
 | Karpathy「agentic engineering」 | 2026 年初提出，作為 vibe coding 的後繼說法：「99% 的時間不直接寫 code，而是指揮 agent 並負責監督」；確切首次使用日期各來源不一（2026-02 或 2026-04），簡報寫「2026 年」 | IBM、The New Stack、Karpathy X | 2026-10-23 |
-| Codex 桌面 app | 2026-02-02 macOS 版發表：多個 agent 各自一個 thread，內建 worktree 隔離；之後官方文章寫 macOS 與 Windows 都有（Windows 確切日期待查核，簡報不寫） | VentureBeat、OpenAI「Codex for (almost) everything」 | 2026-10-23 |
+| Codex 桌面 app | 2026-02-02 macOS 版發表：多個 agent 各自一個 thread，內建 worktree 隔離；Windows 版 2026-03-04 推出（Microsoft Store） | VentureBeat、OpenAI；[SD Times：Codex for Windows](https://sdtimes.com/sdt_dev/openai-releases-codex-for-windows/) | 2026-10-24 |
 | Harness engineering | OpenAI 2026-02-11〈Harness engineering: leveraging Codex in an agent-first world〉（Ryan Lopopolo）：用架構限制、repo 內的指令、瀏覽器驗證與遙測讓 agent 可靠工作 | 論文引用、知識庫摘要 | 2026-10-23 |
 | Harness 的定義 | OpenAI〈Codex as a platform〉：harness 是讓模型蒐集 context、使用工具、在設定的邊界內運作、請求核准、延續工作的那一層 | developers.openai.com | 2026-10-23 |
 | Claude Code 桌面版平行 session | 2026-04-15 重新設計：側欄管理多個 session、整合終端機、diff 檢視；Claude 桌面 app 的「Code」分頁，每個 session 可用自己的 git worktree | MacRumors、Claude Code 文件 | 2026-10-23 |
@@ -162,4 +162,4 @@
 - [x] 範圍已依計畫的目標與受眾訂好
 - [x] 參考資料都列在第 2 節，原始檔放在 `sources/`（本次沒有下載原始檔，網路來源記網址、本機專案記路徑）
 - [x] 簡報會用到的指令、版本號、工具行為都列進第 3 節
-- [x] 第 3 節沒有「待查核」，或剩下的項目不影響主軸並已註明（`@workspace` 推出日期、AGENTS.md 確切發表日、Claude Code plugins 確切日期、Codex app Windows 日期：簡報都不寫日期）
+- [x] 第 3 節沒有「待查核」（2026-10-24 補查完 `@workspace`、AGENTS.md、plugins、Codex Windows 版與 hooks 官方日期；簡報畫面不受影響）
