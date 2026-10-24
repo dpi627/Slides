@@ -123,13 +123,14 @@ function deckHtml(d) {
   const live = !!d.url;
   const href = live ? d.url : `${d.slug}/index.html`;
   const link = `href="${esc(href)}" data-local="${d.slug}/index.html" target="_blank" rel="noopener"`;
-  const facts = [
-    `<span>${d.scenes} 段</span>`,
-    d.minutes && `<span>自動播放約 ${esc(d.minutes)} 分鐘</span>`,
-    d.version && `<span>${esc(d.version)}</span>`,
-    d.updated && `<span><time datetime="${d.updated}">${d.updated}</time></span>`,
-  ].filter(Boolean).join('');
   const c = d.colors;
+  const fact = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '';
+  const facts = [
+    fact('長度', `${d.scenes} 段${d.minutes ? ` · 約 ${esc(d.minutes)} 分鐘` : ''}`),
+    fact('版本', [d.version && esc(d.version), d.updated && `<time datetime="${d.updated}">${d.updated}</time>`].filter(Boolean).join(' · ')),
+    fact('分類', d.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')),
+    fact('主題', `<span class="theme" title="THEME：${esc(d.theme)}"><i style="background:${esc(c.ink)}"></i><i style="background:${esc(c.fg)}"></i><i style="background:${esc(c.accent)}"></i><code>${esc(d.theme)}</code></span>`),
+  ].join('');
   const cap = [`${d.scenes} 段`, d.minutes && `約 ${esc(d.minutes)} 分鐘`, live ? d.version && esc(d.version) : '尚未發佈'].filter(Boolean).join(' · ');
   const data = `data-tags="${esc(d.tags.join('|'))}" data-scenes="${d.scenes}" data-updated="${d.updated}"`;
   return `<li class="deck" id="${d.slug}" ${data}${live ? '' : ' data-pending'}>
@@ -139,14 +140,10 @@ function deckHtml(d) {
     <h2>${esc(d.title)}</h2>
     <p class="desc">${esc(d.sub || d.summary)}</p>
     <div class="parts"><p class="label">章節</p><ol>${d.parts.map(p => `<li>${esc(p)}</li>`).join('')}</ol></div>
-    <p class="facts">${facts}</p>
-    <div class="act">
-      ${live ? `<a class="open" ${link}>開啟簡報<span aria-hidden="true">↗</span></a>` : `<a class="open pending" ${link}>尚未發佈</a>`}
-      <span class="meta">
-        ${d.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}
-        <span class="theme" title="THEME：${esc(d.theme)}"><i style="background:${esc(c.ink)}"></i><i style="background:${esc(c.fg)}"></i><i style="background:${esc(c.accent)}"></i><code>${esc(d.theme)}</code></span>
-      </span>
-    </div>
+  </div>
+  <div class="side">
+    <dl class="facts">${facts}</dl>
+    ${live ? `<a class="open" ${link}>開啟簡報<span aria-hidden="true">↗</span></a>` : `<a class="open pending" ${link}>尚未發佈</a>`}
   </div>
 </li>`;
 }
