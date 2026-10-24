@@ -77,7 +77,7 @@ PLAYWRIGHT_DIR=C:/dev/SparkR node tools/check-deck.mjs pub/<slug>/index.html --o
 
 ## 入口頁
 
-`pub/index.html` 列出主題索引裡的每份簡報：封面截圖、章節、段數、自動播放時間、版本與日期，點了就開啟簡報。上方可以搜尋、依「分類」篩選、切換清單或電視牆（只排封面）；網址加 `#wall` 直接開電視牆。清單夾在 `<!-- DECKS:BEGIN -->` 和 `<!-- DECKS:END -->` 之間，由工具產生，不要手動修改；區塊以外的版面可以直接改。
+`pub/index.html` 列出主題索引裡的每份簡報：封面截圖、章節、段數、自動播放時間、版本與日期，點了就開啟簡報。上方工具列可以搜尋、依「分類」篩選、切換清單或電視牆（只排封面，一排四個），播放操作說明收在「播放操作」按鈕裡；網址加 `#wall` 直接開電視牆。清單夾在 `<!-- DECKS:BEGIN -->` 和 `<!-- DECKS:END -->` 之間，由工具產生，不要手動修改；區塊以外的版面可以直接改。
 
 ```
 PLAYWRIGHT_DIR=C:/dev/SparkR node tools/build-portal.mjs   # 更新清單；簡報有變更的才重拍封面
