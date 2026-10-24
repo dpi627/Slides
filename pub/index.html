@@ -51,50 +51,68 @@
   --ease:cubic-bezier(.2,.75,.2,1);
 }
 
-/* Layout：最上面是名稱與可收合的播放操作；搜尋篩選列固定在畫面上緣；
-   清單模式一列一份（封面＋說明），電視牆模式只排封面，像一面監看牆。 */
+/* Layout：幾乎滿版。最上面一條固定的工具列（名稱、搜尋、分類、檢視方式、播放操作）；
+   清單模式一列一份：封面｜說明與章節｜長度、版本、開啟；電視牆模式只排封面，一排四個。 */
 [hidden]{display:none!important}
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;color:var(--fg);font:400 16px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;
+body{margin:0;color:var(--fg);font:400 15px/1.65 var(--f-body);-webkit-font-smoothing:antialiased;
   background:radial-gradient(1100px 620px at 100% -12%,color-mix(in srgb,var(--accent) 6%,transparent),transparent 62%) fixed,
     radial-gradient(900px 640px at -10% 110%,color-mix(in srgb,var(--run) 7%,transparent),transparent 60%) fixed,var(--ink)}
 /* 舞台背景的格線 */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px;
   -webkit-mask-image:radial-gradient(ellipse at 20% 10%,#000 20%,transparent 70%);mask-image:radial-gradient(ellipse at 20% 10%,#000 20%,transparent 70%)}
-/* 手機瀏海區：篩選列黏在上緣時，捲動的內容不會從它上方露出 */
+/* 手機瀏海區：工具列黏在上緣時，捲動的內容不會從它上方露出 */
 body::after{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ink)}
 p,h1,h2,ol,dl,dd{margin:0}
 code{font-family:var(--f-mono);font-size:.92em}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-kbd{display:inline-block;font:500 12.5px/1 var(--f-mono);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:6px;padding:4px 7px;color:var(--dim);background:var(--panel)}
-.label{font:600 11.5px/1 var(--f-mono);letter-spacing:.14em;color:var(--faint)}
+kbd{display:inline-block;font:500 12px/1 var(--f-mono);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:6px;padding:4px 7px;color:var(--dim);background:var(--ink)}
+.label{font:600 11px/1 var(--f-mono);letter-spacing:.12em;color:var(--faint)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.wrap{max-width:1360px;margin-inline:auto;box-sizing:content-box;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:2560px;margin-inline:auto;box-sizing:content-box;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 
-/* ---------- 名稱與播放操作 ---------- */
-.head{display:grid;gap:18px;padding-block:48px 28px}
-.brand{width:var(--brand-w);height:28px;background:var(--brand-logo) left center/contain no-repeat}
-.eyebrow{font:600 13px/1.4 var(--f-mono);letter-spacing:.14em;color:var(--accent)}
-.title-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 48px}
-h1{font:800 48px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
-.lede{max-width:36em;color:var(--dim)}
-.howto{border:1px solid var(--line);border-radius:var(--radius-sm);background:color-mix(in srgb,var(--panel) 55%,transparent)}
-.howto summary{display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;list-style:none;border-radius:var(--radius-sm);
-  font:600 12.5px/1 var(--f-mono);letter-spacing:.12em;color:var(--dim)}
-.howto summary::-webkit-details-marker{display:none}
-.howto summary svg{width:14px;height:14px;color:var(--faint);transition:rotate .2s var(--ease)}
-.howto[open] summary svg{rotate:90deg}
-.howto summary::after{content:"顯示";margin-left:auto;font-weight:500;letter-spacing:0;color:var(--faint)}
-.howto[open] summary::after{content:"隱藏"}
-.howto summary:hover::after{color:var(--fg)}
-.howto-body{display:grid;gap:14px;padding:6px 16px 16px}
-.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px 32px}
-.keys div{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:12px}
+/* ---------- 工具列 ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;border-bottom:1px solid var(--line);
+  background:color-mix(in srgb,var(--ink) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tb{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-block:12px}
+.name{display:flex;align-items:center;gap:12px;margin-right:6px}
+.brand{width:var(--brand-w);height:24px;background:var(--brand-logo) left center/contain no-repeat}
+h1{font:800 21px/1.2 var(--f-display);letter-spacing:-.005em;white-space:nowrap}
+.search{position:relative;flex:0 1 300px;min-width:0}
+.search svg{position:absolute;left:12px;top:50%;translate:0 -50%;width:16px;height:16px;color:var(--faint);pointer-events:none}
+.search input{width:100%;height:38px;padding:0 40px 0 38px;border:1px solid var(--line-2);border-radius:var(--radius-sm);background:var(--panel);color:var(--fg);font:400 14.5px var(--f-body)}
+.search input::placeholder{color:var(--faint)}
+.search input:focus{outline:none;border-color:var(--accent-line);box-shadow:0 0 0 3px var(--accent-soft)}
+.search .slash{position:absolute;right:10px;top:50%;translate:0 -50%;padding:3px 7px;pointer-events:none}
+.search input:focus ~ .slash,.search input:not(:placeholder-shown) ~ .slash{display:none}
+.filters{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto;min-width:0}
+.filter{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 11px;border:1px solid var(--line-2);border-radius:var(--radius-sm);
+  background:none;color:var(--dim);font-size:14px;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.filter span{font:500 11px var(--f-mono);color:var(--faint)}
+.filter:hover{border-color:var(--accent-line);color:var(--fg)}
+.filter[aria-pressed="true"]{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent)}
+.filter[aria-pressed="true"] span{color:var(--accent)}
+.status{font:500 12.5px/1.4 var(--f-mono);color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+.views{display:inline-flex;padding:2px;border:1px solid var(--line-2);border-radius:var(--radius-sm);background:var(--panel)}
+.views button,.howto-btn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 11px;border:0;border-radius:calc(var(--radius-sm) - 2px);
+  background:none;color:var(--dim);font-size:14px;cursor:pointer}
+.views button:hover,.howto-btn:hover{color:var(--fg)}
+.views button[aria-pressed="true"]{background:var(--raise);color:var(--fg)}
+.howto-btn{height:38px;border:1px solid var(--line-2);border-radius:var(--radius-sm);background:var(--panel)}
+.howto-btn[aria-expanded="true"]{border-color:var(--accent-line);color:var(--fg)}
+.views svg,.howto-btn svg{width:16px;height:16px}
+
+/* 播放操作：按鈕打開的小面板，點外面或按 Esc 關閉 */
+.howto{position:absolute;top:calc(100% + 8px);right:max(20px,env(safe-area-inset-right,0px));width:min(440px,calc(100vw - 40px));
+  display:grid;gap:14px;padding:18px 20px;border:1px solid var(--line-2);border-radius:var(--radius);background:var(--panel);box-shadow:0 24px 60px var(--shadow)}
+.howto .lede{font-size:14px;line-height:1.65;color:var(--dim)}
+.keys{display:grid;gap:8px}
+.keys div{display:grid;grid-template-columns:108px minmax(0,1fr);align-items:center;gap:12px}
 .keys dt{display:flex;flex-wrap:wrap;gap:5px}
 .keys dd{font-size:14px;line-height:1.5;color:var(--dim)}
-.tip{font-size:13.5px;line-height:1.6;color:var(--faint)}
+.tip{font-size:13px;line-height:1.6;color:var(--faint)}
 .tip code{color:var(--dim)}
 /* 觸控裝置沒有鍵盤：按鍵表換成觸控說明 */
 .touch{display:none;font-size:14px;line-height:1.6;color:var(--dim)}
@@ -103,132 +121,98 @@ h1{font:800 48px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
   .touch{display:block}
 }
 
-/* ---------- 搜尋、篩選、檢視方式 ---------- */
-.toolbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;border-block:1px solid var(--line);
-  background:color-mix(in srgb,var(--ink) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.tb{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding-block:12px}
-.search{position:relative;flex:0 1 340px;min-width:0}
-.search svg{position:absolute;left:12px;top:50%;translate:0 -50%;width:16px;height:16px;color:var(--faint);pointer-events:none}
-.search input{width:100%;height:40px;padding:0 40px 0 38px;border:1px solid var(--line-2);border-radius:var(--radius-sm);background:var(--panel);color:var(--fg);font:400 15px var(--f-body)}
-.search input::placeholder{color:var(--faint)}
-.search input:focus{outline:none;border-color:var(--accent-line);box-shadow:0 0 0 3px var(--accent-soft)}
-.search .slash{position:absolute;right:10px;top:50%;translate:0 -50%;padding:3px 7px;pointer-events:none}
-.search input:focus ~ .slash,.search input:not(:placeholder-shown) ~ .slash{display:none}
-.filters{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 auto;min-width:0}
-.filter{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--radius-sm);
-  background:none;color:var(--dim);font-size:14px;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
-.filter span{font:500 11.5px var(--f-mono);color:var(--faint)}
-.filter:hover{border-color:var(--accent-line);color:var(--fg)}
-.filter[aria-pressed="true"]{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent)}
-.filter[aria-pressed="true"] span{color:var(--accent)}
-.status{font:500 12.5px/1.4 var(--f-mono);color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
-.views{display:inline-flex;padding:3px;border:1px solid var(--line-2);border-radius:var(--radius-sm);background:var(--panel)}
-.views button{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border:0;border-radius:calc(var(--radius-sm) - 3px);
-  background:none;color:var(--dim);font-size:14px;cursor:pointer}
-.views button:hover{color:var(--fg)}
-.views button[aria-pressed="true"]{background:var(--raise);color:var(--fg)}
-.views svg{width:16px;height:16px}
-
 /* ---------- 簡報清單（由 tools/build-portal.mjs 產生） ---------- */
-.main{padding-block:8px 80px}
+.main{padding-block:6px 56px}
 .decks{list-style:none;padding:0}
-.deck{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:40px;align-items:center;padding-block:40px;scroll-margin-top:90px}
+.deck{display:grid;grid-template-columns:clamp(240px,22vw,380px) minmax(0,1fr) 250px;gap:28px;align-items:start;padding-block:18px;scroll-margin-top:80px}
 .deck:not([hidden]) ~ .deck:not([hidden]){border-top:1px solid var(--line)}
 .cover{position:relative;display:block;aspect-ratio:16/9;max-width:100%;border-radius:var(--radius-sm);overflow:hidden;background:var(--panel);
-  box-shadow:0 22px 60px var(--shadow),0 0 0 1px var(--line);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+  box-shadow:0 14px 36px var(--shadow),0 0 0 1px var(--line);transition:box-shadow .25s var(--ease)}
 .cover img{display:block;width:100%;height:100%;object-fit:cover}
-.deck:hover .cover[href],.deck:has(.open:focus-visible) .cover[href]{transform:translateY(-4px);box-shadow:0 30px 70px var(--shadow),0 0 0 2px var(--accent)}
+.deck:hover .cover[href],.deck:has(.open:focus-visible) .cover[href]{box-shadow:0 14px 36px var(--shadow),0 0 0 2px var(--accent)}
 /* 沒有截圖時，用該簡報的主題色畫替代封面 */
 .ph{display:flex;flex-direction:column;justify-content:center;gap:3cqi;height:100%;padding-inline:8cqi;container-type:inline-size;background:var(--d-ink);color:var(--d-fg)}
 .ph span{font:600 2.4cqi/1.3 var(--f-mono);letter-spacing:.12em;color:var(--d-accent)}
 .ph b{font:800 8cqi/1.05 var(--f-display);text-wrap:balance}
 .cap{display:none}
 
-.info{min-width:0;display:flex;flex-direction:column;gap:12px}
-.kicker{font:600 12px/1.5 var(--f-mono);letter-spacing:.12em;color:var(--faint)}
-.deck h2{font:800 32px/1.15 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
-.desc{color:var(--dim);font-size:15.5px;line-height:1.75;max-width:38em}
-.parts{display:grid;gap:9px;margin-top:4px}
-.parts ol{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px 0;font-size:13.5px;line-height:1.5;color:var(--dim);counter-reset:part}
+.info{min-width:0;display:flex;flex-direction:column;gap:6px;padding-top:2px}
+.kicker{font:600 11.5px/1.5 var(--f-mono);letter-spacing:.12em;color:var(--faint)}
+.deck h2{font:800 24px/1.2 var(--f-display);letter-spacing:-.005em;text-wrap:balance}
+.desc{max-width:56em;color:var(--dim);font-size:14.5px;line-height:1.65}
+.parts{display:flex;align-items:baseline;gap:4px 12px;margin-top:6px}
+.parts .label{flex:none}
+.parts ol{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 0;font-size:13.5px;line-height:1.5;color:var(--dim);counter-reset:part}
 .parts li{counter-increment:part}
-.parts li::before{content:counter(part);margin-right:6px;font:500 11px var(--f-mono);color:var(--faint)}
-.parts li:not(:last-child)::after{content:"";display:inline-block;width:12px;height:1px;margin:0 10px;vertical-align:middle;background:var(--line-2)}
-.facts{display:flex;flex-wrap:wrap;gap:4px 18px;font:500 12.5px/1.6 var(--f-mono);color:var(--faint);font-variant-numeric:tabular-nums}
-.act{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-top:6px}
-.open{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border:1px solid var(--accent-line);border-radius:var(--radius-sm);
-  background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:15px;text-decoration:none;transition:background .2s,color .2s}
+.parts li::before{content:counter(part);margin-right:5px;font:500 10.5px var(--f-mono);color:var(--faint)}
+.parts li:not(:last-child)::after{content:"";display:inline-block;width:10px;height:1px;margin:0 9px;vertical-align:middle;background:var(--line-2)}
+
+.side{display:grid;gap:14px;align-content:start;padding-top:2px}
+.facts{display:grid;gap:5px}
+.facts div{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:baseline;gap:10px}
+.facts dt{font:600 11px/1.6 var(--f-mono);letter-spacing:.1em;color:var(--faint)}
+.facts dd{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font:500 13px/1.6 var(--f-mono);color:var(--dim);font-variant-numeric:tabular-nums}
+.tag{padding:3px 8px;border-radius:6px;background:var(--raise);color:var(--dim);font:400 12.5px/1.3 var(--f-body)}
+.theme{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--faint)}
+.theme i{width:11px;height:11px;border-radius:3px;box-shadow:0 0 0 1px var(--line-2)}
+.theme code{margin-left:5px;font-size:12px}
+.open{justify-self:start;display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border:1px solid var(--accent-line);border-radius:var(--radius-sm);
+  background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:14px;text-decoration:none;transition:background .2s,color .2s}
 .open:hover{background:var(--accent);color:var(--on-accent)}
 .open:focus-visible{outline-offset:3px}
 .open.pending{border-color:var(--line-2);background:none;color:var(--faint)}
 .open.pending:not([href]){cursor:default}
-.meta{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.tag{padding:5px 9px;border-radius:6px;background:var(--raise);color:var(--dim);font-size:12.5px;line-height:1}
-.theme{display:inline-flex;align-items:center;gap:4px;font:500 12px/1 var(--f-mono);color:var(--faint)}
-.theme i{width:12px;height:12px;border-radius:3px;box-shadow:0 0 0 1px var(--line-2)}
-.theme code{margin-left:6px;font-size:12px}
 
-/* ---------- 電視牆：只排封面，滑鼠移上去才顯示標題 ---------- */
-.decks[data-view="wall"]{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:10px;margin-top:28px;padding:10px;
+/* ---------- 電視牆：只排封面，一排四個，滑鼠移上去才顯示標題 ---------- */
+.decks[data-view="wall"]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px;padding:8px;
   border-radius:var(--radius);background:var(--void);box-shadow:inset 0 0 0 1px var(--line)}
 .decks[data-view="wall"] .deck{display:block;padding:0;border:0}
-.decks[data-view="wall"] .info{display:none}
+.decks[data-view="wall"] .info,.decks[data-view="wall"] .side{display:none}
 .decks[data-view="wall"] .cover{border-radius:4px;box-shadow:0 0 0 1px var(--line)}
-.decks[data-view="wall"] .deck:hover .cover[href],.decks[data-view="wall"] .cover:focus-visible{transform:none;outline:none;box-shadow:0 0 0 2px var(--accent)}
-.decks[data-view="wall"] .cap{position:absolute;inset:auto 0 0;display:flex;flex-direction:column;gap:3px;padding:32px 14px 12px;opacity:0;transition:opacity .2s;
+.decks[data-view="wall"] .deck:hover .cover[href],.decks[data-view="wall"] .cover:focus-visible{outline:none;box-shadow:0 0 0 2px var(--accent)}
+.decks[data-view="wall"] .cap{position:absolute;inset:auto 0 0;display:flex;flex-direction:column;gap:2px;padding:28px 12px 10px;opacity:0;transition:opacity .2s;
   background:linear-gradient(transparent,color-mix(in srgb,var(--void) 90%,transparent))}
 .decks[data-view="wall"] .cover:hover .cap,.decks[data-view="wall"] .cover:focus-visible .cap{opacity:1}
-.cap b{font:700 16px/1.25 var(--f-display);color:var(--fg)}
-.cap small{font:500 11.5px/1.4 var(--f-mono);color:var(--dim)}
+.cap b{font:700 15px/1.25 var(--f-display);color:var(--fg)}
+.cap small{font:500 11px/1.4 var(--f-mono);color:var(--dim)}
 
-.empty{display:grid;justify-items:start;gap:14px;padding-block:56px;color:var(--dim)}
-.empty button{padding:9px 16px;border:1px solid var(--line-2);border-radius:var(--radius-sm);background:var(--panel);cursor:pointer}
+.empty{display:grid;justify-items:start;gap:14px;padding-block:48px;color:var(--dim)}
+.empty button{padding:8px 16px;border:1px solid var(--line-2);border-radius:var(--radius-sm);background:var(--panel);cursor:pointer}
 .empty button:hover{border-color:var(--accent-line)}
 
+/* 中等寬度：長度、版本、開啟移到說明下方 */
+@media (max-width:1100px){
+  .deck{grid-template-columns:clamp(220px,34vw,340px) minmax(0,1fr);gap:8px 24px}
+  .side{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
+  .facts{display:flex;flex-wrap:wrap;gap:4px 20px}
+  .facts div{display:flex;gap:8px}
+  .decks[data-view="wall"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 @media (max-width:760px){
-  .head{padding-block:32px 22px}
-  h1{font-size:36px}
-  .toolbar{position:static}
+  .top{position:relative}
+  h1{font-size:19px}
   .search{flex:1 1 100%}
   .filters{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .filter{flex:none}
-  .status{flex:1 1 0;min-width:0;white-space:normal}
-  .deck{grid-template-columns:minmax(0,1fr);gap:22px;padding-block:32px}
-  .deck h2{font-size:27px}
-  .decks[data-view="wall"]{gap:6px;padding:6px;margin-top:20px}
+  .status{flex:1 1 auto}
+  .howto-btn{padding:0 10px}
+  .howto-btn .t{display:none}
+  .deck{grid-template-columns:minmax(0,1fr);gap:14px;padding-block:20px}
+  .side{grid-column:auto}
+  .deck h2{font-size:22px}
+  .decks[data-view="wall"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:6px}
 }
 @media (prefers-reduced-motion:reduce){
-  .cover,.open,.cap,.howto summary svg{transition:none}
-  .deck:hover .cover[href],.deck:has(.open:focus-visible) .cover[href]{transform:none}
+  .cover,.open,.cap{transition:none}
 }
 </style>
 
-<header class="wrap head">
-  <div class="brand" aria-hidden="true" hidden></div>
-  <p class="eyebrow">SLIDES · 互動式網頁簡報</p>
-  <div class="title-row">
-    <h1>部門技術分享</h1>
-    <p class="lede">每一份都是網頁簡報：現場可以一步一步講，也可以按 <kbd>P</kbd> 自動播放，每段都附講稿。點封面在新分頁開啟。</p>
-  </div>
-  <details class="howto" id="howto" open>
-    <summary><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>播放操作</summary>
-    <div class="howto-body">
-      <dl class="keys">
-        <div><dt><kbd>→</kbd><kbd>空白鍵</kbd></dt><dd>下一步，也可以點舞台</dd></div>
-        <div><dt><kbd>←</kbd></dt><dd>上一步</dd></div>
-        <div><dt><kbd>P</kbd></dt><dd>自動播放／暫停</dd></div>
-        <div><dt><kbd>R</kbd></dt><dd>重播這一步</dd></div>
-        <div><dt><kbd>N</kbd></dt><dd>開關講稿</dd></div>
-        <div><dt><kbd>F</kbd></dt><dd>全螢幕</dd></div>
-        <div><dt><kbd>Home</kbd><kbd>End</kbd></dt><dd>第一段／最後一段</dd></div>
-      </dl>
-      <p class="touch">點舞台或往左滑是下一步，往右滑是上一步。自動播放、講稿、全螢幕在舞台下方的控制列。</p>
-      <p class="tip">簡報網址後面加 <code>#s10</code>，直接開到第 10 段。</p>
-    </div>
-  </details>
-</header>
-
-<div class="toolbar">
+<header class="top">
   <div class="wrap tb">
+    <div class="name">
+      <div class="brand" aria-hidden="true" hidden></div>
+      <h1>部門技術分享</h1>
+    </div>
     <div class="search">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.6 10.6L14 14"/></svg>
       <label class="sr" for="q">搜尋簡報</label>
@@ -239,10 +223,25 @@ h1{font:800 48px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
     <p class="status" id="status" aria-live="polite"></p>
     <div class="views" role="group" aria-label="檢視方式">
       <button type="button" data-view="list" aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="2.5" width="5" height="4" rx="1"/><rect x="1.5" y="9.5" width="5" height="4" rx="1"/><path d="M9 4h5.5M9 11h5.5"/></svg>清單</button>
-      <button type="button" data-view="wall" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="2.5" width="5.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="5.5" height="4.5" rx="1"/><rect x="1.5" y="9" width="5.5" height="4.5" rx="1"/><rect x="9" y="9" width="5.5" height="4.5" rx="1"/></svg>電視牆</button>
+      <button type="button" data-view="wall" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1" y="5" width="3" height="6" rx=".6"/><rect x="4.7" y="5" width="3" height="6" rx=".6"/><rect x="8.4" y="5" width="3" height="6" rx=".6"/><rect x="12.1" y="5" width="3" height="6" rx=".6"/></svg>電視牆</button>
     </div>
+    <button type="button" class="howto-btn" id="howto-btn" aria-expanded="false" aria-controls="howto" aria-label="播放操作"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="4" width="14" height="8.5" rx="1.5"/><path d="M4 7h1M7 7h2M11 7h1M5 9.8h6"/></svg><span class="t">播放操作</span></button>
   </div>
-</div>
+  <section class="howto" id="howto" aria-label="播放操作" hidden>
+    <p class="lede">每一份都是網頁簡報：現場可以一步一步講，也可以按 <kbd>P</kbd> 自動播放，每段都附講稿。點封面在新分頁開啟。</p>
+    <dl class="keys">
+      <div><dt><kbd>→</kbd><kbd>空白鍵</kbd></dt><dd>下一步，也可以點舞台</dd></div>
+      <div><dt><kbd>←</kbd></dt><dd>上一步</dd></div>
+      <div><dt><kbd>P</kbd></dt><dd>自動播放／暫停</dd></div>
+      <div><dt><kbd>R</kbd></dt><dd>重播這一步</dd></div>
+      <div><dt><kbd>N</kbd></dt><dd>開關講稿</dd></div>
+      <div><dt><kbd>F</kbd></dt><dd>全螢幕</dd></div>
+      <div><dt><kbd>Home</kbd><kbd>End</kbd></dt><dd>第一段／最後一段</dd></div>
+    </dl>
+    <p class="touch">點舞台或往左滑是下一步，往右滑是上一步。自動播放、講稿、全螢幕在舞台下方的控制列。</p>
+    <p class="tip">簡報網址後面加 <code>#s10</code>，直接開到第 10 段。</p>
+  </section>
+</header>
 
 <main class="wrap main">
 <!-- DECKS:BEGIN 由 tools/build-portal.mjs 產生，不要手動修改 -->
@@ -254,14 +253,10 @@ h1{font:800 48px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
     <h2>從手動部署到 CI/CD</h2>
     <p class="desc">以一個 .NET Console 小工具為例：從按 F5、右鍵發行、複製到網芳，到交給 pipeline 自動完成。</p>
     <div class="parts"><p class="label">章節</p><ol><li>手動發行</li><li>交給 CI/CD</li><li>專案變大之後</li><li>延伸應用</li><li>結尾</li></ol></div>
-    <p class="facts"><span>19 段</span><span>自動播放約 6.5 分鐘</span><span>v4</span><span><time datetime="2026-10-23">2026-10-23</time></span></p>
-    <div class="act">
-      <a class="open" href="https://claude.ai/artifact/D6i1U74YwLsnJoEvKkDfLy" data-local="cicd-intro/index.html" target="_blank" rel="noopener">開啟簡報<span aria-hidden="true">↗</span></a>
-      <span class="meta">
-        <span class="tag">開發流程</span>
-        <span class="theme" title="THEME：default"><i style="background:#0A1530"></i><i style="background:#E8EEF9"></i><i style="background:#FFC24B"></i><code>default</code></span>
-      </span>
-    </div>
+  </div>
+  <div class="side">
+    <dl class="facts"><div><dt>長度</dt><dd>19 段 · 約 6.5 分鐘</dd></div><div><dt>版本</dt><dd>v4 · <time datetime="2026-10-23">2026-10-23</time></dd></div><div><dt>分類</dt><dd><span class="tag">開發流程</span></dd></div><div><dt>主題</dt><dd><span class="theme" title="THEME：default"><i style="background:#0A1530"></i><i style="background:#E8EEF9"></i><i style="background:#FFC24B"></i><code>default</code></span></dd></div></dl>
+    <a class="open" href="https://claude.ai/artifact/D6i1U74YwLsnJoEvKkDfLy" data-local="cicd-intro/index.html" target="_blank" rel="noopener">開啟簡報<span aria-hidden="true">↗</span></a>
   </div>
 </li>
 <li class="deck" id="motion-design" data-tags="前端|設計" data-scenes="28" data-updated="2026-10-23">
@@ -271,14 +266,10 @@ h1{font:800 48px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
     <h2>Motion Design</h2>
     <p class="desc">先看一支 30 秒的 showreel，再一格一格拆解裡面的 23 個現代動畫技法：它叫什麼、原理是什麼、在網頁上怎麼做出來。</p>
     <div class="parts"><p class="label">章節</p><ol><li>Showreel</li><li>基礎運動</li><li>文字</li><li>形狀與線條</li><li>轉場與介面</li><li>空間與質感</li><li>收尾</li></ol></div>
-    <p class="facts"><span>28 段</span><span>自動播放約 8 分鐘</span><span>v1</span><span><time datetime="2026-10-23">2026-10-23</time></span></p>
-    <div class="act">
-      <a class="open" href="https://claude.ai/artifact/31r5yetdFTJKXvvDmFkYZ5" data-local="motion-design/index.html" target="_blank" rel="noopener">開啟簡報<span aria-hidden="true">↗</span></a>
-      <span class="meta">
-        <span class="tag">前端</span><span class="tag">設計</span>
-        <span class="theme" title="THEME：motion-studio"><i style="background:#ECEDF1"></i><i style="background:#121320"></i><i style="background:#2E3AE6"></i><code>motion-studio</code></span>
-      </span>
-    </div>
+  </div>
+  <div class="side">
+    <dl class="facts"><div><dt>長度</dt><dd>28 段 · 約 8 分鐘</dd></div><div><dt>版本</dt><dd>v1 · <time datetime="2026-10-23">2026-10-23</time></dd></div><div><dt>分類</dt><dd><span class="tag">前端</span><span class="tag">設計</span></dd></div><div><dt>主題</dt><dd><span class="theme" title="THEME：motion-studio"><i style="background:#ECEDF1"></i><i style="background:#121320"></i><i style="background:#2E3AE6"></i><code>motion-studio</code></span></dd></div></dl>
+    <a class="open" href="https://claude.ai/artifact/31r5yetdFTJKXvvDmFkYZ5" data-local="motion-design/index.html" target="_blank" rel="noopener">開啟簡報<span aria-hidden="true">↗</span></a>
   </div>
 </li>
 <li class="deck" id="threejs-intro" data-tags="前端|3D" data-scenes="19" data-updated="2026-10-24">
@@ -288,14 +279,10 @@ h1{font:800 48px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
     <h2>three.js</h2>
     <p class="desc">在瀏覽器裡畫 3D：從一個會轉的方塊開始，一路做到液態玻璃、發光星系和一個可以玩的小遊戲。</p>
     <div class="parts"><p class="label">章節</p><ol><li>瀏覽器怎麼畫 3D</li><li>第一個場景</li><li>材質、光影、互動</li><li>展示</li><li>下一步</li></ol></div>
-    <p class="facts"><span>19 段</span><span>自動播放約 7 分鐘</span><span>v1.1</span><span><time datetime="2026-10-24">2026-10-24</time></span></p>
-    <div class="act">
-      <a class="open" href="https://claude.ai/artifact/TC516TZGT2K21krVzgPWfN" data-local="threejs-intro/index.html" target="_blank" rel="noopener">開啟簡報<span aria-hidden="true">↗</span></a>
-      <span class="meta">
-        <span class="tag">前端</span><span class="tag">3D</span>
-        <span class="theme" title="THEME：viewport"><i style="background:#1C1D21"></i><i style="background:#ECEDEF"></i><i style="background:#FF8A3D"></i><code>viewport</code></span>
-      </span>
-    </div>
+  </div>
+  <div class="side">
+    <dl class="facts"><div><dt>長度</dt><dd>19 段 · 約 7 分鐘</dd></div><div><dt>版本</dt><dd>v1.1 · <time datetime="2026-10-24">2026-10-24</time></dd></div><div><dt>分類</dt><dd><span class="tag">前端</span><span class="tag">3D</span></dd></div><div><dt>主題</dt><dd><span class="theme" title="THEME：viewport"><i style="background:#1C1D21"></i><i style="background:#ECEDEF"></i><i style="background:#FF8A3D"></i><code>viewport</code></span></dd></div></dl>
+    <a class="open" href="https://claude.ai/artifact/TC516TZGT2K21krVzgPWfN" data-local="threejs-intro/index.html" target="_blank" rel="noopener">開啟簡報<span aria-hidden="true">↗</span></a>
   </div>
 </li>
 <li class="deck" id="oad-ai-dev" data-tags="AI|開發流程" data-scenes="28" data-updated="2026-10-23">
@@ -305,14 +292,10 @@ h1{font:800 48px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
     <h2>Optimized AI Development</h2>
     <p class="desc">從複製貼上到同時跑好幾個 agent：2021～2026 開發者和 AI 一起工作的方式，以及我們自己摸索出來的做法。</p>
     <div class="parts"><p class="label">章節</p><ol><li>開場</li><li>補完與聊天</li><li>AI 進到專案</li><li>終端機 agent</li><li>Vibe coding</li><li>Harness</li><li>平行</li><li>AI 帶來什麼</li><li>我們的案例</li><li>OAD</li></ol></div>
-    <p class="facts"><span>28 段</span><span>自動播放約 10 分鐘</span><span>v1</span><span><time datetime="2026-10-23">2026-10-23</time></span></p>
-    <div class="act">
-      <a class="open" href="https://claude.ai/artifact/Mr5S2CLPvZEg3QHfcZ2mNF" data-local="oad-ai-dev/index.html" target="_blank" rel="noopener">開啟簡報<span aria-hidden="true">↗</span></a>
-      <span class="meta">
-        <span class="tag">AI</span><span class="tag">開發流程</span>
-        <span class="theme" title="THEME：oad-stone"><i style="background:#E7E9E1"></i><i style="background:#17201B"></i><i style="background:#0B6E66"></i><code>oad-stone</code></span>
-      </span>
-    </div>
+  </div>
+  <div class="side">
+    <dl class="facts"><div><dt>長度</dt><dd>28 段 · 約 10 分鐘</dd></div><div><dt>版本</dt><dd>v1 · <time datetime="2026-10-23">2026-10-23</time></dd></div><div><dt>分類</dt><dd><span class="tag">AI</span><span class="tag">開發流程</span></dd></div><div><dt>主題</dt><dd><span class="theme" title="THEME：oad-stone"><i style="background:#E7E9E1"></i><i style="background:#17201B"></i><i style="background:#0B6E66"></i><code>oad-stone</code></span></dd></div></dl>
+    <a class="open" href="https://claude.ai/artifact/Mr5S2CLPvZEg3QHfcZ2mNF" data-local="oad-ai-dev/index.html" target="_blank" rel="noopener">開啟簡報<span aria-hidden="true">↗</span></a>
   </div>
 </li>
 </ol>
@@ -324,7 +307,7 @@ h1{font:800 48px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
 </main>
 
 <script>
-// 只記在這台瀏覽器：檢視方式、操作說明是否展開。讀不到（無痕、封鎖儲存）就用預設值
+// 只記在這台瀏覽器：檢視方式。讀不到（無痕、封鎖儲存）就用預設值
 const store = {
   get(k) { try { return localStorage.getItem(`slides-portal:${k}`); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(`slides-portal:${k}`, v); } catch {} },
@@ -345,10 +328,17 @@ for (const a of list.querySelectorAll('a[data-local]')) {
 // THEME 有設定 logo（--brand-w 不是 0）才顯示
 document.querySelector('.brand').hidden = !parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--brand-w'));
 
-// 操作說明：記住展開或收起
+// 播放操作：按鈕開關，點面板外面或按 Esc 關閉
 const howto = document.getElementById('howto');
-if (store.get('howto') === '0') howto.open = false;
-howto.addEventListener('toggle', () => store.set('howto', howto.open ? '1' : '0'));
+const howtoBtn = document.getElementById('howto-btn');
+function showHowto(open) {
+  howto.hidden = !open;
+  howtoBtn.setAttribute('aria-expanded', open);
+}
+howtoBtn.addEventListener('click', () => showHowto(howto.hidden));
+document.addEventListener('click', e => {
+  if (!howto.hidden && !e.target.closest('#howto,#howto-btn')) showHowto(false);
+});
 
 // 搜尋與分類篩選：分類來自 README 主題索引的「分類」欄，依簡報數由多到少排列
 const tagsOf = li => (li.dataset.tags || '').split('|').filter(Boolean);
@@ -384,20 +374,15 @@ function apply() {
   });
   for (const b of filters.children) b.setAttribute('aria-pressed', b.dataset.tag === tag);
   const scenes = shown.reduce((n, li) => n + Number(li.dataset.scenes || 0), 0);
-  const updated = shown.map(li => li.dataset.updated).filter(Boolean).sort().at(-1);
-  status.textContent = [
-    shown.length === decks.length ? `${decks.length} 份簡報` : `${shown.length}／${decks.length} 份`,
-    `${scenes} 段`,
-    updated && `更新 ${updated}`,
-  ].filter(Boolean).join(' · ');
+  status.textContent = `${shown.length === decks.length ? `${decks.length} 份` : `${shown.length}／${decks.length} 份`} · ${scenes} 段`;
   list.hidden = !shown.length;
   empty.hidden = !!shown.length;
-  fitWall();
 }
 q.addEventListener('input', apply);
 document.getElementById('reset').addEventListener('click', () => { q.value = ''; tag = ''; apply(); q.focus(); });
-// 按 / 跳到搜尋框
 addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !howto.hidden) { showHowto(false); howtoBtn.focus(); return; }
+  // 按 / 跳到搜尋框
   if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select,[contenteditable]')) return;
   e.preventDefault();
   q.focus();
@@ -414,21 +399,8 @@ function setView(v) {
     else { a.tabIndex = -1; a.setAttribute('aria-hidden', 'true'); }
   }
   store.set('view', v);
-  fitWall();
 }
 viewButtons.forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
-
-// 電視牆的欄數：接近正方形排列（4 份 2×2、5～9 份 3 欄），每格至少 160px 寬
-function fitWall() {
-  if (list.dataset.view !== 'wall') return;
-  const n = decks.filter(li => !li.hidden).length;
-  const cs = getComputedStyle(list);
-  const gap = parseFloat(cs.columnGap) || 0;
-  const width = list.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  const max = Math.max(1, Math.floor((width + gap) / (160 + gap)));
-  list.style.setProperty('--cols', Math.min(max, Math.max(2, Math.ceil(Math.sqrt(n)))));
-}
-new ResizeObserver(fitWall).observe(list);
 
 const hash = location.hash.slice(1);
 setView(hash === 'wall' || hash === 'list' ? hash : store.get('view') === 'wall' ? 'wall' : 'list');
