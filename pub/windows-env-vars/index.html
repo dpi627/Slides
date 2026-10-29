@@ -1,0 +1,2071 @@
+<meta charset="utf-8">
+<title>Windows 環境變數</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* THEME:BEGIN win-mica
+   主題區塊：只放字型與 tokens。換公司 CIS 時整塊替換，見 doc/_theme/README.md。
+   這個區塊以外的 CSS 一律用這裡的 token 或由它衍生的顏色，不寫死色碼。 */
+@import url("https://fonts.googleapis.com/css2?family=Cascadia+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Outfit:wght@500;600;700;800&display=swap");
+:root{
+  color-scheme:dark;
+  --void:#06070A;
+  --ink:#0F1116;
+  --panel:#171A21;
+  --raise:#232733;
+  --line:rgba(160,174,200,.13);
+  --line-2:rgba(160,174,200,.27);
+  --grid:rgba(160,174,200,.045);
+  --fg:#EEF1F6;
+  --dim:#A9B1C1;
+  --faint:#6E7689;
+  --accent:#4CC2FF;
+  --on-accent:#06121B;
+  --ok:#5BE49B;
+  --fail:#FF7A85;
+  --run:#B69CFF;
+  --code:#0A0C11;
+  --code-fg:#E2E7EF;
+  --syn-c:#7F8AA3;
+  --syn-k:#7CC7FF;
+  --syn-s:#F5C97A;
+  --syn-e:#F49AC1;
+  --syn-v:#9BE59B;
+  --syn-p:#C3A6FF;
+  --syn-x:#5FE0C8;
+  --ps:#012456;
+  --f-display:"Outfit","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"Cascadia Mono","Cascadia Code",Consolas,"Noto Sans TC",monospace;
+  --radius:16px;
+  --radius-sm:10px;
+  --brand-logo:none;
+  --brand-w:0px;
+}
+/* THEME:END */
+
+/* ---------- 衍生 token：由主題計算，換主題時自動跟著變 ---------- */
+:root{
+  --accent-soft:color-mix(in srgb,var(--accent) 12%,transparent);
+  --accent-line:color-mix(in srgb,var(--accent) 50%,transparent);
+  --ok-soft:color-mix(in srgb,var(--ok) 12%,transparent);
+  --fail-soft:color-mix(in srgb,var(--fail) 12%,transparent);
+  --run-soft:color-mix(in srgb,var(--run) 12%,transparent);
+  /* 程式碼視窗內的次要文字與分隔線：由視窗自己的顏色算出，淺色主題下深色視窗也看得清楚 */
+  --code-dim:color-mix(in srgb,var(--code-fg) 66%,var(--code));
+  --code-faint:color-mix(in srgb,var(--code-fg) 46%,var(--code));
+  --code-line:color-mix(in srgb,var(--code-fg) 13%,transparent);
+  --ease:cubic-bezier(.2,.75,.2,1);
+}
+/* Layout：1600×900 固定舞台，依視窗等比縮放置中；下方為播放控制列與可收合講稿 */
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--void);color:var(--fg);font-family:var(--f-body);-webkit-font-smoothing:antialiased;overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+p{margin:0}
+code{font-family:var(--f-mono)}
+
+/* ---------- 外框：舞台 + 控制列 + 講稿 ---------- */
+.app{height:100%;box-sizing:border-box;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:10px;padding-block:14px;background:var(--void)}
+.app:fullscreen{padding:14px 16px}
+.viewport{position:relative;min-height:0;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,.5));border-radius:20px;overflow:hidden;
+  background:radial-gradient(1100px 520px at 88% -8%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 62%),radial-gradient(900px 600px at -8% 108%,color-mix(in srgb,var(--run) 8%,transparent),transparent 60%),var(--ink);
+  box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px var(--line)}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%)}
+.sfoot{position:absolute;z-index:5;left:84px;right:84px;bottom:22px;display:flex;justify-content:space-between;align-items:center;font:500 15px var(--f-mono);color:var(--faint);pointer-events:none;transition:opacity .4s}
+.brand{width:var(--brand-w);height:22px;background:var(--brand-logo) center/contain no-repeat}
+.stage[data-s="0"] .sfoot{opacity:0}
+
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}
+.btns{display:flex;gap:8px}
+.btn{appearance:none;background:var(--panel);color:var(--fg);border:1px solid var(--line-2);border-radius:var(--radius-sm);height:40px;min-width:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 14px var(--f-body);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn .i-pause{display:none}
+.btn[aria-pressed="true"] .i-play{display:none}
+.btn[aria-pressed="true"] .i-pause{display:inline}
+.where{display:flex;gap:12px;align-items:baseline;min-width:0;max-width:280px;font-size:14px;color:var(--dim)}
+#wIdx{font:600 14px var(--f-mono);color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+#wTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.segs{flex:1;display:flex;gap:4px;min-width:180px}
+.seg{flex:1;height:24px;padding:0;background:none;border:0;cursor:pointer;position:relative;border-radius:3px}
+.seg::before,.seg::after{content:"";position:absolute;left:0;top:10px;height:4px;border-radius:2px}
+.seg::before{right:0;background:var(--line-2)}
+.seg::after{width:calc(var(--p,0)*100%);background:var(--accent);transition:width .35s var(--ease)}
+.seg:hover::before{background:var(--faint)}
+.notes{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 20px;max-height:26vh;overflow:auto;font-size:15px;line-height:1.75;color:var(--dim)}
+.notes h3{margin:0 0 6px;font:600 13px var(--f-mono);letter-spacing:.1em;color:var(--accent)}
+.notes ul{margin:0;padding-left:1.2em}
+.notes code{color:var(--fg);font-size:.92em}
+@media (max-width:760px){
+  .segs{order:5;flex-basis:100%}
+  #wTitle{display:none}
+  .btn .lbl{display:none}
+}
+
+/* ---------- 場景與進場 ---------- */
+.scene{position:absolute;inset:0;padding:60px 84px 64px;display:flex;flex-direction:column;gap:30px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.scene.active{opacity:1;visibility:visible;transition:opacity .45s ease}
+/* 不在畫面上的場景暫停 CSS 動畫，避免同時跑幾十個循環 */
+.scene:not(.active),.scene:not(.active) *{animation-play-state:paused!important}
+.sh{display:flex;flex-direction:column;gap:12px}
+.eyebrow{font:600 17px/1 var(--f-mono);letter-spacing:.14em;color:var(--accent)}
+.sh h2{margin:0;font:800 52px/1.15 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
+.fx{opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease) var(--d,0ms),transform .6s var(--ease) var(--d,0ms)}
+.fx.fade{transform:none}
+.fx.on{opacity:1;transform:none}
+.scene.instant .fx,.scene.instant .ln,.scene.instant .seg::after{transition:none!important}
+.typed{--w:calc(var(--n)*1ch);display:inline-block;vertical-align:bottom;white-space:nowrap;overflow:hidden;width:0;max-width:100%}
+.typed.em{--w:calc(var(--n)*1em)}
+.fx.on .typed:not(.done){animation:typing calc(var(--n)*26ms + 120ms) steps(var(--n),end) calc(var(--d,0ms) + 250ms) both}
+.typed.done{width:var(--w)}
+@keyframes typing{from{width:0}to{width:var(--w)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.chip{font:500 15px var(--f-body);color:var(--dim);border:1px solid var(--line-2);border-radius:7px;padding:3px 10px;white-space:nowrap}
+.punch{font:700 28px/1.45 var(--f-display);color:var(--fg)}
+.punch em{font-style:normal;color:var(--accent)}
+
+/* ---------- 程式碼視窗 ---------- */
+.win{background:var(--code);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.win-bar{flex:none;height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border-bottom:1px solid var(--code-line);font:500 14px var(--f-mono);color:var(--code-dim)}
+.win-bar span:last-child{color:var(--code-faint)}
+.win.ps{background:var(--ps)}
+.win.ps .win-bar{border-color:rgba(255,255,255,.12);color:#C9D6F2}
+pre.code{margin:0;padding:14px 0;font:400 var(--cfs,16px)/1.55 var(--f-mono);color:var(--code-fg);white-space:pre;overflow:hidden;counter-reset:ln var(--ln0,0);tab-size:2}
+.ln{display:block;padding-right:18px;transition:opacity .35s,background-color .35s,box-shadow .35s}
+.ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2ch;margin-right:2ch;text-align:right;color:var(--code-faint);opacity:.8}
+pre.code.focused .ln{opacity:.3}
+pre.code.focused .ln.hot{opacity:1;background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:inset 3px 0 var(--accent)}
+.t-c{color:var(--syn-c)}
+.t-k{color:var(--syn-k)}
+.t-s{color:var(--syn-s)}
+.t-e{color:var(--syn-e)}
+.t-v{color:var(--syn-v)}
+.t-p{color:var(--syn-p)}
+.t-x{color:var(--syn-x)}
+.win.ps .t-k,.t-k-ps{color:#FFFFFF;font-weight:600}
+
+/* ---------- 封面 ---------- */
+.s-title{justify-content:center;gap:34px;padding-left:110px}
+.s-title .eyebrow{font-size:20px}
+.title{margin:0;font:800 124px/1.04 var(--f-display);letter-spacing:-.02em}
+.title em{font-style:normal;color:var(--accent)}
+.title-sub{font-size:27px;line-height:1.65;color:var(--dim);max-width:31em}
+.keys{display:flex;flex-wrap:wrap;gap:26px;color:var(--faint);font-size:17px}
+kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:6px;padding:2px 8px;margin-right:6px;color:var(--dim)}
+
+/* ===================== 以下是本主題的場景 CSS ===================== */
+/* TOPIC tokens：模擬畫面（終端機、Windows 視窗）的配色，由主題 token 衍生 */
+:root{
+  --wt-bg:color-mix(in srgb,var(--code) 55%,var(--void));
+  --wt-chrome:color-mix(in srgb,var(--panel) 72%,var(--void));
+  --aw-chrome:color-mix(in srgb,var(--raise) 75%,var(--panel));
+  --aw-body:color-mix(in srgb,var(--panel) 94%,var(--fg));
+  --sel:color-mix(in srgb,var(--accent) 16%,transparent);
+  --shadow:0 26px 60px color-mix(in srgb,var(--void) 70%,transparent);
+}
+/* 換步驟時不播動畫（倒退、跳段）：本主題自訂的 transition 也一起關掉 */
+.scene.instant *,.scene.instant *::before,.scene.instant *::after{transition:none!important}
+
+/* ---------- 共用文字 ---------- */
+.sh h2 code{font:600 .86em var(--f-mono);color:var(--accent)}
+.cap{font-size:27px;line-height:1.6;color:var(--dim)}
+.cap b{color:var(--fg);font-weight:700}
+.cap code,.icard code,.uc code,.tbl2 code,.pc code,.step code{font-family:var(--f-mono);font-size:.86em;color:var(--accent)}
+.punch code{font:600 .82em var(--f-mono);color:var(--accent)}
+.lb{font:600 15px var(--f-mono);letter-spacing:.12em;color:var(--faint);text-transform:uppercase}
+.swap{display:grid;align-items:start}
+.swap>*{grid-area:1/1}
+.cap.swap{min-height:3.2em}
+kbd.k{font:600 .8em var(--f-mono);color:var(--fg);border:1px solid var(--line-2);border-radius:6px;padding:1px 7px}
+
+/* ---------- 說明卡片 ---------- */
+.icard{display:grid;grid-template-columns:52px minmax(0,1fr);gap:20px;align-items:start;padding:22px 26px}
+.icard .ix{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font:700 19px var(--f-mono)}
+.icard b{display:block;font:700 25px/1.35 var(--f-body);margin-bottom:6px}
+.icard p{font-size:22px;line-height:1.55;color:var(--dim)}
+.icard p b,.step p b{display:inline;font-size:inherit;margin:0}
+.icard.warn .ix{background:var(--fail-soft);color:var(--fail)}
+.icard.warn{border-color:color-mix(in srgb,var(--fail) 35%,transparent)}
+
+/* ---------- 終端機（Windows Terminal 抽象畫法） ---------- */
+.wt{display:flex;flex-direction:column;min-width:0;border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:var(--wt-bg);box-shadow:var(--shadow)}
+.wt-top{flex:none;height:44px;display:flex;align-items:flex-end;gap:4px;padding-left:10px;background:var(--wt-chrome)}
+.wt-tab{display:flex;align-items:center;gap:10px;height:36px;padding:0 18px;border-radius:9px 9px 0 0;font:500 15px var(--f-body);color:var(--faint);white-space:nowrap;transition:background-color .35s,color .35s}
+.wt-tab.act{background:var(--wt-bg);color:var(--fg)}
+.wt-ps .wt-tab.act{background:var(--ps)}
+.wt-add{align-self:center;padding:0 10px;font:400 20px var(--f-mono);color:var(--faint)}
+.ico{flex:none;width:18px;height:18px;border-radius:4px;display:grid;place-items:center;font:700 10px/1 var(--f-mono);letter-spacing:-.04em}
+.ico.c{background:var(--wt-bg);color:var(--code-fg);box-shadow:inset 0 0 0 1px var(--line-2)}
+.ico.p{background:var(--ps);color:var(--code-fg)}
+.ctl{flex:none;width:86px;height:12px;margin:0 18px 0 auto;align-self:center;fill:none;stroke:var(--faint);stroke-width:1.4}
+.wt-body{flex:1;min-height:0;padding:18px 24px 20px;font:400 var(--tfs,20px)/1.62 var(--f-mono);color:var(--code-fg)}
+.wt-ps .wt-body{background:var(--ps)}
+.tl{display:block;white-space:pre;min-height:1.62em}
+.tl .pr{color:var(--code-dim)}
+.wt-ps .tl .pr{color:var(--code-fg)}
+.tl.o{color:var(--code-dim)}
+.tl.o b{font-weight:500;color:var(--accent)}
+.tl.o.bad{color:var(--fail)}
+.tl.o.good{color:var(--ok)}
+.caret{display:inline-block;width:.6em;height:1.1em;vertical-align:-.18em;background:var(--code-fg);animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- Windows 應用程式視窗（抽象畫法） ---------- */
+.aw{display:flex;flex-direction:column;min-width:0;border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:var(--aw-body);box-shadow:var(--shadow)}
+.aw-top{flex:none;height:44px;display:flex;align-items:center;gap:12px;padding-left:16px;background:var(--aw-chrome);font:500 16px var(--f-body);color:var(--dim);white-space:nowrap}
+.aw-top .ico{background:var(--accent-soft);color:var(--accent)}
+
+/* ---------- process 節點與連線 ---------- */
+.map{position:relative}
+.pn{position:absolute;box-sizing:border-box;display:grid;gap:10px;padding:14px 18px;background:var(--panel);border:1px solid var(--line-2);border-radius:14px;transition:border-color .5s,box-shadow .5s}
+.pn-h{display:flex;align-items:center;gap:12px;min-width:0;font:600 21px var(--f-mono);color:var(--fg);white-space:nowrap}
+.pn-h small{margin-left:auto;font:500 15px var(--f-mono);color:var(--faint)}
+.pn-h .tag{margin-left:auto}
+.env{display:flex;align-items:center;gap:0;min-width:0;padding:7px 12px;border-radius:8px;background:var(--code);font:400 17px var(--f-mono);color:var(--dim);white-space:nowrap}
+.env .n{color:var(--faint)}
+.env .swap{min-width:0}
+.v-old{color:var(--dim)}
+.v-new{color:var(--accent)}
+.v-bad{color:var(--fail)}
+.tag{flex:none;font:600 13px var(--f-mono);letter-spacing:.04em;padding:3px 9px;border-radius:6px;border:1px solid var(--line-2);color:var(--faint);white-space:nowrap}
+.tag.a{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
+.tag.f{color:var(--fail);border-color:color-mix(in srgb,var(--fail) 45%,transparent);background:var(--fail-soft)}
+.tag.g{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:var(--ok-soft)}
+.edges{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.edges path{fill:none;stroke:var(--line-2);stroke-width:2;stroke-linecap:round}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1s var(--ease) var(--d,0ms),opacity .4s var(--d,0ms)}
+.draw.on{stroke-dashoffset:0}
+path.hl{stroke:var(--accent)}
+path.bad{stroke:var(--fail)}
+.edges .dash{stroke-dasharray:6 8}
+.edges .flow{stroke:var(--accent);stroke-dasharray:4 14;animation:flow 1s linear infinite;opacity:.9}
+@keyframes flow{to{stroke-dashoffset:-18}}
+.edges marker path{fill:var(--line-2);stroke:none}
+.edges marker.hl path{fill:var(--accent)}
+.elbl{position:absolute;font:500 15px var(--f-mono);color:var(--faint);white-space:nowrap}
+.elbl.a{color:var(--accent)}
+.elbl.f{color:var(--fail)}
+
+/* ---------- 程式碼視窗與註解 ---------- */
+.codeview{display:grid;grid-template-columns:900px minmax(0,1fr);gap:34px;align-items:start}
+.codeview pre.code{--cfs:19px}
+.annos{display:flex;flex-direction:column;gap:14px}
+.anno{padding:16px 20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;transition:opacity .4s,border-color .4s,background-color .4s}
+.anno b{display:block;font:600 19px var(--f-mono);color:var(--accent);margin-bottom:8px}
+.anno p{font-size:22px;line-height:1.55;color:var(--fg)}
+.anno p code{font-family:var(--f-mono);font-size:.86em;color:var(--accent)}
+.anno p b{display:inline;font:inherit;font-weight:700;color:var(--fg);margin:0}
+.anno.on:not(.cur){opacity:.4}
+.anno.cur{border-color:var(--accent-line);background-color:color-mix(in srgb,var(--accent) 6%,var(--panel))}
+
+/* ---------- 00 封面 ---------- */
+.s00 .title{font-size:132px}
+.s00 .title em{font-family:var(--f-body);font-weight:900;letter-spacing:.02em}
+.s00 .title-sub{max-width:22em}
+.s00 .keys{max-width:700px}
+.s00-term{position:absolute;right:84px;top:50%;width:610px;transform:translateY(-46%) perspective(1600px) rotateY(-9deg);--tfs:20px}
+.s00-glow{position:absolute;right:20px;top:50%;width:760px;height:560px;transform:translateY(-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 16%,transparent),transparent);pointer-events:none}
+.s00-term .tl{animation:cv-line .5s var(--ease) both;animation-delay:calc(var(--i)*.35s + .3s)}
+@keyframes cv-line{from{opacity:0;transform:translateX(-10px)}}
+
+/* ---------- 01 PATH ---------- */
+.s01-grid{display:grid;grid-template-columns:560px minmax(0,1fr);gap:40px;align-items:stretch}
+.s01-path{padding:18px 24px 14px}
+.s01-ph{display:flex;align-items:baseline;gap:18px;padding:0 0 12px 12px;border-bottom:1px solid var(--line)}
+.s01-ph b{font:700 30px var(--f-mono);color:var(--accent)}
+.s01-ph span{font-size:21px;color:var(--faint)}
+.s01-ph code{font-family:var(--f-mono);color:var(--accent)}
+.s01-list{list-style:none;margin:8px 0 0;padding:0;counter-reset:pe}
+.pe{display:grid;grid-template-columns:30px minmax(0,1fr) 160px;align-items:center;gap:12px;height:58px;padding:0 12px;border-radius:8px;font:400 20px var(--f-mono);color:var(--fg);transition:opacity .5s 2.3s}
+.pe::before{counter-increment:pe;content:counter(pe);font-size:15px;color:var(--faint)}
+.pe code{white-space:nowrap}
+.pe .mk{font:600 17px var(--f-mono);color:var(--faint);opacity:0;white-space:nowrap}
+.s01:not([data-beat="0"]) .pe:not(.hit):not(.rest){color:var(--faint)}
+.s01:not([data-beat="0"]) .pe .mk{opacity:1}
+.s01:not([data-beat="0"]) .pe.hit{background:var(--accent-soft);box-shadow:inset 3px 0 var(--accent)}
+.s01:not([data-beat="0"]) .pe.hit .mk{color:var(--accent)}
+.s01:not([data-beat="0"]) .pe.rest{opacity:.4}
+.s01:not([data-beat="0"]) .pe:not(.rest){animation:pe-scan .5s var(--ease) calc(var(--i)*.45s) backwards}
+.s01:not([data-beat="0"]) .pe .mk{animation:pe-mk .35s var(--ease) calc(var(--i)*.45s + .3s) backwards}
+@keyframes pe-scan{0%{color:var(--fg);background-color:transparent;box-shadow:none}45%{color:var(--fg);background-color:var(--accent-soft);box-shadow:inset 3px 0 var(--accent)}}
+@keyframes pe-mk{from{opacity:0;transform:translateX(-8px)}}
+.s01 .wt{--tfs:22px}
+.s01 .punch,.s02 .punch,.s23 .punch{font-size:32px}
+
+/* ---------- 02 每個 process 一份 ---------- */
+.s02-grid{display:grid;grid-template-columns:620px minmax(0,1fr);gap:48px;align-items:start}
+.s02-left{display:grid;justify-items:start}
+.s02-parent{display:flex;align-items:center;gap:14px;padding:12px 20px;border:1px dashed var(--line-2);border-radius:12px;font:600 20px var(--f-mono)}
+.s02-parent span{font:400 17px var(--f-body);color:var(--faint)}
+.s02-copy{display:flex;align-items:center;gap:12px;height:58px;padding-left:40px;font:500 17px var(--f-body);color:var(--accent)}
+.s02-copy svg{width:22px;height:46px;fill:none;stroke:var(--accent);stroke-width:2}
+.s02-proc{width:100%;box-sizing:border-box;padding:16px 22px 14px}
+.s02-ph{display:flex;align-items:baseline;gap:16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.s02-ph b{font:700 26px var(--f-mono)}
+.s02-ph span{font-size:17px;color:var(--faint)}
+.s02-env{list-style:none;margin:8px 0 0;padding:0}
+.s02-env li{height:47px;display:flex;align-items:center;font:400 20px var(--f-mono);color:var(--dim);white-space:nowrap}
+.s02-env li i{font-style:normal;color:var(--fg)}
+.s02-env li.me{color:var(--accent)}
+.s02-env li.me i{color:var(--accent)}
+.s02-rules{display:grid;gap:14px}
+.s02-rules .punch{margin-top:8px}
+
+/* ---------- 03 cmd 與 PowerShell ---------- */
+.s03{gap:22px}
+.s03-steps{display:flex;gap:12px}
+.s03-st{font:600 18px var(--f-body);padding:7px 18px;border-radius:999px;border:1px solid var(--line-2);color:var(--faint);transition:color .35s,border-color .35s,background-color .35s}
+.s03-st.cur{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
+.s03-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.s03-grid .wt{--tfs:18px;height:452px}
+.s03 .cap{font-size:26px}
+
+/* ---------- 04 三種範圍 ---------- */
+.s04-g{display:grid;grid-template-columns:600px 150px minmax(0,1fr);align-items:center}
+.s04-src{display:grid;gap:30px}
+.scope{padding:20px 26px 18px;display:grid;gap:10px}
+.scope-h{display:flex;align-items:baseline;gap:14px}
+.scope-h b{font:800 30px var(--f-body)}
+.scope-h span{font:500 18px var(--f-mono);color:var(--faint)}
+.scope.usr .scope-h b{color:var(--accent)}
+.reg{font:400 17px var(--f-mono);color:var(--faint)}
+.kv{display:grid;grid-template-columns:160px minmax(0,1fr);gap:12px;align-items:baseline;font:400 20px/1.5 var(--f-mono);color:var(--dim)}
+.kv i{font-style:normal;color:var(--fg)}
+.scope.usr .kv span{color:var(--accent)}
+.s04-arr{width:150px;height:470px;overflow:visible}
+.s04-arr path{fill:none;stroke:var(--line-2);stroke-width:2;stroke-linecap:round}
+.kv .nv{font-weight:500;color:var(--accent)}
+.s04-proc{padding:24px 26px;display:grid;gap:18px;border-color:var(--line-2)}
+.s04-proc .scope-h b{color:var(--fg)}
+.kv.big{grid-template-columns:150px minmax(0,1fr);row-gap:10px;padding:16px 18px;border-radius:10px;background:var(--code);font-size:20px}
+.kv.big span{line-height:1.5;color:var(--fg)}
+.kv.big s{color:var(--faint);text-decoration-thickness:2px;margin-right:10px}
+.kv.big .tag{grid-column:2;justify-self:start}
+.p-sys{text-decoration:none;color:var(--dim)}
+.p-usr{text-decoration:none;color:var(--accent)}
+
+/* ---------- 05 存在哪、活多久 ---------- */
+.s05-g{display:grid;gap:14px}
+.lt-axis{position:relative;margin-left:330px;height:40px;border-bottom:1px solid var(--line-2)}
+.lt-axis span{position:absolute;left:var(--x);bottom:10px;transform:translateX(-50%);font:500 20px var(--f-body);color:var(--dim);white-space:nowrap}
+.lt-axis span::after{content:"";position:absolute;left:50%;top:calc(100% + 10px);height:480px;border-left:1px dashed var(--line)}
+.lt-axis span.boot{color:var(--fail)}
+.lt-axis span.boot::after{border-left-color:color-mix(in srgb,var(--fail) 40%,transparent)}
+.lt-row{display:grid;grid-template-columns:310px minmax(0,1fr);gap:20px;align-items:center;min-height:156px;border-bottom:1px solid var(--line)}
+.lt-l{display:grid;gap:4px}
+.lt-l b{font:800 32px var(--f-body)}
+.lt-l code{font:500 18px var(--f-mono);color:var(--faint)}
+.lt-l small{font-size:20px;color:var(--dim)}
+.lt-l small code{color:var(--accent);font-size:18px}
+.lt-row.usr .lt-l b{color:var(--accent)}
+.lt-track{position:relative;height:80px}
+.lt-bar{position:absolute;top:6px;left:var(--a);width:calc(var(--b) - var(--a));height:28px;border-radius:7px;background:color-mix(in srgb,var(--dim) 55%,transparent);transform:scaleX(0);transform-origin:left;transition:transform 1.2s var(--ease) .3s}
+.lt-row.on .lt-bar{transform:none}
+.lt-row.usr .lt-bar{background:color-mix(in srgb,var(--accent) 70%,transparent)}
+.lt-row.prc .lt-bar{background:var(--fg)}
+.lt-t{position:absolute;top:46px;left:var(--a);font-size:22px;color:var(--dim);white-space:nowrap}
+
+/* ---------- 06 setx ---------- */
+.s06-g{display:grid;grid-template-columns:940px minmax(0,1fr);gap:32px;align-items:start}
+.s06-l{display:grid;gap:24px}
+.s06-l .wt{--tfs:17.5px}
+.s06-l .wt-body{padding-block:22px 24px}
+.s06-r{display:grid;gap:22px}
+.s06-new{--tfs:18px}
+.s06-new .wt-tab.act{color:var(--accent)}
+
+/* ---------- 07 繼承是複製 ---------- */
+.s07-map{height:560px}
+.s07-map .pn{width:400px}
+.pn.reg{border-style:dashed}
+.pn.reg .pn-h{color:var(--dim)}
+.pn.hot{border-color:var(--accent-line);box-shadow:0 0 0 6px var(--accent-soft)}
+.s07[data-beat="1"] .pn.explorer,.s07[data-beat="1"] .pn.reg{border-color:var(--accent-line);box-shadow:0 0 0 6px var(--accent-soft)}
+.s07[data-beat="2"] .pn.cmd2{border-color:var(--accent-line);box-shadow:0 0 0 6px var(--accent-soft)}
+.s07[data-beat="2"] .pn.viewer{border-color:color-mix(in srgb,var(--fail) 45%,transparent)}
+.wave{position:absolute;left:180px;top:302px;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid var(--accent);opacity:0;pointer-events:none}
+.s07[data-beat="1"] .wave{animation:wave 1.6s var(--ease) .5s 2 both}
+@keyframes wave{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(14)}}
+.s07-cap{position:absolute;left:1032px;top:290px;width:400px}
+.s07-cap .cap{font-size:22px}
+.s07-cap .cap .tag{margin-bottom:10px;display:inline-block}
+
+/* ---------- 08 使用情境 ---------- */
+.s08-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px}
+.uc{grid-column:span 2;display:grid;align-content:start;gap:16px;padding:28px 30px 30px}
+.uc:nth-child(n+4){grid-column:span 3}
+.uc-h{display:flex;align-items:center;gap:14px}
+.uc-n{font:700 18px var(--f-mono);color:var(--faint)}
+.uc b{font:700 29px var(--f-body)}
+.uc .uc-k{display:block;font:500 20px var(--f-mono);color:var(--accent);background:var(--code);padding:12px 16px;border-radius:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uc p{font-size:23px;line-height:1.55;color:var(--dim)}
+.uc p small{display:block;margin-top:6px;font-size:20px;color:var(--faint)}
+
+/* ---------- 10 : 與 __ ---------- */
+.s10-g{display:grid;grid-template-columns:560px 70px minmax(0,1fr) 70px minmax(0,1fr);align-items:center}
+.jcard{padding:0;overflow:hidden}
+.jcard-h{padding:12px 20px;border-bottom:1px solid var(--line);font:500 15px var(--f-mono);color:var(--faint)}
+.jsn{margin:0;padding:22px 24px;font:400 19px/1.85 var(--f-mono);color:var(--dim);white-space:pre}
+.jsn .k{color:var(--fg)}
+.jsn .s{color:var(--syn-s)}
+.jsn .k,.jsn .pk{transition:color .4s,background-color .4s}
+.s10:not([data-beat="0"]) .jsn .pk{color:var(--accent);background:var(--accent-soft);border-radius:4px}
+.s10 .arr{width:70px;height:24px;fill:none;stroke:var(--line-2);stroke-width:2}
+.s10 .arr.fx.on{stroke:var(--accent)}
+.kcol{display:grid;gap:20px}
+.kcol .lb{margin-bottom:4px}
+.ck{display:block;font:500 21px var(--f-mono);color:var(--fg);padding:18px 16px;border-radius:10px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.ck b{color:var(--accent);font-weight:700;padding:0 1px}
+.ck.ev{border-color:var(--accent-line)}
+.s10-foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.s10-foot .wt{--tfs:20px}
+.s10-foot .wt-body{padding:18px 24px}
+
+/* ---------- 11 誰蓋過誰 ---------- */
+.s11-g{display:grid;grid-template-columns:860px minmax(0,1fr);gap:44px;align-items:center}
+.stack{display:grid;gap:12px}
+.lay{display:grid;grid-template-columns:48px 380px minmax(0,1fr);align-items:center;gap:16px;height:104px;padding:0 24px;box-sizing:border-box;background:var(--panel);border:1px solid var(--line);border-radius:14px;transition:opacity .5s var(--ease),transform .7s var(--ease),border-color .4s,background-color .4s}
+.lay.fx{transform:translateY(-36px)}
+.lay.fx.on{transform:none}
+.lay-n{font:700 22px var(--f-mono);color:var(--faint)}
+.lay b{font:700 25px var(--f-body);display:grid;gap:4px}
+.lay b small{font:400 17px var(--f-mono);color:var(--faint)}
+.lay-v{font:500 24px var(--f-mono);color:var(--fg);justify-self:end;transition:color .4s}
+.lay.cur{border-color:var(--accent-line);background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
+.lay.cur .lay-v{color:var(--accent)}
+.lay.cur .lay-n{color:var(--accent)}
+.s11[data-beat="1"] .l0 .lay-v,
+.s11[data-beat="2"] :is(.l0,.l1) .lay-v,
+.s11[data-beat="3"] :is(.l0,.l1,.l2) .lay-v{color:var(--faint);text-decoration:line-through}
+.s11-res{padding:30px 32px;display:grid;gap:16px}
+.s11-res .q{font:500 19px var(--f-mono);color:var(--dim)}
+.s11-res .q{white-space:nowrap}
+.res-v b{font:700 46px var(--f-mono);color:var(--accent);white-space:nowrap}
+.res-v small{display:block;margin-top:10px;font:500 20px var(--f-body);color:var(--faint)}
+.s11-arrow{display:flex;align-items:center;gap:10px;font:500 16px var(--f-body);color:var(--faint)}
+.s11-arrow svg{width:16px;height:60px;fill:none;stroke:var(--faint);stroke-width:2}
+
+/* ---------- 12 環境名稱 ---------- */
+.s12-g{display:grid;grid-template-columns:760px minmax(0,1fr);gap:56px;align-items:start}
+.s12-l{display:grid;gap:22px}
+.envbox{padding:26px 28px;display:grid;gap:18px}
+.envbox .ev-n{font:600 27px var(--f-mono);color:var(--fg)}
+.seg3{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:5px;border-radius:12px;background:var(--code);border:1px solid var(--line)}
+.seg3 span{position:relative;z-index:1;text-align:center;padding:15px 0;font:600 21px var(--f-mono);color:var(--faint);transition:color .5s}
+.knob{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);border-radius:9px;background:var(--accent);transform:translateX(calc(var(--k,2)*100%));transition:transform .7s var(--ease)}
+.s12[data-beat="0"] .knob{--k:2}
+.s12[data-beat="1"] .knob{--k:0}
+.s12[data-beat="2"] .knob{--k:1}
+.s12[data-beat="0"] .seg3 span:nth-of-type(3),.s12[data-beat="1"] .seg3 span:nth-of-type(1),.s12[data-beat="2"] .seg3 span:nth-of-type(2){color:var(--on-accent)}
+.ev-src{font-size:23px;color:var(--dim)}
+.ev-src code{font-family:var(--f-mono);font-size:.9em;color:var(--accent)}
+.s12-ctx .win{align-self:start}
+.s12-ctx pre.code{--cfs:18px}
+.s12-files{display:grid;gap:18px;padding-top:6px}
+.fi{display:flex;align-items:center;gap:16px;padding:24px 26px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font:500 22px var(--f-mono);color:var(--faint);transition:color .5s,border-color .5s,background-color .5s,opacity .5s;opacity:.55}
+.fi svg{flex:none;width:22px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8}
+.fi small{margin-left:auto;font:500 16px var(--f-body)}
+.fi.always{opacity:1;color:var(--fg)}
+.s12[data-beat="0"] .fi.prd,.s12[data-beat="1"] .fi.dev,.s12[data-beat="2"] .fi.stg{opacity:1;color:var(--accent);border-color:var(--accent-line);background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
+.s12-files .lb{margin-bottom:2px}
+
+/* ---------- 13 桌面應用 ---------- */
+.s13-g{display:grid;grid-template-columns:520px minmax(0,1fr);gap:36px;align-items:start}
+.s13-l{display:grid;gap:16px}
+.launch{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center;padding:16px 20px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.launch b{font:600 22px var(--f-body)}
+.launch code{font:500 16px var(--f-mono);color:var(--faint);justify-self:end}
+.launch .env{grid-column:1/-1}
+.appwin{height:290px}
+.app-b{flex:1;display:grid;grid-template-columns:120px minmax(0,1fr);min-height:0}
+.app-nav{display:grid;align-content:start;gap:10px;padding:16px 14px;border-right:1px solid var(--line)}
+.app-nav i{height:12px;border-radius:6px;background:var(--line-2)}
+.app-nav i:first-child{background:var(--accent-line)}
+.app-main{display:grid;align-content:start;gap:12px;padding:18px 20px}
+.app-main b{font:700 20px var(--f-body)}
+.app-main i{height:14px;border-radius:7px;background:var(--line)}
+.app-st{flex:none;padding:9px 16px;border-top:1px solid var(--line);font:400 15px var(--f-mono);color:var(--dim);white-space:nowrap}
+.app-st em{font-style:normal;color:var(--accent)}
+.s13 pre.code{--cfs:18px}
+.s13 .cap{font-size:25px}
+
+/* ---------- 14 排程 ---------- */
+.s14-g{display:grid;grid-template-columns:600px minmax(0,1fr);gap:40px;align-items:start}
+.ts-b{padding:22px 26px 26px;display:grid;gap:16px}
+.ts-name{font:700 24px var(--f-body)}
+.ts-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.ts-tabs span{padding:9px 18px;font-size:18px;color:var(--faint)}
+.ts-tabs span:first-child{color:var(--fg);box-shadow:inset 0 -2px var(--accent)}
+.ts-f{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px 16px;align-items:baseline;font-size:21px}
+.ts-f dt{color:var(--faint)}
+.ts-f dd{margin:0;color:var(--fg)}
+.ts-f dd code{font:500 19px var(--f-mono);color:var(--fg)}
+.ts-f dd.hi code{color:var(--accent)}
+.rad{display:inline-block;width:12px;height:12px;margin-right:8px;border-radius:50%;border:2px solid var(--accent);box-shadow:inset 0 0 0 2px var(--aw-body),inset 0 0 0 6px var(--accent);vertical-align:-1px}
+.s14-r{display:grid}
+.s14-r>*{grid-area:1/1}
+.chain{display:grid;gap:0;justify-items:start}
+.chain .pn{position:static;width:520px}
+.chain-arr{height:56px;width:2px;margin-left:40px;background:var(--line-2)}
+.s14-cards{display:grid;gap:16px;align-content:start}
+.s14-code{display:grid;gap:16px;align-content:start}
+.s14-code pre.code{--cfs:19px}
+.s14-code .win-bar,.s14-code .win-bar span:last-child{font-size:15px}
+
+/* ---------- 15 Windows 服務 ---------- */
+.s15-map{height:200px}
+.s15-map .pn{top:40px}
+.s15-low{display:grid;grid-template-columns:820px minmax(0,1fr);gap:36px;align-items:start}
+.s15-low .wt{--tfs:20px;height:230px}
+.s15-low .cap{font-size:26px}
+.lock{display:inline-grid;place-items:center;width:22px;height:22px;color:var(--faint)}
+.lock svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+
+/* ---------- 16 服務專屬 Environment ---------- */
+.rg{height:300px}
+.rg-addr{flex:none;padding:8px 16px;border-bottom:1px solid var(--line);font:400 15px var(--f-mono);color:var(--dim);white-space:nowrap}
+.rg-b{flex:1;display:grid;grid-template-columns:330px minmax(0,1fr);min-height:0}
+.rg-tree{margin:0;padding:14px 16px;border-right:1px solid var(--line);font:400 17px/1.85 var(--f-mono);color:var(--dim);white-space:pre}
+.rg-tree b{font-weight:500;color:var(--on-accent);background:var(--accent);border-radius:4px;padding:0 4px}
+.rg-tbl{display:grid;grid-template-columns:200px 180px minmax(0,1fr);align-content:start;font:400 17px var(--f-mono);color:var(--dim)}
+.rg-tbl>span{padding:11px 14px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.rg-tbl>.th{font:500 14px var(--f-body);color:var(--faint);padding-block:6px}
+.rg-tbl>.hi{background:var(--sel);color:var(--fg)}
+.rg-tbl>.hi:last-child{color:var(--accent)}
+.s16-low{display:grid;grid-template-columns:860px minmax(0,1fr);gap:34px;align-items:start}
+.s16-low .swap{align-items:start}
+.s16-low pre.code{--cfs:18px}
+.s16-low .cap{font-size:25px}
+
+/* ---------- 17 IIS 架構 ---------- */
+.s17-map{height:600px}
+.s17-map .pn{top:250px;width:248px;padding:14px 16px;gap:6px;text-align:left}
+.s17-map .pn .pn-h{font-size:21px}
+.s17-map .pn p{font-size:18px;color:var(--faint);line-height:1.4}
+.s17-map .pn.w3wp{border-color:var(--line-2)}
+.src{position:absolute;top:30px;width:300px;box-sizing:border-box;padding:14px 18px;border-radius:12px;border:1px solid var(--accent-line);background:color-mix(in srgb,var(--accent) 6%,var(--panel));display:grid;gap:4px}
+.src b{font:700 22px var(--f-body);color:var(--fg)}
+.src b i{font-style:normal;color:var(--accent);margin-right:8px}
+.src code{font:400 17px var(--f-mono);color:var(--dim)}
+.src.sys{border-color:var(--line-2);background:var(--panel)}
+.src.sys b i{color:var(--dim)}
+.s17-rule{position:absolute;left:0;right:0;top:428px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.s17-rule .card{padding:18px 22px;font-size:22px;line-height:1.5;color:var(--dim)}
+.s17-rule .card b{color:var(--fg)}
+.s17-rule .card code{font-family:var(--f-mono);font-size:.86em;color:var(--accent)}
+
+/* ---------- 18 App Pool ---------- */
+.s18{gap:24px}
+.s18-term{--tfs:16px}
+.s18-term .wt-body{height:200px;box-sizing:border-box}
+.s18[data-beat="0"] .s18-term .t-ps,.s18:not([data-beat="0"]) .s18-term .t-cmd{background:none;color:var(--faint)}
+.s18:not([data-beat="0"]) .s18-term .t-ps{background:var(--ps);color:var(--fg)}
+.s18[data-beat="0"] .s18-term .t-cmd{background:var(--wt-bg);color:var(--fg)}
+.s18-term .wt-body{transition:background-color .4s}
+.s18:not([data-beat="0"]) .s18-term .wt-body{background:var(--ps)}
+.s18-term .pane{grid-area:1/1}
+.s18-low{display:grid;grid-template-columns:820px minmax(0,1fr);gap:30px;align-items:start}
+.s18-low pre.code{--cfs:17px}
+.s18-notes{display:grid;gap:12px}
+.s18-notes .icard{padding:14px 18px;grid-template-columns:40px minmax(0,1fr);gap:14px}
+.s18-notes .icard .ix{width:40px;height:40px;font-size:16px}
+.s18-notes .icard b{font-size:20px;margin:0}
+.s18-notes .icard p{font-size:18px}
+
+/* ---------- 19～21 web.config ---------- */
+.s19-g{display:grid;grid-template-columns:960px minmax(0,1fr);gap:32px;align-items:start}
+.s19 pre.code{--cfs:17px}
+.s20-in{display:grid;gap:18px}
+.s20-in pre.code{--cfs:17px}
+.s20-in .wt{--tfs:17px}
+.s20-mid{display:grid;justify-items:center;padding-block:4px}
+.s20-mid svg{width:90px;height:30px;fill:none;stroke:var(--accent);stroke-width:2}
+.s20-out pre.code{--cfs:19px}
+.s20-foot pre.code{--cfs:19px}
+.s20-foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.s21-g{display:grid;grid-template-columns:380px minmax(0,1fr);gap:30px;align-items:start}
+.ftree{padding:18px 24px;font:400 20px/1.95 var(--f-mono);color:var(--dim);white-space:pre}
+.ftree b{font-weight:500;color:var(--accent)}
+.ftree i{font-style:normal;color:var(--fg)}
+.s21 pre.code{--cfs:16.5px}
+.order{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px;position:relative}
+.order .card{position:relative;padding:18px 20px;display:grid;gap:6px}
+.order .card b{font:700 21px var(--f-body)}
+.order .card code{font:500 17px var(--f-mono);color:var(--accent);white-space:nowrap}
+.order .card small{font-size:17px;color:var(--faint)}
+.order .card:not(:last-child)::after{content:"";position:absolute;left:100%;top:50%;width:40px;height:2px;background:linear-gradient(90deg,var(--accent-line),var(--accent))}
+.order .card.hit{border-color:var(--accent-line);background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
+
+/* ---------- 表格（22、24） ---------- */
+.tbl2{display:grid;align-content:start}
+.tbl2 .tr{display:grid;gap:24px;align-items:center;padding:17px 8px;border-top:1px solid var(--line);font-size:23px;line-height:1.5;color:var(--dim)}
+.tbl2 .tr.th{border-top:0;padding-block:0 8px;font:600 15px var(--f-mono);letter-spacing:.1em;color:var(--faint)}
+.tbl2 .tr b{color:var(--fg);font-weight:700}
+.tbl2 .ico2{display:inline-grid;place-items:center;width:30px;height:30px;margin-right:12px;border-radius:8px;background:var(--raise);font:700 13px var(--f-mono);color:var(--dim);vertical-align:-6px}
+.s22 .tr{grid-template-columns:340px 280px minmax(0,1fr)}
+.s22 .tr>span:first-child{display:flex;align-items:center}
+.s24 .tr{grid-template-columns:340px 450px minmax(0,1fr)}
+.tbl2 .em{color:var(--accent);font-weight:700}
+.tbl2 .em small{display:block;font-size:20px;font-weight:400;color:var(--dim)}
+
+/* ---------- 23 優缺點 ---------- */
+.s23-g{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start}
+.pc-h{display:flex;align-items:center;gap:12px;margin-bottom:12px;font:800 28px var(--f-body)}
+.pc-h i{font:700 20px var(--f-mono);width:36px;height:36px;border-radius:10px;display:grid;place-items:center}
+.pc-h.ok i{background:var(--ok-soft);color:var(--ok)}
+.pc-h.no i{background:var(--fail-soft);color:var(--fail)}
+.pc{display:grid;gap:10px}
+.pc li{list-style:none;position:relative;display:block;padding:15px 20px 15px 54px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:23px;line-height:1.5}
+.pc li::before{position:absolute;left:22px;top:18px;font:700 19px var(--f-mono)}
+.pc.ok li::before{content:"✓";color:var(--ok)}
+.pc.no li::before{content:"✕";color:var(--fail)}
+.pc li small{display:block;font-size:19px;color:var(--faint)}
+.pc{margin:0;padding:0}
+
+/* ---------- 25 怎麼查 ---------- */
+.s25-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px;align-items:start}
+.step{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;padding:18px 22px;align-items:start}
+.step .sn{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font:800 24px var(--f-display);background:var(--accent-soft);color:var(--accent)}
+.step b{display:block;font:700 25px var(--f-body);margin-bottom:8px}
+.step p{font-size:21.5px;line-height:1.55;color:var(--dim)}
+.step.wide{grid-column:1/-1}
+.step .win{margin-top:12px}
+.step pre.code{--cfs:17px}
+
+/* ---------- 26 結尾 ---------- */
+.s26{justify-content:center;gap:40px;padding-left:110px}
+.s26 .eyebrow{font-size:19px}
+.end-list{list-style:none;margin:0;padding:0;display:grid;gap:22px;counter-reset:e}
+.end-list li{display:grid;grid-template-columns:70px minmax(0,1fr);gap:22px;align-items:baseline;font:700 38px/1.4 var(--f-body)}
+.end-list li::before{counter-increment:e;content:"0" counter(e);font:800 30px var(--f-display);color:var(--accent)}
+.end-list li small{display:block;margin-top:4px;font:400 23px/1.5 var(--f-body);color:var(--dim)}
+.end-list li code{font:600 .8em var(--f-mono);color:var(--accent)}
+.end-q{font:700 30px var(--f-body);color:var(--dim);padding-top:24px;border-top:1px solid var(--line-2);max-width:1200px}
+.end-q em{font-style:normal;color:var(--accent)}
+
+@media (prefers-reduced-motion:reduce){
+  .pe,.pe .mk,.s00-term .tl,.wave,.edges .flow,.caret{animation:none!important}
+  .lt-bar,.lay,.knob,.edges .draw{transition:none!important}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .scene,.fx,.ln,.seg::after{transition:none!important}
+  .typed{width:var(--w)!important;animation:none!important}
+}
+</style>
+
+<div class="app" id="app">
+  <main class="viewport" id="viewport">
+    <div class="stage" id="stage" data-s="0">
+
+      <!-- 00 封面：不放 .fx，靜止時內容完整 -->
+      <section class="scene s-title s00 active" data-title="封面" data-part="" data-dur="6000">
+        <p class="eyebrow">WINDOWS · .NET · CMD · POWERSHELL</p>
+        <h1 class="title">Windows<br><em>環境變數</em></h1>
+        <p class="title-sub">每個程式啟動時都會拿到一份「名稱=值」。看懂這份清單從哪裡來，就知道設定該放在哪裡。</p>
+        <div class="keys"><span><kbd>→</kbd>下一步</span><span><kbd>←</kbd>上一步</span><span><kbd>P</kbd>自動播放</span><span><kbd>R</kbd>重播</span><span><kbd>N</kbd>講稿</span><span><kbd>F</kbd>全螢幕</span></div>
+        <div class="s00-glow" aria-hidden="true"></div>
+        <div class="wt wt-cmd s00-term" aria-hidden="true">
+          <div class="wt-top"><div class="wt-tab act"><i class="ico c">&gt;_</i>命令提示字元</div><span class="wt-add">+</span><svg class="ctl" viewBox="0 0 86 12"><path d="M0 6h11M38 1h10v10H38zM75 1l10 10M85 1L75 11"/></svg></div>
+          <div class="wt-body">
+            <div class="tl" style="--i:0"><span class="pr">C:\&gt;</span> set REPORT</div>
+            <div class="tl o" style="--i:1">REPORT_DIR=<b>\\fs01\reports</b></div>
+            <div class="tl" style="--i:2"><span class="pr">C:\&gt;</span> echo %USERNAME%</div>
+            <div class="tl o" style="--i:3">ann</div>
+            <div class="tl" style="--i:4"><span class="pr">C:\&gt;</span> where dotnet</div>
+            <div class="tl o" style="--i:5">C:\Program Files\dotnet\dotnet.exe</div>
+            <div class="tl" style="--i:6"><span class="pr">C:\&gt;</span> <span class="caret"></span></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>操作：→ 或空白鍵下一步、← 上一步、P 自動播放、R 重播這一步、N 開關講稿、F 全螢幕；也可以直接點舞台。</li>
+          <li>這份簡報分五部分：環境變數是什麼、範圍與生命週期、.NET 怎麼讀、各種應用程式（桌面、排程、服務、IIS）、取捨。</li>
+          <li>範例名稱都是代稱：<code>ReportViewer</code>、<code>ReportTool</code>、<code>ReportWorker</code>、<code>ReportWeb</code>、<code>\\fs01</code>。</li>
+        </template>
+      </section>
+
+      <!-- 01 PATH -->
+      <section class="scene s01" data-title="你每天都在用" data-part="第一部分 · 環境變數是什麼" data-dur="5000,5500,7000">
+        <header class="sh"><p class="eyebrow">第一部分 · 環境變數是什麼</p><h2>打 <code>dotnet</code> 就能執行，靠的是 PATH</h2></header>
+        <div class="s01-grid">
+          <div class="wt wt-cmd">
+            <div class="wt-top"><div class="wt-tab act"><i class="ico c">&gt;_</i>命令提示字元</div><span class="wt-add">+</span><svg class="ctl" viewBox="0 0 86 12"><path d="M0 6h11M38 1h10v10H38zM75 1l10 10M85 1L75 11"/></svg></div>
+            <div class="wt-body">
+              <div class="tl fx fade" data-in="0"><span class="pr">C:\Users\ann&gt;</span> <span class="typed">where dotnet</span></div>
+              <div class="tl o fx fade" data-in="2"><b>C:\Program Files\dotnet\dotnet.exe</b></div>
+              <div class="tl fx fade" data-in="2"><span class="pr">C:\Users\ann&gt;</span> <span class="caret"></span></div>
+            </div>
+          </div>
+          <div class="card s01-path">
+            <div class="s01-ph"><b>PATH</b><span>用 <code>;</code> 隔開的資料夾清單，依序尋找</span></div>
+            <ol class="s01-list">
+              <li class="pe" style="--i:0"><code>C:\Windows\system32</code><span class="mk">✕</span></li>
+              <li class="pe" style="--i:1"><code>C:\Windows</code><span class="mk">✕</span></li>
+              <li class="pe" style="--i:2"><code>C:\Windows\System32\Wbem</code><span class="mk">✕</span></li>
+              <li class="pe" style="--i:3"><code>C:\Windows\System32\WindowsPowerShell\v1.0\</code><span class="mk">✕</span></li>
+              <li class="pe hit" style="--i:4"><code>C:\Program Files\dotnet\</code><span class="mk">✓ dotnet.exe</span></li>
+              <li class="pe rest"><code>C:\Program Files\Git\cmd</code><span class="mk"></span></li>
+              <li class="pe rest"><code>C:\Users\ann\AppData\Local\Microsoft\WindowsApps</code><span class="mk"></span></li>
+            </ol>
+          </div>
+        </div>
+        <p class="punch fx" data-in="2">PATH 就是一個<em>環境變數</em>：Windows 依序到這些資料夾找執行檔。</p>
+        <template class="say">
+          <li>先從大家每天都在用的開始：在 cmd 打 <code>dotnet</code>、<code>git</code>，不用寫完整路徑就能執行。</li>
+          <li><code>where dotnet</code> 會先找目前資料夾，再依 PATH 的順序一個一個資料夾找，第一個找到的就用。</li>
+          <li>PATH 的值是一串用分號隔開的資料夾。它就是環境變數，裝 .NET SDK 時安裝程式把 <code>C:\Program Files\dotnet\</code> 加了進去。</li>
+          <li>順序有意義：兩個資料夾都有同名的 exe 時，排前面的贏。</li>
+        </template>
+      </section>
+
+      <!-- 02 每個 process 一份 -->
+      <section class="scene s02" data-title="每個 process 一份" data-part="第一部分 · 環境變數是什麼" data-dur="6000,7500,7000">
+        <header class="sh"><p class="eyebrow">第一部分 · 環境變數是什麼</p><h2>每個 process 身上都有一份「名稱=值」</h2></header>
+        <div class="s02-grid">
+          <div class="card s02-proc fx" data-in="0">
+            <div class="s02-ph"><b>ReportTool.exe</b><span>PID 4120</span><span class="tag a fx fade" data-in="2" style="margin-left:auto">從 explorer.exe 複製</span></div>
+            <ul class="s02-env" data-stagger="80">
+              <li class="fx fade" data-in="0"><i>ALLUSERSPROFILE</i>=C:\ProgramData</li>
+              <li class="fx fade" data-in="0"><i>APPDATA</i>=C:\Users\ann\AppData\Roaming</li>
+              <li class="fx fade" data-in="0"><i>COMPUTERNAME</i>=WS-017</li>
+              <li class="fx fade" data-in="0"><i>Path</i>=C:\Windows\system32;C:\Windows;…</li>
+              <li class="fx fade me" data-in="0"><i>REPORT_DIR</i>=\\fs01\reports</li>
+              <li class="fx fade" data-in="0"><i>TEMP</i>=C:\Users\ann\AppData\Local\Temp</li>
+              <li class="fx fade" data-in="0"><i>USERNAME</i>=ann</li>
+            </ul>
+          </div>
+          <div class="s02-rules" data-stagger="140">
+            <div class="card icard fx" data-in="1"><span class="ix">Aa</span><div><b>名稱不分大小寫</b><p><code>Path</code> 和 <code>PATH</code> 是同一個</p></div></div>
+            <div class="card icard fx" data-in="1"><span class="ix">""</span><div><b>值一律是字串</b><p>數字、true／false 要自己轉換</p></div></div>
+            <div class="card icard fx" data-in="1"><span class="ix">=</span><div><b>名稱不能有等號</b><p>等號是名稱和值的分隔</p></div></div>
+            <div class="card icard fx" data-in="1"><span class="ix">32K</span><div><b>值最長 32,767 字元</b><p>放路徑、連線字串這類短值</p></div></div>
+            <p class="punch fx" data-in="2">程式啟動時<em>複製一份</em>，之後讀的都是自己這一份。</p>
+          </div>
+        </div>
+        <template class="say">
+          <li>每個執行中的程式（process）都有一塊「環境區塊」，內容就是一串「名稱=值」。在 cmd 打 <code>set</code> 看到的就是 cmd 自己這一份。</li>
+          <li>Windows 上名稱不分大小寫；值永遠是字串；名稱不能有等號；使用者自訂的變數最長 32,767 字元（Win32 文件）。</li>
+          <li>最重要的一句：子 process 啟動時，預設從父 process 複製一份。這份複本之後就跟父 process 無關，後面「設了卻看不到」都是這個原因。</li>
+        </template>
+      </section>
+
+      <!-- 03 cmd 與 PowerShell -->
+      <section class="scene s03" data-title="cmd 與 PowerShell" data-part="第一部分 · 環境變數是什麼" data-dur="6000,6500,7500,7000">
+        <header class="sh"><p class="eyebrow">第一部分 · 環境變數是什麼</p><h2>同一件事，cmd 與 PowerShell 的寫法</h2></header>
+        <div class="s03-steps"><span class="s03-st" data-cur="0">讀取</span><span class="s03-st" data-cur="1">列出</span><span class="s03-st" data-cur="2">設定</span><span class="s03-st" data-cur="3">刪除</span></div>
+        <div class="s03-grid">
+          <div class="wt wt-cmd">
+            <div class="wt-top"><div class="wt-tab act"><i class="ico c">&gt;_</i>命令提示字元</div><span class="wt-add">+</span><svg class="ctl" viewBox="0 0 86 12"><path d="M0 6h11M38 1h10v10H38zM75 1l10 10M85 1L75 11"/></svg></div>
+            <div class="wt-body">
+              <div class="tl fx fade" data-in="0"><span class="pr">C:\&gt;</span> <span class="typed">echo %REPORT_DIR%</span></div>
+              <div class="tl o fx fade" data-in="0">\\fs01\reports</div>
+              <div class="tl fx fade" data-in="1"><span class="pr">C:\&gt;</span> <span class="typed">set REPORT</span></div>
+              <div class="tl o fx fade" data-in="1">REPORT_DIR=\\fs01\reports</div>
+              <div class="tl fx fade" data-in="2"><span class="pr">C:\&gt;</span> <span class="typed">set REPORT_DIR=D:\temp\reports</span></div>
+              <div class="tl fx fade" data-in="2"><span class="pr">C:\&gt;</span> <span class="typed">echo %REPORT_DIR%</span></div>
+              <div class="tl o fx fade" data-in="2"><b>D:\temp\reports</b></div>
+              <div class="tl fx fade" data-in="3"><span class="pr">C:\&gt;</span> <span class="typed">set REPORT_DIR=</span></div>
+              <div class="tl fx fade" data-in="3"><span class="pr">C:\&gt;</span> <span class="typed">echo %REPORT_DIR%</span></div>
+              <div class="tl o fx fade" data-in="3">%REPORT_DIR%</div>
+            </div>
+          </div>
+          <div class="wt wt-ps">
+            <div class="wt-top"><div class="wt-tab act"><i class="ico p">&gt;_</i>PowerShell</div><span class="wt-add">+</span><svg class="ctl" viewBox="0 0 86 12"><path d="M0 6h11M38 1h10v10H38zM75 1l10 10M85 1L75 11"/></svg></div>
+            <div class="wt-body">
+              <div class="tl fx fade" data-in="0"><span class="pr">PS C:\&gt;</span> <span class="typed">$env:REPORT_DIR</span></div>
+              <div class="tl o fx fade" data-in="0">\\fs01\reports</div>
+              <div class="tl fx fade" data-in="1"><span class="pr">PS C:\&gt;</span> <span class="typed">Get-ChildItem Env:REPORT*</span></div>
+              <div class="tl o fx fade" data-in="1">Name                           Value</div>
+              <div class="tl o fx fade" data-in="1">----                           -----</div>
+              <div class="tl o fx fade" data-in="1">REPORT_DIR                     \\fs01\reports</div>
+              <div class="tl fx fade" data-in="2"><span class="pr">PS C:\&gt;</span> <span class="typed">$env:REPORT_DIR = 'D:\temp\reports'</span></div>
+              <div class="tl fx fade" data-in="2"><span class="pr">PS C:\&gt;</span> <span class="typed">$env:REPORT_DIR</span></div>
+              <div class="tl o fx fade" data-in="2"><b>D:\temp\reports</b></div>
+              <div class="tl fx fade" data-in="3"><span class="pr">PS C:\&gt;</span> <span class="typed">Remove-Item Env:REPORT_DIR</span></div>
+              <div class="tl fx fade" data-in="3"><span class="pr">PS C:\&gt;</span> <span class="typed">$env:REPORT_DIR</span></div>
+              <div class="tl fx fade" data-in="3"><span class="pr">PS C:\&gt;</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="swap">
+          <p class="cap fx fade" data-in="0" data-out="1">cmd 用 <code>%名稱%</code> 展開，PowerShell 用 <code>$env:名稱</code>。</p>
+          <p class="cap fx fade" data-in="1" data-out="2"><code>set</code> 加上開頭幾個字，列出相符的變數；PowerShell 用 <code>Env:</code> 磁碟機。</p>
+          <p class="cap fx fade" data-in="2" data-out="3">這樣設定只影響<b>這個視窗</b>和從它啟動的程式，關掉視窗就沒了。</p>
+          <p class="cap fx fade" data-in="3">刪除後，cmd 找不到變數會原樣印出 <code>%REPORT_DIR%</code>；PowerShell 印出空白。</p>
+        </div>
+        <template class="say">
+          <li>讀取：cmd 是 <code>echo %REPORT_DIR%</code>；PowerShell 是 <code>$env:REPORT_DIR</code>，名稱一樣不分大小寫。</li>
+          <li>列出：cmd 的 <code>set</code> 不帶參數列出全部，帶開頭文字列出相符的；PowerShell 用 <code>Get-ChildItem Env:</code>。</li>
+          <li>設定：cmd 的 <code>set</code> 會把等號後面的內容全部當成值，包含空白，所以等號兩邊不要留空白。PowerShell 的值要加引號。</li>
+          <li>刪除：<code>set REPORT_DIR=</code>、<code>Remove-Item Env:REPORT_DIR</code>。PowerShell 7.5 起 <code>$env:X = ''</code> 會設成空字串、不再刪除，刪除要用 <code>$null</code> 或 <code>Remove-Item</code>。</li>
+          <li>這一頁的操作都是 Process 範圍：只在這個視窗。下一部分講怎麼永久保存。</li>
+        </template>
+      </section>
+
+      <!-- 04 三種範圍 -->
+      <section class="scene s04" data-title="三種範圍" data-part="第二部分 · 範圍與生命週期" data-dur="6500,7500,8000">
+        <header class="sh"><p class="eyebrow">第二部分 · 範圍與生命週期</p><h2>三種範圍：系統、使用者、Process</h2></header>
+        <div class="s04-g">
+          <div class="s04-src">
+            <div class="card scope sys fx" data-in="0">
+              <div class="scope-h"><b>系統</b><span>Machine · 所有使用者</span></div>
+              <span class="reg">HKLM\SYSTEM\…\Session Manager\Environment</span>
+              <div class="kv"><i>Path</i><span>C:\Windows\system32;…;<wbr>C:\Program Files\dotnet\</span></div>
+              <div class="kv"><i>REPORT_DIR</i><span>\\fs01\reports</span></div>
+            </div>
+            <div class="card scope usr fx" data-in="0" style="--d:220ms">
+              <div class="scope-h"><b>使用者</b><span>User · 只有 ann</span></div>
+              <span class="reg">HKCU\Environment</span>
+              <div class="kv"><i>Path</i><span>C:\Users\ann\.dotnet\tools</span></div>
+              <div class="kv"><i>REPORT_DIR</i><span>D:\temp\reports</span></div>
+            </div>
+          </div>
+          <svg class="s04-arr" viewBox="0 0 150 470" aria-hidden="true">
+            <path class="edges-p draw fx fade" data-in="1" pathLength="1" d="M4 112 C80 112 70 235 146 235"/>
+            <path class="edges-p draw hl fx fade" data-in="1" pathLength="1" style="--d:200ms" d="M4 358 C80 358 70 235 146 235"/>
+          </svg>
+          <div class="card s04-proc fx" data-in="1">
+            <div class="scope-h"><b>Process</b><span>ann 新開的程式 · 記憶體</span></div>
+            <div class="kv big fx fade" data-in="1" style="--d:500ms"><i>REPORT_DIR</i><span><s>\\fs01\reports</s><b class="nv">D:\temp\reports</b></span><em class="tag a">同名：使用者覆蓋系統</em></div>
+            <div class="kv big fx fade" data-in="2"><i>Path</i><span><u class="p-sys">C:\Windows\system32;…;<wbr>C:\Program Files\dotnet\</u><u class="p-usr">;<wbr>C:\Users\ann\.dotnet\tools</u></span><em class="tag a">PATH 例外：系統接上使用者</em></div>
+          </div>
+        </div>
+        <p class="cap fx" data-in="2">程式自己 <code>set</code> 的值只在這個 process 的記憶體裡，process 結束就消失。</p>
+        <template class="say">
+          <li>系統範圍存在登錄 <code>HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment</code>，所有使用者、所有服務都會用到；修改要系統管理員。</li>
+          <li>使用者範圍存在 <code>HKCU\Environment</code>，只影響這個帳號啟動的程式。</li>
+          <li>新的 process 拿到的是兩者合併的結果：先放系統的，再放使用者的，同名時使用者的覆蓋系統的。</li>
+          <li>PATH 是例外：使用者的 PATH 接在系統 PATH 後面，不是取代（Raymond Chen，The Old New Thing，2023-12-12）。</li>
+          <li>Process 範圍就是程式自己記憶體裡那一份，前一頁 <code>set</code> 改的就是它。</li>
+        </template>
+      </section>
+
+      <!-- 05 存在哪、活多久 -->
+      <section class="scene s05" data-title="存在哪、活多久" data-part="第二部分 · 範圍與生命週期" data-dur="6500,6500,7000">
+        <header class="sh"><p class="eyebrow">第二部分 · 範圍與生命週期</p><h2>存在哪裡、活多久</h2></header>
+        <div class="s05-g">
+          <div class="lt-axis"><span style="--x:0%">開機</span><span style="--x:22%">ann 登入</span><span style="--x:46%">開 cmd、<code>set</code></span><span style="--x:70%">關掉 cmd</span><span class="boot" style="--x:93%">重開機</span></div>
+          <div class="lt-row sys fx" data-in="0">
+            <div class="lt-l"><b>系統</b><code>HKLM\…\Environment</code><small><code>setx /M</code>，要系統管理員</small></div>
+            <div class="lt-track"><i class="lt-bar" style="--a:0%;--b:100%"></i><span class="lt-t" style="--a:0%">存在登錄，重開機後還在；所有使用者、服務都拿得到</span></div>
+          </div>
+          <div class="lt-row usr fx" data-in="1">
+            <div class="lt-l"><b>使用者</b><code>HKCU\Environment</code><small><code>setx</code></small></div>
+            <div class="lt-track"><i class="lt-bar" style="--a:0%;--b:100%"></i><span class="lt-t" style="--a:0%">存在登錄，跟著帳號；ann 啟動的程式才拿得到</span></div>
+          </div>
+          <div class="lt-row prc fx" data-in="2">
+            <div class="lt-l"><b>Process</b><code>程式的記憶體</code><small><code>set</code>、<code>$env:</code></small></div>
+            <div class="lt-track"><i class="lt-bar" style="--a:46%;--b:70%"></i><span class="lt-t" style="--a:46%">cmd 關掉就消失</span></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>系統與使用者範圍都寫在登錄裡，所以重開機後還在，直到有人刪除。</li>
+          <li>差別在誰拿得到：系統範圍給所有使用者和服務；使用者範圍只給該帳號啟動的程式。服務、排程如果用別的帳號執行，就看不到你的使用者變數。</li>
+          <li>Process 範圍只存在記憶體，那個程式結束就消失；它啟動的子程式在啟動當下會複製一份。</li>
+        </template>
+      </section>
+
+      <!-- 06 setx -->
+      <section class="scene s06" data-title="永久設定：setx" data-part="第二部分 · 範圍與生命週期" data-dur="7500,8000,8500">
+        <header class="sh"><p class="eyebrow">第二部分 · 範圍與生命週期</p><h2>永久設定：寫進登錄，但目前視窗不會變</h2></header>
+        <div class="s06-g">
+          <div class="s06-l">
+            <div class="wt wt-cmd">
+              <div class="wt-top"><div class="wt-tab act"><i class="ico c">&gt;_</i>命令提示字元</div><span class="wt-add">+</span><svg class="ctl" viewBox="0 0 86 12"><path d="M0 6h11M38 1h10v10H38zM75 1l10 10M85 1L75 11"/></svg></div>
+              <div class="wt-body">
+                <div class="tl fx fade" data-in="0"><span class="pr">C:\&gt;</span> <span class="typed">setx REPORT_DIR D:\temp\reports</span></div>
+                <div class="tl o fx fade" data-in="0">SUCCESS: Specified value was saved.</div>
+                <div class="tl fx fade" data-in="0"><span class="pr">C:\&gt;</span> <span class="typed">echo %REPORT_DIR%</span></div>
+                <div class="tl o fx fade" data-in="0"><b>\\fs01\reports</b></div>
+              </div>
+            </div>
+            <div class="wt wt-ps fx" data-in="1">
+              <div class="wt-top"><div class="wt-tab act"><i class="ico p">&gt;_</i>PowerShell</div><span class="wt-add">+</span><svg class="ctl" viewBox="0 0 86 12"><path d="M0 6h11M38 1h10v10H38zM75 1l10 10M85 1L75 11"/></svg></div>
+              <div class="wt-body">
+                <div class="tl fx fade" data-in="1"><span class="pr">PS C:\&gt;</span> <span class="typed">[Environment]::SetEnvironmentVariable('REPORT_DIR', 'D:\temp\reports', 'User')</span></div>
+                <div class="tl fx fade" data-in="1"><span class="pr">PS C:\&gt;</span> <span class="typed">$env:REPORT_DIR</span></div>
+                <div class="tl o fx fade" data-in="1"><b>\\fs01\reports</b></div>
+              </div>
+            </div>
+          </div>
+          <div class="s06-r">
+            <p class="cap fx" data-in="0" style="--d:2600ms">寫進 <code>HKCU\Environment</code>，但<b>目前這個視窗還是舊值</b>。加 <code>/M</code> 寫系統範圍，要用系統管理員執行。</p>
+            <div class="wt wt-cmd s06-new fx" data-in="1" style="--d:3400ms">
+              <div class="wt-top"><div class="wt-tab act"><i class="ico c">&gt;_</i>新開的視窗</div></div>
+              <div class="wt-body">
+                <div class="tl"><span class="pr">C:\&gt;</span> echo %REPORT_DIR%</div>
+                <div class="tl o"><b>D:\temp\reports</b></div>
+              </div>
+            </div>
+            <div class="card icard warn fx" data-in="2"><span class="ix">!</span><div><b>setx 的兩個坑</b><p>值超過 <b>1024 字元</b>會被截斷。<br><code>setx PATH "%PATH%;C:\Tools"</code> 會把系統 PATH 併進使用者 PATH 再截斷。改 PATH 請用「環境變數」對話框。</p></div></div>
+          </div>
+        </div>
+        <template class="say">
+          <li><code>setx</code> 把值寫進登錄：不加參數寫使用者範圍（<code>HKCU\Environment</code>），加 <code>/M</code> 寫系統範圍，要用系統管理員開 cmd。</li>
+          <li>setx 文件寫明：只有之後開的命令視窗拿得到，目前這個視窗不會變。PowerShell 用 <code>[Environment]::SetEnvironmentVariable(名稱, 值, 'User')</code> 也一樣，<code>$env:</code> 還是舊值。</li>
+          <li>坑一：setx 超過 1024 字元會截斷，截斷後的值直接覆蓋原本的變數。</li>
+          <li>坑二：<code>%PATH%</code> 在 cmd 裡是系統加使用者合併後的值，寫回使用者 PATH 會重複、變長，還會把 <code>%JAVA_HOME%</code> 這類參照展開成固定值。改 PATH 用「系統內容 → 進階 → 環境變數」對話框最安全。</li>
+          <li>刪除永久變數：setx 不能刪除，用同一個對話框；PowerShell 可用 <code>[Environment]::SetEnvironmentVariable('REPORT_DIR', $null, 'User')</code>。</li>
+        </template>
+      </section>
+
+      <!-- 07 繼承是複製 -->
+      <section class="scene s07" data-title="設了卻看不到" data-part="第二部分 · 範圍與生命週期" data-dur="7000,8500,8000,8000">
+        <header class="sh"><p class="eyebrow">第二部分 · 範圍與生命週期</p><h2>設了卻看不到：子 process 啟動時複製一份</h2></header>
+        <div class="map s07-map">
+          <svg class="edges" viewBox="0 0 1432 560" aria-hidden="true">
+            <path class="dash" d="M180 104 L180 250"/>
+            <path class="flow fx fade" data-in="1" data-out="2" d="M180 104 L180 250"/>
+            <path class="draw fx fade" data-in="0" pathLength="1" d="M360 302 C440 302 440 142 520 142"/>
+            <path class="draw fx fade" data-in="0" pathLength="1" style="--d:250ms" d="M360 302 C440 302 440 312 520 312"/>
+            <path class="draw fx fade" data-in="0" pathLength="1" style="--d:500ms" d="M920 142 L1032 142"/>
+            <path class="draw hl fx fade" data-in="2" pathLength="1" d="M360 302 C440 302 440 482 520 482"/>
+          </svg>
+          <span class="elbl a fx fade" data-in="1" style="left:198px;top:160px">WM_SETTINGCHANGE</span>
+          <span class="elbl fx fade" data-in="0" style="left:372px;top:198px">複製</span>
+          <span class="elbl fx fade" data-in="0" style="left:940px;top:110px">複製</span>
+          <div class="wave"></div>
+          <div class="pn reg" style="left:0;top:0;width:360px">
+            <div class="pn-h">登錄 HKCU\Environment</div>
+            <div class="env"><span class="n">REPORT_DIR=</span><span class="swap"><span class="v-old fx fade" data-out="1">（沒有）</span><span class="v-new fx fade" data-in="1">D:\temp\reports</span></span></div>
+          </div>
+          <div class="pn explorer" style="left:0;top:250px;width:360px">
+            <div class="pn-h">explorer.exe<small>登入時</small></div>
+            <div class="env"><span class="n">REPORT_DIR=</span><span class="swap"><span class="v-old fx fade" data-out="1">\\fs01\reports</span><span class="v-new fx fade" data-in="1" style="--d:900ms">D:\temp\reports</span></span></div>
+          </div>
+          <div class="pn devenv" style="left:520px;top:90px">
+            <div class="pn-h">devenv.exe<small>09:00</small></div>
+            <div class="env"><span class="n">REPORT_DIR=</span><span class="v-old">\\fs01\reports</span></div>
+          </div>
+          <div class="pn viewer" style="left:1032px;top:90px">
+            <div class="pn-h">ReportViewer.exe<small>F5</small></div>
+            <div class="env"><span class="n">REPORT_DIR=</span><span class="v-old">\\fs01\reports</span></div>
+          </div>
+          <div class="pn cmd1" style="left:520px;top:260px">
+            <div class="pn-h">cmd.exe<small>09:05</small></div>
+            <div class="env"><span class="n">REPORT_DIR=</span><span class="v-old">\\fs01\reports</span></div>
+          </div>
+          <div class="pn cmd2 fx" data-in="2" style="left:520px;top:430px">
+            <div class="pn-h">cmd.exe<small>10:05 從開始選單</small></div>
+            <div class="env"><span class="n">REPORT_DIR=</span><span class="v-new">D:\temp\reports</span></div>
+          </div>
+          <div class="s07-cap swap">
+            <p class="cap fx fade" data-in="0" data-out="1"><span class="tag">09:00</span><br>每個 process 啟動時，從啟動它的程式<b>複製一份</b>環境。</p>
+            <p class="cap fx fade" data-in="1" data-out="2"><span class="tag a">10:00 setx</span><br>寫進登錄並廣播 <code>WM_SETTINGCHANGE</code>，<b>只有 Explorer</b> 重新讀取。已經在跑的程式不會變。</p>
+            <p class="cap fx fade" data-in="2" data-out="3"><span class="tag a">10:05</span><br>從開始選單開的新 cmd 拿到新值；在 VS 按 F5，拿到的是 <b>VS 那一份</b>舊值。</p>
+            <p class="cap fx fade" data-in="3"><span class="tag g">解法</span><br><b>重開</b> Visual Studio、終端機。Windows Terminal 1.18 起，新分頁會重新載入環境。</p>
+          </div>
+        </div>
+        <template class="say">
+          <li>09:00 開 Visual Studio、09:05 開 cmd，它們都是從 explorer.exe 啟動的，各自複製了一份環境。</li>
+          <li>10:00 執行 setx：值寫進登錄，並廣播 <code>WM_SETTINGCHANGE</code>。Explorer 收到後重新讀取登錄；VS、cmd 不會更新自己那一份。</li>
+          <li>之後從開始選單、檔案總管開的程式，是從新的 Explorer 複製，所以拿到新值。在舊的 VS 按 F5，ReportViewer 是從 VS 複製，所以還是舊值。</li>
+          <li>解法就是重開父程式。Visual Studio 要整個關掉重開；Windows Terminal 1.18 起新分頁預設重新載入系統環境（設定 <code>compatibility.reloadEnvironmentVariables</code>）。</li>
+          <li>服務、IIS 不是從 Explorer 啟動，第四部分分開講。</li>
+        </template>
+      </section>
+
+      <!-- 08 使用情境 -->
+      <section class="scene s08" data-title="什麼時候會用" data-part="第二部分 · 範圍與生命週期" data-dur="8000,8000">
+        <header class="sh"><p class="eyebrow">第二部分 · 範圍與生命週期</p><h2>通常在這些情況用環境變數</h2></header>
+        <div class="s08-g">
+          <div class="card uc fx" data-in="0"><div class="uc-h"><span class="uc-n">01</span><b>找到工具</b></div><code class="uc-k">PATH</code><p>打 <code>dotnet</code>、<code>git</code> 不用寫完整路徑</p></div>
+          <div class="card uc fx" data-in="0" style="--d:150ms"><div class="uc-h"><span class="uc-n">02</span><b>標示執行環境</b></div><code class="uc-k">ASPNETCORE_ENVIRONMENT=Staging</code><p>同一份程式，在測試機、正式機做不同的事</p></div>
+          <div class="card uc fx" data-in="0" style="--d:300ms"><div class="uc-h"><span class="uc-n">03</span><b>每台機器不同的值</b></div><code class="uc-k">ConnectionStrings__Default</code><p>發行檔不用為每台機器改一次</p></div>
+          <div class="card uc fx" data-in="1"><div class="uc-h"><span class="uc-n">04</span><b>不進版控的秘密</b></div><code class="uc-k">ReportWeb__ApiKey</code><p>不寫進 <code>appsettings.json</code><small>但環境變數本身是明文，能登入機器的人看得到</small></p></div>
+          <div class="card uc fx" data-in="1" style="--d:150ms"><div class="uc-h"><span class="uc-n">05</span><b>系統資料夾</b></div><code class="uc-k">%TEMP%  %APPDATA%  %ProgramData%</code><p>每個使用者、每台機器的路徑不同<small>.NET 裡改用 <code>Environment.GetFolderPath</code></small></p></div>
+        </div>
+        <template class="say">
+          <li>共同點：值會隨「這台機器、這個帳號、這個環境」改變，但程式本身不用變。</li>
+          <li>02、03 是 .NET 最常見的用法，第三部分會看到 <code>__</code> 這個寫法怎麼對應到 <code>appsettings.json</code>。</li>
+          <li>04 要注意：ASP.NET Core 文件寫明環境變數通常以明文存放，機器或 process 被入侵時可被讀取。它比寫進版控好，但不是加密保管。</li>
+        </template>
+      </section>
+
+      <!-- 09 Environment API -->
+      <section class="scene s09" data-title="Environment API" data-part="第三部分 · .NET 怎麼讀" data-dur="6500,7000,6000,6500">
+        <header class="sh"><p class="eyebrow">第三部分 · .NET 怎麼讀</p><h2>直接讀：<code>Environment</code> 類別</h2></header>
+        <div class="codeview">
+          <div class="win fx" data-in="0"><div class="win-bar"><span>Program.cs</span><span>C# · .NET 10</span></div>
+<pre class="code" data-lang="cs" data-focus="1-3|5-7|9-11|13-15">// 1. 讀目前 process 的值（啟動時拿到的那一份）
+string? dir = Environment.GetEnvironmentVariable("REPORT_DIR");
+dir ??= @"C:\Reports";
+
+// 2. 指定 User / Machine：直接讀登錄（只限 Windows）
+string? userDir = Environment.GetEnvironmentVariable(
+    "REPORT_DIR", EnvironmentVariableTarget.User);
+
+// 3. 系統資料夾用 GetFolderPath
+string appData = Environment.GetFolderPath(
+    Environment.SpecialFolder.ApplicationData);
+
+// 4. 展開字串裡的 %名稱%
+string logDir = Environment.ExpandEnvironmentVariables(
+    @"%ProgramData%\Acme\ReportTool\logs");</pre>
+          </div>
+          <div class="annos">
+            <div class="anno fx" data-in="0" data-cur="0"><b>GetEnvironmentVariable</b><p>讀這個 process 的環境區塊。沒設定時回傳 <code>null</code>，記得給預設值。</p></div>
+            <div class="anno fx" data-in="1" data-cur="1"><b>EnvironmentVariableTarget</b><p>指定 <code>User</code>／<code>Machine</code> 時直接讀登錄，拿得到 setx 之後的新值。</p></div>
+            <div class="anno fx" data-in="2" data-cur="2"><b>GetFolderPath</b><p><code>%APPDATA%</code> 這類路徑交給 Windows 決定，不自己拼字串。</p></div>
+            <div class="anno fx" data-in="3" data-cur="3"><b>ExpandEnvironmentVariables</b><p>設定檔裡寫 <code>%ProgramData%</code> 時，換成實際路徑。</p></div>
+          </div>
+        </div>
+        <template class="say">
+          <li><code>Environment.GetEnvironmentVariable(name)</code> 只讀目前 process 的環境區塊，也就是啟動時複製來的那份，加上程式自己改過的。</li>
+          <li>帶第二個參數 <code>EnvironmentVariableTarget.User</code> 或 <code>Machine</code> 時，改成讀登錄，所以拿得到 setx 之後的新值；這只在 Windows 有效，Linux、macOS 上會忽略。</li>
+          <li>寫入也一樣：<code>SetEnvironmentVariable(name, value)</code> 只改自己；指定 User／Machine 會寫登錄並廣播 <code>WM_SETTINGCHANGE</code>。</li>
+          <li>這是最直接的讀法。ASP.NET Core、Worker Service 通常不直接呼叫它，而是透過設定系統，下一頁說明。</li>
+        </template>
+      </section>
+
+      <!-- 10 : 與 __ -->
+      <section class="scene s10" data-title=": 與 __" data-part="第三部分 · .NET 怎麼讀" data-dur="6000,6500,8000">
+        <header class="sh"><p class="eyebrow">第三部分 · .NET 怎麼讀</p><h2>設定的階層：JSON 用巢狀，環境變數用 <code>__</code></h2></header>
+        <div class="s10-g">
+          <div class="card jcard fx" data-in="0">
+            <div class="jcard-h">appsettings.json</div>
+<pre class="jsn">{
+  <span class="k pk">"ConnectionStrings"</span>: {
+    <span class="k pk">"Default"</span>: <span class="s">"Server=db01;Database=Report"</span>
+  },
+  <span class="k pk">"Report"</span>: {
+    <span class="k pk">"OutputDir"</span>: <span class="s">"C:\\Reports"</span>
+  }
+}</pre>
+          </div>
+          <svg class="arr fx fade" data-in="1" viewBox="0 0 70 24" aria-hidden="true"><path d="M8 12h52M50 4l10 8-10 8"/></svg>
+          <div class="kcol fx" data-in="1">
+            <span class="lb">設定 key（程式裡用）</span>
+            <code class="ck">ConnectionStrings<b>:</b>Default</code>
+            <code class="ck">Report<b>:</b>OutputDir</code>
+          </div>
+          <svg class="arr fx fade" data-in="2" viewBox="0 0 70 24" aria-hidden="true"><path d="M8 12h52M50 4l10 8-10 8"/></svg>
+          <div class="kcol fx" data-in="2">
+            <span class="lb">環境變數名稱</span>
+            <code class="ck ev">ConnectionStrings<b>__</b>Default</code>
+            <code class="ck ev">Report<b>__</b>OutputDir</code>
+          </div>
+        </div>
+        <div class="s10-foot">
+          <div class="wt wt-cmd fx" data-in="2" style="--d:500ms">
+            <div class="wt-top"><div class="wt-tab act"><i class="ico c">&gt;_</i>命令提示字元</div></div>
+            <div class="wt-body" data-start="500"><div class="tl fx fade" data-in="2"><span class="pr">C:\&gt;</span> <span class="typed">set Report__OutputDir=D:\temp\reports</span></div></div>
+          </div>
+          <div class="wt wt-ps fx" data-in="2" style="--d:500ms">
+            <div class="wt-top"><div class="wt-tab act"><i class="ico p">&gt;_</i>PowerShell</div></div>
+            <div class="wt-body" data-start="500"><div class="tl fx fade" data-in="2"><span class="pr">PS C:\&gt;</span> <span class="typed">$env:Report__OutputDir = 'D:\temp\reports'</span></div></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>從這裡開始，<code>REPORT_DIR</code> 換成 .NET 設定系統的寫法：<code>appsettings.json</code> 裡的 <code>Report</code> 區段、<code>OutputDir</code> 欄位。</li>
+          <li>程式裡用冒號串起階層：<code>builder.Configuration["Report:OutputDir"]</code>。</li>
+          <li>環境變數沒有巢狀，名稱裡的冒號也不是每個平台都能用，所以用兩個底線 <code>__</code>，讀進來時自動換成冒號。</li>
+          <li>名稱不分大小寫，<code>REPORT__OUTPUTDIR</code> 也會對應到同一個 key。另外 <code>SQLCONNSTR_Default</code> 這類前綴會對應到 <code>ConnectionStrings:Default</code>，是給 Azure App Service 用的。</li>
+        </template>
+      </section>
+
+      <!-- 11 誰蓋過誰 -->
+      <section class="scene s11" data-title="誰蓋過誰" data-part="第三部分 · .NET 怎麼讀" data-dur="5500,6000,6500,8500">
+        <header class="sh"><p class="eyebrow">第三部分 · .NET 怎麼讀</p><h2>同一個 key，後讀的來源蓋過先讀的</h2></header>
+        <div class="s11-g">
+          <div class="stack">
+            <div class="lay l3 fx" data-in="3" data-cur="3"><span class="lay-n">4</span><b>命令列參數<small>--Report:OutputDir=E:\adhoc</small></b><span class="lay-v">E:\adhoc</span></div>
+            <div class="lay l2 fx" data-in="2" data-cur="2"><span class="lay-n">3</span><b>環境變數<small>Report__OutputDir</small></b><span class="lay-v">D:\temp\reports</span></div>
+            <div class="lay l1 fx" data-in="1" data-cur="1"><span class="lay-n">2</span><b>appsettings.Production.json<small>依環境名稱載入</small></b><span class="lay-v">\\fs01\reports</span></div>
+            <div class="lay l0 fx" data-in="0" data-cur="0"><span class="lay-n">1</span><b>appsettings.json<small>一定載入</small></b><span class="lay-v">C:\Reports</span></div>
+          </div>
+          <div class="card s11-res">
+            <span class="lb">程式讀到的值</span>
+            <code class="q">builder.Configuration["Report:OutputDir"]</code>
+            <div class="swap res-v">
+              <b class="fx fade" data-in="0" data-out="1">C:\Reports<small>來自 appsettings.json</small></b>
+              <b class="fx fade" data-in="1" data-out="2">\\fs01\reports<small>來自 appsettings.Production.json</small></b>
+              <b class="fx fade" data-in="2" data-out="3">D:\temp\reports<small>來自環境變數</small></b>
+              <b class="fx fade" data-in="3">E:\adhoc<small>來自命令列參數</small></b>
+            </div>
+          </div>
+        </div>
+        <p class="cap fx" data-in="3">環境變數會蓋過所有 json，所以伺服器上用環境變數換值，不用改發行出去的檔案。</p>
+        <template class="say">
+          <li>ASP.NET Core 的 <code>WebApplication.CreateBuilder</code> 和 Console／Worker 用的 <code>Host.CreateApplicationBuilder</code>，預設依序讀：appsettings.json → appsettings.{環境}.json → User secrets（只在 Development）→ 環境變數 → 命令列參數。</li>
+          <li>同一個 key 出現在多個來源時，後讀的蓋過先讀的。所以環境變數優先於兩個 json，命令列參數又優先於環境變數。</li>
+          <li>這就是 appsettings.json 和環境變數的關係：json 放預設值和結構，環境變數只覆蓋「這台機器不一樣」的那幾個值。</li>
+          <li>自己用 <code>AddEnvironmentVariables("ACME_")</code> 加前綴來源時，前綴會被去掉，而且因為加在最後，優先順序最高。</li>
+        </template>
+      </section>
+
+      <!-- 12 環境名稱 -->
+      <section class="scene s12" data-title="環境名稱" data-part="第三部分 · .NET 怎麼讀" data-dur="7000,7500,9000">
+        <header class="sh"><p class="eyebrow">第三部分 · .NET 怎麼讀</p><h2>環境名稱決定多讀哪一個 appsettings</h2></header>
+        <div class="s12-g">
+          <div class="s12-l">
+            <div class="card envbox">
+              <code class="ev-n">ASPNETCORE_ENVIRONMENT</code>
+              <div class="seg3"><i class="knob"></i><span>Development</span><span>Staging</span><span>Production</span></div>
+              <div class="swap">
+                <p class="ev-src fx fade" data-in="0" data-out="1">沒有設定 → 預設 <code>Production</code></p>
+                <p class="ev-src fx fade" data-in="1" data-out="2">在 VS 按 F5：<code>launchSettings.json</code> 設成 Development</p>
+                <p class="ev-src fx fade" data-in="2">伺服器上：App Pool 或 <code>web.config</code> 設成 Staging</p>
+              </div>
+            </div>
+            <div class="swap s12-ctx">
+              <div class="wt wt-cmd fx fade" data-in="0" data-out="1">
+                <div class="wt-top"><div class="wt-tab act"><i class="ico c">&gt;_</i>ReportWeb 啟動 log</div></div>
+                <div class="wt-body" style="--tfs:18px"><div class="tl o">info: Microsoft.Hosting.Lifetime[0]</div><div class="tl">      Hosting environment: <span style="color:var(--accent)">Production</span></div></div>
+              </div>
+              <div class="win fx fade" data-in="1" data-out="2"><div class="win-bar"><span>Properties\launchSettings.json</span><span>只在本機，不會發行</span></div>
+<pre class="code" data-lang="js" data-focus="">"profiles": {
+  "https": {
+    "commandName": "Project",
+    "environmentVariables": {
+      "ASPNETCORE_ENVIRONMENT": "Development"
+    }
+  }
+}</pre>
+              </div>
+              <div class="card icard fx fade" data-in="2"><span class="ix">!</span><div><b>網站和 Console 用不同名稱</b><p>網站：<code>ASPNETCORE_ENVIRONMENT</code><br>Console、服務：<code>DOTNET_ENVIRONMENT</code><br>兩個都設時，.NET 7 起網站以 <code>DOTNET_</code> 為準。只設一個。</p></div></div>
+            </div>
+          </div>
+          <div class="s12-files">
+            <span class="lb">啟動時讀的設定檔</span>
+            <div class="fi always"><svg viewBox="0 0 22 26"><path d="M2 1h12l6 6v18H2zM14 1v6h6"/></svg>appsettings.json<small>一定讀</small></div>
+            <div class="fi dev"><svg viewBox="0 0 22 26"><path d="M2 1h12l6 6v18H2zM14 1v6h6"/></svg>appsettings.Development.json</div>
+            <div class="fi stg"><svg viewBox="0 0 22 26"><path d="M2 1h12l6 6v18H2zM14 1v6h6"/></svg>appsettings.Staging.json</div>
+            <div class="fi prd"><svg viewBox="0 0 22 26"><path d="M2 1h12l6 6v18H2zM14 1v6h6"/></svg>appsettings.Production.json</div>
+          </div>
+        </div>
+        <template class="say">
+          <li>環境名稱可以是任何字串，框架內建 Development、Staging、Production 三個。沒有設定時是 Production。啟動 log 第一段就會印出 <code>Hosting environment</code>。</li>
+          <li>為什麼本機是 Development、伺服器是 Production？因為 VS 和 <code>dotnet run</code> 依 <code>Properties\launchSettings.json</code> 設了 <code>ASPNETCORE_ENVIRONMENT</code>。這個檔案只在本機用，不會發行，而且會覆蓋系統環境變數。</li>
+          <li>伺服器上要換成 Staging，就在 App Pool 或 web.config 設這個環境變數，第四部分示範。</li>
+          <li>Console、Worker Service 用 <code>DOTNET_ENVIRONMENT</code>。.NET 7 起，用 <code>WebApplication</code> 的網站兩個都設時以 <code>DOTNET_ENVIRONMENT</code> 為準，跟很多舊文章說的相反，所以只設一個最清楚。</li>
+          <li>環境名稱在啟動時決定，執行中不能改。</li>
+        </template>
+      </section>
+
+      <!-- 13 桌面應用 -->
+      <section class="scene s13" data-title="桌面應用" data-part="第四部分 · 各種應用程式" data-dur="7500,7000,7000,7500">
+        <header class="sh"><p class="eyebrow">第四部分 · 各種應用程式</p><h2>桌面應用：誰啟動它，就拿誰的那一份</h2></header>
+        <div class="s13-g">
+          <div class="s13-l">
+            <div class="launch fx" data-in="0"><b>開始選單</b><code>explorer.exe</code><div class="env"><span class="n">REPORT_DIR=</span><span class="v-new">D:\temp\reports</span></div></div>
+            <div class="launch fx" data-in="0" style="--d:150ms"><b>Visual Studio F5</b><code>devenv.exe（09:00 開）</code><div class="env"><span class="n">REPORT_DIR=</span><span class="v-old">\\fs01\reports</span></div></div>
+            <div class="aw appwin fx" data-in="0" style="--d:300ms">
+              <div class="aw-top"><i class="ico">RV</i>ReportViewer<svg class="ctl" viewBox="0 0 86 12"><path d="M0 6h11M38 1h10v10H38zM75 1l10 10M85 1L75 11"/></svg></div>
+              <div class="app-b"><div class="app-nav"><i></i><i></i><i></i></div><div class="app-main"><b>每日報表</b><i style="width:90%"></i><i style="width:70%"></i><i style="width:82%"></i><i style="width:56%"></i></div></div>
+              <div class="app-st">輸出資料夾：<em>D:\temp\reports</em></div>
+            </div>
+          </div>
+          <div class="win fx" data-in="0" style="--d:200ms"><div class="win-bar"><span>MainWindow.xaml.cs</span><span>WPF · .NET 10</span></div>
+<pre class="code" data-lang="cs" data-focus="|1-3|5-7|9-12">// 使用者資料夾：用 GetFolderPath，不自己拼 %LOCALAPPDATA%
+var dataDir = Path.Combine(Environment.GetFolderPath(
+    Environment.SpecialFolder.LocalApplicationData), "ReportViewer");
+
+// 開發時用環境變數換 API 位址，沒設就用正式位址
+var api = Environment.GetEnvironmentVariable("REPORTVIEWER_API")
+          ?? "https://report.example.com/api";
+
+// 啟動子程式：只給它額外的變數
+var psi = new ProcessStartInfo(@"C:\Tools\ReportTool\ReportTool.exe");
+psi.Environment["Report__OutputDir"] = dataDir;
+Process.Start(psi);</pre>
+          </div>
+        </div>
+        <div class="swap">
+          <p class="cap fx fade" data-in="0" data-out="1">從開始選單啟動，複製 Explorer 的環境；在 VS 按 F5，複製 VS 啟動時那一份。</p>
+          <p class="cap fx fade" data-in="1" data-out="2">一般使用者不會去設環境變數：偏好設定存在 <code>%LOCALAPPDATA%</code> 的設定檔，環境變數留給開發、測試切換。</p>
+          <p class="cap fx fade" data-in="2" data-out="3">開發時要換位址：在 VS 的偵錯啟動設定檔（<code>launchSettings.json</code>）加環境變數，不用改系統。</p>
+          <p class="cap fx fade" data-in="3"><code>psi.Environment</code> 一開始是目前 process 的複本，改它只影響這個子程式。</p>
+        </div>
+        <template class="say">
+          <li>WPF、WinForms 程式跟其他 process 一樣，啟動時從父程式複製環境。使用者從開始選單或捷徑開，父程式是 Explorer；開發時按 F5，父程式是 Visual Studio，所以改了變數要重開 VS。</li>
+          <li>桌面程式最常用到環境變數的地方是系統資料夾，用 <code>Environment.GetFolderPath</code> 取得，不要自己拼 <code>%LOCALAPPDATA%</code>。</li>
+          <li>開發、測試時切換 API 位址：讀一個自訂變數，沒設就用預設值。SDK 樣式的 WPF／WinForms 專案也可以用 <code>launchSettings.json</code> 的 <code>environmentVariables</code> 設，只影響從 VS 啟動的這次執行。</li>
+          <li>從程式啟動另一個程式時，<code>ProcessStartInfo.Environment</code> 預設是自己環境的複本，可以加或改，只給子程式。這需要 <code>UseShellExecute = false</code>，.NET 預設就是 false（.NET Framework 預設 true）。</li>
+        </template>
+      </section>
+
+      <!-- 14 排程 -->
+      <section class="scene s14" data-title="排程執行的 Console" data-part="第四部分 · 各種應用程式" data-dur="7500,8500,9000">
+        <header class="sh"><p class="eyebrow">第四部分 · 各種應用程式</p><h2>排程執行的 Console：環境跟著「執行帳號」</h2></header>
+        <div class="s14-g">
+          <div class="aw fx" data-in="0">
+            <div class="aw-top"><i class="ico">TS</i>工作排程器<svg class="ctl" viewBox="0 0 86 12"><path d="M0 6h11M38 1h10v10H38zM75 1l10 10M85 1L75 11"/></svg></div>
+            <div class="ts-b">
+              <div class="ts-name">ReportTool 每日報表 － 內容</div>
+              <div class="ts-tabs"><span>一般</span><span>觸發程序</span><span>動作</span><span>條件</span></div>
+              <dl class="ts-f">
+                <dt>執行帳戶</dt><dd class="hi"><code>ACME\svc-report</code></dd>
+                <dt>安全性</dt><dd><span class="rad"></span>不論使用者登入與否均執行</dd>
+                <dt>觸發程序</dt><dd>每天 02:00</dd>
+                <dt>動作</dt><dd class="hi"><code>C:\Tools\ReportTool\run.cmd</code></dd>
+                <dt>起始於</dt><dd><code>C:\Tools\ReportTool</code></dd>
+              </dl>
+            </div>
+          </div>
+          <div class="s14-r">
+            <div class="chain fx fade" data-in="0" data-out="1" style="--d:300ms">
+              <div class="pn"><div class="pn-h">Task Scheduler 服務<small>02:00</small></div></div>
+              <div class="chain-arr"></div>
+              <div class="pn"><div class="pn-h">cmd.exe run.cmd<small>svc-report</small></div><div class="env">svc-report 的使用者變數＋系統變數</div></div>
+              <div class="chain-arr"></div>
+              <div class="pn"><div class="pn-h">ReportTool.exe</div><div class="env"><span class="n">複製 run.cmd 的環境</span></div></div>
+            </div>
+            <div class="s14-cards" data-stagger="160">
+              <div class="card icard fx" data-in="1" data-out="2"><span class="ix">@</span><div><b>拿到的是執行帳號的變數</b><p>你在自己帳號 setx 的使用者變數，<code>svc-report</code> 看不到。</p></div></div>
+              <div class="card icard fx" data-in="1" data-out="2"><span class="ix">%</span><div><b>動作欄位的 %VAR% 會被快取</b><p>程式、引數、起始於裡的環境變數，在排程引擎啟動時就讀好，之後改了不會反映。</p></div></div>
+            </div>
+            <div class="s14-code">
+              <div class="win fx" data-in="2"><div class="win-bar"><span>run.cmd</span><span>動作：啟動這個檔案</span></div>
+<pre class="code" data-lang="sh">@echo off
+rem 只對這次執行有效（Process 範圍）
+set DOTNET_ENVIRONMENT=Production
+set Report__OutputDir=\\fs01\reports
+"C:\Tools\ReportTool\ReportTool.exe" %*</pre>
+              </div>
+              <div class="win ps fx" data-in="2" style="--d:250ms"><div class="win-bar"><span>run.ps1</span><span>動作：pwsh -NoProfile -File run.ps1</span></div>
+<pre class="code" data-lang="ps">$env:DOTNET_ENVIRONMENT = 'Production'
+$env:Report__OutputDir = '\\fs01\reports'
+&amp; 'C:\Tools\ReportTool\ReportTool.exe' @args</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+        <template class="say">
+          <li>排程工作不是從你的桌面啟動，而是由 Task Scheduler 服務以「執行帳戶」啟動。它拿到的是系統變數，加上那個帳號自己的使用者變數。</li>
+          <li>所以在自己帳號用 setx 設的使用者變數，換成 <code>svc-report</code> 執行就看不到。這是最常見的「手動跑正常、排程跑就錯」。</li>
+          <li>工作的「程式、引數、起始於」欄位可以寫 <code>%VAR%</code>，但 Task Scheduler 文件寫明這些值在排程引擎啟動時就快取，之後的變更不會反映。</li>
+          <li>改了系統變數後排程工作何時拿到新值，沒有找到官方說明。最可靠的做法是把變數寫在工作自己的 <code>run.cmd</code> 或 <code>run.ps1</code>：跟著工作走、可以版控，下次執行就生效。</li>
+          <li>或者乾脆放在 exe 旁邊的 <code>appsettings.json</code>／<code>appsettings.Production.json</code>，用 <code>DOTNET_ENVIRONMENT</code> 選擇。</li>
+        </template>
+      </section>
+
+      <!-- 15 Windows 服務 -->
+      <section class="scene s15" data-title="Windows 服務" data-part="第四部分 · 各種應用程式" data-dur="7500,8500,9000">
+        <header class="sh"><p class="eyebrow">第四部分 · 各種應用程式</p><h2>Windows 服務：環境在開機時就決定了</h2></header>
+        <div class="map s15-map">
+          <svg class="edges" viewBox="0 0 1432 200" aria-hidden="true">
+            <path class="dash" d="M380 92 L516 92"/>
+            <path d="M916 92 L1040 92"/>
+            <path class="flow fx fade" data-in="2" d="M916 92 L1040 92"/>
+          </svg>
+          <span class="elbl" style="left:396px;top:56px">開機時讀一次</span>
+          <span class="elbl f fx fade" data-in="1" style="left:392px;top:108px">✕ 之後不再讀</span>
+          <span class="elbl" style="left:924px;top:56px">啟動服務時複製</span>
+          <div class="pn" style="left:0;width:380px">
+            <div class="pn-h">登錄（系統範圍）<small>HKLM</small></div>
+            <div class="env"><span class="n">REPORT_DIR=</span><span class="swap"><span class="v-old fx fade" data-out="1">\\fs01\reports</span><span class="v-new fx fade" data-in="1" style="--d:1600ms">\\fs02\reports</span></span></div>
+          </div>
+          <div class="pn" style="left:516px;width:400px">
+            <div class="pn-h">services.exe<span class="lock"><svg viewBox="0 0 18 18"><path d="M4 8h10v8H4zM6 8V5a3 3 0 0 1 6 0v3"/></svg></span><small>開機時取得</small></div>
+            <div class="env"><span class="n">REPORT_DIR=</span><span class="v-old">\\fs01\reports</span></div>
+          </div>
+          <div class="pn" style="left:1040px;width:392px">
+            <div class="pn-h">ReportWorker.exe<span class="swap" style="margin-left:auto"><small class="fx fade" data-out="2">PID 2210</small><small class="fx fade" data-in="2" style="--d:1500ms">PID 5872</small></span></div>
+            <div class="env"><span class="n">REPORT_DIR=</span><span class="swap"><span class="v-old fx fade" data-out="2">\\fs01\reports</span><span class="v-bad fx fade" data-in="2" style="--d:1500ms">\\fs01\reports</span></span></div>
+          </div>
+        </div>
+        <div class="s15-low">
+          <div class="wt wt-ps">
+            <div class="wt-top"><div class="wt-tab act"><i class="ico p">&gt;_</i>系統管理員：PowerShell</div><svg class="ctl" viewBox="0 0 86 12"><path d="M0 6h11M38 1h10v10H38zM75 1l10 10M85 1L75 11"/></svg></div>
+            <div class="wt-body">
+              <div class="tl fx fade" data-in="1"><span class="pr">PS C:\&gt;</span> <span class="typed">setx REPORT_DIR \\fs02\reports /M</span></div>
+              <div class="tl o fx fade" data-in="1">SUCCESS: Specified value was saved.</div>
+              <div class="tl fx fade" data-in="2"><span class="pr">PS C:\&gt;</span> <span class="typed">Restart-Service ReportWorker</span></div>
+              <div class="tl fx fade" data-in="2"><span class="pr">PS C:\&gt;</span></div>
+            </div>
+          </div>
+          <div class="swap">
+            <p class="cap fx fade" data-in="0" data-out="1">服務由 <b>services.exe</b> 啟動。它在開機時取得一次系統環境，之後不再更新。</p>
+            <p class="cap fx fade" data-in="1" data-out="2"><code>setx /M</code> 寫進登錄、通知桌面程式，但 services.exe 手上還是<b>開機時那一份</b>。</p>
+            <p class="cap fx fade" data-in="2">重啟服務，新的 process 還是從 services.exe 複製 → <b>舊值</b>。要重開機，或用服務自己的環境變數（下一段）。</p>
+          </div>
+        </div>
+        <template class="say">
+          <li>Windows 服務由服務控制管理員 services.exe 啟動，services.exe 是開機時由系統啟動的，它的環境在那時就決定了。</li>
+          <li>改了系統變數之後，services.exe 不會重新讀取。重啟服務時，新的服務 process 還是從 services.exe 複製，所以拿到舊值；重開機才會更新。這點 Microsoft 沒有專門的文件，Atlassian、SonarSource、Progress 的知識庫都是同樣的結論。</li>
+          <li>另外，服務通常用 LocalSystem、NetworkService 或專用帳號執行，你自己帳號的使用者變數對它無效。</li>
+          <li>.NET 的 Worker Service 加上 <code>AddWindowsService()</code> 就能以服務執行，環境名稱讀 <code>DOTNET_ENVIRONMENT</code>。</li>
+        </template>
+      </section>
+
+      <!-- 16 服務專屬 Environment -->
+      <section class="scene s16" data-title="服務專屬的環境變數" data-part="第四部分 · 各種應用程式" data-dur="7500,8500,9000">
+        <header class="sh"><p class="eyebrow">第四部分 · 各種應用程式</p><h2>給服務自己的環境變數：登錄的 Environment 值</h2></header>
+        <div class="aw rg fx" data-in="0">
+          <div class="aw-top"><i class="ico">R</i>登錄編輯程式<svg class="ctl" viewBox="0 0 86 12"><path d="M0 6h11M38 1h10v10H38zM75 1l10 10M85 1L75 11"/></svg></div>
+          <div class="rg-addr">電腦\HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\ReportWorker</div>
+          <div class="rg-b">
+<pre class="rg-tree">▾ HKEY_LOCAL_MACHINE
+  ▾ SYSTEM
+    ▾ CurrentControlSet
+      ▾ Services
+          <b>ReportWorker</b></pre>
+            <div class="rg-tbl">
+              <span class="th">名稱</span><span class="th">類型</span><span class="th">資料</span>
+              <span>DisplayName</span><span>REG_SZ</span><span>ReportWorker</span>
+              <span class="hi">Environment</span><span class="hi">REG_MULTI_SZ</span><span class="hi">DOTNET_ENVIRONMENT=Production Report__IntervalMinutes=5</span>
+              <span>ImagePath</span><span>REG_EXPAND_SZ</span><span>C:\Services\ReportWorker\ReportWorker.exe</span>
+              <span>ObjectName</span><span>REG_SZ</span><span>LocalSystem</span>
+            </div>
+          </div>
+        </div>
+        <div class="s16-low">
+          <div class="swap">
+            <div class="win ps fx fade" data-in="1" data-out="2"><div class="win-bar"><span>系統管理員：PowerShell</span><span>Set-ItemProperty</span></div>
+<pre class="code" data-lang="ps">$key = 'HKLM:\SYSTEM\CurrentControlSet\Services\ReportWorker'
+Set-ItemProperty $key -Name Environment -Type MultiString -Value @(
+  'DOTNET_ENVIRONMENT=Production'
+  'Report__IntervalMinutes=5'
+)
+Restart-Service ReportWorker</pre>
+            </div>
+            <div class="win fx fade" data-in="2"><div class="win-bar"><span>系統管理員：命令提示字元</span><span>reg add</span></div>
+<pre class="code" data-lang="sh">reg add HKLM\SYSTEM\CurrentControlSet\Services\ReportWorker ^
+  /v Environment /t REG_MULTI_SZ /f ^
+  /d DOTNET_ENVIRONMENT=Production\0Report__IntervalMinutes=5
+net stop ReportWorker &amp;&amp; net start ReportWorker</pre>
+            </div>
+          </div>
+          <div class="swap">
+            <p class="cap fx fade" data-in="0" data-out="1">型別 <b>REG_MULTI_SZ</b>，一行一個 <code>名稱=值</code>。只給這個服務，<b>重啟服務</b>就生效，不用重開機。</p>
+            <p class="cap fx fade" data-in="1" data-out="2">PowerShell 用 <code>-Type MultiString</code>，陣列的每個元素是一行。</p>
+            <p class="cap fx fade" data-in="2"><code>reg add</code> 用 <code>\0</code> 分隔多行。同名變數會<b>取代</b>原本的值（例如 PATH），不是附加。</p>
+          </div>
+        </div>
+        <template class="say">
+          <li>每個服務在 <code>HKLM\SYSTEM\CurrentControlSet\Services\服務名稱</code> 底下可以有一個 REG_MULTI_SZ 值 <code>Environment</code>，一行一個 <code>名稱=值</code>。服務啟動時會加到它的環境裡。</li>
+          <li>它只影響這個服務，不會動到其他程式，而且重啟服務就生效，不受 services.exe 開機快照影響。型別一定要是 REG_MULTI_SZ，否則會被忽略。</li>
+          <li>同名的變數會取代，不是附加。如果在這裡設 PATH，服務只看得到這裡寫的 PATH。</li>
+          <li>要系統管理員權限；值以明文存在登錄裡。這個機制來自社群文件（Andrew Lock、NSSM、Elastic），Microsoft 沒有單獨的說明頁。</li>
+          <li><code>net stop</code> 會等服務停止才結束，所以接 <code>net start</code> 不會撞到「服務還在停止中」。</li>
+        </template>
+      </section>
+
+      <!-- 17 IIS 架構 -->
+      <section class="scene s17" data-title="IIS：環境從哪裡來" data-part="第四部分 · 各種應用程式" data-dur="7500,8000,9500">
+        <header class="sh"><p class="eyebrow">第四部分 · 各種應用程式</p><h2>IIS：網站的環境從三個地方來</h2></header>
+        <div class="map s17-map">
+          <svg class="edges" viewBox="0 0 1432 600" aria-hidden="true">
+            <path d="M248 294 L296 294"/><path d="M544 294 L592 294"/><path d="M840 294 L888 294"/><path d="M1136 294 L1184 294"/>
+            <path class="flow fx fade" data-in="0" d="M248 294 L296 294 M544 294 L592 294 M840 294 L888 294 M1136 294 L1184 294"/>
+            <path class="draw fx fade" data-in="1" pathLength="1" d="M150 122 L124 250"/>
+            <path class="draw hl fx fade" data-in="1" pathLength="1" style="--d:250ms" d="M710 122 L716 250"/>
+            <path class="draw hl fx fade" data-in="1" pathLength="1" style="--d:500ms" d="M1070 122 L1012 250"/>
+          </svg>
+          <div class="src sys fx" data-in="1" style="left:0"><b><i>①</i>系統環境變數</b><code>HKLM\…\Environment</code></div>
+          <div class="src fx" data-in="1" style="left:560px;--d:250ms"><b><i>②</i>App Pool 環境變數</b><code>applicationHost.config</code></div>
+          <div class="src fx" data-in="1" style="left:920px;--d:500ms"><b><i>③</i>web.config</b><code>&lt;aspNetCore&gt; 裡的設定</code></div>
+          <div class="pn" style="left:0"><div class="pn-h">services.exe</div><p>開機時取得系統環境</p></div>
+          <div class="pn" style="left:296px"><div class="pn-h">WAS</div><p>依 App Pool 啟動 w3wp</p></div>
+          <div class="pn w3wp" style="left:592px"><div class="pn-h">w3wp.exe</div><p>App Pool：ReportWeb</p></div>
+          <div class="pn" style="left:888px"><div class="pn-h">ANCM</div><p>ASP.NET Core Module</p></div>
+          <div class="pn" style="left:1184px"><div class="pn-h">ReportWeb.dll</div><p>跑在 w3wp 裡</p></div>
+          <div class="s17-rule" data-stagger="160">
+            <div class="card fx" data-in="2"><b>② App Pool、③ web.config</b> 都優先於 ① 系統變數。</div>
+            <div class="card fx" data-in="2"><b>② 和 ③ 同名</b>：官方文件沒寫誰贏 → 同一個變數只放一處。</div>
+            <div class="card fx" data-in="2"><b>改了 ①</b>：<code>net stop was /y</code>、<code>net start w3svc</code>，或重開機。</div>
+          </div>
+        </div>
+        <template class="say">
+          <li>IIS 的網站不是從 Explorer 啟動：WAS（Windows Process Activation Service）依 App Pool 啟動 w3wp.exe，ASP.NET Core Module（ANCM）再把網站載入；預設的 in-process 模式網站就跑在 w3wp 裡。</li>
+          <li>環境變數有三個來源：① 系統環境變數；② App Pool 的 <code>&lt;environmentVariables&gt;</code>，存在 applicationHost.config；③ web.config 的 <code>&lt;aspNetCore&gt;</code> 底下的 <code>&lt;environmentVariables&gt;</code>。</li>
+          <li>官方文件寫明 App Pool 和 web.config 的值都優先於系統變數；兩者同名時誰贏沒有寫，所以同一個變數只放一個地方。</li>
+          <li>改了系統變數，ASP.NET Core 文件說要 <code>net stop was /y</code> 再 <code>net start w3svc</code>，或重開機；只做 iisreset 不一定夠。</li>
+        </template>
+      </section>
+
+      <!-- 18 App Pool -->
+      <section class="scene s18" data-title="設定 App Pool" data-part="第四部分 · 各種應用程式" data-dur="8000,8500,8500">
+        <header class="sh"><p class="eyebrow">第四部分 · 各種應用程式</p><h2>App Pool 環境變數：跟著伺服器，不跟著發行</h2></header>
+        <div class="wt s18-term">
+          <div class="wt-top"><div class="wt-tab t-cmd"><i class="ico c">&gt;_</i>系統管理員：命令提示字元</div><div class="wt-tab t-ps"><i class="ico p">&gt;_</i>系統管理員：PowerShell</div><svg class="ctl" viewBox="0 0 86 12"><path d="M0 6h11M38 1h10v10H38zM75 1l10 10M85 1L75 11"/></svg></div>
+          <div class="wt-body swap">
+            <div class="pane fx fade" data-out="1">
+              <div class="tl fx fade" data-in="0"><span class="pr">C:\&gt;</span> <span class="typed">cd /d %windir%\system32\inetsrv</span></div>
+              <div class="tl fx fade" data-in="0" data-gap="380"><span class="pr">C:\Windows\System32\inetsrv&gt;</span> appcmd set config -section:system.applicationHost/applicationPools ^</div>
+              <div class="tl fx fade" data-in="0" data-gap="380"><span class="pr">More?</span> /+"[name='ReportWeb'].environmentVariables.[name='ASPNETCORE_ENVIRONMENT',value='Staging']" ^</div>
+              <div class="tl fx fade" data-in="0" data-gap="380"><span class="pr">More?</span> /commit:apphost</div>
+            </div>
+            <div class="pane fx fade" data-in="1">
+              <div class="tl fx fade" data-in="1" data-gap="420"><span class="pr">PS C:\&gt;</span> $sm   = Get-IISServerManager</div>
+              <div class="tl fx fade" data-in="1" data-gap="420"><span class="pr">PS C:\&gt;</span> $vars = $sm.ApplicationPools['ReportWeb'].GetCollection('environmentVariables')</div>
+              <div class="tl fx fade" data-in="1" data-gap="420"><span class="pr">PS C:\&gt;</span> $add  = $vars.CreateElement('add')</div>
+              <div class="tl fx fade" data-in="1" data-gap="420"><span class="pr">PS C:\&gt;</span> $add['name'] = 'ASPNETCORE_ENVIRONMENT'; $add['value'] = 'Staging'</div>
+              <div class="tl fx fade" data-in="1" data-gap="420"><span class="pr">PS C:\&gt;</span> [void]$vars.Add($add); $sm.CommitChanges()</div>
+            </div>
+          </div>
+        </div>
+        <div class="s18-low">
+          <div class="win fx" data-in="2"><div class="win-bar"><span>%windir%\System32\inetsrv\config\applicationHost.config</span><span>結果</span></div>
+<pre class="code" data-lang="html" data-focus="||3-5">&lt;applicationPools&gt;
+  &lt;add name="ReportWeb" managedRuntimeVersion=""&gt;
+    &lt;environmentVariables&gt;
+      &lt;add name="ASPNETCORE_ENVIRONMENT" value="Staging" /&gt;
+    &lt;/environmentVariables&gt;
+  &lt;/add&gt;
+&lt;/applicationPools&gt;</pre>
+          </div>
+          <div class="s18-notes" data-stagger="140">
+            <div class="card icard fx" data-in="2"><span class="ix">10</span><div><b>IIS 10.0 起</b><p>Windows Server 2016 以後；要系統管理員</p></div></div>
+            <div class="card icard fx" data-in="2"><span class="ix">↻</span><div><b>存檔後換掉 worker process</b><p>新的 w3wp 啟動時拿到新值</p></div></div>
+            <div class="card icard fx" data-in="2"><span class="ix">✓</span><div><b>不會被網站發行覆蓋</b><p>適合放每台伺服器不同的值</p></div></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>App Pool 的環境變數存在 <code>%windir%\System32\inetsrv\config\applicationHost.config</code>，IIS 10.0（Windows Server 2016）起支援。IIS 文件說沒有專用的設定畫面，提供 appcmd 指令；IIS 管理員的「設定編輯器」也能改這個區段。</li>
+          <li>cmd：<code>appcmd set config</code> 加上 <code>/+"[name='ReportWeb'].environmentVariables.[name=…,value=…]"</code>，最後 <code>/commit:apphost</code>。用 <code>^</code> 換行時 cmd 會顯示 <code>More?</code>。</li>
+          <li>PowerShell：IISAdministration 模組的 <code>Get-IISServerManager</code> 取得 ServerManager，接下來的 API 和 IIS 文件的 C# 範例相同，最後 <code>CommitChanges()</code>。這段是依官方文件組合，請先在測試機確認。</li>
+          <li>存檔後 IIS 預設會換掉這個 App Pool 的 worker process，新 process 拿到新值。個別 App Pool 設了變數，就不會再合併 <code>applicationPoolDefaults</code> 的變數。</li>
+          <li>好處是不會被網站部署覆蓋；缺點是值以明文存在伺服器上，也不在專案裡，要另外記錄。</li>
+        </template>
+      </section>
+
+      <!-- 19 web.config -->
+      <section class="scene s19" data-title="設定 web.config" data-part="第四部分 · 各種應用程式" data-dur="7500,7000,7000">
+        <header class="sh"><p class="eyebrow">第四部分 · 各種應用程式</p><h2>web.config：跟著網站一起部署</h2></header>
+        <div class="s19-g">
+          <div class="win fx" data-in="0"><div class="win-bar"><span>C:\inetpub\ReportWeb\web.config</span><span>發行輸出</span></div>
+<pre class="code" data-lang="html" data-focus="7-10||">&lt;configuration&gt;
+  &lt;location path="." inheritInChildApplications="false"&gt;
+    &lt;system.webServer&gt;
+      &lt;!-- handlers 省略 --&gt;
+      &lt;aspNetCore processPath="dotnet" arguments=".\ReportWeb.dll"
+                  hostingModel="inprocess"&gt;
+        &lt;environmentVariables&gt;
+          &lt;environmentVariable name="ASPNETCORE_ENVIRONMENT" value="Staging" /&gt;
+          &lt;environmentVariable name="Report__OutputDir" value="\\fs01\reports" /&gt;
+        &lt;/environmentVariables&gt;
+      &lt;/aspNetCore&gt;
+    &lt;/system.webServer&gt;
+  &lt;/location&gt;
+&lt;/configuration&gt;</pre>
+          </div>
+          <div class="annos">
+            <div class="anno fx" data-in="0" data-cur="0"><b>&lt;environmentVariables&gt;</b><p>ASP.NET Core Module 把這些值設給網站，<b>優先於系統環境變數</b>。</p></div>
+            <div class="anno fx" data-in="1" data-cur="1"><b>每次發行都會覆蓋</b><p>web.config 在發行輸出裡，手動改的值下次部署就不見。要讓發行時就產生（下一段）。</p></div>
+            <div class="anno fx" data-in="2" data-cur="2"><b>不讀 &lt;appSettings&gt;</b><p>從 .NET Framework 過來要注意：ASP.NET Core 不使用 <code>&lt;appSettings&gt;</code>、<code>&lt;connectionStrings&gt;</code>。</p></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>web.config 是 IIS 和 ASP.NET Core Module 讀的檔案，放在網站根目錄。<code>&lt;aspNetCore&gt;</code> 底下的 <code>&lt;environmentVariables&gt;</code> 會設給網站的 process，文件寫明優先於系統環境變數。</li>
+          <li>它跟著網站部署，所以每次發行都會被新的 web.config 覆蓋；在伺服器上手動改的值，下次部署就消失。</li>
+          <li>web.config 一定要在部署裡，不能刪：沒有它，IIS 可能直接提供 <code>ReportWeb.deps.json</code> 這類敏感檔案。</li>
+          <li>.NET Framework 的 ASP.NET 讀 <code>&lt;appSettings&gt;</code>；ASP.NET Core 不讀，設定要放 appsettings.json 或環境變數。舊專案（4.7.1 起）可以用 <code>Microsoft.Configuration.ConfigurationBuilders.Environment</code> 讓環境變數覆蓋 appSettings。</li>
+        </template>
+      </section>
+
+      <!-- 20 EnvironmentName -->
+      <section class="scene s20" data-title="發行時寫進 web.config" data-part="第四部分 · 各種應用程式" data-dur="7000,7500,8500">
+        <header class="sh"><p class="eyebrow">第四部分 · 各種應用程式</p><h2>發行時自動寫入：<code>EnvironmentName</code></h2></header>
+        <div class="s20-foot">
+          <div class="win fx" data-in="0"><div class="win-bar"><span>ReportWeb.csproj 或 Staging.pubxml</span><span>MSBuild</span></div>
+<pre class="code" data-lang="html" data-focus="3||">&lt;PropertyGroup&gt;
+  &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
+  &lt;EnvironmentName&gt;Staging&lt;/EnvironmentName&gt;
+&lt;/PropertyGroup&gt;</pre>
+          </div>
+          <div class="wt wt-ps fx" data-in="1">
+            <div class="wt-top"><div class="wt-tab act"><i class="ico p">&gt;_</i>PowerShell／命令提示字元（寫法相同）</div></div>
+            <div class="wt-body" style="--tfs:17px">
+              <div class="tl fx fade" data-in="1"><span class="pr">PS C:\src&gt;</span> <span class="typed">dotnet publish -c Release -p:EnvironmentName=Staging</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="s20-mid fx" data-in="2"><svg viewBox="0 0 30 46" style="width:36px;height:56px"><path d="M15 2v38M5 30l10 12 10-12"/></svg></div>
+        <div class="win s20-out fx" data-in="2" style="--d:250ms"><div class="win-bar"><span>publish\web.config</span><span>自動加上這一行</span></div>
+<pre class="code" data-lang="html" data-focus="||3">&lt;aspNetCore processPath="dotnet" arguments=".\ReportWeb.dll" hostingModel="inprocess"&gt;
+  &lt;environmentVariables&gt;
+    &lt;environmentVariable name="ASPNETCORE_ENVIRONMENT" value="Staging" /&gt;
+  &lt;/environmentVariables&gt;
+&lt;/aspNetCore&gt;</pre>
+        </div>
+        <template class="say">
+          <li>在專案檔或發行設定檔（.pubxml）加 <code>&lt;EnvironmentName&gt;Staging&lt;/EnvironmentName&gt;</code>，發行時 Web SDK 會自動把 <code>ASPNETCORE_ENVIRONMENT</code> 寫進輸出的 web.config。</li>
+          <li>不想寫死在專案裡，就在指令加 <code>-p:EnvironmentName=Staging</code>；cmd 和 PowerShell 寫法一樣，CI 也是同一行。</li>
+          <li>專案裡沒有 web.config 時，SDK 自動產生一份；有的話只更新 <code>processPath</code>、<code>arguments</code>，其他 IIS 設定保留。<code>IsTransformWebConfigDisabled</code> 可以關掉這個行為。</li>
+          <li>VS 右鍵發行用的是 .pubxml，所以每個目標環境做一個發行設定檔最直觀，例如 Staging.pubxml、Production.pubxml。</li>
+        </template>
+      </section>
+
+      <!-- 21 web.{環境}.config -->
+      <section class="scene s21" data-title="web.{環境}.config" data-part="第四部分 · 各種應用程式" data-dur="7000,7500,8500">
+        <header class="sh"><p class="eyebrow">第四部分 · 各種應用程式</p><h2>其他變數：用 web.{環境}.config 轉換</h2></header>
+        <div class="s21-g">
+<pre class="card ftree fx" data-in="0"><i>ReportWeb/</i>
+├─ Properties/PublishProfiles/
+│  └─ Staging.pubxml
+├─ appsettings.json
+├─ Program.cs
+├─ ReportWeb.csproj
+├─ web.config
+├─ web.Release.config
+└─ <b>web.Staging.config</b></pre>
+          <div class="win fx" data-in="0" style="--d:200ms"><div class="win-bar"><span>web.Staging.config</span><span>XML-Document-Transform</span></div>
+<pre class="code" data-lang="html" data-focus="|6-9|6-9">&lt;?xml version="1.0"?&gt;
+&lt;configuration xmlns:xdt="http://schemas.microsoft.com/XML-Document-Transform"&gt;
+  &lt;location&gt;
+    &lt;system.webServer&gt;
+      &lt;aspNetCore&gt;
+        &lt;environmentVariables xdt:Transform="InsertIfMissing"&gt;
+          &lt;environmentVariable name="Report__OutputDir" value="\\fs02\reports"
+                               xdt:Locator="Match(name)" xdt:Transform="InsertIfMissing" /&gt;
+        &lt;/environmentVariables&gt;
+      &lt;/aspNetCore&gt;
+    &lt;/system.webServer&gt;
+  &lt;/location&gt;
+&lt;/configuration&gt;</pre>
+          </div>
+        </div>
+        <div class="order" data-stagger="160">
+          <div class="card fx" data-in="2"><b>1 · 組態</b><code>web.Release.config</code><small>-c Release</small></div>
+          <div class="card fx" data-in="2"><b>2 · 發行設定檔</b><code>web.{設定檔}.config</code><small>-p:PublishProfile=</small></div>
+          <div class="card hit fx" data-in="2"><b>3 · 環境</b><code>web.Staging.config</code><small>-p:EnvironmentName=</small></div>
+          <div class="card fx" data-in="2"><b>4 · 自訂</b><code>*.transform</code><small>-p:CustomTransformFileName=</small></div>
+        </div>
+        <template class="say">
+          <li>除了 ASPNETCORE_ENVIRONMENT，其他變數可以用轉換檔：專案根目錄放 <code>web.Staging.config</code>，發行到 Staging 時套用到輸出的 web.config。</li>
+          <li><code>xdt:Transform="InsertIfMissing"</code> 表示沒有就加上；<code>xdt:Locator="Match(name)"</code> 用 name 比對是哪一筆。</li>
+          <li>轉換依序套用：組態（web.Release.config）→ 發行設定檔（web.{設定檔}.config，沒指定時是 FileSystem）→ 環境（web.{環境}.config）→ 自訂（<code>CustomTransformFileName</code>）。後套用的可以改前面的結果。</li>
+          <li>注意這些值會進版控、跟著發行檔走；伺服器之間不同、又不想進版控的值，放 App Pool 或服務的環境變數。</li>
+        </template>
+      </section>
+
+      <!-- 22 改完怎麼生效 -->
+      <section class="scene s22" data-title="改完怎麼生效" data-part="第四部分 · 各種應用程式" data-dur="9000,9500">
+        <header class="sh"><p class="eyebrow">第四部分 · 各種應用程式</p><h2>改完之後，要重新啟動誰</h2></header>
+        <div class="tbl2">
+          <div class="tr th"><span>改了什麼</span><span>影響誰</span><span>怎麼生效</span></div>
+          <div class="tr fx" data-in="0"><span><i class="ico2">S</i>系統／使用者變數</span><span>終端機、VS、桌面程式</span><span><b>重開</b>那個程式；Windows Terminal 新分頁會重新載入</span></div>
+          <div class="tr fx" data-in="0" style="--d:120ms"><span><i class="ico2">S</i>系統變數</span><span>Windows 服務</span><span><b>重開機</b>：services.exe 只在開機時讀</span></div>
+          <div class="tr fx" data-in="0" style="--d:240ms"><span><i class="ico2">R</i>服務的 Environment</span><span>那個服務</span><span><b>重啟服務</b></span></div>
+          <div class="tr fx" data-in="1"><span><i class="ico2">S</i>系統變數</span><span>IIS 網站</span><span><code>net stop was /y</code>、<code>net start w3svc</code>，或<b>重開機</b></span></div>
+          <div class="tr fx" data-in="1" style="--d:120ms"><span><i class="ico2">A</i>App Pool 環境變數</span><span>那個 App Pool</span><span>存檔後 IIS <b>換掉 worker process</b></span></div>
+          <div class="tr fx" data-in="1" style="--d:240ms"><span><i class="ico2">W</i>web.config</span><span>那個網站</span><span>隨<b>每次部署</b>更新</span></div>
+          <div class="tr fx" data-in="1" style="--d:360ms"><span><i class="ico2">C</i>run.cmd 裡的 set</span><span>排程工作</span><span><b>下次執行</b>就生效</span></div>
+        </div>
+        <template class="say">
+          <li>同一個原則：程式只在啟動時複製環境，所以要讓「負責啟動它的那個程式」拿到新值，再重新啟動它。</li>
+          <li>桌面與終端機：重開。服務：services.exe 開機才讀，所以系統變數要重開機；服務自己的 Environment 值只要重啟服務。</li>
+          <li>IIS：系統變數依 ASP.NET Core 文件 <code>net stop was /y</code> 再 <code>net start w3svc</code>，或重開機；App Pool 變數存檔後 IIS 會換掉 worker process；web.config 跟著部署。</li>
+          <li>排程：寫在 run.cmd 裡最單純，下次執行就是新值。</li>
+        </template>
+      </section>
+
+      <!-- 23 優缺點 -->
+      <section class="scene s23" data-title="優點與缺點" data-part="第五部分 · 取捨" data-dur="8500,9000,6500">
+        <header class="sh"><p class="eyebrow">第五部分 · 取捨</p><h2>優點與缺點</h2></header>
+        <div class="s23-g">
+          <div>
+            <div class="pc-h ok fx" data-in="0"><i>✓</i>優點</div>
+            <ul class="pc ok" data-stagger="130">
+              <li class="fx" data-in="0">同一份發行檔，換機器只換變數<small>不用重新編譯、不用改檔案</small></li>
+              <li class="fx" data-in="0">秘密不用寫進版控</li>
+              <li class="fx" data-in="0">任何語言、工具都讀得到</li>
+              <li class="fx" data-in="0">IIS、服務、容器、CI 都支援</li>
+            </ul>
+          </div>
+          <div>
+            <div class="pc-h no fx" data-in="1"><i>✕</i>缺點</div>
+            <ul class="pc no" data-stagger="130">
+              <li class="fx" data-in="1">明文存放<small>能登入機器、能看 process 的人都看得到</small></li>
+              <li class="fx" data-in="1">散在很多地方，難查出處<small>系統、使用者、App Pool、web.config、服務</small></li>
+              <li class="fx" data-in="1">改了不會自動生效</li>
+              <li class="fx" data-in="1">只有字串，名稱打錯也不會報錯</li>
+              <li class="fx" data-in="1">子 process 會繼承，秘密會被帶到別的程式</li>
+            </ul>
+          </div>
+        </div>
+        <p class="punch fx" data-in="2">適合放「<em>每台機器不同</em>」的少量值；大量、有結構的設定放設定檔。</p>
+        <template class="say">
+          <li>優點都來自「值在程式外面」：同一份發行檔可以部署到測試機、正式機，秘密不用進版控，所有工具都懂。</li>
+          <li>缺點也來自同一點：值不在專案裡，要知道它設在哪一層才查得到；改了要重啟對的程式；只有字串，<code>Report__OutputDri</code> 打錯也不會有任何錯誤。</li>
+          <li>安全性：ASP.NET Core 文件提醒環境變數通常是明文。它比寫進 git 好，但能登入伺服器的人、能讀 process 記憶體的程式都看得到；子 process 也會繼承同一份。</li>
+        </template>
+      </section>
+
+      <!-- 24 環境變數還是設定檔 -->
+      <section class="scene s24" data-title="環境變數還是設定檔" data-part="第五部分 · 取捨" data-dur="9500,9000">
+        <header class="sh"><p class="eyebrow">第五部分 · 取捨</p><h2>放環境變數，還是放設定檔</h2></header>
+        <div class="tbl2">
+          <div class="tr th"><span>情境</span><span>建議放哪</span><span>為什麼</span></div>
+          <div class="tr fx" data-in="0"><span><b>開發機上切換環境</b></span><span><code>launchSettings.json</code></span><span>跟著專案、不會發行、不用動系統</span></div>
+          <div class="tr fx" data-in="0" style="--d:140ms"><span><b>每台伺服器不同的少量值</b></span><span class="em">環境變數<small>App Pool、服務 Environment、run.cmd</small></span><span>同一份發行檔，換機器不用改檔案</span></div>
+          <div class="tr fx" data-in="0" style="--d:280ms"><span><b>大量、有階層的設定</b></span><span><code>appsettings.json</code><br><code>appsettings.{環境}.json</code></span><span>看得懂、可以版控、有結構</span></div>
+          <div class="tr fx" data-in="1"><span><b>密碼、API key</b></span><span>開發：User secrets<br>正式：環境變數或秘密管理服務</span><span>不進版控；環境變數仍是明文，要限制誰能登入</span></div>
+          <div class="tr fx" data-in="1" style="--d:140ms"><span><b>所有程式都要用的工具</b></span><span>系統 <code>PATH</code></span><span>終端機、建置工具都找得到</span></div>
+        </div>
+        <template class="say">
+          <li>不是二選一：appsettings.json 放預設值和結構，環境變數只覆蓋少數「這台機器不一樣」的值，兩者搭配。</li>
+          <li>開發機上要切換環境，用 launchSettings.json，不要去改系統變數，避免影響其他專案。</li>
+          <li>密碼：開發時用 <code>dotnet user-secrets</code>（存在 <code>%APPDATA%\Microsoft\UserSecrets</code>，也是明文，只給開發用）；正式環境用環境變數，或公司的秘密管理服務。</li>
+        </template>
+      </section>
+
+      <!-- 25 怎麼查 -->
+      <section class="scene s25" data-title="值不對時怎麼查" data-part="第五部分 · 取捨" data-dur="8500,8500,8000">
+        <header class="sh"><p class="eyebrow">第五部分 · 取捨</p><h2>值不對時，依序這樣查</h2></header>
+        <div class="s25-g">
+          <div class="card step wide fx" data-in="0"><span class="sn">1</span><div><b>程式實際拿到什麼？</b><p>啟動 log 會印 <code>Hosting environment</code>；<code>GetDebugView()</code> 列出每個值來自哪個來源。</p>
+            <div class="win"><div class="win-bar"><span>Program.cs</span><span>只在除錯時輸出，避免把秘密寫進 log</span></div>
+<pre class="code" data-lang="cs">var config = (IConfigurationRoot)builder.Configuration;
+Console.WriteLine(config.GetDebugView());
+// Report:
+//   OutputDir=D:\temp\reports (EnvironmentVariablesConfigurationProvider Prefix: '')</pre>
+            </div></div></div>
+          <div class="card step fx" data-in="1"><span class="sn">2</span><div><b>誰啟動它？</b><p>從舊的 VS、舊的終端機、開機時的 services.exe 啟動，拿到的是它們那一份。</p></div></div>
+          <div class="card step fx" data-in="1" style="--d:140ms"><span class="sn">3</span><div><b>用哪個帳號執行？</b><p>服務、排程、App Pool 的身分不是你，你的使用者變數對它無效。</p></div></div>
+          <div class="card step wide fx" data-in="2"><span class="sn">4</span><div><b>設在哪一層？</b><p>系統、使用者、App Pool、web.config、服務 Environment、run.cmd，<b>同一個變數只放一處</b>。</p></div></div>
+        </div>
+        <template class="say">
+          <li>第一步永遠是看程式實際拿到什麼，不要先猜。<code>GetDebugView()</code> 是 <code>IConfigurationRoot</code> 的擴充方法，會列出每個 key 的最終值和提供它的來源。它會印出秘密，只在除錯時用。</li>
+          <li>值是舊的：回頭看是誰啟動它，重開那個父程式（VS、終端機、服務要重開機或改用服務 Environment）。</li>
+          <li>值是空的：看執行帳號。排程和服務最常見，使用者變數設在自己帳號上。</li>
+          <li>值不是預期的：看是不是在兩層都設了。一個變數只放一處，查起來最快。</li>
+        </template>
+      </section>
+
+      <!-- 26 結尾 -->
+      <section class="scene s26" data-title="三句話帶走" data-part="結尾" data-dur="9000,7000">
+        <p class="eyebrow">結尾</p>
+        <ol class="end-list" data-stagger="220">
+          <li class="fx" data-in="0"><span>環境變數是每個 process 的一份「名稱=值」。<small>系統、使用者範圍存在登錄；Process 範圍在記憶體。</small></span></li>
+          <li class="fx" data-in="0"><span>程式啟動時複製一份，之後各自獨立。<small>改了之後，已經在跑的程式不會知道。</small></span></li>
+          <li class="fx" data-in="0"><span>設在離程式最近的地方。<small>網站：App Pool、web.config　服務：服務的 Environment　排程：run.cmd</small></span></li>
+        </ol>
+        <p class="end-q fx" data-in="1">下次設定沒生效，先問：<em>這個程式是誰啟動的？</em></p>
+        <template class="say">
+          <li>整理三句話：每個 process 一份；啟動時複製；設在離程式最近的地方。</li>
+          <li>遇到「設了沒生效」，從「誰啟動它、用哪個帳號、設在哪一層」三個問題開始查。</li>
+          <li>參考資料：Microsoft Learn 的 Win32 Environment Variables、setx、about_Environment_Variables、ASP.NET Core 的 Configuration、Environments、web.config 與 Transform web.config，以及 IIS 的 environmentVariables 說明。</li>
+        </template>
+      </section>
+
+      <div class="sfoot" aria-hidden="true"><span id="fPart"></span><span class="brand"></span><span id="fIdx"></span></div>
+    </div>
+  </main>
+
+  <nav class="bar" id="bar" aria-label="播放控制">
+    <div class="btns">
+      <button class="btn" id="bPrev" type="button" aria-label="上一步"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="btn" id="bPlay" type="button" aria-pressed="false" aria-label="自動播放"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg><span class="lbl" id="bPlayL">自動播放</span></button>
+      <button class="btn" id="bNext" type="button" aria-label="下一步"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="where"><span id="wIdx">00 / 00</span><span id="wTitle">封面</span></div>
+    <div class="segs" id="segs"></div>
+    <div class="btns">
+      <button class="btn" id="bReplay" type="button" aria-label="重播這一步"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5"/></svg></button>
+      <button class="btn" id="bNotes" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span class="lbl">講稿</span></button>
+      <button class="btn" id="bFull" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">全螢幕</span></button>
+    </div>
+  </nav>
+
+  <aside class="notes" id="notes" hidden><h3 id="notesH"></h3><ul id="notesL"></ul></aside>
+</div>
+
+<script>
+/* ==================== 播放器引擎（複製時整段保留，不放本主題的內容） ==================== */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const app = $('#app'), vp = $('#viewport'), stage = $('#stage');
+  const scenes = $$('.scene', stage);
+  const st = { s: 0, b: 0, playing: false };
+  const pad = n => String(n).padStart(2, '0');
+  const NOTES_KEY = 'deck-notes:' + document.title;
+
+  /* ---------- 程式碼上色（逐行 tokenizer） ---------- */
+  const RULES = {
+    yaml: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['e', /\$\{\{.*?\}\}/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['v', /\$[A-Za-z_]\w*/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    ps: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['v', /\$[A-Za-z_][\w:]*/y],
+      ['k-ps', /(?<![\w-])[A-Z][a-z]+-[A-Z][A-Za-z]+/y],
+      ['x', /(?<=^\s*)(?:git|dotnet|robocopy)\b/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    sh: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['k', /^\s*(?:\$|>|PS>)(?=\s)/y],
+      ['x', /(?<=^\s*(?:(?:\$|>|PS>)\s+)?)[a-z][\w.-]*/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    ts: [
+      ['c', /\/\/.*/y],
+      ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
+      ['p', /(?<![\w$])(?:import|from|const|async|await)\b/y],
+      ['x', /(?<![\w$.])(?:test|expect)\b/y],
+    ],
+    js: [
+      ['c', /\/\/.*|\/\*.*?\*\//y],
+      ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
+      ['p', /(?<![\w$])(?:import|from|export|default|const|let|var|new|function|return|async|await|class|extends|if|else|for|of|while)\b/y],
+      ['x', /(?<![\w$.])(?:THREE|Math|document|window|requestAnimationFrame)\b/y],
+      ['v', /(?<![\w$.])\d+(?:\.\d+)?(?![\w$])/y],
+    ],
+    cs: [
+      ['c', /\/\/.*/y],
+      ['s', /\$?"(?:[^"\\]|\\.)*"/y],
+      ['p', /(?<![\w$])(?:var|new|using|class|static|void|string)\b/y],
+      ['x', /(?<![\w.])(?:Console|File|DateTime)\b/y],
+    ],
+    md: [
+      ['k', /^#{1,6} .*/y],
+      ['p', /^---\s*$/y],
+      ['e', /^[\w-]+(?=:\s)/y],
+      ['v', /^\s*(?:[-*]|\d+\.)(?=\s)/y],
+      ['s', /`[^`]*`/y],
+      ['c', /<!--.*?-->/y],
+    ],
+    css: [
+      ['c', /\/\*.*?\*\//y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['p', /@[\w-]+/y],
+      ['k', /(?<![\w.:#-])-{0,2}[a-z][\w-]*(?=\s*:(?!:))/y],
+      ['x', /(?<![\w-])[a-z][\w-]*(?=\()/y],
+      ['v', /(?<![\w#.-])-?\.?\d[\d.]*(?:ms|s|px|deg|%|turn|em|fr)?(?![\w])/y],
+    ],
+    html: [
+      ['c', /<!--.*?-->/y],
+      ['s', /"[^"]*"/y],
+      ['k', /<\/?[\w-]+|\/?>/y],
+      ['p', /(?<=\s)[\w-]+(?==)/y],
+    ],
+  };
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  function tokenize(line, lang) {
+    const rules = RULES[lang] || [];
+    let out = '', plain = '', i = 0;
+    if (lang === 'yaml') {
+      const m = /^(\s*(?:-\s+)?)([\w.-]+)(?=:(?:\s|$))/.exec(line);
+      if (m) { out = esc(m[1]) + `<span class="t-k">${esc(m[2])}</span>`; i = m[0].length; }
+    }
+    while (i < line.length) {
+      let hit = null;
+      for (const [cls, re] of rules) {
+        re.lastIndex = i;
+        const m = re.exec(line);
+        if (m && m[0].length) { hit = [cls, m[0]]; break; }
+      }
+      if (hit) { out += esc(plain) + `<span class="t-${hit[0]}">${esc(hit[1])}</span>`; plain = ''; i += hit[1].length; }
+      else plain += line[i++];
+    }
+    return out + esc(plain);
+  }
+  $$('pre.code').forEach(pre => {
+    const lines = pre.textContent.replace(/\s+$/, '').split('\n');
+    pre.innerHTML = lines.map(l => `<span class="ln">${tokenize(l, pre.dataset.lang)}</span>`).join('');
+  });
+
+  /* ---------- 進場設定：打字長度、依序延遲 ---------- */
+  $$('.typed').forEach(el => el.style.setProperty('--n', [...el.textContent].length));
+  $$('[data-stagger]').forEach(box => {
+    const step = +box.dataset.stagger, count = {};
+    $$(':scope > .fx', box).forEach(el => {
+      const k = el.dataset.in || '0';
+      count[k] = (count[k] ?? -1) + 1;
+      el.style.setProperty('--d', count[k] * step + 'ms');
+    });
+  });
+
+  /* ---------- 計時器：換步驟時 flush，換場景時 cancel ---------- */
+  let timers = [];
+  function later(ms, fn) {
+    const t = { fn };
+    t.id = setTimeout(() => { timers = timers.filter(x => x !== t); fn(); }, ms);
+    timers.push(t);
+  }
+  function flush() { const ts = timers; timers = []; ts.forEach(t => { clearTimeout(t.id); t.fn(); }); }
+  function cancel() { timers.forEach(t => clearTimeout(t.id)); timers = []; }
+
+  /* ---------- 自訂動畫（hook）
+     deck.hook(name, fn)                       fn(scene, beat, animate)：每一步重建狀態
+     deck.hook(name, { enter, leave, beat })   enter(scene)／leave(scene)：開始、停止持續動畫 ---------- */
+  const HOOKS = {};
+  let entered = null, booted = false;
+  function callHook(sc, kind, ...args) {
+    const h = sc && HOOKS[sc.dataset.hook];
+    if (!h) return;
+    try {
+      if (typeof h === 'function') { if (kind === 'beat') h(sc, ...args); }
+      else h[kind]?.(sc, ...args);
+    } catch (e) { console.error(`[hook ${sc.dataset.hook}.${kind}]`, e); }
+  }
+  function hook(name, h) {
+    HOOKS[name] = h;
+    const sc = scenes[st.s];
+    if (booted && sc.dataset.hook === name) { callHook(sc, 'enter'); callHook(sc, 'beat', st.b, false); }
+  }
+  // 進場時重播 CSS keyframes；不播動畫（倒退、減少動態）時直接跳到結束狀態
+  function restartCss(sc, animate) {
+    if (!sc.getAnimations || !window.CSSAnimation) return;
+    for (const a of sc.getAnimations({ subtree: true })) {
+      if (!(a instanceof CSSAnimation)) continue;
+      try {
+        if (animate) a.currentTime = 0;
+        else if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish();
+      } catch (e) {}
+    }
+  }
+
+  /* ---------- 步驟（beat）套用 ---------- */
+  function beatsOf(sc) {
+    if (sc.dataset.beats) return +sc.dataset.beats;
+    const ks = $$('[data-in],[data-cur]', sc).map(e => +(e.dataset.in ?? e.dataset.cur));
+    $$('pre.code[data-focus]', sc).forEach(p => ks.push(p.dataset.focus.split('|').length - 1));
+    return Math.max(0, ...ks) + 1;
+  }
+  function ranges(str) {
+    const set = new Set();
+    str.split(',').filter(Boolean).forEach(p => {
+      const [a, z] = p.split('-').map(Number);
+      for (let k = a; k <= (z || a); k++) set.add(k);
+    });
+    return set;
+  }
+  function applyBeat(sc, b, animate) {
+    if (!animate) sc.classList.add('instant');
+    $$('.fx', sc).forEach(el => {
+      const i = +(el.dataset.in || 0), o = el.dataset.out;
+      el.classList.toggle('on', b >= i && !(o !== undefined && b >= +o));
+    });
+    $$('.typed', sc).forEach(el => {
+      const on = el.closest('.fx')?.classList.contains('on');
+      if (!on) el.classList.remove('done');
+      else if (!animate) el.classList.add('done');
+    });
+    $$('[data-cur]', sc).forEach(el => el.classList.toggle('cur', +el.dataset.cur === b));
+    $$('pre.code[data-focus]', sc).forEach(pre => {
+      const list = pre.dataset.focus.split('|');
+      const set = ranges(list[Math.min(b, list.length - 1)]);
+      pre.classList.toggle('focused', set.size > 0);
+      $$('.ln', pre).forEach((ln, i) => ln.classList.toggle('hot', set.has(i + 1)));
+    });
+    sc.dataset.beat = b;
+    callHook(sc, 'beat', b, animate);
+    if (!animate) { void sc.offsetWidth; sc.classList.remove('instant'); }
+  }
+  function resetScene(sc) {
+    sc.classList.add('instant');
+    $$('.fx', sc).forEach(e => e.classList.remove('on'));
+    $$('.typed', sc).forEach(e => e.classList.remove('done'));
+    $$('.cur', sc).forEach(e => e.classList.remove('cur'));
+    void sc.offsetWidth;
+    sc.classList.remove('instant');
+  }
+
+  /* ---------- 導覽 ---------- */
+  function enter(s, b, animate) {
+    cancel();
+    const prev = scenes[st.s], sc = scenes[s];
+    animate = animate && !reduce.matches;
+    if (prev !== sc) prev.classList.remove('active');
+    if (entered !== sc) { callHook(entered, 'leave'); entered = sc; callHook(sc, 'enter'); }
+    if (animate) resetScene(sc);
+    sc.classList.add('active');
+    st.s = s; st.b = b;
+    applyBeat(sc, b, animate);
+    restartCss(sc, animate);
+    sync();
+  }
+  function step(dir) {
+    const sc = scenes[st.s];
+    if (dir > 0) {
+      if (st.b + 1 < beatsOf(sc)) { flush(); st.b++; applyBeat(sc, st.b, !reduce.matches); sync(); return true; }
+      if (st.s + 1 < scenes.length) { enter(st.s + 1, 0, true); return true; }
+      return false;
+    }
+    if (st.b > 0) { cancel(); st.b--; applyBeat(sc, st.b, false); sync(); return true; }
+    if (st.s > 0) { enter(st.s - 1, beatsOf(scenes[st.s - 1]) - 1, false); return true; }
+    return false;
+  }
+  // 重播目前這一步：前面的步驟立即完成，這一步重新播放
+  function replay() {
+    const sc = scenes[st.s], animate = !reduce.matches;
+    cancel();
+    callHook(sc, 'leave');
+    resetScene(sc);
+    callHook(sc, 'enter');
+    if (st.b > 0) applyBeat(sc, st.b - 1, false);
+    applyBeat(sc, st.b, animate);
+    restartCss(sc, animate);
+    if (st.playing) arm();
+  }
+  function nav(dir) { step(dir); if (st.playing) arm(); }
+  function jump(s) { enter(s, 0, true); if (st.playing) arm(); }
+
+  /* ---------- 控制列、進度、講稿 ---------- */
+  const segs = $('#segs');
+  const last = scenes.length - 1;
+  scenes.forEach((sc, i) => {
+    const b = document.createElement('button');
+    b.className = 'seg'; b.type = 'button';
+    b.title = `${pad(i)} ${sc.dataset.title}`;
+    b.setAttribute('aria-label', `跳到 ${pad(i)}：${sc.dataset.title}`);
+    b.addEventListener('click', () => jump(i));
+    segs.append(b);
+  });
+  const segEls = [...segs.children];
+  function sync() {
+    const sc = scenes[st.s], n = beatsOf(sc);
+    stage.dataset.s = st.s;
+    $('#wIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    $('#wTitle').textContent = sc.dataset.title;
+    $('#fPart').textContent = sc.dataset.part;
+    $('#fIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    segEls.forEach((el, i) => el.style.setProperty('--p', i < st.s ? 1 : i > st.s ? 0 : (st.b + 1) / n));
+    $('#notesH').textContent = `講稿 · ${pad(st.s)} ${sc.dataset.title}`;
+    $('#notesL').innerHTML = $('template.say', sc)?.innerHTML ?? '';
+    try { history.replaceState(null, '', '#s' + st.s); } catch (e) {}
+  }
+
+  let playT = 0, wake = null;
+  const bPlay = $('#bPlay');
+  function durOf(sc, b) {
+    const d = (sc.dataset.dur || '').split(',').map(Number);
+    return d[Math.min(b, d.length - 1)] || 5500;
+  }
+  function arm() {
+    clearTimeout(playT);
+    if (!st.playing) return;
+    playT = setTimeout(() => { if (step(1)) arm(); else setPlay(false); }, durOf(scenes[st.s], st.b));
+  }
+  async function setPlay(on) {
+    st.playing = on;
+    bPlay.setAttribute('aria-pressed', on);
+    $('#bPlayL').textContent = on ? '暫停' : '自動播放';
+    if (on) {
+      if (st.s === last && st.b === beatsOf(scenes[last]) - 1) enter(0, 0, true);
+      arm();
+      try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
+    } else {
+      clearTimeout(playT);
+      try { await wake?.release(); } catch (e) {}
+      wake = null;
+    }
+  }
+  const notes = $('#notes'), bNotes = $('#bNotes');
+  function showNotes(on) {
+    notes.hidden = !on;
+    bNotes.setAttribute('aria-pressed', on);
+    try { localStorage.setItem(NOTES_KEY, on ? '1' : '0'); } catch (e) {}
+  }
+  async function toggleFull() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await app.requestFullscreen();
+    } catch (e) {}
+  }
+  document.addEventListener('fullscreenchange', () => $('#bFull').setAttribute('aria-pressed', !!document.fullscreenElement));
+
+  $('#bPrev').addEventListener('click', () => nav(-1));
+  $('#bNext').addEventListener('click', () => nav(1));
+  $('#bReplay').addEventListener('click', replay);
+  bPlay.addEventListener('click', () => setPlay(!st.playing));
+  bNotes.addEventListener('click', () => showNotes(notes.hidden));
+  $('#bFull').addEventListener('click', toggleFull);
+  // 滑鼠點按鈕不搶焦點，空白鍵才會一直是「下一步」
+  $('#bar').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+
+  // 場景自己要用的按鍵：在 capture 階段 preventDefault，引擎就不處理
+  addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if ((k === ' ' || k === 'Enter') && e.target.closest?.('button')) return;
+    if (e.target.closest?.('input,textarea,select,[contenteditable]')) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); nav(1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); nav(-1); }
+    else if (k === 'Home') { e.preventDefault(); jump(0); }
+    else if (k === 'End') { e.preventDefault(); jump(last); }
+    else if (k === 'p' || k === 'P') setPlay(!st.playing);
+    else if (k === 'r' || k === 'R') replay();
+    else if (k === 'n' || k === 'N') showNotes(notes.hidden);
+    else if (k === 'f' || k === 'F') toggleFull();
+  });
+
+  // 點舞台前進；左右滑動切換。加了 data-interactive 的區塊（可拖曳、可操作的展示）不觸發換頁
+  let px = null, py = 0;
+  vp.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('[data-interactive]')) { px = null; return; }
+    px = e.clientX; py = e.clientY;
+  });
+  vp.addEventListener('pointerup', e => {
+    if (px === null) return;
+    const dx = e.clientX - px, dy = e.clientY - py;
+    px = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) nav(dx < 0 ? 1 : -1);
+    else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) nav(1);
+  });
+  vp.addEventListener('pointercancel', () => { px = null; });
+
+  /* ---------- 舞台縮放 ---------- */
+  function fit() {
+    const r = vp.getBoundingClientRect();
+    stage.style.setProperty('--s', Math.max(.05, Math.min(r.width / 1600, r.height / 900)));
+  }
+  new ResizeObserver(fit).observe(vp);
+  fit();
+
+  /* ---------- 對外介面：場景腳本、檢查工具用 ---------- */
+  window.deck = {
+    scenes, beatsOf, hook, later, replay,
+    get index() { return { s: st.s, b: st.b }; },
+    go(s, b = 0, animate = false) {
+      s = Math.min(Math.max(s, 0), last);
+      enter(s, Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1), animate);
+    },
+    next: () => nav(1),
+    prev: () => nav(-1),
+    // 讀主題 token，給 Canvas／WebGL 用，例如 deck.css('--accent')
+    css: name => getComputedStyle(stage).getPropertyValue(name).trim(),
+    get reduced() { return reduce.matches; },
+  };
+
+  /* ---------- 啟動 ---------- */
+  try { if (localStorage.getItem(NOTES_KEY) === '1') showNotes(true); } catch (e) {}
+  function boot(data) {
+    let s = 0, b = 0;
+    const m = /^#s(\d+)$/.exec(location.hash);
+    if (data && Number.isInteger(data.s)) { s = data.s; b = data.b | 0; }
+    else if (m) s = +m[1];
+    s = Math.min(Math.max(s, 0), last);
+    b = Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1);
+    enter(s, b, false);
+    booted = true;
+  }
+  window.claude?.hot?.snapshot?.(() => ({ s: st.s, b: st.b }));
+  window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+})();
+</script>
+
+<script>
+/* ==================== 本主題：終端機逐行播放 ==================== */
+// 同一步的指令依序打字，輸出在指令打完後才出現。
+// 打字的長度、延遲沿用引擎的 .typed（每字 26ms、延遲 250ms），這裡只負責排出每一行的 --d。
+// data-start：這個視窗第一行的起始延遲；data-gap：沒有打字的行與下一行的間隔（預設 110ms）。
+document.querySelectorAll('.wt-body').forEach(body => {
+  const at = {};
+  body.querySelectorAll('.tl.fx').forEach(el => {
+    const k = el.dataset.in || '0';
+    let t = at[k] ?? +(body.dataset.start || 0);
+    el.style.setProperty('--d', t + 'ms');
+    const ty = el.querySelector('.typed');
+    t += ty ? 250 + [...ty.textContent].length * 26 + 280 : +(el.dataset.gap || 110);
+    at[k] = t;
+  });
+});
+</script>
