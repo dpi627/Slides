@@ -70,7 +70,8 @@ function readDeck(html) {
     sub: text(/<p class="title-sub">([\s\S]*?)<\/p>/.exec(cover)?.[1] ?? ''),
     scenes: (html.match(/<section class="scene[\s">]/g) ?? []).length,
     parts,
-    hash: createHash('sha1').update(html).digest('hex').slice(0, 12),
+    // 換行統一成 LF 再算：Windows 上 core.autocrlf 會把檔案簽出成 CRLF，內容沒變也不該重拍
+    hash: createHash('sha1').update(html.replace(/\r\n/g, '\n')).digest('hex').slice(0, 12),
   };
 }
 
@@ -203,7 +204,8 @@ for (const row of index) {
 }
 await browser?.close();
 
-const next = portal.replace(REGION, (_, a, z) => `${a}\n${regionHtml(decks)}\n${z}`);
+const eol = portal.includes('\r\n') ? '\r\n' : '\n'; // 沿用入口頁原本的換行，避免同一個檔案混用
+const next = portal.replace(REGION, (_, a, z) => `${a}${eol}${regionHtml(decks).replace(/\n/g, eol)}${eol}${z}`);
 for (const p of problems) console.log(`注意：${p}`);
 if (check) {
   const stale = next !== portal;
