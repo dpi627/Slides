@@ -63,6 +63,12 @@
 | Set-PSReadLineOption | 官方文件 | [learn.microsoft.com](https://learn.microsoft.com/en-us/powershell/module/psreadline/set-psreadlineoption) | 多行輸入時，下一行的續行提示預設是 `>>` |
 | Stop-Service | 官方文件 | [learn.microsoft.com](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/stop-service) | `-Force` 連同相依的服務一起停止 |
 | reg delete | 官方文件 | [learn.microsoft.com](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/reg-delete) | `reg delete <key> /v <名稱> /f` 刪除登錄值 |
+| reg query | 官方文件 | [learn.microsoft.com](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/reg-query) | `reg query <key> /v <名稱>`；機碼路徑有空白要加引號 |
+| about_Pwsh／about_PowerShell_exe | 官方文件 | [7.x](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pwsh)、[5.1](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_powershell_exe?view=powershell-5.1) | `-File`、`-NoProfile`；`-File` 的結束代碼 |
+| about_Language_Keywords（exit） | 官方文件 | [learn.microsoft.com](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_language_keywords#exit) | `-File` 執行的腳本沒有 exit 時，結束代碼只有 0 或 1 |
+| about_Execution_Policies | 官方文件 | [learn.microsoft.com](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies) | 預設執行原則；5.1 與 7 分開設定 |
+| PowerShell 101 第 1 章 | 官方文件 | [learn.microsoft.com](https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/01-getting-started) | 各版 Windows 的預設執行原則表；5.1 內建於 Windows |
+| Migrating from Windows PowerShell 5.1 to PowerShell 7 | 官方文件 | [learn.microsoft.com](https://learn.microsoft.com/en-us/powershell/scripting/whats-new/migrating-from-windows-powershell-51-to-powershell-7) | 7 與 5.1 並存；執行檔 `pwsh.exe`／`powershell.exe` |
 
 ## 3. 事實查核
 
@@ -124,6 +130,11 @@
 | `Stop-Service -Force` | 連同相依的服務一起停止；`net stop was /y` 的 PowerShell 對應寫法是 `Stop-Service WAS -Force`，再 `Start-Service W3SVC` | Stop-Service | 2026-10-30 |
 | `net stop`／`net start` 的輸出 | 依序印出 `The … service is stopping`、`… was stopped successfully.`、`… is starting`、`… was started successfully.`；簡報只留最後一行，前面以 `…` 表示省略 | 本機 `net helpmsg 3522～3529` | 2026-10-30 |
 | 用 cmd 刪除永久變數 | setx 不能刪除；`reg delete HKCU\Environment /v REPORT_DIR /f` 只刪登錄值。直接改登錄要另外廣播 `WM_SETTINGCHANGE` 才會通知 Explorer，reg delete 文件沒有提到廣播，所以要重新登入才生效（講稿提及，畫面不放） | reg delete 指令參考；Win32 Environment Variables | 2026-10-30 |
+| `pwsh` 與 `powershell.exe` | `pwsh.exe` 是 PowerShell 7，要另外安裝，和內建的 Windows PowerShell 5.1（`powershell.exe`）並存；5.1 內建於目前支援的 Windows | Migrating from Windows PowerShell 5.1 to PowerShell 7；PowerShell 101 第 1 章 | 2026-10-30 |
+| 預設執行原則 | PowerShell 7 在 Windows 預設 RemoteSigned（用戶端、伺服器都是）。5.1 在 Windows Server 2016～2022 預設 RemoteSigned，Windows 10、11 預設 Restricted（不能執行任何腳本）。5.1 和 7 的設定分開存放，互不影響 | about_Execution_Policies；PowerShell 101 第 1 章；Set-ExecutionPolicy | 2026-10-30 |
+| `-File` 的結束代碼 | 腳本以 `exit <數字>` 結束時，process 結束代碼就是那個數字；沒有 exit 時，正常結束是 0、未處理的例外是 1，外部程式的非 0 結束代碼不會傳出去。本機實測：`run.cmd` 最後一行的程式回傳 3，`cmd /c run.cmd` 也是 3；同樣的 run.ps1 沒有 exit 時 `pwsh -File`、`powershell.exe -File` 都是 0，加上 `exit $LASTEXITCODE` 後是 3（pwsh 7.4、Windows PowerShell 5.1） | about_Language_Keywords（exit）；about_Pwsh | 2026-10-30 |
+| `SetEnvironmentVariable` 的長度 | 值的上限是 32,767 字元，超過丟 `ArgumentException`；文件沒有 setx 那種 1024 字元截斷。但寫回合併後的 `$env:Path` 一樣會讓使用者 PATH 重複、參照被展開 | Environment.SetEnvironmentVariable；setx 指令參考 | 2026-10-30 |
+| `reg query` 與 `GetEnvironmentVariable(…, 'User')` | `reg query HKCU\Environment /v 名稱` 顯示登錄裡的原始值與型別（REG_EXPAND_SZ 不展開）；系統範圍的機碼 `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment` 有空白要加引號。`GetEnvironmentVariable` 指定 User／Machine 時回傳展開後的值。本機實測 `TEMP`：reg query 顯示 `%USERPROFILE%\AppData\Local\Temp`，GetEnvironmentVariable 回傳 `C:\Users\…\AppData\Local\Temp` | reg query 指令參考；Environment.GetEnvironmentVariable | 2026-10-30 |
 
 ## 4. 發現與筆記
 
