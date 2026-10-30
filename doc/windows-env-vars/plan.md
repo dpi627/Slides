@@ -3,11 +3,11 @@
 | 項目 | 內容 |
 |---|---|
 | slug | `windows-env-vars` |
-| 狀態 | v1 完成 |
+| 狀態 | v1.1 完成 |
 | 資料蒐集 | [research.md](research.md) |
 | 輸出 | `pub/windows-env-vars/index.html` |
 | 線上版本 | https://claude.ai/artifact/2yubQGZjyiwVGiX1k7Y8XR |
-| 最後更新 | 2026-10-29 |
+| 最後更新 | 2026-10-30 |
 
 ## 1. 目標
 
@@ -42,12 +42,12 @@
 | # | 部分 | 段落 | 重點 | 步數 |
 |---|---|---|---|---|
 | 00 | — | 封面 | 標題、操作提示；終端機視窗裡 `set` 的輸出 | 1 |
-| 01 | 一 · 環境變數是什麼 | 你每天都在用 | `where dotnet`：Windows 依 PATH 的資料夾逐一尋找，動畫掃過每個路徑 | 3 |
+| 01 | 一 · 環境變數是什麼 | 你每天都在用 | cmd `where dotnet`、PowerShell `where.exe dotnet`（`where` 是 `Where-Object` 的別名）：Windows 依 PATH 的資料夾逐一尋找，動畫掃過每個路徑 | 3 |
 | 02 | 一 | 每個 process 一份「名稱=值」 | process 卡片裡的 environment block；不分大小寫、都是字串、名稱不能有 `=`、最長 32,767 字元 | 3 |
 | 03 | 一 | cmd 與 PowerShell 對照 | 兩個終端機視窗同步打字：讀、列出、設定、刪除 | 4 |
 | 04 | 二 · 範圍與生命週期 | 三種範圍 | 系統（HKLM）、使用者（HKCU）、Process 三層合併；同名使用者贏；PATH 是系統接使用者 | 3 |
-| 05 | 二 | 存在哪、活多久 | 表格：存放位置、誰看得到、什麼時候消失、怎麼設 | 3 |
-| 06 | 二 | 永久設定：setx | `setx`、`[Environment]::SetEnvironmentVariable`；同一個視窗看不到；1024 字元截斷與 `setx PATH` 警告 | 3 |
+| 05 | 二 | 存在哪、活多久 | 表格：存放位置、誰看得到、什麼時候消失、怎麼設（cmd 與 PowerShell） | 3 |
+| 06 | 二 | 永久設定：setx | `setx`、`[Environment]::SetEnvironmentVariable`；同一個視窗看不到，新開的 cmd、PowerShell 視窗才看得到；1024 字元截斷與 `setx PATH` 警告 | 3 |
 | 07 | 二 | 設了卻看不到 | process 樹：子 process 啟動時複製一份；WM_SETTINGCHANGE 只更新 Explorer；已開的 VS、cmd 仍是舊值 | 4 |
 | 08 | 二 | 什麼時候會用 | 找工具（PATH）、標示環境、每台機器不同的值、不進版控的秘密、系統資料夾 | 2 |
 | 09 | 三 · .NET 怎麼讀 | 直接讀：Environment API | `GetEnvironmentVariable`、指定範圍讀登錄、`GetFolderPath`、`ExpandEnvironmentVariables` | 4 |
@@ -56,7 +56,7 @@
 | 12 | 三 | 環境名稱決定讀哪個 json | `ASPNETCORE_ENVIRONMENT`／`DOTNET_ENVIRONMENT`；預設 Production；launchSettings.json 只在本機 | 3 |
 | 13 | 四 · 各種應用程式 | 桌面應用 | `ReportViewer` 從開始選單與從 VS 啟動拿到不同的環境；`GetFolderPath`；開發時的切換；`ProcessStartInfo.Environment` 傳給子程式 | 4 |
 | 14 | 四 | 排程執行的 Console | Task Scheduler 視窗：執行帳號決定使用者變數；動作欄位的 `%VAR%` 會快取；用 `run.cmd` 把變數寫在工作本身 | 3 |
-| 15 | 四 | Windows 服務 | services.exe 開機時取得環境；改系統變數後重啟服務仍是舊值 | 3 |
+| 15 | 四 | Windows 服務 | services.exe 開機時取得環境；改系統變數後重啟服務仍是舊值。cmd（`setx /M`、`net stop`／`net start`）與 PowerShell（`'Machine'`、`Restart-Service`）並列 | 3 |
 | 16 | 四 | 服務專屬的環境變數 | 登錄 `Services\ReportWorker\Environment`（REG_MULTI_SZ）；PowerShell 與 `reg add` 寫法；重啟服務生效 | 3 |
 | 17 | 四 | IIS：環境從哪裡來 | WAS → w3wp → ASP.NET Core Module → 網站；三個來源：系統、App Pool、web.config | 3 |
 | 18 | 四 | 設定 App Pool | `appcmd` 指令與寫入 applicationHost.config 的結果；IIS 10.0 起；變更會換 worker process | 3 |
@@ -75,7 +75,9 @@
 |---|---|---|
 | 開場 | 用 `where dotnet` 示範 PATH | 觀眾每天都在用，不用先解釋新名詞 |
 | 貫穿的動畫語彙 | 父 process 把環境「複製一份」給子 process，之後各自獨立 | 「設了卻看不到」、VS 要重開、服務要重開機、IIS 要重啟 WAS 都是同一個原因，看懂一次就能套用到後面每一段 |
-| 指令示範 | 每個操作都並列 cmd 與 PowerShell | 需求方要求；同仁兩種都會遇到 |
+| 指令示範 | 每個操作都並列 cmd 與 PowerShell。`net`、`dotnet` 這類執行檔兩邊寫法相同，畫面標明「寫法相同」，PowerShell 另有的 cmdlet 寫法放講稿 | 需求方要求；同仁兩種都會遇到。v1.1 逐段檢查後補齊 |
+| PowerShell 找程式 | 畫面用 `where.exe dotnet`，講稿補 `Get-Command dotnet` | PowerShell 的 `where` 是 `Where-Object` 的別名，打 `where dotnet` 沒有任何輸出，是 cmd 使用者最常踩的坑 |
+| PowerShell 設系統變數 | 用 `[Environment]::SetEnvironmentVariable(…, 'Machine')`，不在 PowerShell 裡呼叫 setx | 和第 06 段的對照一致；指令太長，用 `>>` 續行分成兩行 |
 | 刪除變數 | `set X=`、`Remove-Item Env:X`；永久變數用圖形介面，不教 `SetEnvironmentVariable(…, '')` | PowerShell 7.5（.NET 9）起空字串不再代表刪除，舊寫法會誤導 |
 | `DOTNET_` 與 `ASPNETCORE_` | 建議只設一個：網站用 `ASPNETCORE_ENVIRONMENT`，Console／服務用 `DOTNET_ENVIRONMENT` | .NET 7 起 `WebApplication` 是 `DOTNET_` 優先，和舊文章相反，兩個都設容易混淆 |
 | 服務的建議做法 | 服務專屬 `Environment` 登錄值 | 不受 services.exe 開機快照影響，重啟該服務就生效，也不會影響其他程式 |
@@ -95,9 +97,11 @@
 - [x] 發佈到 claude.ai Artifact，更新 README 主題索引與入口頁
 - [ ] 在有 IIS 的測試機實際跑一次第 18 段的 PowerShell（`Get-IISServerManager`）寫法；目前依官方文件組合，未實機測試
 - [ ] 有機會時實測：改系統變數後，排程工作何時拿到新值（本機實測被權限擋下）
+- [ ] 用 README 的連結重新發佈 v1.1 簡報與入口頁（v1.1 是在沒有 Artifact 發佈工具的環境修改的）
 
 ## 8. 版本紀錄
 
 | 版本 | 日期 | 變更 | 原因 |
 |---|---|---|---|
 | v1 | 2026-10-29 | 初版：27 段、80 步。PATH 開場 → 範圍與生命週期 → .NET 設定系統 → 桌面、排程、服務、IIS → 取捨；主題 `win-mica`；`check-deck`（含 `--reduced`）通過；發佈到 Artifact | 新主題 |
+| v1.1 | 2026-10-30 | 逐段檢查 cmd 與 PowerShell 是否都有：第 01 段加 PowerShell 視窗（`where.exe`）與別名提示；第 15 段改成 cmd、PowerShell 兩個系統管理員視窗並列；第 06 段加「新開的 PowerShell」視窗，警告卡移到左欄並補 `$env:Path` 寫法；第 04、05、17、22、24～26 段的說明補上 PowerShell 或 run.ps1；講稿補 `Get-ChildItem Env:`、`reg delete`、`.\`、`Stop-Service` 等寫法。段數、步數不變；`check-deck`（含 `--reduced`）通過。尚未發佈 | 需求方要求每個範例都涵蓋 cmd 與 PowerShell |

@@ -5,7 +5,7 @@
 | slug | `windows-env-vars` |
 | 狀態 | 完成 |
 | 計畫 | [plan.md](plan.md) |
-| 最後更新 | 2026-10-29 |
+| 最後更新 | 2026-10-30 |
 
 本主題用到的來源資料都記在這裡。第 5 節全部打勾、狀態改成「完成」後，才開始寫大綱和製作簡報。
 
@@ -55,6 +55,14 @@
 | Bamboo／SonarQube／Progress 知識庫 | 社群與廠商文件 | [Atlassian](https://confluence.atlassian.com/bamkb/bamboo-does-not-pick-up-the-path-environment-variable-correctly-323982768.html)、[SonarSource](https://community.sonarsource.com/t/sonarqube-service-windows-wont-start-after-upgrade-to-2026-1/177382?page=2)、[servy #7482](https://github.com/aelassas/servy/issues/7482) | 服務的環境來自開機時的 services.exe |
 | Windows Terminal v1.18 release notes | 官方 release | [github.com/microsoft/terminal](https://github.com/microsoft/terminal/releases/tag/v1.18.1421.0) | 新分頁預設重新載入環境變數 |
 | ConfigurationRootExtensions.GetDebugView | 官方 API | [learn.microsoft.com](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.configuration.configurationrootextensions.getdebugview) | 列出每個設定值來自哪個來源 |
+| where | 官方文件 | [learn.microsoft.com](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/where) | 搜尋目前資料夾與 PATH；沒寫副檔名時套用 PATHEXT |
+| path | 官方文件 | [learn.microsoft.com](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/path) | cmd 一定先找目前資料夾，再找 PATH |
+| Where-Object | 官方文件 | [learn.microsoft.com](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/where-object) | `where`、`?` 是 `Where-Object` 的別名（5.1 與 7.x） |
+| about_Command_Precedence | 官方文件 | [learn.microsoft.com](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_command_precedence) | 別名優先於外部程式；PowerShell 不執行目前資料夾的程式，要寫 `.\` |
+| Get-Command | 官方文件 | [learn.microsoft.com](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command) | 從 PATH 找到的程式列為 Application |
+| Set-PSReadLineOption | 官方文件 | [learn.microsoft.com](https://learn.microsoft.com/en-us/powershell/module/psreadline/set-psreadlineoption) | 多行輸入時，下一行的續行提示預設是 `>>` |
+| Stop-Service | 官方文件 | [learn.microsoft.com](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/stop-service) | `-Force` 連同相依的服務一起停止 |
+| reg delete | 官方文件 | [learn.microsoft.com](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/reg-delete) | `reg delete <key> /v <名稱> /f` 刪除登錄值 |
 
 ## 3. 事實查核
 
@@ -108,6 +116,14 @@
 | Visual Studio | 改了環境變數可能要關掉重開 Visual Studio 才看得到 | Configuration builders for ASP.NET（Note） | 2026-10-29 |
 | VS 偵錯啟動設定檔 | .NET Core／.NET 5+ 的 C# 專案（含 WPF）在「偵錯啟動設定檔」可設環境變數，在啟動被偵錯的 process 前套用；.NET Framework 不適用 | [Project Settings for a .NET C# debug config](https://learn.microsoft.com/en-us/visualstudio/debugger/project-settings-for-csharp-debug-configurations-dotnetcore) | 2026-10-29 |
 | .NET 版本 | 範例用 .NET 10（LTS，支援到 2028-11-14）；.NET 8 支援到 2026-11-10 | 沿用 `cicd-intro` research.md 的查核 | 2026-10-24 |
+| PowerShell 的 `where` | `where`、`?` 是 `Where-Object` 的別名，Windows PowerShell 5.1 與 PowerShell 7 都是；別名優先於外部程式，所以 `where dotnet` 不會執行 where.exe，也沒有輸出。要寫 `where.exe dotnet`，或用 `Get-Command dotnet`。本機以 5.1 與 7.4 實測 `where dotnet` 沒有輸出 | Where-Object；about_Command_Precedence | 2026-10-30 |
+| `where.exe` | 預設搜尋目前資料夾和 PATH；沒寫副檔名時套用 PATHEXT | where 指令參考 | 2026-10-30 |
+| 目前資料夾裡的程式 | cmd 一定先找目前資料夾，再找 PATH；PowerShell 只執行 PATH 裡的程式，目前資料夾的程式要寫 `.\ReportTool.exe` | path 指令參考；about_Command_Precedence | 2026-10-30 |
+| `Get-Command` | 會列出從 PATH 找到的程式（CommandType 為 Application），Source 欄是路徑 | Get-Command | 2026-10-30 |
+| PowerShell 續行提示 | 括號還沒關就按 Enter，下一行顯示 `>>` 繼續輸入（PSReadLine 預設值） | Set-PSReadLineOption | 2026-10-30 |
+| `Stop-Service -Force` | 連同相依的服務一起停止；`net stop was /y` 的 PowerShell 對應寫法是 `Stop-Service WAS -Force`，再 `Start-Service W3SVC` | Stop-Service | 2026-10-30 |
+| `net stop`／`net start` 的輸出 | 依序印出 `The … service is stopping`、`… was stopped successfully.`、`… is starting`、`… was started successfully.`；簡報只留最後一行，前面以 `…` 表示省略 | 本機 `net helpmsg 3522～3529` | 2026-10-30 |
+| 用 cmd 刪除永久變數 | setx 不能刪除；`reg delete HKCU\Environment /v REPORT_DIR /f` 只刪登錄值。直接改登錄要另外廣播 `WM_SETTINGCHANGE` 才會通知 Explorer，reg delete 文件沒有提到廣播，所以要重新登入才生效（講稿提及，畫面不放） | reg delete 指令參考；Win32 Environment Variables | 2026-10-30 |
 
 ## 4. 發現與筆記
 

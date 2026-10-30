@@ -295,6 +295,7 @@ path.bad{stroke:var(--fail)}
 @keyframes pe-scan{0%{color:var(--fg);background-color:transparent;box-shadow:none}45%{color:var(--fg);background-color:var(--accent-soft);box-shadow:inset 3px 0 var(--accent)}}
 @keyframes pe-mk{from{opacity:0;transform:translateX(-8px)}}
 .s01 .wt{--tfs:22px}
+.s01-term{display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:20px;min-width:0}
 .s01 .punch,.s02 .punch,.s23 .punch{font-size:32px}
 
 /* ---------- 02 每個 process 一份 ---------- */
@@ -351,12 +352,12 @@ path.bad{stroke:var(--fail)}
 
 /* ---------- 05 存在哪、活多久 ---------- */
 .s05-g{display:grid;gap:14px}
-.lt-axis{position:relative;margin-left:330px;height:40px;border-bottom:1px solid var(--line-2)}
+.lt-axis{position:relative;margin-left:360px;height:40px;border-bottom:1px solid var(--line-2)}
 .lt-axis span{position:absolute;left:var(--x);bottom:10px;transform:translateX(-50%);font:500 20px var(--f-body);color:var(--dim);white-space:nowrap}
 .lt-axis span::after{content:"";position:absolute;left:50%;top:calc(100% + 10px);height:480px;border-left:1px dashed var(--line)}
 .lt-axis span.boot{color:var(--fail)}
 .lt-axis span.boot::after{border-left-color:color-mix(in srgb,var(--fail) 40%,transparent)}
-.lt-row{display:grid;grid-template-columns:310px minmax(0,1fr);gap:20px;align-items:center;min-height:156px;border-bottom:1px solid var(--line)}
+.lt-row{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:center;min-height:156px;border-bottom:1px solid var(--line)}
 .lt-l{display:grid;gap:4px}
 .lt-l b{font:800 32px var(--f-body)}
 .lt-l code{font:500 18px var(--f-mono);color:var(--faint)}
@@ -520,8 +521,9 @@ path.bad{stroke:var(--fail)}
 /* ---------- 15 Windows 服務 ---------- */
 .s15-map{height:200px}
 .s15-map .pn{top:40px}
-.s15-low{display:grid;grid-template-columns:820px minmax(0,1fr);gap:36px;align-items:start}
-.s15-low .wt{--tfs:20px;height:230px}
+.s15-low{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 32px;align-items:start}
+.s15-low .wt{--tfs:19px;height:236px}
+.s15-low .swap{grid-column:1/-1}
 .s15-low .cap{font-size:26px}
 .lock{display:inline-grid;place-items:center;width:22px;height:22px;color:var(--faint)}
 .lock svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
@@ -693,12 +695,22 @@ path.bad{stroke:var(--fail)}
       <section class="scene s01" data-title="你每天都在用" data-part="第一部分 · 環境變數是什麼" data-dur="5000,5500,7000">
         <header class="sh"><p class="eyebrow">第一部分 · 環境變數是什麼</p><h2>打 <code>dotnet</code> 就能執行，靠的是 PATH</h2></header>
         <div class="s01-grid">
-          <div class="wt wt-cmd">
-            <div class="wt-top"><div class="wt-tab act"><i class="ico c">&gt;_</i>命令提示字元</div><span class="wt-add">+</span><svg class="ctl" viewBox="0 0 86 12"><path d="M0 6h11M38 1h10v10H38zM75 1l10 10M85 1L75 11"/></svg></div>
-            <div class="wt-body">
-              <div class="tl fx fade" data-in="0"><span class="pr">C:\Users\ann&gt;</span> <span class="typed">where dotnet</span></div>
-              <div class="tl o fx fade" data-in="2"><b>C:\Program Files\dotnet\dotnet.exe</b></div>
-              <div class="tl fx fade" data-in="2"><span class="pr">C:\Users\ann&gt;</span> <span class="caret"></span></div>
+          <div class="s01-term">
+            <div class="wt wt-cmd">
+              <div class="wt-top"><div class="wt-tab act"><i class="ico c">&gt;_</i>命令提示字元</div><span class="wt-add">+</span><svg class="ctl" viewBox="0 0 86 12"><path d="M0 6h11M38 1h10v10H38zM75 1l10 10M85 1L75 11"/></svg></div>
+              <div class="wt-body">
+                <div class="tl fx fade" data-in="0"><span class="pr">C:\Users\ann&gt;</span> <span class="typed">where dotnet</span></div>
+                <div class="tl o fx fade" data-in="2"><b>C:\Program Files\dotnet\dotnet.exe</b></div>
+                <div class="tl fx fade" data-in="2"><span class="pr">C:\Users\ann&gt;</span> <span class="caret"></span></div>
+              </div>
+            </div>
+            <div class="wt wt-ps">
+              <div class="wt-top"><div class="wt-tab act"><i class="ico p">&gt;_</i>PowerShell</div><span class="wt-add">+</span><svg class="ctl" viewBox="0 0 86 12"><path d="M0 6h11M38 1h10v10H38zM75 1l10 10M85 1L75 11"/></svg></div>
+              <div class="wt-body" data-start="400">
+                <div class="tl fx fade" data-in="0"><span class="pr">PS C:\Users\ann&gt;</span> <span class="typed">where.exe dotnet</span></div>
+                <div class="tl o fx fade" data-in="2"><b>C:\Program Files\dotnet\dotnet.exe</b></div>
+                <div class="tl fx fade" data-in="2"><span class="pr">PS C:\Users\ann&gt;</span></div>
+              </div>
             </div>
           </div>
           <div class="card s01-path">
@@ -714,10 +726,15 @@ path.bad{stroke:var(--fail)}
             </ol>
           </div>
         </div>
-        <p class="punch fx" data-in="2">PATH 就是一個<em>環境變數</em>：Windows 依序到這些資料夾找執行檔。</p>
+        <div class="swap">
+          <p class="cap fx fade" data-in="0" data-out="2" style="--d:1300ms">PowerShell 的 <code>where</code> 是 <code>Where-Object</code> 的別名，要打 <code>where.exe</code>，或用 <code>Get-Command dotnet</code>。</p>
+          <p class="punch fx" data-in="2">PATH 就是一個<em>環境變數</em>：Windows 依序到這些資料夾找執行檔。</p>
+        </div>
         <template class="say">
-          <li>先從大家每天都在用的開始：在 cmd 打 <code>dotnet</code>、<code>git</code>，不用寫完整路徑就能執行。</li>
+          <li>先從大家每天都在用的開始：在 cmd 或 PowerShell 打 <code>dotnet</code>、<code>git</code>，不用寫完整路徑就能執行。</li>
           <li><code>where dotnet</code> 會先找目前資料夾，再依 PATH 的順序一個一個資料夾找，第一個找到的就用。</li>
+          <li>PowerShell 的 <code>where</code> 是 <code>Where-Object</code> 的別名，打 <code>where dotnet</code> 什麼都不會印，要打 <code>where.exe dotnet</code>。PowerShell 自己的寫法是 <code>Get-Command dotnet</code>，Source 欄就是找到的路徑。</li>
+          <li>兩者有一個差別：cmd 會先找目前資料夾；PowerShell 只找 PATH，目前資料夾的程式要寫成 <code>.\ReportTool.exe</code>。</li>
           <li>PATH 的值是一串用分號隔開的資料夾。它就是環境變數，裝 .NET SDK 時安裝程式把 <code>C:\Program Files\dotnet\</code> 加了進去。</li>
           <li>順序有意義：兩個資料夾都有同名的 exe 時，排前面的贏。</li>
         </template>
@@ -748,7 +765,7 @@ path.bad{stroke:var(--fail)}
           </div>
         </div>
         <template class="say">
-          <li>每個執行中的程式（process）都有一塊「環境區塊」，內容就是一串「名稱=值」。在 cmd 打 <code>set</code> 看到的就是 cmd 自己這一份。</li>
+          <li>每個執行中的程式（process）都有一塊「環境區塊」，內容就是一串「名稱=值」。在 cmd 打 <code>set</code>、在 PowerShell 打 <code>Get-ChildItem Env:</code>，看到的就是那個視窗自己這一份。</li>
           <li>Windows 上名稱不分大小寫；值永遠是字串；名稱不能有等號；使用者自訂的變數最長 32,767 字元（Win32 文件）。</li>
           <li>最重要的一句：子 process 啟動時，預設從父 process 複製一份。這份複本之後就跟父 process 無關，後面「設了卻看不到」都是這個原因。</li>
         </template>
@@ -835,13 +852,13 @@ path.bad{stroke:var(--fail)}
             <div class="kv big fx fade" data-in="2"><i>Path</i><span><u class="p-sys">C:\Windows\system32;…;<wbr>C:\Program Files\dotnet\</u><u class="p-usr">;<wbr>C:\Users\ann\.dotnet\tools</u></span><em class="tag a">PATH 例外：系統接上使用者</em></div>
           </div>
         </div>
-        <p class="cap fx" data-in="2">程式自己 <code>set</code> 的值只在這個 process 的記憶體裡，process 結束就消失。</p>
+        <p class="cap fx" data-in="2">在 cmd 用 <code>set</code>、在 PowerShell 用 <code>$env:</code> 設的值，只在這個 process 的記憶體裡，process 結束就消失。</p>
         <template class="say">
           <li>系統範圍存在登錄 <code>HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment</code>，所有使用者、所有服務都會用到；修改要系統管理員。</li>
           <li>使用者範圍存在 <code>HKCU\Environment</code>，只影響這個帳號啟動的程式。</li>
           <li>新的 process 拿到的是兩者合併的結果：先放系統的，再放使用者的，同名時使用者的覆蓋系統的。</li>
           <li>PATH 是例外：使用者的 PATH 接在系統 PATH 後面，不是取代（Raymond Chen，The Old New Thing，2023-12-12）。</li>
-          <li>Process 範圍就是程式自己記憶體裡那一份，前一頁 <code>set</code> 改的就是它。</li>
+          <li>Process 範圍就是程式自己記憶體裡那一份，前一頁 <code>set</code>、<code>$env:</code> 改的就是它。</li>
         </template>
       </section>
 
@@ -849,24 +866,25 @@ path.bad{stroke:var(--fail)}
       <section class="scene s05" data-title="存在哪、活多久" data-part="第二部分 · 範圍與生命週期" data-dur="6500,6500,7000">
         <header class="sh"><p class="eyebrow">第二部分 · 範圍與生命週期</p><h2>存在哪裡、活多久</h2></header>
         <div class="s05-g">
-          <div class="lt-axis"><span style="--x:0%">開機</span><span style="--x:22%">ann 登入</span><span style="--x:46%">開 cmd、<code>set</code></span><span style="--x:70%">關掉 cmd</span><span class="boot" style="--x:93%">重開機</span></div>
+          <div class="lt-axis"><span style="--x:0%">開機</span><span style="--x:22%">ann 登入</span><span style="--x:46%">開終端機、<code>set</code>／<code>$env:</code></span><span style="--x:70%">關掉終端機</span><span class="boot" style="--x:93%">重開機</span></div>
           <div class="lt-row sys fx" data-in="0">
-            <div class="lt-l"><b>系統</b><code>HKLM\…\Environment</code><small><code>setx /M</code>，要系統管理員</small></div>
+            <div class="lt-l"><b>系統</b><code>HKLM\…\Environment</code><small><code>setx /M</code>、PowerShell 指定 <code>Machine</code><br>都要系統管理員</small></div>
             <div class="lt-track"><i class="lt-bar" style="--a:0%;--b:100%"></i><span class="lt-t" style="--a:0%">存在登錄，重開機後還在；所有使用者、服務都拿得到</span></div>
           </div>
           <div class="lt-row usr fx" data-in="1">
-            <div class="lt-l"><b>使用者</b><code>HKCU\Environment</code><small><code>setx</code></small></div>
+            <div class="lt-l"><b>使用者</b><code>HKCU\Environment</code><small><code>setx</code>、PowerShell 指定 <code>User</code></small></div>
             <div class="lt-track"><i class="lt-bar" style="--a:0%;--b:100%"></i><span class="lt-t" style="--a:0%">存在登錄，跟著帳號；ann 啟動的程式才拿得到</span></div>
           </div>
           <div class="lt-row prc fx" data-in="2">
-            <div class="lt-l"><b>Process</b><code>程式的記憶體</code><small><code>set</code>、<code>$env:</code></small></div>
-            <div class="lt-track"><i class="lt-bar" style="--a:46%;--b:70%"></i><span class="lt-t" style="--a:46%">cmd 關掉就消失</span></div>
+            <div class="lt-l"><b>Process</b><code>程式的記憶體</code><small><code>set</code>、PowerShell <code>$env:</code></small></div>
+            <div class="lt-track"><i class="lt-bar" style="--a:46%;--b:70%"></i><span class="lt-t" style="--a:46%">終端機關掉就消失</span></div>
           </div>
         </div>
         <template class="say">
           <li>系統與使用者範圍都寫在登錄裡，所以重開機後還在，直到有人刪除。</li>
           <li>差別在誰拿得到：系統範圍給所有使用者和服務；使用者範圍只給該帳號啟動的程式。服務、排程如果用別的帳號執行，就看不到你的使用者變數。</li>
           <li>Process 範圍只存在記憶體，那個程式結束就消失；它啟動的子程式在啟動當下會複製一份。</li>
+          <li>怎麼設：cmd 用 <code>setx</code>，系統範圍加 <code>/M</code>；PowerShell 用 <code>[Environment]::SetEnvironmentVariable</code>，第三個參數指定 <code>'User'</code> 或 <code>'Machine'</code>。Process 範圍是 cmd 的 <code>set</code>、PowerShell 的 <code>$env:</code>。下一頁示範。</li>
         </template>
       </section>
 
@@ -892,25 +910,32 @@ path.bad{stroke:var(--fail)}
                 <div class="tl o fx fade" data-in="1"><b>\\fs01\reports</b></div>
               </div>
             </div>
+            <div class="card icard warn fx" data-in="2"><span class="ix">!</span><div><b>setx 的兩個坑</b><p>值超過 <b>1024 字元</b>會被截斷。<br><code>setx PATH "%PATH%;C:\Tools"</code> 會把系統 PATH 併進使用者 PATH 再截斷，PowerShell 寫 <code>"$env:Path;C:\Tools"</code> 也一樣。改 PATH 請用「環境變數」對話框。</p></div></div>
           </div>
           <div class="s06-r">
-            <p class="cap fx" data-in="0" style="--d:2600ms">寫進 <code>HKCU\Environment</code>，但<b>目前這個視窗還是舊值</b>。加 <code>/M</code> 寫系統範圍，要用系統管理員執行。</p>
+            <p class="cap fx" data-in="0" style="--d:2600ms">寫進 <code>HKCU\Environment</code>，但<b>目前這個視窗還是舊值</b>。系統範圍：cmd 加 <code>/M</code>、PowerShell 改成 <code>'Machine'</code>，要用系統管理員執行。</p>
             <div class="wt wt-cmd s06-new fx" data-in="1" style="--d:3400ms">
-              <div class="wt-top"><div class="wt-tab act"><i class="ico c">&gt;_</i>新開的視窗</div></div>
+              <div class="wt-top"><div class="wt-tab act"><i class="ico c">&gt;_</i>新開的命令提示字元</div></div>
               <div class="wt-body">
                 <div class="tl"><span class="pr">C:\&gt;</span> echo %REPORT_DIR%</div>
                 <div class="tl o"><b>D:\temp\reports</b></div>
               </div>
             </div>
-            <div class="card icard warn fx" data-in="2"><span class="ix">!</span><div><b>setx 的兩個坑</b><p>值超過 <b>1024 字元</b>會被截斷。<br><code>setx PATH "%PATH%;C:\Tools"</code> 會把系統 PATH 併進使用者 PATH 再截斷。改 PATH 請用「環境變數」對話框。</p></div></div>
+            <div class="wt wt-ps s06-new fx" data-in="1" style="--d:3800ms">
+              <div class="wt-top"><div class="wt-tab act"><i class="ico p">&gt;_</i>新開的 PowerShell</div></div>
+              <div class="wt-body">
+                <div class="tl"><span class="pr">PS C:\&gt;</span> $env:REPORT_DIR</div>
+                <div class="tl o"><b>D:\temp\reports</b></div>
+              </div>
+            </div>
           </div>
         </div>
         <template class="say">
-          <li><code>setx</code> 把值寫進登錄：不加參數寫使用者範圍（<code>HKCU\Environment</code>），加 <code>/M</code> 寫系統範圍，要用系統管理員開 cmd。</li>
-          <li>setx 文件寫明：只有之後開的命令視窗拿得到，目前這個視窗不會變。PowerShell 用 <code>[Environment]::SetEnvironmentVariable(名稱, 值, 'User')</code> 也一樣，<code>$env:</code> 還是舊值。</li>
+          <li><code>setx</code> 把值寫進登錄：不加參數寫使用者範圍（<code>HKCU\Environment</code>），加 <code>/M</code> 寫系統範圍，要用系統管理員開 cmd。PowerShell 把第三個參數換成 <code>'Machine'</code> 就是系統範圍，一樣要用系統管理員開 PowerShell。</li>
+          <li>setx 文件寫明：只有之後開的命令視窗拿得到，目前這個視窗不會變。PowerShell 用 <code>[Environment]::SetEnvironmentVariable(名稱, 值, 'User')</code> 也一樣，<code>$env:</code> 還是舊值；新開的 cmd、PowerShell 視窗才拿得到新值。</li>
           <li>坑一：setx 超過 1024 字元會截斷，截斷後的值直接覆蓋原本的變數。</li>
-          <li>坑二：<code>%PATH%</code> 在 cmd 裡是系統加使用者合併後的值，寫回使用者 PATH 會重複、變長，還會把 <code>%JAVA_HOME%</code> 這類參照展開成固定值。改 PATH 用「系統內容 → 進階 → 環境變數」對話框最安全。</li>
-          <li>刪除永久變數：setx 不能刪除，用同一個對話框；PowerShell 可用 <code>[Environment]::SetEnvironmentVariable('REPORT_DIR', $null, 'User')</code>。</li>
+          <li>坑二：<code>%PATH%</code> 在 cmd 裡是系統加使用者合併後的值，寫回使用者 PATH 會重複、變長，還會把 <code>%JAVA_HOME%</code> 這類參照展開成固定值。PowerShell 的 <code>$env:Path</code> 也是合併後的值，在 PowerShell 裡這樣跑 setx 一樣會出事。改 PATH 用「系統內容 → 進階 → 環境變數」對話框最安全。</li>
+          <li>刪除永久變數：用同一個對話框最單純。cmd 的 setx 不能刪除；<code>reg delete HKCU\Environment /v REPORT_DIR /f</code> 可以刪掉登錄值，但它不會廣播 <code>WM_SETTINGCHANGE</code>，要重新登入後新開的程式才看不到。PowerShell 用 <code>[Environment]::SetEnvironmentVariable('REPORT_DIR', $null, 'User')</code>，會一起通知 Explorer。</li>
         </template>
       </section>
 
@@ -963,7 +988,7 @@ path.bad{stroke:var(--fail)}
         </div>
         <template class="say">
           <li>09:00 開 Visual Studio、09:05 開 cmd，它們都是從 explorer.exe 啟動的，各自複製了一份環境。</li>
-          <li>10:00 執行 setx：值寫進登錄，並廣播 <code>WM_SETTINGCHANGE</code>。Explorer 收到後重新讀取登錄；VS、cmd 不會更新自己那一份。</li>
+          <li>10:00 執行 setx：值寫進登錄，並廣播 <code>WM_SETTINGCHANGE</code>。Explorer 收到後重新讀取登錄；VS、cmd 不會更新自己那一份。PowerShell 的 <code>[Environment]::SetEnvironmentVariable(…, 'User')</code> 也會廣播，已經開著的 PowerShell 視窗一樣是舊值。</li>
           <li>之後從開始選單、檔案總管開的程式，是從新的 Explorer 複製，所以拿到新值。在舊的 VS 按 F5，ReportViewer 是從 VS 複製，所以還是舊值。</li>
           <li>解法就是重開父程式。Visual Studio 要整個關掉重開；Windows Terminal 1.18 起新分頁預設重新載入系統環境（設定 <code>compatibility.reloadEnvironmentVariables</code>）。</li>
           <li>服務、IIS 不是從 Explorer 啟動，第四部分分開講。</li>
@@ -1271,24 +1296,35 @@ $env:Report__OutputDir = '\\fs01\reports'
           </div>
         </div>
         <div class="s15-low">
+          <div class="wt wt-cmd">
+            <div class="wt-top"><div class="wt-tab act"><i class="ico c">&gt;_</i>系統管理員：命令提示字元</div><svg class="ctl" viewBox="0 0 86 12"><path d="M0 6h11M38 1h10v10H38zM75 1l10 10M85 1L75 11"/></svg></div>
+            <div class="wt-body">
+              <div class="tl fx fade" data-in="1"><span class="pr">C:\&gt;</span> <span class="typed">setx REPORT_DIR \\fs02\reports /M</span></div>
+              <div class="tl o fx fade" data-in="1">SUCCESS: Specified value was saved.</div>
+              <div class="tl fx fade" data-in="2"><span class="pr">C:\&gt;</span> <span class="typed">net stop ReportWorker &amp;&amp; net start ReportWorker</span></div>
+              <div class="tl o fx fade" data-in="2">…</div>
+              <div class="tl o fx fade" data-in="2">The ReportWorker service was started successfully.</div>
+            </div>
+          </div>
           <div class="wt wt-ps">
             <div class="wt-top"><div class="wt-tab act"><i class="ico p">&gt;_</i>系統管理員：PowerShell</div><svg class="ctl" viewBox="0 0 86 12"><path d="M0 6h11M38 1h10v10H38zM75 1l10 10M85 1L75 11"/></svg></div>
             <div class="wt-body">
-              <div class="tl fx fade" data-in="1"><span class="pr">PS C:\&gt;</span> <span class="typed">setx REPORT_DIR \\fs02\reports /M</span></div>
-              <div class="tl o fx fade" data-in="1">SUCCESS: Specified value was saved.</div>
+              <div class="tl fx fade" data-in="1"><span class="pr">PS C:\&gt;</span> <span class="typed">[Environment]::SetEnvironmentVariable(</span></div>
+              <div class="tl fx fade" data-in="1"><span class="pr">&gt;&gt;</span> <span class="typed">'REPORT_DIR', '\\fs02\reports', 'Machine')</span></div>
               <div class="tl fx fade" data-in="2"><span class="pr">PS C:\&gt;</span> <span class="typed">Restart-Service ReportWorker</span></div>
               <div class="tl fx fade" data-in="2"><span class="pr">PS C:\&gt;</span></div>
             </div>
           </div>
           <div class="swap">
             <p class="cap fx fade" data-in="0" data-out="1">服務由 <b>services.exe</b> 啟動。它在開機時取得一次系統環境，之後不再更新。</p>
-            <p class="cap fx fade" data-in="1" data-out="2"><code>setx /M</code> 寫進登錄、通知桌面程式，但 services.exe 手上還是<b>開機時那一份</b>。</p>
+            <p class="cap fx fade" data-in="1" data-out="2"><code>setx /M</code>、PowerShell 的 <code>'Machine'</code> 都會寫進登錄、通知桌面程式，但 services.exe 手上還是<b>開機時那一份</b>。</p>
             <p class="cap fx fade" data-in="2">重啟服務，新的 process 還是從 services.exe 複製 → <b>舊值</b>。要重開機，或用服務自己的環境變數（下一段）。</p>
           </div>
         </div>
         <template class="say">
           <li>Windows 服務由服務控制管理員 services.exe 啟動，services.exe 是開機時由系統啟動的，它的環境在那時就決定了。</li>
           <li>改了系統變數之後，services.exe 不會重新讀取。重啟服務時，新的服務 process 還是從 services.exe 複製，所以拿到舊值；重開機才會更新。這點 Microsoft 沒有專門的文件，Atlassian、SonarSource、Progress 的知識庫都是同樣的結論。</li>
+          <li>畫面上兩種寫法效果相同：cmd 用 <code>setx /M</code> 寫系統變數，<code>net stop</code> 再 <code>net start</code> 重啟服務（中間的輸出省略）；PowerShell 用 <code>SetEnvironmentVariable</code> 的 <code>'Machine'</code>，再 <code>Restart-Service</code>。兩邊都要用系統管理員執行。PowerShell 指令還沒打完就按 Enter，下一行會出現 <code>&gt;&gt;</code> 讓你接著輸入。</li>
           <li>另外，服務通常用 LocalSystem、NetworkService 或專用帳號執行，你自己帳號的使用者變數對它無效。</li>
           <li>.NET 的 Worker Service 加上 <code>AddWindowsService()</code> 就能以服務執行，環境名稱讀 <code>DOTNET_ENVIRONMENT</code>。</li>
         </template>
@@ -1369,14 +1405,14 @@ net stop ReportWorker &amp;&amp; net start ReportWorker</pre>
           <div class="s17-rule" data-stagger="160">
             <div class="card fx" data-in="2"><b>② App Pool、③ web.config</b> 都優先於 ① 系統變數。</div>
             <div class="card fx" data-in="2"><b>② 和 ③ 同名</b>：官方文件沒寫誰贏 → 同一個變數只放一處。</div>
-            <div class="card fx" data-in="2"><b>改了 ①</b>：<code>net stop was /y</code>、<code>net start w3svc</code>，或重開機。</div>
+            <div class="card fx" data-in="2"><b>改了 ①</b>：<code>net stop was /y</code>、<code>net start w3svc</code>，或重開機。<span style="white-space:nowrap">cmd、PowerShell 寫法相同。</span></div>
           </div>
         </div>
         <template class="say">
           <li>IIS 的網站不是從 Explorer 啟動：WAS（Windows Process Activation Service）依 App Pool 啟動 w3wp.exe，ASP.NET Core Module（ANCM）再把網站載入；預設的 in-process 模式網站就跑在 w3wp 裡。</li>
           <li>環境變數有三個來源：① 系統環境變數；② App Pool 的 <code>&lt;environmentVariables&gt;</code>，存在 applicationHost.config；③ web.config 的 <code>&lt;aspNetCore&gt;</code> 底下的 <code>&lt;environmentVariables&gt;</code>。</li>
           <li>官方文件寫明 App Pool 和 web.config 的值都優先於系統變數；兩者同名時誰贏沒有寫，所以同一個變數只放一個地方。</li>
-          <li>改了系統變數，ASP.NET Core 文件說要 <code>net stop was /y</code> 再 <code>net start w3svc</code>，或重開機；只做 iisreset 不一定夠。</li>
+          <li>改了系統變數，ASP.NET Core 文件說要 <code>net stop was /y</code> 再 <code>net start w3svc</code>，或重開機；只做 iisreset 不一定夠。<code>net</code> 是一般的執行檔，cmd、PowerShell 都能直接打；PowerShell 也可以用 <code>Stop-Service WAS -Force</code>（連同相依的服務一起停）再 <code>Start-Service W3SVC</code>。</li>
         </template>
       </section>
 
@@ -1547,13 +1583,13 @@ net stop ReportWorker &amp;&amp; net start ReportWorker</pre>
           <div class="tr fx" data-in="1"><span><i class="ico2">S</i>系統變數</span><span>IIS 網站</span><span><code>net stop was /y</code>、<code>net start w3svc</code>，或<b>重開機</b></span></div>
           <div class="tr fx" data-in="1" style="--d:120ms"><span><i class="ico2">A</i>App Pool 環境變數</span><span>那個 App Pool</span><span>存檔後 IIS <b>換掉 worker process</b></span></div>
           <div class="tr fx" data-in="1" style="--d:240ms"><span><i class="ico2">W</i>web.config</span><span>那個網站</span><span>隨<b>每次部署</b>更新</span></div>
-          <div class="tr fx" data-in="1" style="--d:360ms"><span><i class="ico2">C</i>run.cmd 裡的 set</span><span>排程工作</span><span><b>下次執行</b>就生效</span></div>
+          <div class="tr fx" data-in="1" style="--d:360ms"><span><i class="ico2">C</i>run.cmd／run.ps1 裡的設定</span><span>排程工作</span><span><b>下次執行</b>就生效</span></div>
         </div>
         <template class="say">
           <li>同一個原則：程式只在啟動時複製環境，所以要讓「負責啟動它的那個程式」拿到新值，再重新啟動它。</li>
           <li>桌面與終端機：重開。服務：services.exe 開機才讀，所以系統變數要重開機；服務自己的 Environment 值只要重啟服務。</li>
           <li>IIS：系統變數依 ASP.NET Core 文件 <code>net stop was /y</code> 再 <code>net start w3svc</code>，或重開機；App Pool 變數存檔後 IIS 會換掉 worker process；web.config 跟著部署。</li>
-          <li>排程：寫在 run.cmd 裡最單純，下次執行就是新值。</li>
+          <li>排程：寫在 run.cmd 或 run.ps1 裡最單純，下次執行就是新值。</li>
         </template>
       </section>
 
@@ -1595,7 +1631,7 @@ net stop ReportWorker &amp;&amp; net start ReportWorker</pre>
         <div class="tbl2">
           <div class="tr th"><span>情境</span><span>建議放哪</span><span>為什麼</span></div>
           <div class="tr fx" data-in="0"><span><b>開發機上切換環境</b></span><span><code>launchSettings.json</code></span><span>跟著專案、不會發行、不用動系統</span></div>
-          <div class="tr fx" data-in="0" style="--d:140ms"><span><b>每台伺服器不同的少量值</b></span><span class="em">環境變數<small>App Pool、服務 Environment、run.cmd</small></span><span>同一份發行檔，換機器不用改檔案</span></div>
+          <div class="tr fx" data-in="0" style="--d:140ms"><span><b>每台伺服器不同的少量值</b></span><span class="em">環境變數<small>App Pool、服務 Environment、<span style="white-space:nowrap">run.cmd／run.ps1</span></small></span><span>同一份發行檔，換機器不用改檔案</span></div>
           <div class="tr fx" data-in="0" style="--d:280ms"><span><b>大量、有階層的設定</b></span><span><code>appsettings.json</code><br><code>appsettings.{環境}.json</code></span><span>看得懂、可以版控、有結構</span></div>
           <div class="tr fx" data-in="1"><span><b>密碼、API key</b></span><span>開發：User secrets<br>正式：環境變數或秘密管理服務</span><span>不進版控；環境變數仍是明文，要限制誰能登入</span></div>
           <div class="tr fx" data-in="1" style="--d:140ms"><span><b>所有程式都要用的工具</b></span><span>系統 <code>PATH</code></span><span>終端機、建置工具都找得到</span></div>
@@ -1620,7 +1656,7 @@ Console.WriteLine(config.GetDebugView());
             </div></div></div>
           <div class="card step fx" data-in="1"><span class="sn">2</span><div><b>誰啟動它？</b><p>從舊的 VS、舊的終端機、開機時的 services.exe 啟動，拿到的是它們那一份。</p></div></div>
           <div class="card step fx" data-in="1" style="--d:140ms"><span class="sn">3</span><div><b>用哪個帳號執行？</b><p>服務、排程、App Pool 的身分不是你，你的使用者變數對它無效。</p></div></div>
-          <div class="card step wide fx" data-in="2"><span class="sn">4</span><div><b>設在哪一層？</b><p>系統、使用者、App Pool、web.config、服務 Environment、run.cmd，<b>同一個變數只放一處</b>。</p></div></div>
+          <div class="card step wide fx" data-in="2"><span class="sn">4</span><div><b>設在哪一層？</b><p>系統、使用者、App Pool、web.config、服務 Environment、run.cmd／run.ps1，<b>同一個變數只放一處</b>。</p></div></div>
         </div>
         <template class="say">
           <li>第一步永遠是看程式實際拿到什麼，不要先猜。<code>GetDebugView()</code> 是 <code>IConfigurationRoot</code> 的擴充方法，會列出每個 key 的最終值和提供它的來源。它會印出秘密，只在除錯時用。</li>
@@ -1636,7 +1672,7 @@ Console.WriteLine(config.GetDebugView());
         <ol class="end-list" data-stagger="220">
           <li class="fx" data-in="0"><span>環境變數是每個 process 的一份「名稱=值」。<small>系統、使用者範圍存在登錄；Process 範圍在記憶體。</small></span></li>
           <li class="fx" data-in="0"><span>程式啟動時複製一份，之後各自獨立。<small>改了之後，已經在跑的程式不會知道。</small></span></li>
-          <li class="fx" data-in="0"><span>設在離程式最近的地方。<small>網站：App Pool、web.config　服務：服務的 Environment　排程：run.cmd</small></span></li>
+          <li class="fx" data-in="0"><span>設在離程式最近的地方。<small>網站：App Pool、web.config　服務：服務的 Environment　排程：run.cmd／run.ps1</small></span></li>
         </ol>
         <p class="end-q fx" data-in="1">下次設定沒生效，先問：<em>這個程式是誰啟動的？</em></p>
         <template class="say">
