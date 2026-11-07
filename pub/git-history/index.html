@@ -1,0 +1,2805 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Git 改寫與還原</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* THEME:BEGIN mochi
+   主題區塊：只放字型與 tokens。換公司 CIS 時整塊替換，見 doc/_theme/README.md。
+   這個區塊以外的 CSS 一律用這裡的 token 或由它衍生的顏色，不寫死色碼。
+   mochi：奶油底、可可色文字、覆盆子紅強調色；圓體字型。 */
+@import url("https://fonts.googleapis.com/css2?family=Cascadia+Mono:wght@400;600;700&family=Fredoka:wght@500;600;700&family=Huninn&display=swap");
+:root{
+  color-scheme:light;
+  --void:#EFE2D3;
+  --ink:#FFF7EE;
+  --panel:#FFFDF9;
+  --raise:#FBEADA;
+  --line:rgba(112,72,48,.13);
+  --line-2:rgba(112,72,48,.24);
+  --grid:rgba(112,72,48,.05);
+  --fg:#3A2A24;
+  --dim:#735F56;
+  --faint:#9C877D;
+  --accent:#C8476F;
+  --on-accent:#FFFFFF;
+  --ok:#1F8A58;
+  --fail:#D4442F;
+  --run:#2F7FCF;
+  --code:#221A17;
+  --code-fg:#EFE6DE;
+  --syn-c:#A8978E;
+  --syn-k:#F2C46D;
+  --syn-s:#7FC4E8;
+  --syn-e:#F09AB4;
+  --syn-v:#9EDB8E;
+  --syn-p:#C6B2F2;
+  --syn-x:#F9F1A5;
+  --ps:#012456;
+  --f-display:"Fredoka","Huninn","Microsoft JhengHei",system-ui,sans-serif;
+  --f-body:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"Cascadia Mono","Cascadia Code",Consolas,"Microsoft JhengHei",monospace;
+  --radius:18px;
+  --radius-sm:12px;
+  --brand-logo:none;
+  --brand-w:0px;
+}
+/* THEME:END */
+
+/* ---------- 衍生 token：由主題計算，換主題時自動跟著變 ---------- */
+:root{
+  --accent-soft:color-mix(in srgb,var(--accent) 12%,transparent);
+  --accent-line:color-mix(in srgb,var(--accent) 50%,transparent);
+  --ok-soft:color-mix(in srgb,var(--ok) 12%,transparent);
+  --fail-soft:color-mix(in srgb,var(--fail) 12%,transparent);
+  --run-soft:color-mix(in srgb,var(--run) 12%,transparent);
+  /* 程式碼視窗內的次要文字與分隔線：由視窗自己的顏色算出，淺色主題下深色視窗也看得清楚 */
+  --code-dim:color-mix(in srgb,var(--code-fg) 66%,var(--code));
+  --code-faint:color-mix(in srgb,var(--code-fg) 46%,var(--code));
+  --code-line:color-mix(in srgb,var(--code-fg) 13%,transparent);
+  --ease:cubic-bezier(.2,.75,.2,1);
+}
+/* Layout：1600×900 固定舞台，依視窗等比縮放置中；下方為播放控制列與可收合講稿 */
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--void);color:var(--fg);font-family:var(--f-body);-webkit-font-smoothing:antialiased;overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+p{margin:0}
+code{font-family:var(--f-mono)}
+
+/* ---------- 外框：舞台 + 控制列 + 講稿 ---------- */
+.app{height:100%;box-sizing:border-box;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:10px;padding-block:14px;background:var(--void)}
+.app:fullscreen{padding:14px 16px}
+.viewport{position:relative;min-height:0;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,.5));border-radius:20px;overflow:hidden;
+  background:radial-gradient(1100px 520px at 88% -8%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 62%),radial-gradient(900px 600px at -8% 108%,color-mix(in srgb,var(--run) 8%,transparent),transparent 60%),var(--ink);
+  box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px var(--line)}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%)}
+.sfoot{position:absolute;z-index:5;left:84px;right:84px;bottom:22px;display:flex;justify-content:space-between;align-items:center;font:500 15px var(--f-mono);color:var(--faint);pointer-events:none;transition:opacity .4s}
+.brand{width:var(--brand-w);height:22px;background:var(--brand-logo) center/contain no-repeat}
+.stage[data-s="0"] .sfoot{opacity:0}
+
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}
+.btns{display:flex;gap:8px}
+.btn{appearance:none;background:var(--panel);color:var(--fg);border:1px solid var(--line-2);border-radius:var(--radius-sm);height:40px;min-width:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 14px var(--f-body);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn .i-pause{display:none}
+.btn[aria-pressed="true"] .i-play{display:none}
+.btn[aria-pressed="true"] .i-pause{display:inline}
+.where{display:flex;gap:12px;align-items:baseline;min-width:0;max-width:280px;font-size:14px;color:var(--dim)}
+#wIdx{font:600 14px var(--f-mono);color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+#wTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.segs{flex:1;display:flex;gap:4px;min-width:180px}
+.seg{flex:1;height:24px;padding:0;background:none;border:0;cursor:pointer;position:relative;border-radius:3px}
+.seg::before,.seg::after{content:"";position:absolute;left:0;top:10px;height:4px;border-radius:2px}
+.seg::before{right:0;background:var(--line-2)}
+.seg::after{width:calc(var(--p,0)*100%);background:var(--accent);transition:width .35s var(--ease)}
+.seg:hover::before{background:var(--faint)}
+.notes{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 20px;max-height:26vh;overflow:auto;font-size:15px;line-height:1.75;color:var(--dim)}
+.notes h3{margin:0 0 6px;font:600 13px var(--f-mono);letter-spacing:.1em;color:var(--accent)}
+.notes ul{margin:0;padding-left:1.2em}
+.notes code{color:var(--fg);font-size:.92em}
+@media (max-width:760px){
+  .segs{order:5;flex-basis:100%}
+  #wTitle{display:none}
+  .btn .lbl{display:none}
+}
+
+/* ---------- 場景與進場 ---------- */
+.scene{position:absolute;inset:0;padding:60px 84px 64px;display:flex;flex-direction:column;gap:30px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.scene.active{opacity:1;visibility:visible;transition:opacity .45s ease}
+/* 不在畫面上的場景暫停 CSS 動畫，避免同時跑幾十個循環 */
+.scene:not(.active),.scene:not(.active) *{animation-play-state:paused!important}
+.sh{display:flex;flex-direction:column;gap:12px}
+.eyebrow{font:600 17px/1 var(--f-mono);letter-spacing:.14em;color:var(--accent)}
+.sh h2{margin:0;font:800 52px/1.15 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
+.fx{opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease) var(--d,0ms),transform .6s var(--ease) var(--d,0ms)}
+.fx.fade{transform:none}
+.fx.on{opacity:1;transform:none}
+.scene.instant .fx,.scene.instant .ln,.scene.instant .seg::after{transition:none!important}
+.typed{--w:calc(var(--n)*1ch);display:inline-block;vertical-align:bottom;white-space:nowrap;overflow:hidden;width:0;max-width:100%}
+.typed.em{--w:calc(var(--n)*1em)}
+.fx.on .typed:not(.done){animation:typing calc(var(--n)*26ms + 120ms) steps(var(--n),end) calc(var(--d,0ms) + 250ms) both}
+.typed.done{width:var(--w)}
+@keyframes typing{from{width:0}to{width:var(--w)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.chip{font:500 15px var(--f-body);color:var(--dim);border:1px solid var(--line-2);border-radius:7px;padding:3px 10px;white-space:nowrap}
+.punch{font:700 28px/1.45 var(--f-display);color:var(--fg)}
+.punch em{font-style:normal;color:var(--accent)}
+
+/* ---------- 程式碼視窗 ---------- */
+.win{background:var(--code);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.win-bar{flex:none;height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border-bottom:1px solid var(--code-line);font:500 14px var(--f-mono);color:var(--code-dim)}
+.win-bar span:last-child{color:var(--code-faint)}
+.win.ps{background:var(--ps)}
+.win.ps .win-bar{border-color:rgba(255,255,255,.12);color:#C9D6F2}
+pre.code{margin:0;padding:14px 0;font:400 var(--cfs,16px)/1.55 var(--f-mono);color:var(--code-fg);white-space:pre;overflow:hidden;counter-reset:ln var(--ln0,0);tab-size:2}
+.ln{display:block;padding-right:18px;transition:opacity .35s,background-color .35s,box-shadow .35s}
+.ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2ch;margin-right:2ch;text-align:right;color:var(--code-faint);opacity:.8}
+pre.code.focused .ln{opacity:.3}
+pre.code.focused .ln.hot{opacity:1;background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:inset 3px 0 var(--accent)}
+.t-c{color:var(--syn-c)}
+.t-k{color:var(--syn-k)}
+.t-s{color:var(--syn-s)}
+.t-e{color:var(--syn-e)}
+.t-v{color:var(--syn-v)}
+.t-p{color:var(--syn-p)}
+.t-x{color:var(--syn-x)}
+.win.ps .t-k,.t-k-ps{color:#FFFFFF;font-weight:600}
+
+/* ---------- 封面 ---------- */
+.s-title{justify-content:center;gap:34px;padding-left:110px}
+.s-title .eyebrow{font-size:20px}
+.title{margin:0;font:800 124px/1.04 var(--f-display);letter-spacing:-.02em}
+.title em{font-style:normal;color:var(--accent)}
+.title-sub{font-size:27px;line-height:1.65;color:var(--dim);max-width:31em}
+.keys{display:flex;flex-wrap:wrap;gap:26px;color:var(--faint);font-size:17px}
+kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:6px;padding:2px 8px;margin-right:6px;color:var(--dim)}
+
+/* ===================== 以下是本主題的場景 CSS ===================== */
+/* TOPIC tokens：git 的區域、分支、Windows 元件、Windows Terminal 的配色（展示內容，換 CIS 時不替換） */
+:root{
+  --z-work:#D9930F;
+  --z-index:#1C9A80;
+  --z-repo:#7354CC;
+  --br-main:#C8476F;
+  --br-feat:#2B84D2;
+  --br-hot:#D9731F;
+  --folder-back:#EFA51C;
+  --folder-front:#FFCB45;
+  --doc:#FFFFFF;
+  --doc-edge:#CDBFB6;
+  --doc-line:#E6DCD5;
+  --term-fg:#E9E2DB;
+  --term-yellow:#F9F1A5;
+  --term-gray:#8C8C8C;
+  --term-cyan:#3A96DD;
+  --term-green:#16C60C;
+  --term-red:#E74856;
+  --f-win:"Segoe UI Variable Text","Segoe UI","Microsoft JhengHei UI","Microsoft JhengHei",var(--f-body);
+}
+.z-work{--zc:var(--z-work)}
+.z-index{--zc:var(--z-index)}
+.z-repo{--zc:var(--z-repo)}
+.g-defs{position:absolute;width:0;height:0;overflow:hidden}
+
+/* Huninn 只有一種字重：標題不合成粗體，指令用等寬字 */
+.sh h2{font-synthesis:none}
+.title{font-weight:600}
+.sh h2 code{font:700 .9em var(--f-mono);color:var(--accent);letter-spacing:-.02em;margin-right:.35em}
+
+/* ---------- 封面 ---------- */
+.cv .title-sub{max-width:25em}
+.cv-art{position:absolute;right:56px;top:262px;width:560px;height:420px;pointer-events:none}
+.cv-g{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cv-g path{fill:none;stroke-width:4;stroke-linecap:round}
+.cv-g .m{stroke:var(--br-main)}
+.cv-g .f{stroke:var(--br-feat)}
+.cv-g rect{fill:var(--panel);stroke-width:3}
+.cv-g rect.m{stroke:var(--br-main)}
+.cv-g rect.f{stroke:var(--br-feat)}
+.cv-g .flow{stroke-dasharray:2 14;stroke-width:4;opacity:.55;animation:cv-flow 1.4s linear infinite}
+@keyframes cv-flow{to{stroke-dashoffset:-32}}
+.cv-art .b-ref,.cv-art .b-head,.cv-art .b-tagv{animation:cv-bob 6s ease-in-out infinite}
+.cv-art .b-ref.f{animation:cv-walk 7s cubic-bezier(.5,0,.2,1) infinite}
+@keyframes cv-bob{0%,100%{translate:-50% -50%}50%{translate:-50% calc(-50% - 8px)}}
+@keyframes cv-walk{0%,30%{translate:-50% -50%}45%,75%{translate:calc(-50% + 120px) -50%}90%,100%{translate:-50% -50%}}
+
+/* ---------- 分支地圖：工作目錄｜.git（暫存區、本機儲存庫的 commit 圖） ---------- */
+.g-map{position:relative;flex:none;height:350px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px}
+.g-zone{position:relative;display:flex;flex-direction:column;gap:10px;padding:14px 16px 16px;border-radius:14px;
+  background:color-mix(in srgb,var(--zc) 7%,var(--panel));border:1px solid color-mix(in srgb,var(--zc) 30%,transparent);
+  box-shadow:0 1px 2px color-mix(in srgb,var(--fg) 6%,transparent),0 10px 26px -16px color-mix(in srgb,var(--zc) 50%,transparent)}
+.g-map > .z-work{margin-top:40px}
+.g-zh{display:flex;align-items:center;gap:9px;height:30px;white-space:nowrap;color:var(--zc)}
+.g-zh svg{width:26px;height:26px;flex:none}
+.g-zh b{font:400 22px var(--f-body);color:var(--fg)}
+.g-path{font:500 14px var(--f-mono);color:color-mix(in srgb,var(--zc) 72%,var(--fg));background:color-mix(in srgb,var(--zc) 12%,transparent);border-radius:6px;padding:3px 7px}
+.g-gitdir{position:relative;display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;padding:40px 14px 0;border-radius:18px;
+  border:2px dashed color-mix(in srgb,var(--fg) 20%,transparent);background:color-mix(in srgb,var(--fg) 2.5%,transparent)}
+.g-gitdir > .g-zone{margin-bottom:16px}
+.g-gittab{position:absolute;left:16px;top:7px;display:flex;align-items:center;gap:8px;font:600 18px var(--f-mono);color:var(--dim)}
+.g-gittab svg{width:28px;height:23px;opacity:.5}
+.g-dock{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;align-content:center;justify-items:center;row-gap:12px}
+.g-noanim *{transition:none!important}
+.b-note{position:absolute;left:0;right:0;margin-inline:auto;width:max-content;bottom:-17px;white-space:nowrap;font:400 16px var(--f-body);color:var(--z-work);
+  background:var(--panel);border:1.5px solid color-mix(in srgb,var(--z-work) 50%,transparent);border-radius:14px;padding:3px 12px}
+
+/* 檔案：Windows 風格的文件圖示，狀態標記與 git status -s 的兩欄同色 */
+.g-file{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;width:84px;transition:opacity .55s,filter .55s}
+.g-file.off{visibility:hidden}
+.g-file.ghost{opacity:.42;filter:saturate(.25)}
+.g-ico{position:relative;width:50px;height:61px;transform-origin:50% 100%}
+.g-ico > svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 3px color-mix(in srgb,var(--fg) 14%,transparent))}
+.g-tag{position:absolute;left:3px;right:3px;bottom:8px;text-align:center;font:700 10px var(--f-win);letter-spacing:.02em;color:var(--dim)}
+.g-name{font:400 12.5px/1.25 var(--f-win);color:var(--fg);text-align:center;max-width:84px}
+.g-badge{position:absolute;right:-18px;bottom:-6px;min-width:24px;height:20px;padding:0 5px;border-radius:10px;display:grid;place-items:center;
+  font:700 12px var(--f-mono);color:var(--on-accent);box-shadow:0 2px 6px color-mix(in srgb,var(--fg) 22%,transparent)}
+.g-badge:empty{display:none}
+.g-badge.r{background:var(--fail)}
+.g-badge.g{background:var(--ok)}
+.z-index .g-file{width:40px;gap:0}
+.z-index .g-name{display:none}
+.z-index .g-ico{width:34px;height:42px}
+.z-index .g-tag{font-size:7.5px;bottom:5px}
+.z-index .g-badge{min-width:18px;height:16px;padding:0 3px;font-size:10px;right:-12px;bottom:-4px}
+
+/* 飛行中的複本放在場景最上層 */
+.g-fly{position:absolute;inset:0;pointer-events:none;z-index:6}
+.g-fly > *{position:absolute;margin:0}
+.g-fly .b-msg,.g-fly .b-ln em{display:none}
+
+/* ---------- commit 圖：節點、連線、分支（貼紙）、HEAD、tag ---------- */
+.b-graph{position:relative;flex:1;min-height:0}
+.b-edges{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.b-e .ln{fill:none;stroke:var(--ec);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1 1}
+.b-e .ar{fill:var(--ec)}
+.b-e.hot .ln{stroke-width:4.5}
+.b-node{position:absolute;width:84px;height:30px;translate:-50% -50%;display:grid;place-items:center;border-radius:15px;background:var(--panel);
+  border:2px solid var(--lc);box-shadow:0 6px 14px -9px color-mix(in srgb,var(--lc) 70%,transparent);transition:box-shadow .45s,border-color .45s}
+.b-node[hidden]{display:none}
+.b-hash{font:600 14px var(--f-mono);color:color-mix(in srgb,var(--lc) 78%,var(--fg))}
+.b-msg{position:absolute;left:50%;top:calc(100% + 4px);translate:-50% 0;width:max-content;max-width:118px;text-align:center;font:400 13px/1.3 var(--f-body);color:var(--dim)}
+.b-node.hot{box-shadow:0 0 0 5px color-mix(in srgb,var(--lc) 22%,transparent)}
+.b-node.base{border-color:var(--fg);box-shadow:0 0 0 6px color-mix(in srgb,var(--fg) 14%,transparent)}
+.b-node.ping{box-shadow:0 0 0 7px var(--accent-soft)}
+.b-ref{position:absolute;z-index:2;translate:-50% -50%;rotate:-2deg;height:26px;padding:0 12px 0 10px;border-radius:7px;background:var(--rc);color:var(--on-accent);
+  font:600 14px/26px var(--f-mono);white-space:nowrap;box-shadow:0 6px 12px -5px color-mix(in srgb,var(--rc) 60%,transparent)}
+.b-ref::after{content:"";position:absolute;right:0;top:0;width:9px;height:9px;border-radius:0 7px 0 4px;
+  background:linear-gradient(225deg,color-mix(in srgb,var(--rc) 10%,var(--panel)) 50%,color-mix(in srgb,var(--rc) 70%,var(--fg)) 50%)}
+.b-ref[hidden],.b-head[hidden],.b-tagv[hidden],.b-baselbl[hidden]{display:none}
+.b-head{position:absolute;z-index:3;translate:-50% -50%;height:24px;padding:0 9px;border-radius:12px;background:var(--fg);color:var(--panel);
+  font:700 12px/24px var(--f-mono);letter-spacing:.05em}
+.b-head::after{content:"";position:absolute;right:-6px;top:50%;margin-top:-5px;border-style:solid;border-width:5px 0 5px 7px;border-color:transparent transparent transparent var(--fg)}
+.b-head.up::after{right:auto;left:50%;top:auto;bottom:-6px;margin:0 0 0 -5px;border-width:7px 5px 0;border-color:var(--fg) transparent transparent}
+.b-tagv{position:absolute;z-index:1;translate:-50% 0;rotate:4deg;height:22px;padding:0 9px 0 17px;border-radius:4px 11px 11px 4px;background:var(--panel);
+  border:1.5px solid var(--dim);font:600 13px/19px var(--f-mono);color:var(--dim)}
+.b-tagv::before{content:"";position:absolute;left:5px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;border:1.5px solid var(--dim)}
+.b-baselbl{position:absolute;z-index:2;translate:-50% -100%;white-space:nowrap;font:400 15px var(--f-body);color:var(--fg);background:var(--panel);
+  border:1.5px solid var(--fg);border-radius:12px;padding:2px 11px}
+
+/* ---------- 下排：Windows Terminal 與側邊的視窗 ---------- */
+.g-bottom{flex:none;height:277px;display:grid;grid-template-columns:860px minmax(0,1fr);gap:24px}
+.g-wctl{margin-left:auto;align-self:stretch;display:flex}
+.g-wctl span{width:44px;display:grid;place-items:center}
+.g-wctl svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.1}
+.g-term{display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:var(--code);
+  border:1px solid color-mix(in srgb,var(--code) 80%,var(--code-fg));box-shadow:0 20px 40px -20px color-mix(in srgb,var(--fg) 60%,transparent)}
+.g-tbar{flex:none;height:40px;display:flex;align-items:flex-end;padding-left:8px;color:var(--code-fg);background:color-mix(in srgb,var(--code) 88%,var(--code-fg))}
+.g-tab{height:32px;display:flex;align-items:center;gap:9px;padding:0 16px;border-radius:8px 8px 0 0;background:var(--code);font:400 14px var(--f-win);color:var(--code-fg)}
+.g-tab i{width:18px;height:16px;border-radius:4px;display:grid;place-items:center;font:700 9px var(--f-mono);font-style:normal;background:color-mix(in srgb,var(--code-fg) 20%,transparent)}
+.g-tbody{flex:1;min-height:0;padding:10px 18px;font:400 16px/1.45 var(--f-mono);color:var(--term-fg);overflow:hidden}
+.g-tl{white-space:pre;min-height:1.45em;tab-size:8}
+.k-y{color:var(--term-yellow)}
+.k-d{color:var(--term-gray)}
+.k-c{color:var(--term-cyan)}
+.k-g{color:var(--term-green)}
+.k-r{color:var(--term-red)}
+.k-b{font-weight:700}
+.g-caret{display:inline-block;width:.6em;height:1.1em;vertical-align:-.18em;background:var(--term-fg);animation:g-blink 1.06s steps(1) infinite}
+.g-caret.busy{animation:none}
+@keyframes g-blink{50%{opacity:0}}
+
+.b-side{position:relative;display:grid;min-width:0}
+.b-side > *{grid-area:1/1;min-width:0}
+.g-xp{display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:var(--panel);font-family:var(--f-win);
+  border:1px solid var(--line-2);box-shadow:0 20px 40px -22px color-mix(in srgb,var(--fg) 50%,transparent)}
+.g-xbar{flex:none;height:40px;display:flex;align-items:flex-end;padding-left:8px;color:var(--dim);background:color-mix(in srgb,var(--raise) 60%,var(--panel))}
+.g-xtab{height:32px;display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:8px 8px 0 0;background:var(--panel);font-size:14px;color:var(--fg)}
+.g-xtab svg{width:19px;height:16px}
+.g-xaddr{flex:none;height:44px;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid var(--line)}
+.g-xnav{display:flex;gap:12px;color:var(--faint)}
+.g-xnav svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.g-crumb{flex:1;min-width:0;height:30px;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:6px;font-size:14px;color:var(--fg);white-space:nowrap;
+  background:color-mix(in srgb,var(--raise) 45%,var(--panel))}
+.g-crumb i{font-style:normal;color:var(--faint)}
+.g-xlist{flex:1;min-height:0;display:grid;align-content:start;gap:3px;padding:10px 14px}
+.g-xi{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:6px;font-size:16px;color:var(--fg);
+  transition:background-color .4s,box-shadow .4s}
+.g-xi svg{width:22px;height:19px}
+.g-xi small{font-size:13px;color:var(--faint)}
+.g-xi.lit{background:color-mix(in srgb,var(--z-repo) 12%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--z-repo) 50%,transparent)}
+.g-np{display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:var(--panel);font-family:var(--f-win);
+  border:1px solid var(--line-2);box-shadow:0 24px 48px -18px color-mix(in srgb,var(--fg) 55%,transparent)}
+.g-np pre{margin:0;padding:12px 18px;font:400 16px/1.6 var(--f-mono);color:var(--fg);white-space:pre}
+.g-np pre .cm{color:var(--faint)}
+.g-np mark{background:var(--accent-soft);color:inherit;border-radius:4px;box-shadow:0 0 0 2px var(--accent-line)}
+.g-npm{flex:none;height:32px;display:flex;align-items:center;gap:20px;padding:0 16px;font-size:13px;color:var(--dim);border-bottom:1px solid var(--line)}
+
+/* ---------- 由 hook 控制顯示的元素：data-show（和終端機的打字同步） ---------- */
+[data-show]{opacity:0;translate:0 10px;transition:opacity .45s var(--ease) var(--d,0ms),translate .55s var(--ease) var(--d,0ms)}
+[data-show].shown{opacity:1;translate:none}
+.b-side [data-show]:not(.shown){visibility:hidden;transition:opacity .45s var(--ease),translate .55s var(--ease),visibility 0s .45s}
+
+/* ---------- 03 分支是會移動的貼紙 ---------- */
+.b-np{position:relative;align-self:end;justify-self:end;width:452px;margin:0 -6px -8px 0;z-index:2}
+.b-np .g-xbar{height:36px}
+.b-np .g-xtab{height:30px}
+.b-npcap{padding:0 18px 14px;font:400 16px var(--f-body);color:var(--dim)}
+.b-npcap b{font:600 16px var(--f-mono);color:var(--fg)}
+
+/* ---------- 14 三方合併 ---------- */
+.b-legend{display:grid;align-content:center;gap:14px;padding:18px 22px;border-radius:14px;background:var(--panel);border:1px solid var(--line-2)}
+.b-legend p{display:flex;align-items:center;gap:12px;margin:0;font:400 18px var(--f-body);color:var(--fg);white-space:nowrap}
+.b-legend .b-ref{position:static;translate:none;flex:none}
+.b-legend code{font:600 15px var(--f-mono);color:var(--dim)}
+.b-legend .lead{font-size:20px;color:var(--dim)}
+.b-3w{display:grid;grid-template-rows:auto auto;justify-items:center;gap:18px;align-content:center}
+.b-3w-top{display:grid;grid-template-columns:repeat(3,150px);gap:22px}
+.b-doc{display:grid;gap:8px;padding:9px 11px 11px;border-radius:10px;background:var(--panel);border:1.5px solid var(--dc,var(--line-2));
+  box-shadow:0 10px 20px -14px color-mix(in srgb,var(--fg) 45%,transparent)}
+.b-doc.m{--dc:var(--br-main)}
+.b-doc.f{--dc:var(--br-feat)}
+.b-doc.o{--dc:var(--dim)}
+.b-doc.r{width:190px;--dc:var(--fg)}
+.b-doc header{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.b-doc header b{font:400 14px var(--f-body);color:var(--fg)}
+.b-doc header code{margin-left:auto;font:600 12px var(--f-mono);color:color-mix(in srgb,var(--dc) 75%,var(--fg))}
+.b-lns{display:grid;gap:6px}
+.b-ln{position:relative;display:block;height:8px;border-radius:4px;background:var(--doc-line)}
+.b-ln:nth-child(1){width:74%}
+.b-ln:nth-child(2){width:46%}
+.b-ln:nth-child(3){width:66%}
+.b-ln:nth-child(4){width:58%}
+.b-ln:nth-child(5){width:70%}
+.b-ln.chg.m,.b-ln.set.m{background:var(--br-main)}
+.b-ln.chg.f,.b-ln.set.f{background:var(--br-feat)}
+.b-ln em{position:absolute;left:calc(100% + 6px);top:50%;translate:0 -50%;font:400 11px var(--f-body);font-style:normal;color:var(--dim);white-space:nowrap}
+.b-ln.pend{visibility:hidden}
+
+/* 編輯器：git 打開編輯器讓你寫合併訊息（記事本風格） */
+/* 蓋住整塊分支地圖：底下鋪一層半透明的底，視窗和說明放在上面 */
+.b-ed{position:absolute;left:84px;right:84px;top:170px;height:368px;z-index:7;display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:14px 16px;
+  border-radius:20px;background:color-mix(in srgb,var(--void) 72%,transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.b-ed .g-np{grid-column:1 / -1;width:860px}
+.b-ed .g-xbar{height:38px}
+.b-ed pre{padding:14px 20px 16px;font-size:17px}
+.b-edcap{display:flex;align-items:center;gap:14px;font:400 19px var(--f-body);color:var(--fg);background:var(--panel);border:1.5px solid var(--accent-line);border-radius:16px;padding:6px 16px}
+.b-edcap code{font:600 16px var(--f-mono);color:var(--accent)}
+
+/* ---------- 共用元件：程式碼視窗、說明卡、抽屜、MERGE_HEAD、走不到的 commit ---------- */
+.s-code .g-bottom{grid-template-columns:740px minmax(0,1fr)}
+.g-map.solo{grid-template-columns:minmax(0,1fr)}
+.b-code{display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:var(--panel);font-family:var(--f-win);
+  border:1px solid var(--line-2);box-shadow:0 20px 40px -22px color-mix(in srgb,var(--fg) 50%,transparent)}
+.b-code .g-xbar{height:36px}
+.b-code .g-xtab{height:30px}
+.b-code ol{flex:1;margin:0;padding:8px 0;list-style:none;font:400 13px/1.55 var(--f-mono);color:var(--fg);counter-reset:ln}
+.b-code li{position:relative;padding:0 12px 0 42px;white-space:pre;min-height:1.55em;counter-increment:ln;transition:background-color .4s,box-shadow .4s,color .4s}
+.b-code li::before{content:counter(ln);position:absolute;left:0;width:28px;text-align:right;color:var(--faint)}
+.b-code li.hi{background:color-mix(in srgb,var(--z-work) 16%,transparent);box-shadow:inset 3px 0 var(--z-work)}
+.b-code li.m{color:var(--dim);font-weight:700}
+.b-code.c-ours li.o{background:color-mix(in srgb,var(--br-main) 14%,transparent);box-shadow:inset 3px 0 var(--br-main)}
+.b-code.c-theirs li.t{background:color-mix(in srgb,var(--br-feat) 14%,transparent);box-shadow:inset 3px 0 var(--br-feat)}
+.b-code.c-sep li.m{color:var(--fail)}
+.b-codex{position:absolute;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+.b-codex span{font:400 14px var(--f-body);padding:2px 10px;border-radius:10px;background:var(--panel);border:1.5px solid var(--cc);color:var(--fg);opacity:0;translate:8px 0;transition:opacity .4s,translate .5s var(--ease)}
+.b-codex span.lit{opacity:1;translate:none}
+.b-card{display:grid;align-content:center;gap:9px;padding:16px 20px;border-radius:14px;background:var(--panel);border:1px solid var(--line-2);
+  box-shadow:0 18px 36px -24px color-mix(in srgb,var(--fg) 45%,transparent)}
+.b-card h4{margin:0 0 2px;font:400 20px var(--f-body);color:var(--fg)}
+.b-card p{margin:0;display:flex;align-items:baseline;gap:10px;font:400 17px/1.45 var(--f-body);color:var(--fg);padding:3px 8px;border-radius:8px;transition:background-color .4s,box-shadow .4s}
+.b-card p > b{flex:none;font:600 14px var(--f-mono);color:var(--dim)}
+.b-card p code{font:600 14.5px var(--f-mono);color:var(--accent)}
+.b-card p.lit{background:var(--accent-soft);box-shadow:0 0 0 1.5px var(--accent-line)}
+.b-card p .no{color:var(--fail);font-weight:700}
+.b-card p .ok{color:var(--ok);font-weight:700}
+.b-card .sub{font-size:15px;color:var(--dim)}
+.b-stack{display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px;min-height:0}
+.b-np2 pre{padding:10px 16px 12px;font-size:15px}
+.b-np2 .g-xbar{height:34px}
+.b-np2 .g-xtab{height:28px}
+.b-drawer{position:absolute;right:16px;top:12px;display:flex;align-items:center;gap:9px;padding:5px 12px 5px 8px;border-radius:10px;border:1.5px dashed var(--line-2);
+  font:600 14px var(--f-mono);color:var(--faint);background:var(--panel);transition:border-color .4s,color .4s}
+.b-dbox{position:relative;width:34px;height:26px;border-radius:5px;border:2px solid currentColor}
+.b-dbox::after{content:"";position:absolute;left:10px;right:10px;top:9px;height:3px;border-radius:2px;background:currentColor}
+.b-drawer i{font-style:normal}
+.b-drawer i + i{display:none}
+.b-drawer.full{border-style:solid;border-color:var(--z-repo);color:var(--z-repo)}
+.b-drawer.full i:first-of-type{display:none}
+.b-drawer.full i + i{display:inline}
+.b-mhead{position:absolute;z-index:2;translate:0 -50%;height:24px;padding:0 9px;border-radius:7px;border:2px dashed var(--br-feat);color:var(--br-feat);background:var(--panel);
+  font:700 12px/20px var(--f-mono);white-space:nowrap}
+.b-mhead[hidden]{display:none}
+.b-node.lost{opacity:.42;filter:grayscale(1);border-style:dashed}
+.b-e.lost{opacity:.3}
+.b-e.stub .ln{stroke-dasharray:3 6;opacity:.6}
+.b-graph.vert .b-node{width:76px;height:22px;border-radius:11px}
+.b-graph.vert .b-hash{font-size:12.5px}
+.b-ln.clash{background:repeating-linear-gradient(135deg,var(--br-main) 0 6px,var(--br-feat) 6px 12px);box-shadow:0 0 0 2px color-mix(in srgb,var(--fail) 60%,transparent)}
+.b-ln.clash em{color:var(--fail);font-weight:700}
+.b-graph.vert .b-msg{top:50%;translate:0 -50%;max-width:none;white-space:nowrap;text-align:left;font-size:15px;color:var(--fg)}
+.b-graph .b-ref,.b-graph .b-head,.b-graph .b-tagv{transition:opacity .4s}
+.b-graph.vert .b-ref,.b-graph.vert .b-head,.b-graph.vert .b-tagv{opacity:0}
+.b-note.r{color:var(--z-repo);border-color:color-mix(in srgb,var(--z-repo) 50%,transparent)}
+.b-note.i{left:0;right:auto;color:var(--z-index);border-color:color-mix(in srgb,var(--z-index) 50%,transparent)}
+/* 衝突：工作目錄的 Program.cs 標紅框；暫存區的同一個檔案疊成三份（stage 1、2、3） */
+.g-file.uu .g-ico{outline:2px solid var(--fail);outline-offset:3px;border-radius:6px}
+.g-st{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:translate .5s var(--ease),opacity .4s}
+.g-file.stg .g-st{opacity:1}
+.g-file.stg .g-st.s1{translate:-10px -5px}
+.g-file.stg .g-st.s3{translate:10px 5px}
+.g-file.stg .g-ico > svg:not(.g-st){position:relative}
+.b-bigx{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+
+/* ---------- 01 為什麼要分支 ---------- */
+.why2{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:900px minmax(0,1fr);gap:40px}
+.why2-pics{position:relative;border-radius:18px;background:color-mix(in srgb,var(--z-repo) 5%,var(--panel));border:1px solid color-mix(in srgb,var(--z-repo) 22%,transparent)}
+.why2-pic{position:absolute;inset:0}
+.why2-pic > svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.why2-pic > svg path{fill:none;stroke-width:3;stroke-linecap:round}
+.why2-pic .m{stroke:var(--br-main)}
+.why2-pic .f{stroke:var(--br-feat)}
+.why2-pic .b-node,.why2-pic .b-ref,.why2-pic .b-tagv,.why2-pic .b-head{position:absolute}
+.why2-pic .wip{border-style:dashed;background:repeating-linear-gradient(135deg,var(--panel) 0 6px,color-mix(in srgb,var(--lc) 10%,var(--panel)) 6px 12px)}
+.why2-lbl{position:absolute;font:400 19px var(--f-body);color:var(--dim);white-space:nowrap}
+.why2-bad{position:absolute;display:flex;align-items:center;gap:10px;font:400 22px var(--f-body);color:var(--fail);white-space:nowrap}
+.why2-ok{position:absolute;display:flex;align-items:center;gap:10px;font:400 22px var(--f-body);color:var(--ok);white-space:nowrap}
+.why2-bad svg,.why2-ok svg{width:26px;height:26px}
+.why2-side{display:grid;align-content:center;gap:18px}
+.bub{justify-self:start;max-width:440px;font:400 25px/1.45 var(--f-body);color:var(--fg);padding:12px 22px;border-radius:22px 22px 22px 6px;background:var(--panel);border:1.5px solid var(--line-2)}
+.bub.cust{justify-self:end;border-radius:22px 22px 6px 22px;border-color:var(--accent-line)}
+.bub small{display:block;font-size:16px;color:var(--faint)}
+
+/* ---------- 07 checkout、switch 與 restore ---------- */
+.co{flex:1;min-height:0;display:grid;grid-template-columns:420px minmax(0,1fr);gap:46px;align-items:center}
+.co-old{display:grid;gap:14px;justify-items:center}
+.co-cmd{font:700 34px var(--f-mono);color:var(--fg);padding:14px 30px;border-radius:18px;background:var(--panel);border:2px solid var(--line-2)}
+.co-fork{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%}
+.co-fork span{text-align:center;font:400 21px var(--f-body);color:var(--dim);padding:10px;border-radius:14px;border:1.5px dashed var(--line-2)}
+.co-new{display:grid;gap:16px}
+.co-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.co-pair > div{display:grid;gap:6px;padding:16px 20px;border-radius:16px;background:var(--panel);border:1.5px solid var(--accent-line)}
+.co-pair b{font:700 26px var(--f-mono);color:var(--accent)}
+.co-pair span{font:400 18px var(--f-body);color:var(--dim)}
+.co-map{display:grid;gap:8px}
+.co-map p{margin:0;display:grid;grid-template-columns:330px 40px minmax(0,1fr);align-items:center;font:500 18px var(--f-mono);color:var(--fg);padding:8px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.co-map p i{font-style:normal;color:var(--faint);text-align:center}
+.co-foot{display:flex;flex-wrap:wrap;gap:12px}
+.co-foot span{font:400 17px var(--f-body);color:var(--dim);padding:6px 14px;border-radius:14px;border:1px solid var(--line-2);background:var(--panel)}
+
+/* ---------- 18 對照 VS Code ---------- */
+.vsc{flex:1;min-height:0;display:grid;grid-template-columns:1000px minmax(0,1fr);gap:30px}
+.vsw{display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:var(--panel);font-family:var(--f-win);border:1px solid var(--line-2);
+  box-shadow:0 24px 48px -26px color-mix(in srgb,var(--fg) 50%,transparent)}
+.vsw-body{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr)}
+.vsw-side{border-right:1px solid var(--line);padding:12px 0;font-size:14px;color:var(--fg);background:color-mix(in srgb,var(--raise) 35%,var(--panel))}
+.vsw-side h5{margin:0 0 8px;padding:0 16px;font:600 12px var(--f-win);letter-spacing:.06em;color:var(--dim)}
+.vsw-grp{padding:6px 16px;font:600 13px var(--f-win);color:var(--dim);display:flex;justify-content:space-between;border-radius:6px;margin:0 6px;transition:background-color .4s,box-shadow .4s}
+.vsw-grp.lit{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent-line);color:var(--accent)}
+.vsw-file{display:flex;align-items:center;gap:8px;padding:5px 16px 5px 30px;font-size:14px}
+.vsw-file em{margin-left:auto;font:700 12px var(--f-mono);font-style:normal}
+.vsw-file .u{color:var(--fail)}
+.vsw-file .a{color:var(--ok)}
+.vsw-ed{padding:10px 0;font:400 15px/1.7 var(--f-mono);color:var(--fg);overflow:hidden}
+.vsw-ed div{white-space:pre;padding:0 16px 0 52px;position:relative}
+.vsw-ed div::before{content:attr(data-n);position:absolute;left:0;width:36px;text-align:right;color:var(--faint)}
+.vsw-ed .lens{font:400 13px var(--f-win);color:var(--faint);padding-top:2px}
+.vsw-ed .lens span{transition:color .4s,background-color .4s;border-radius:4px;padding:0 3px}
+.vsw-ed .lens.lit span{color:var(--accent)}
+.vsw-ed .mk{color:var(--dim);font-weight:700}
+.vsw-ed .cur{background:color-mix(in srgb,var(--br-main) 13%,transparent)}
+.vsw-ed .inc{background:color-mix(in srgb,var(--br-feat) 13%,transparent)}
+.vsw-ed .bas{background:color-mix(in srgb,var(--dim) 12%,transparent)}
+.vsw-tabs{flex:none;height:38px;display:flex;align-items:flex-end;padding-left:300px;background:color-mix(in srgb,var(--raise) 60%,var(--panel))}
+.vsw-tabs span{height:32px;display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:8px 8px 0 0;background:var(--panel);font-size:14px;color:var(--fg)}
+.vsw-tabs span i{width:9px;height:9px;border-radius:50%;background:var(--fail)}
+.vsc-notes{display:grid;align-content:center;gap:16px}
+.vsc-notes p{margin:0;font:400 20px/1.5 var(--f-body);color:var(--fg);padding:12px 16px;border-radius:14px;background:var(--panel);border:1.5px solid var(--nc,var(--line-2))}
+.vsc-notes p code{font:600 16px var(--f-mono);color:var(--accent)}
+.vsc-z{display:grid;gap:8px;padding:14px 16px;border-radius:14px;background:var(--panel);border:1.5px solid var(--line-2)}
+.vsc-z code{font:600 15px var(--f-mono);color:var(--accent)}
+.vsc-z pre{margin:0;font:400 13.5px/1.55 var(--f-mono);color:var(--fg);white-space:pre}
+.vsc-z pre .bas{background:color-mix(in srgb,var(--dim) 14%,transparent);display:block}
+
+/* ---------- 22 歷史是一條線嗎？ ---------- */
+.s-line .g-map{height:330px}
+.s-line .g-bottom{height:297px}
+
+/* ---------- 23 指令地圖 ---------- */
+.mx2{flex:1;min-height:0;display:grid;align-content:start;gap:10px}
+.mx2-row{display:grid;grid-template-columns:330px repeat(4,minmax(0,1fr));align-items:center;gap:10px}
+.mx2-row > *{min-height:48px;display:flex;align-items:center;padding:0 14px;border-radius:12px;font:400 17px/1.3 var(--f-body);color:var(--fg)}
+.mx2-row > code{font:600 18px var(--f-mono);color:var(--accent);background:var(--panel);border:1px solid var(--line-2)}
+.mx2-row > span:empty{background:none}
+.mx2-row > span:not(:empty){background:color-mix(in srgb,var(--zc,var(--z-repo)) 10%,var(--panel));border:1px solid color-mix(in srgb,var(--zc,var(--z-repo)) 32%,transparent)}
+.mx2-hd > *{min-height:36px;font:400 17px var(--f-body);color:var(--dim);justify-content:center}
+.mx2-row > span.b{--zc:var(--br-main)}
+.mx2-row > span.h{--zc:var(--fg)}
+.mx2-row > span.w{--zc:var(--z-work)}
+.mx2-row > span.c{--zc:var(--z-repo)}
+.mx2-foot{display:flex;gap:14px;align-items:center;margin-top:6px;font:400 19px var(--f-body);color:var(--dim)}
+
+/* ---------- 24 三句話帶走 ---------- */
+.sum{flex:1;min-height:0;display:grid;align-content:center;gap:34px;padding-left:40px}
+.sum > div{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;gap:30px}
+.sum i{width:104px;height:104px;border-radius:28px;display:grid;place-items:center;background:color-mix(in srgb,var(--zc) 12%,var(--panel));border:2px solid color-mix(in srgb,var(--zc) 45%,transparent);color:var(--zc)}
+.sum i svg{width:56px;height:56px}
+.sum i .b-ref{position:static;translate:none;font-size:15px}
+.sum p{margin:0;font:400 44px/1.3 var(--f-body);color:var(--fg)}
+.sum p code{font:600 .9em var(--f-mono);color:var(--accent)}
+
+
+/* ---------- git-history：ORIG_HEAD、rebase -i 的待辦清單、reflog ---------- */
+.b-mhead.oh{border-color:var(--dim);color:var(--dim)}
+.sw .b{display:none}
+.sw.lit .a{display:none}
+.sw.lit .b{display:inline;color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent-line);border-radius:4px}
+.b-reflog{display:grid;align-content:center;gap:4px;padding:12px 14px;border-radius:12px;background:var(--code);font:400 13px/1.5 var(--f-mono);color:var(--term-fg)}
+.b-reflog div{white-space:pre;padding:2px 8px;border-radius:6px;transition:background-color .4s,box-shadow .4s}
+.b-reflog div.lit{background:color-mix(in srgb,var(--accent) 30%,transparent);box-shadow:inset 3px 0 var(--accent)}
+.b-reflog i{font-style:normal;color:var(--term-yellow)}
+
+/* ---------- 13 該用哪一個 ---------- */
+.dec{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;align-content:center}
+.dec-col{display:grid;gap:20px;align-content:start;padding:30px 32px;border-radius:18px;background:var(--panel);border:1.5px solid var(--dc,var(--line-2))}
+.dec-col h3{margin:0;font:400 32px var(--f-body);color:var(--fg)}
+.dec-col h3 small{display:block;margin-top:6px;font-size:20px;color:var(--dim)}
+.dec-col p{margin:0;display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px;align-items:baseline;font:400 23px/1.45 var(--f-body);color:var(--fg)}
+.dec-col p code{font:600 20px var(--f-mono);color:var(--accent)}
+.dec-foot{grid-column:1 / -1;font:400 24px var(--f-body);color:var(--dim);text-align:center}
+
+/* ---------- 14 再看一次「一條線」 ---------- */
+.shp{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.shp > div{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px;min-width:0}
+.shp h3{margin:0;font:400 25px var(--f-body);color:var(--fg)}
+.shp h3 code{font:700 .9em var(--f-mono);color:var(--accent)}
+.shp p{margin:0;font:400 17px/1.45 var(--f-body);color:var(--dim)}
+.shp .g-tbody{font-size:14px;line-height:1.5}
+.shp-foot{grid-column:1 / -1;font:400 21px var(--f-body);color:var(--fg);text-align:center}
+
+/* ---------- 15 指令地圖 ---------- */
+.mx3 .mx2-row{grid-template-columns:330px repeat(3,minmax(0,1fr))}
+
+@media (prefers-reduced-motion:reduce){
+  .cv-art *,.g-caret{animation:none!important}
+  .g-file,.g-xi,[data-show],.b-node,.g-st,.b-code li,.b-card p{transition:none!important}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .scene,.fx,.ln,.seg::after{transition:none!important}
+  .typed{width:var(--w)!important;animation:none!important}
+}
+</style>
+
+<!-- 圖示：Windows 11 風格的資料夾與文件，四個區域的符號 -->
+<svg class="g-defs" aria-hidden="true">
+  <symbol id="i-folder-back" viewBox="0 0 48 40"><path d="M3 9a5 5 0 0 1 5-5h10.6a3 3 0 0 1 2.1.9L23.1 7.3a3 3 0 0 0 2.1.9H40a5 5 0 0 1 5 5V31a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" style="fill:var(--folder-back)"/></symbol>
+  <symbol id="i-folder-front" viewBox="0 0 48 40"><path d="M3 15.5A4.5 4.5 0 0 1 7.5 11h33a4.5 4.5 0 0 1 4.5 4.5V31a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" style="fill:var(--folder-front)"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 48 40"><use href="#i-folder-back"/><use href="#i-folder-front"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 64 78">
+    <path d="M10 3h31l18 18v51a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" style="fill:var(--doc);stroke:var(--doc-edge);stroke-width:1.5"/>
+    <path d="M41 3v14a4 4 0 0 0 4 4h14" style="fill:color-mix(in srgb,var(--doc-edge) 30%,var(--doc));stroke:var(--doc-edge);stroke-width:1.5;stroke-linejoin:round"/>
+    <path d="M16 31h29M16 39h31M16 47h22" style="fill:none;stroke:var(--doc-line);stroke-width:3;stroke-linecap:round"/>
+  </symbol>
+  <symbol id="i-docs" viewBox="0 0 48 40">
+    <path d="M15 3h13l9 9v23a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" style="fill:var(--doc);stroke:var(--doc-edge);stroke-width:1.8"/>
+    <path d="M28 3v7a2 2 0 0 0 2 2h7" style="fill:none;stroke:var(--doc-edge);stroke-width:1.8"/>
+  </symbol>
+  <symbol id="i-stack" viewBox="0 0 24 24">
+    <path d="M12 3 3 7.5 12 12l9-4.5z" style="fill:color-mix(in srgb,currentColor 22%,transparent);stroke:currentColor;stroke-width:1.6;stroke-linejoin:round"/>
+    <path d="M3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5" style="fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"/>
+  </symbol>
+  <symbol id="i-db" viewBox="0 0 24 24">
+    <ellipse cx="12" cy="5.5" rx="8" ry="3" style="fill:color-mix(in srgb,currentColor 22%,transparent);stroke:currentColor;stroke-width:1.6"/>
+    <path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" style="fill:none;stroke:currentColor;stroke-width:1.6"/>
+  </symbol>
+  <symbol id="i-cloud" viewBox="0 0 48 32">
+    <path d="M13 29h23.5a8.5 8.5 0 0 0 1.3-16.9A11.5 11.5 0 0 0 16 9.6 9.7 9.7 0 0 0 13 29z" style="fill:color-mix(in srgb,currentColor 13%,transparent);stroke:currentColor;stroke-width:2;stroke-linejoin:round"/>
+  </symbol>
+  <symbol id="i-min" viewBox="0 0 12 12"><path d="M1 6h10"/></symbol>
+  <symbol id="i-max" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 12 12"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 120 84"><rect x="15" y="4" width="90" height="60" rx="6" style="fill:var(--code)"/><rect x="21" y="10" width="78" height="48" rx="3" style="fill:color-mix(in srgb,var(--panel) 90%,var(--z-remote))"/><path d="M4 70h112l-6 10H10z" style="fill:color-mix(in srgb,var(--fg) 16%,var(--panel));stroke:color-mix(in srgb,var(--fg) 28%,transparent);stroke-width:2;stroke-linejoin:round"/></symbol>
+  <symbol id="i-bin" viewBox="0 0 48 56"><path d="M9 15h30l-3 35a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" style="fill:color-mix(in srgb,var(--z-remote) 16%,var(--panel));stroke:color-mix(in srgb,var(--z-remote) 70%,var(--fg));stroke-width:2;stroke-linejoin:round"/><path d="M5 15h38M18 15V9h12v6M19 23l1 24M29 23l-1 24" style="fill:none;stroke:color-mix(in srgb,var(--z-remote) 70%,var(--fg));stroke-width:2;stroke-linecap:round"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z" style="fill:var(--folder-front);stroke:var(--fg);stroke-width:1.3;stroke-linejoin:round"/><path d="M14 7l3 3M4 20l1-4 3 3z" style="fill:var(--fg);stroke:var(--fg);stroke-width:1.3;stroke-linejoin:round"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4.2" style="fill:none;stroke:currentColor;stroke-width:1.8"/><path d="M12.2 12H21M18 12v3.2M21 12v2.4" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" style="fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" style="fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round"/></symbol>
+  <symbol id="i-scrib" viewBox="0 0 64 78"><path d="M13 30l7-7 6 9 8-10 6 9 7-8 6 6M13 47l8-8 6 10 8-11 7 10 9-8" style="fill:none;stroke:var(--fail);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v13M6 11l6 6 6-6M5 20h14" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V7M6 13l6-6 6 6M5 4h14" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/></symbol>
+</svg>
+
+
+<div class="app" id="app">
+  <main class="viewport" id="viewport">
+    <div class="stage" id="stage" data-s="0">
+
+      <!-- 00 封面 -->
+      <section class="scene s-title cv active" data-title="封面" data-part="" data-dur="6000">
+        <p class="eyebrow">Git 分支與合併的下一步 · 只在自己的電腦上</p>
+        <h1 class="title">Git <em>改寫</em>與還原</h1>
+        <p class="title-sub">commit 不會被改，改寫就是做出新的 commit；<br>revert 往前加一個，reset 把貼紙往回撥。</p>
+        <div class="keys"><span><kbd>→</kbd>下一步</span><span><kbd>←</kbd>上一步</span><span><kbd>P</kbd>自動播放</span><span><kbd>R</kbd>重播</span><span><kbd>N</kbd>講稿</span><span><kbd>F</kbd>全螢幕</span></div>
+        <div class="cv-art" aria-hidden="true">
+          <svg class="cv-g" viewBox="0 0 560 420">
+            <path class="m" d="M40 300H520"/>
+            <path class="f" d="M196 300C250 300 236 180 290 180H410" style="opacity:.35;stroke-dasharray:6 8"/>
+            <path class="m flow" d="M40 300H520"/>
+            <rect class="m" x="12" y="284" width="56" height="32" rx="16"/>
+            <rect class="m" x="130" y="284" width="56" height="32" rx="16"/>
+            <rect class="f" x="262" y="164" width="56" height="32" rx="16" style="opacity:.35;stroke-dasharray:5 5"/>
+            <rect class="f" x="382" y="164" width="56" height="32" rx="16" style="opacity:.35;stroke-dasharray:5 5"/>
+            <rect class="m" x="292" y="284" width="56" height="32" rx="16"/>
+            <rect class="m" x="384" y="284" width="56" height="32" rx="16"/>
+            <rect class="m" x="476" y="284" width="56" height="32" rx="16"/>
+          </svg>
+          <span class="b-ref f" style="--rc:var(--br-feat);left:410px;top:252px">feature/pdf</span>
+          <span class="b-ref" style="--rc:var(--br-main);left:158px;top:252px">main</span>
+          <span class="b-mhead oh" style="left:378px;top:132px;translate:0 -50%">ORIG_HEAD</span>
+        </div>
+        <template class="say">
+          <li>操作：→ 或空白鍵下一步、← 上一步、P 自動播放、R 重播這一步、N 開關講稿、F 全螢幕；也可以直接點舞台。</li>
+          <li>這份接在「Git 分支與合併」之後：一樣是 ReportTool，一樣只有 A 一個人，全部在自己的電腦上。</li>
+          <li>前半講整理分支：rebase、squash、cherry-pick；後半講後悔藥：revert、reset、reflog。每個指令都問同一件事：它是新增了 commit、移動了指標，還是蓋掉了暫存區和工作目錄？</li>
+          <li>畫面上的指令輸出和 commit ID 都是實際執行 Git 2.56（Git for Windows）得到的。</li>
+        </template>
+      </section>
+
+      <!-- 01 commit 不會被改 -->
+      <section class="scene" data-title="commit 不會被改" data-part="一 · 開始之前" data-hook="git" data-story="amend" data-beats="3" data-dur="5000,9500,10000">
+        <header class="sh"><p class="eyebrow">一 · 開始之前</p><h2>commit 不會被改</h2></header>
+        <div class="g-map">
+          <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b></div><div class="g-dock" data-dock="wt"></div></div>
+          <div class="g-gitdir">
+            <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b></div><div class="g-dock" data-dock="idx"></div></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b></div><div class="b-graph" data-dock="graph"></div></div>
+          </div>
+        </div>
+        <div class="g-bottom">
+          <div class="g-term" data-clip-ok><div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div><div class="g-tbody"></div></div>
+          <div class="b-side"><div class="b-card"><h4>「改寫歷史」其實是</h4><p data-show="new"><b>新的</b><code>--amend</code> 做出新的 2b0f7f2，main 移過去</p><p data-show="still"><b>舊的</b>b6575d6 還在，reflog 看得到；只是沒有分支指著，所以變淡</p></div></div>
+        </div>
+        
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li>commit 的 ID 由內容、parent、作者、時間、訊息算出來，任何一樣改了，就是另一個 commit。所以 commit 建立之後不會被修改。</li>
+          <li><code>git commit --amend -m "更新 README"</code> 看起來像「改掉最新的 commit 訊息」，實際上是做出一個新的 commit 2b0f7f2，再把 main 移過去。</li>
+          <li>舊的 b6575d6 沒有被刪掉：<code>git reflog</code> 還看得到它，只是沒有分支指著，圖上畫成淡的。</li>
+          <li>這份簡報裡所有「改寫歷史」的指令都是這個模式：做出新的 commit、移動貼紙；舊的 commit 留著，過一段時間才會被清掉。</li>
+        </template>
+      </section>
+
+      <!-- 02 rebase：搬到新的起點 -->
+      <section class="scene" data-title="rebase：搬到新的起點" data-part="二 · 整理分支" data-hook="git" data-story="rebase" data-beats="4" data-dur="5000,7000,11000,7500">
+        <header class="sh"><p class="eyebrow">二 · 整理分支</p><h2><code>git rebase</code>：搬到新的起點</h2></header>
+        <div class="g-map">
+          <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b></div><div class="g-dock" data-dock="wt"></div></div>
+          <div class="g-gitdir">
+            <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b></div><div class="g-dock" data-dock="idx"></div></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b></div><div class="b-graph" data-dock="graph"></div></div>
+          </div>
+        </div>
+        <div class="g-bottom">
+          <div class="g-term" data-clip-ok><div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div><div class="g-tbody"></div></div>
+          <div class="b-side"><div class="b-card"><h4>git rebase main 做了三件事</h4><p data-chip="s1"><b>1</b>HEAD 先移到 main 的頂端 b6575d6</p><p data-chip="s2"><b>2</b>feature/pdf 的 commit 一個個重做（新的 ID）</p><p data-chip="s3"><b>3</b>feature/pdf 移到新的頂端；舊的變淡，ORIG_HEAD 記著原本的位置</p></div></div>
+        </div>
+        
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li>feature/pdf 從 bf83e48 分出去，之後 main 又多了一個 commit「更新說明」。<code>git rebase main</code> 的意思是：把 feature/pdf 搬到 main 的最新位置後面。</li>
+          <li>官方文件把 rebase 描述成 "Transplant a series of commits onto a different starting point"。第一步，HEAD 先分離到 main 的頂端。</li>
+          <li>接著 "Replay the commits, one by one"：四個 commit 依序在新的起點上重做。內容的變更一樣，但 parent 不同，所以每個都是新的 commit、新的 ID。</li>
+          <li>最後 feature/pdf 移到新的頂端 3d9a76d。舊的四個 commit 沒有分支指著，變淡；ORIG_HEAD 記著 rebase 之前的位置 390d7c1。</li>
+          <li>重做的 commit 保留原本的作者時間，commit 時間則是重做的時間。</li>
+        </template>
+      </section>
+
+      <!-- 03 rebase 之後再合併 -->
+      <section class="scene" data-title="rebase 之後再合併" data-part="二 · 整理分支" data-hook="git" data-story="rebaseff" data-beats="2" data-dur="5000,15000">
+        <header class="sh"><p class="eyebrow">二 · 整理分支</p><h2>rebase 之後再合併：一條線</h2></header>
+        <div class="g-map">
+          <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b></div><div class="g-dock" data-dock="wt"></div></div>
+          <div class="g-gitdir">
+            <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b></div><div class="g-dock" data-dock="idx"></div></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b></div><div class="b-graph" data-dock="graph"></div></div>
+          </div>
+        </div>
+        <div class="g-bottom">
+          <div class="g-term" data-clip-ok><div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div><div class="g-tbody"></div></div>
+          <div class="b-side"><div class="b-card"><p data-show="line"><b>形狀</b>main 是 3d9a76d 的祖先，可以 fast-forward，歷史是一條線</p><p data-show="line" style="--d:300ms"><b>代價</b>這四個 commit 的 ID 都換了</p></div></div>
+        </div>
+        
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li>rebase 之後，feature/pdf 是接在 main 後面的一條直線。切回 main，<code>git merge feature/pdf</code> 就能 fast-forward：main 沿著線往前滑，沒有 merge commit。</li>
+          <li>這就是「讓歷史保持一條線」的做法：先 rebase，再 fast-forward。</li>
+          <li>代價是 commit 的 ID 全部換了。如果別人手上已經有舊的那四個 commit，就會對不上，所以只對還沒分享出去的 commit 做 rebase。</li>
+        </template>
+      </section>
+
+      <!-- 04 rebase 衝突 -->
+      <section class="scene s-code" data-title="rebase 衝突" data-part="二 · 整理分支" data-hook="git" data-story="rconf" data-beats="4" data-dur="5000,16000,8000,15000">
+        <header class="sh"><p class="eyebrow">二 · 整理分支</p><h2>rebase 衝突</h2></header>
+        <div class="g-map">
+          <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b></div><div class="g-dock" data-dock="wt"></div></div>
+          <div class="g-gitdir">
+            <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b></div><div class="g-dock" data-dock="idx"></div><span class="b-note i" data-show="swap">rebase 時 HEAD 是 main 那邊</span></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b></div><div class="b-graph" data-dock="graph"></div><span class="b-note r" data-show="rule">已經 push 給別人的 commit 不要 rebase</span></div>
+          </div>
+        </div>
+        <div class="g-bottom">
+          <div class="g-term" data-clip-ok><div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div><div class="g-tbody"></div></div>
+          <div class="b-side"><div class="b-code" data-clip-ok style="position:relative"><div class="g-xbar"><div class="g-xtab"><svg viewBox="0 0 48 40"><use href="#i-docs"/></svg>Program.cs</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div><ol></ol><div class="b-codex" style="left:12px;right:auto;bottom:10px;flex-direction:row"><span data-chip="ours" style="--cc:var(--br-main)">HEAD：main 那邊（已經重做好的）</span><span data-chip="theirs" style="--cc:var(--br-feat)">390d7c1：你自己的 commit</span></div></div></div>
+        </div>
+        
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li>同一個情境重來一次：這次 main 的 commit eff84ea 改的是合計那一行（加上「元」），和 feature/pdf 最後一個 commit 改到同一行。</li>
+          <li>rebase 前三個 commit 都順利重做，重做到第四個時停下來："will stop at the first problematic commit and leave conflict markers"。這時 HEAD 是分離的，停在已經重做好的 481d44b。</li>
+          <li>注意標記：<code>HEAD</code> 那一段是 main 的版本，<code>390d7c1</code> 那一段才是你自己的 commit。官方文件說 rebase 時 ours、theirs 是對調的；VS Code 的 Current 也會變成 main 那邊。</li>
+          <li>改好、<code>git add</code>，再 <code>git rebase --continue</code>（會開編輯器讓你確認訊息）；也可以 <code>--skip</code> 跳過這個 commit，或 <code>--abort</code> 回到 rebase 之前。</li>
+          <li>文件也提醒：改寫別人已經拿去開發的分支 "is a bad idea"。已經 push 給別人的 commit 不要 rebase。</li>
+        </template>
+      </section>
+
+      <!-- 05 merge --squash -->
+      <section class="scene" data-title="merge --squash" data-part="二 · 整理分支" data-hook="git" data-story="squash" data-beats="4" data-dur="5000,12000,9000,13000">
+        <header class="sh"><p class="eyebrow">二 · 整理分支</p><h2><code>git merge --squash</code>：併成一個</h2></header>
+        <div class="g-map">
+          <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b></div><div class="g-dock" data-dock="wt"></div></div>
+          <div class="g-gitdir">
+            <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b></div><div class="g-dock" data-dock="idx"></div></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b></div><div class="b-graph" data-dock="graph"></div></div>
+          </div>
+        </div>
+        <div class="g-bottom">
+          <div class="g-term" data-clip-ok><div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div><div class="g-tbody"></div></div>
+          <div class="b-side"><div class="b-card"><p data-show="nohead"><b>暫存區</b>四個 commit 的變更一起放進來；HEAD、main 不動，也沒有 MERGE_HEAD</p><p data-show="nomerge"><b>-d 拒絕</b>新的 commit 沒有連到 feature/pdf，git 認為它還沒合併，要用 -D</p></div></div>
+        </div>
+        <div class="b-ed" data-show="editor">
+          <div class="g-np"><div class="g-xbar"><div class="g-xtab"><svg viewBox="0 0 48 40"><use href="#i-docs"/></svg>COMMIT_EDITMSG - 記事本</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div><div class="g-npm"><span>檔案</span><span>編輯</span><span>檢視</span></div>
+<pre>Squashed commit of the following:
+
+<span class="cm">commit 390d7c14174f5a3c9b3fec67ff19c7ba8b620802
+Author: A &lt;a@example.com&gt;
+Date:   Thu Nov 5 11:00:00 2026 +0800
+
+    合計加上千分位
+
+commit 47a10899695b220f6fe902af1efb2e5b85e3f1f2
+…</span></pre></div>
+          <p class="b-edcap">整段換成一行「匯出 PDF 報表」，存檔、關閉視窗</p><p class="b-edcap">預設是 Vim，改用記事本：<code>git config --global core.editor notepad</code></p>
+        </div>
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li><code>git merge --squash feature/pdf</code>："Produce the working tree and index state as if a real merge happened … but do not actually make a commit, move the HEAD, or record MERGE_HEAD"。四個 commit 的變更一起放進暫存區。</li>
+          <li>接著自己 <code>git commit</code>。編輯器裡的預設訊息列出被併進來的每個 commit；換成一行「匯出 PDF 報表」，存檔關掉。Git for Windows 預設的編輯器是 Vim，建議改成記事本。</li>
+          <li>新的 b85103d 只有一個 parent，就是一般的 commit。main 上看起來只多了一個 commit，中間的「修正錯字」「wip」都不見了。</li>
+          <li>因為 b85103d 沒有連到 feature/pdf，<code>git branch -d feature/pdf</code> 會說 not fully merged；確定不要了才用 <code>-D</code>。</li>
+        </template>
+      </section>
+
+      <!-- 06 rebase -i：整理自己的 commit -->
+      <section class="scene" data-title="rebase -i：整理自己的 commit" data-part="二 · 整理分支" data-hook="git" data-story="rebasei" data-beats="3" data-dur="5000,9000,12000">
+        <header class="sh"><p class="eyebrow">二 · 整理分支</p><h2><code>git rebase -i</code>：整理自己的 commit</h2></header>
+        <div class="g-map">
+          <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b></div><div class="g-dock" data-dock="wt"></div></div>
+          <div class="g-gitdir">
+            <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b></div><div class="g-dock" data-dock="idx"></div></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b></div><div class="b-graph" data-dock="graph"></div></div>
+          </div>
+        </div>
+        <div class="g-bottom">
+          <div class="g-term" data-clip-ok><div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div><div class="g-tbody"></div></div>
+          <div class="b-side"><div class="b-card"><h4>待辦清單常用的指令</h4><p><b>pick</b>保留這個 commit</p><p><b>squash</b>併進上一個，訊息合在一起</p><p><b>fixup</b>併進上一個，只留上一個的訊息</p><p class="sub">刪掉一行，那個 commit 就不見了</p></div></div>
+        </div>
+        <div class="b-ed" data-show="editor">
+          <div class="g-np"><div class="g-xbar"><div class="g-xtab"><svg viewBox="0 0 48 40"><use href="#i-docs"/></svg>git-rebase-todo - 記事本</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div><div class="g-npm"><span>檔案</span><span>編輯</span><span>檢視</span></div>
+<pre>pick 43c129c # 新增 PdfExporter
+<span class="sw" data-chip="fixup"><b class="a">pick</b><b class="b">fixup</b></span> fb48b26 # 修正錯字
+pick 47a1089 # 匯出 PDF
+pick 390d7c1 # 合計加上千分位
+
+<span class="cm"># Rebase bf83e48..390d7c1 onto bf83e48 (4 commands)
+#
+# Commands:
+# p, pick &lt;commit&gt; = use commit
+# s, squash &lt;commit&gt; = use commit, but meld into previous commit
+# f, fixup [-C | -c] &lt;commit&gt; = like "squash" but keep only the previous
+#                    commit's log message, unless -C is used, in which case</span></pre></div>
+          <p class="b-edcap">把第二行的 pick 改成 fixup，存檔、關閉視窗</p>
+        </div>
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li><code>git rebase -i bf83e48</code>：起點不變，只是讓你先整理要重做的 commit。git 打開編輯器，裡面是待辦清單，一行一個 commit，由上往下重做。</li>
+          <li>「修正錯字」只是補前一個 commit 的錯字，把它前面的 <code>pick</code> 改成 <code>fixup</code>：併進上一個 commit，只留上一個的訊息。改成 <code>squash</code> 則會把訊息合在一起。</li>
+          <li>存檔關掉後，git 依清單重做：剩下三個 commit，第一個 1ba9a8c 裡的 PdfExporter.cs 已經是修好錯字的版本。三個都是新的 ID。</li>
+          <li>清單裡的說明也寫著：刪掉一行，那個 commit 就會不見（THAT COMMIT WILL BE LOST）。一樣只整理還沒分享出去的 commit。</li>
+        </template>
+      </section>
+
+      <!-- 07 cherry-pick：只拿一個 commit -->
+      <section class="scene s-code" data-title="cherry-pick：只拿一個 commit" data-part="二 · 整理分支" data-hook="git" data-story="cherry" data-beats="3" data-dur="5000,12000,8000">
+        <header class="sh"><p class="eyebrow">二 · 整理分支</p><h2><code>git cherry-pick</code>：只拿一個 commit</h2></header>
+        <div class="g-map">
+          <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b></div><div class="g-dock" data-dock="wt"></div></div>
+          <div class="g-gitdir">
+            <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b></div><div class="g-dock" data-dock="idx"></div></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b></div><div class="b-graph" data-dock="graph"></div><span class="b-note r" data-show="x">-x：訊息最後加上 (cherry picked from commit …)</span></div>
+          </div>
+        </div>
+        <div class="g-bottom">
+          <div class="g-term" data-clip-ok><div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div><div class="g-tbody"></div></div>
+          <div class="b-side"><div class="b-code" data-clip-ok style="position:relative"><div class="g-xbar"><div class="g-xtab"><svg viewBox="0 0 48 40"><use href="#i-docs"/></svg>Program.cs</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div><ol></ol></div></div>
+        </div>
+        
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li>feature/pdf 還沒做完，可是其中「合計加上千分位」這個修改，main 現在就需要。</li>
+          <li><code>git cherry-pick -x 390d7c1</code>："apply the change each one introduces, recording a new commit for each"：把那個 commit 帶來的變更套到 main 上，做成新的 commit 6c46e46。</li>
+          <li>原本的 390d7c1 還在 feature/pdf 上。內容的變更一樣，但 parent 不同，所以 ID 不同；作者時間保留原本的時間。</li>
+          <li><code>-x</code> 會在訊息最後加上「(cherry picked from commit …)」，之後看得出這個 commit 是從哪裡拿來的（有衝突時不會加）。</li>
+        </template>
+      </section>
+
+      <!-- 08 revert：用新的 commit 抵銷 -->
+      <section class="scene s-code" data-title="revert：用新的 commit 抵銷" data-part="三 · 後悔藥" data-hook="git" data-story="revert" data-beats="4" data-dur="5000,12000,10000,7000">
+        <header class="sh"><p class="eyebrow">三 · 後悔藥</p><h2><code>git revert</code>：用新的 commit 抵銷</h2></header>
+        <div class="g-map">
+          <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b></div><div class="g-dock" data-dock="wt"></div></div>
+          <div class="g-gitdir">
+            <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b></div><div class="g-dock" data-dock="idx"></div></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b></div><div class="b-graph" data-dock="graph"></div><span class="b-note r" data-show="both">兩個 commit 都留在歷史裡：歷史只往前加</span></div>
+          </div>
+        </div>
+        <div class="g-bottom">
+          <div class="g-term" data-clip-ok><div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div><div class="g-tbody"></div></div>
+          <div class="b-side"><div class="b-code" data-clip-ok style="position:relative"><div class="g-xbar"><div class="g-xtab"><svg viewBox="0 0 48 40"><use href="#i-docs"/></svg>Program.cs</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div><ol></ol></div></div>
+        </div>
+        
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li>不小心把測試用的 <code>var total = 0;</code> commit 進 main 了（2fbf02b）。</li>
+          <li><code>git revert HEAD</code>："revert the changes that the related patches introduce, and record some new commits that record them"：做一個相反的 commit 5bd6a5b，把 0 改回 42。</li>
+          <li>壞掉的 commit 沒有被刪掉，兩個都留在歷史裡，訊息寫著 <code>This reverts commit 2fbf02b…</code>。歷史只往前加，所以已經分享出去的 commit 也能安全地 revert。</li>
+          <li>從終端機執行 revert 預設會開編輯器確認訊息，這裡加 <code>--no-edit</code> 直接用預設訊息。revert 需要乾淨的工作目錄。要 revert 一個 merge commit，得用 <code>-m 1</code> 指定要保留哪一邊。</li>
+        </template>
+      </section>
+
+      <!-- 09 reset：把貼紙往回撥 -->
+      <section class="scene" data-title="reset：把貼紙往回撥" data-part="三 · 後悔藥" data-hook="git" data-story="reset1" data-beats="2" data-dur="5000,12000">
+        <header class="sh"><p class="eyebrow">三 · 後悔藥</p><h2><code>git reset</code>：把貼紙往回撥</h2></header>
+        <div class="g-map">
+          <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b></div><div class="g-dock" data-dock="wt"></div></div>
+          <div class="g-gitdir">
+            <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b></div><div class="g-dock" data-dock="idx"></div></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b></div><div class="b-graph" data-dock="graph"></div></div>
+          </div>
+        </div>
+        <div class="g-bottom">
+          <div class="g-term" data-clip-ok><div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div><div class="g-tbody"></div></div>
+          <div class="b-side"><div class="b-card"><p data-show="ghost"><b>commit</b>沒有被刪：沒有分支指著，變淡；ORIG_HEAD 記著原本的位置</p><p data-show="ghost" style="--d:300ms"><b>變更</b>預設（--mixed）退回工作目錄，還沒丟掉</p></div></div>
+        </div>
+        
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li>main 上有兩個做實驗的 commit，決定不要了，而且都還沒分享出去。</li>
+          <li><code>git reset HEAD~2</code>：HEAD 所在的 main 往回撥兩格，回到 5bd6a5b。<code>HEAD~2</code> 是「HEAD 往前數兩個 parent」。</li>
+          <li>兩個實驗 commit 沒有被刪掉，只是沒有分支指著，變淡；ORIG_HEAD 記著 reset 之前的位置。</li>
+          <li>沒加選項就是 <code>--mixed</code>：這兩個 commit 的變更退回工作目錄，git 也列出 <code>Unstaged changes after reset</code>。</li>
+        </template>
+      </section>
+
+      <!-- 10 --soft、--mixed、--hard -->
+      <section class="scene" data-title="--soft、--mixed、--hard" data-part="三 · 後悔藥" data-hook="git" data-story="modes" data-beats="4" data-dur="5000,11000,12000,11000">
+        <header class="sh"><p class="eyebrow">三 · 後悔藥</p><h2><code>--soft</code>、<code>--mixed</code>、<code>--hard</code></h2></header>
+        <div class="g-map">
+          <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b></div><div class="g-dock" data-dock="wt"></div></div>
+          <div class="g-gitdir">
+            <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b></div><div class="g-dock" data-dock="idx"></div></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b></div><div class="b-graph" data-dock="graph"></div></div>
+          </div>
+        </div>
+        <div class="g-bottom">
+          <div class="g-term" data-clip-ok><div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div><div class="g-tbody"></div></div>
+          <div class="b-side"><div class="b-card"><h4>同一個 reset，三種模式</h4><p data-chip="soft"><b>--soft</b>只移動分支；變更留在暫存區</p><p data-chip="mixed"><b>--mixed</b>分支＋暫存區；變更退回工作目錄（預設）</p><p data-chip="hard"><b>--hard</b>分支＋暫存區＋工作目錄；變更不見</p></div></div>
+        </div>
+        
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li>三次都從「實驗二」0b7452b 開始，往回撥兩格到 5bd6a5b。差別在暫存區和工作目錄要不要跟著回去。</li>
+          <li><code>--soft</code>："Leave your working tree files and the index unchanged."：只移動分支。兩個 commit 的變更還在暫存區（綠色 <code>M</code>），馬上 commit 就能把兩個併成一個。</li>
+          <li><code>--mixed</code>（預設）："Update the index to match the new HEAD"：暫存區也回去，變更退回工作目錄（紅色 <code>M</code>）。</li>
+          <li><code>--hard</code>："Overwrite all files and directories with the version from &lt;commit&gt;"：連工作目錄都蓋掉，兩個 commit 的變更從檔案裡消失，<code>git status</code> 什麼都沒有。</li>
+        </template>
+      </section>
+
+      <!-- 11 --hard 的代價 -->
+      <section class="scene" data-title="--hard 的代價" data-part="三 · 後悔藥" data-hook="git" data-story="hardcost" data-beats="2" data-dur="5000,13000">
+        <header class="sh"><p class="eyebrow">三 · 後悔藥</p><h2><code>--hard</code> 的代價</h2></header>
+        <div class="g-map">
+          <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b></div><div class="g-dock" data-dock="wt"></div></div>
+          <div class="g-gitdir">
+            <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b></div><div class="g-dock" data-dock="idx"></div></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b></div><div class="b-graph" data-dock="graph"></div></div>
+          </div>
+        </div>
+        <div class="g-bottom">
+          <div class="g-term" data-clip-ok><div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div><div class="g-tbody"></div></div>
+          <div class="b-side"><div class="b-card"><p data-show="gone"><b>csproj</b>還沒 commit 的修改，沒有任何備份，救不回來</p><p data-show="gone" style="--d:300ms"><b>todo.txt</b>沒追蹤的檔案留著</p><p data-show="gone" style="--d:600ms" class="sub"><b>　</b>下 --hard 之前，先看 git status</p></div></div>
+        </div>
+        
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li>這次手上還有沒 commit 的修改：ReportTool.csproj 改了版本號，還有一個沒追蹤的 todo.txt。</li>
+          <li><code>git reset --hard HEAD~2</code>：commit 過的東西都還找得回來（下一段），但 csproj 的修改從來沒有 commit 過，git 沒有任何備份，蓋掉就沒了。</li>
+          <li>todo.txt 沒有被追蹤，目標 commit 裡也沒有這個檔案，所以留著。官方文件說 --hard 也「可能覆蓋」沒追蹤的檔案，指的是目標 commit 裡剛好有同名檔案的情況。</li>
+          <li>下 <code>--hard</code> 之前，先看一眼 <code>git status</code>。只想丟掉某個檔案的修改，用 <code>git restore 檔案</code> 就好。</li>
+        </template>
+      </section>
+
+      <!-- 12 reflog 與 ORIG_HEAD -->
+      <section class="scene" data-title="reflog 與 ORIG_HEAD" data-part="三 · 後悔藥" data-hook="git" data-story="reflog" data-beats="3" data-dur="5000,10000,12000">
+        <header class="sh"><p class="eyebrow">三 · 後悔藥</p><h2><code>git reflog</code>：後悔藥的後悔藥</h2></header>
+        <div class="g-map">
+          <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b></div><div class="g-dock" data-dock="wt"></div></div>
+          <div class="g-gitdir">
+            <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b></div><div class="g-dock" data-dock="idx"></div></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b></div><div class="b-graph" data-dock="graph"></div></div>
+          </div>
+        </div>
+        <div class="g-bottom">
+          <div class="g-term" data-clip-ok><div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div><div class="g-tbody"></div></div>
+          <div class="b-side"><div class="b-stack"><div class="b-reflog"><div><i>5bd6a5b</i> (HEAD -&gt; main) HEAD@{0}: reset: moving to HEAD~2</div><div data-chip="r1"><i>0b7452b</i> HEAD@{1}: commit: 實驗二</div><div><i>02c6c40</i> HEAD@{2}: commit: 實驗一</div><div><i>5bd6a5b</i> (HEAD -&gt; main) HEAD@{3}: revert: Revert "合計先寫死成 0"</div></div><div class="b-card"><p data-show="keep"><b>保留</b>沒有指標指著的 commit，reflog 紀錄預設 30 天後才過期（一般的 90 天）</p></div></div></div>
+        </div>
+        
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li>剛才 --hard 撥掉的兩個 commit 後悔了。"Reference logs, or reflogs, record when the tips of branches and other references were updated"：HEAD 每移動一次，reflog 就記一筆。</li>
+          <li><code>HEAD@{1}</code> 是「HEAD 上一次的位置」，也就是 reset 之前的實驗二 0b7452b。</li>
+          <li><code>git reset --hard HEAD@{1}</code>，main 就回到 0b7452b，兩個 commit 又亮起來了。剛 reset 完也可以用 <code>git reset --hard ORIG_HEAD</code>，它記著 reset 之前的位置。</li>
+          <li>reflog 只在自己的電腦上，也不會永遠留著：走不到的紀錄預設 30 天後過期（gc.reflogExpireUnreachable），一般的 90 天，之後 <code>git gc</code> 才可能清掉那些 commit。沒 commit 過的修改，reflog 也救不回來。</li>
+        </template>
+      </section>
+
+      <!-- 13 該用哪一個 -->
+      <section class="scene" data-title="該用哪一個" data-part="三 · 後悔藥" data-dur="9000,9000,7000">
+        <header class="sh"><p class="eyebrow">三 · 後悔藥</p><h2>該用哪一個</h2></header>
+        <div class="dec">
+          <div class="dec-col" style="--dc:var(--br-main)"><h3>還沒分享出去<small>只在自己的電腦上</small></h3>
+            <p><code>git commit --amend</code>修改最新的 commit</p>
+            <p><code>git rebase -i</code>整理、合併自己的 commit</p>
+            <p><code>git reset</code>撤回 commit（注意 --hard）</p>
+          </div>
+          <div class="dec-col fx" data-in="1" style="--dc:var(--br-feat)"><h3>已經 push 給別人<small>別人可能已經拿去開發</small></h3>
+            <p><code>git revert</code>用新的 commit 抵銷，歷史只往前加</p>
+            <p><code>git merge</code>合併，不改寫任何 commit</p>
+          </div>
+          <p class="dec-foot fx" data-in="2">整理分支用 merge、rebase 還是 squash，是團隊的約定</p>
+        </div>
+        <template class="say">
+          <li>判斷的關鍵是：這些 commit 有沒有分享給別人。只在自己電腦上的 commit，改寫了也只影響自己：amend、rebase -i、reset 都可以用。</li>
+          <li>已經 push 給別人的 commit，別人可能已經拿去開發。改寫它們（換了新的 ID）會讓別人的歷史對不上，rebase 文件說這 "is a bad idea"。這時用 revert：往前加一個抵銷的 commit。</li>
+          <li>整理分支的方式（merge、rebase 再 fast-forward、squash）沒有對錯，下一段比較三種結果的形狀，團隊選一種一起遵守就好。</li>
+        </template>
+      </section>
+
+      <!-- 14 再看一次「一條線」 -->
+      <section class="scene" data-title="再看一次「一條線」" data-part="收尾" data-dur="9000,8000">
+        <header class="sh"><p class="eyebrow">收尾</p><h2>三種整理方式的形狀</h2></header>
+        <div class="shp">
+          <div><h3><code>merge</code></h3><p>保留分岔，看得出這裡合併過</p><div class="g-term" data-clip-ok><div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div><div class="g-tbody"><div class="g-tl"><span class="g-pr">PS C:\dev\ReportTool&gt; </span><span class="g-in"><span class="k-y">git</span> log <span class="k-d">--oneline</span> <span class="k-d">--graph</span> -7</span></div><div class="g-tl">*   <span class="k-y">eeb3087</span> Merge branch 'feature/pdf'</div><div class="g-tl"><span class="k-r">|</span><span class="k-g">\</span>  </div><div class="g-tl"><span class="k-r">|</span> * <span class="k-y">390d7c1</span> 合計加上千分位</div><div class="g-tl"><span class="k-r">|</span> * <span class="k-y">47a1089</span> 匯出 PDF</div><div class="g-tl"><span class="k-r">|</span> * <span class="k-y">fb48b26</span> 修正錯字</div><div class="g-tl"><span class="k-r">|</span> * <span class="k-y">43c129c</span> 新增 PdfExporter</div><div class="g-tl">* <span class="k-g">|</span> <span class="k-y">b6575d6</span> 更新說明</div><div class="g-tl"><span class="k-r">|</span><span class="k-g">/</span>  </div><div class="g-tl">* <span class="k-y">bf83e48</span> 顯示合計</div></div></div></div>
+          <div><h3><code>rebase</code> ＋ fast-forward</h3><p>一條線；四個 commit 都換了新的 ID</p><div class="g-term" data-clip-ok><div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div><div class="g-tbody"><div class="g-tl"><span class="g-pr">PS C:\dev\ReportTool&gt; </span><span class="g-in"><span class="k-y">git</span> log <span class="k-d">--oneline</span> <span class="k-d">--graph</span> <span class="k-d">--all</span> -7</span></div><div class="g-tl">* <span class="k-y">3d9a76d</span> 合計加上千分位</div><div class="g-tl">* <span class="k-y">84e5847</span> 匯出 PDF</div><div class="g-tl">* <span class="k-y">0fff0a8</span> 修正錯字</div><div class="g-tl">* <span class="k-y">4e69cf8</span> 新增 PdfExporter</div><div class="g-tl">* <span class="k-y">b6575d6</span> 更新說明</div><div class="g-tl">* <span class="k-y">bf83e48</span> 顯示合計</div><div class="g-tl">* <span class="k-y">92d47fe</span> 忽略 bin 與 obj</div></div></div></div>
+          <div><h3><code>merge --squash</code></h3><p>main 上只多一個 commit；原本的四個留在 feature/pdf</p><div class="g-term" data-clip-ok><div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div><div class="g-tbody"><div class="g-tl"><span class="g-pr">PS C:\dev\ReportTool&gt; </span><span class="g-in"><span class="k-y">git</span> log <span class="k-d">--oneline</span> <span class="k-d">--graph</span> <span class="k-d">--all</span> -7</span></div><div class="g-tl">* <span class="k-y">b85103d</span> 匯出 PDF 報表</div><div class="g-tl">* <span class="k-y">b6575d6</span> 更新說明</div><div class="g-tl"><span class="k-r">|</span> * <span class="k-y">390d7c1</span> 合計加上千分位</div><div class="g-tl"><span class="k-r">|</span> * <span class="k-y">47a1089</span> 匯出 PDF</div><div class="g-tl"><span class="k-r">|</span> * <span class="k-y">fb48b26</span> 修正錯字</div><div class="g-tl"><span class="k-r">|</span> * <span class="k-y">43c129c</span> 新增 PdfExporter</div><div class="g-tl"><span class="k-r">|</span><span class="k-g">/</span>  </div><div class="g-tl">* <span class="k-y">bf83e48</span> 顯示合計</div></div></div></div>
+          <p class="shp-foot fx" data-in="1">commit 只增不改；歷史本來就是一張圖，要不要拉成一條線，是團隊的選擇</p>
+        </div>
+        <template class="say">
+          <li>同一個 feature/pdf，三種方式合進 main，<code>git log --graph</code> 的形狀都不一樣。三個畫面都是實際執行的輸出。</li>
+          <li>merge 保留分岔，merge commit eeb3087 有兩個 parent，看得出「這裡有一條分支合併進來」。</li>
+          <li>rebase 再 fast-forward 是一條線，但四個 commit 都是重做出來的新 ID。squash 讓 main 上只多一個 commit，中間的過程（修正錯字之類）留在 feature/pdf，刪掉分支後就看不到了。</li>
+          <li>不管哪一種，commit 都只增不改，舊的 commit 只是沒有指標指著。歷史本來就是一張圖，要不要拉成一條線，是團隊選擇的整理方式。</li>
+        </template>
+      </section>
+
+      <!-- 15 指令地圖 -->
+      <section class="scene mx3" data-title="指令地圖" data-part="收尾" data-dur="9000,7000">
+        <header class="sh"><p class="eyebrow">收尾</p><h2>指令地圖</h2></header>
+        <div class="mx2">
+          <div class="mx2-row mx2-hd"><span></span><span>commit</span><span>分支（貼紙）</span><span>暫存區、工作目錄</span></div>
+          <div class="mx2-row"><code>git commit --amend</code><span class="c">做一個新的取代最新的</span><span class="b">移過去</span><span class="w"></span></div>
+          <div class="mx2-row"><code>git rebase main</code><span class="c">每個都重做一份（新 ID）</span><span class="b">移到新的頂端</span><span class="w">更新</span></div>
+          <div class="mx2-row"><code>git rebase -i</code><span class="c">整理後重做</span><span class="b">移到新的頂端</span><span class="w">更新</span></div>
+          <div class="mx2-row"><code>git merge --squash</code><span class="c">自己再 commit 一個</span><span class="b"></span><span class="w">變更放進暫存區</span></div>
+          <div class="mx2-row"><code>git cherry-pick</code><span class="c">複製一個（新 ID）</span><span class="b">目前分支往前</span><span class="w">更新</span></div>
+          <div class="mx2-row"><code>git revert</code><span class="c">新增一個反向的</span><span class="b">目前分支往前</span><span class="w">更新</span></div>
+          <div class="mx2-row"><code>git reset</code><span class="c">不新增</span><span class="b">往回撥</span><span class="w">soft 不動・mixed 重設暫存區・hard 全部蓋掉</span></div>
+          <div class="mx2-row"><code>git reflog</code><span class="c">不新增</span><span class="b">只是紀錄，可以撥回去</span><span class="w"></span></div>
+          <p class="mx2-foot fx" data-in="1">除了 reset --hard 蓋掉的修改，commit 過的東西都還在，reflog 找得到。</p>
+        </div>
+        <template class="say">
+          <li>每個指令都問同樣的問題：新增了 commit 嗎？分支移到哪裡？暫存區、工作目錄被蓋掉了嗎？</li>
+          <li>amend、rebase、rebase -i、cherry-pick 都是做出新的 commit；revert 也是新增，只是內容和原本相反。</li>
+          <li>reset 不新增 commit，只把分支往回撥，三種模式決定暫存區、工作目錄要不要一起回去。</li>
+          <li>唯一真正會弄丟東西的，是 <code>reset --hard</code> 蓋掉還沒 commit 的修改；commit 過的東西，reflog 都找得到。</li>
+        </template>
+      </section>
+
+      <!-- 16 三句話帶走 -->
+      <section class="scene" data-title="三句話帶走" data-part="收尾" data-dur="7000,7000">
+        <header class="sh"><p class="eyebrow">收尾</p><h2>三句話帶走</h2></header>
+        <div class="sum">
+          <div style="--zc:var(--br-feat)"><i><span class="b-ref" style="--rc:var(--br-feat)">新 ID</span></i><p>commit 不會被改：改寫就是做新的 commit、移動貼紙</p></div>
+          <div style="--zc:var(--br-main)"><i><span class="b-ref" style="--rc:var(--br-main)">main</span></i><p>revert 往前加一個反向的，reset 把貼紙往回撥</p></div>
+          <div class="fx" data-in="1" style="--zc:var(--z-repo)"><i><svg viewBox="0 0 24 24"><use href="#i-db"/></svg></i><p>做錯了先看 reflog；沒 commit 的修改要小心 --hard</p></div>
+        </div>
+        <template class="say">
+          <li>commit 不會被改。amend、rebase、squash、cherry-pick 都是做出新的 commit，再把貼紙移過去；舊的 commit 留著，只是變淡。</li>
+          <li>revert 往前加一個抵銷的 commit，分享出去的 commit 也能用；reset 把貼紙往回撥，只用在還沒分享出去的 commit。</li>
+          <li>做錯了先看 <code>git reflog</code>，commit 過的東西都找得到；真正救不回來的，是被 <code>--hard</code> 蓋掉、從來沒 commit 過的修改。</li>
+        </template>
+      </section>
+      <div class="sfoot" aria-hidden="true"><span id="fPart"></span><span class="brand"></span><span id="fIdx"></span></div>
+    </div>
+  </main>
+
+  <nav class="bar" id="bar" aria-label="播放控制">
+    <div class="btns">
+      <button class="btn" id="bPrev" type="button" aria-label="上一步"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="btn" id="bPlay" type="button" aria-pressed="false" aria-label="自動播放"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg><span class="lbl" id="bPlayL">自動播放</span></button>
+      <button class="btn" id="bNext" type="button" aria-label="下一步"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="where"><span id="wIdx">00 / 00</span><span id="wTitle">封面</span></div>
+    <div class="segs" id="segs"></div>
+    <div class="btns">
+      <button class="btn" id="bReplay" type="button" aria-label="重播這一步"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5"/></svg></button>
+      <button class="btn" id="bNotes" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span class="lbl">講稿</span></button>
+      <button class="btn" id="bFull" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">全螢幕</span></button>
+    </div>
+  </nav>
+
+  <aside class="notes" id="notes" hidden><h3 id="notesH"></h3><ul id="notesL"></ul></aside>
+</div>
+
+<script>
+/* ==================== 播放器引擎（複製時整段保留，不放本主題的內容） ==================== */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const app = $('#app'), vp = $('#viewport'), stage = $('#stage');
+  const scenes = $$('.scene', stage);
+  const st = { s: 0, b: 0, playing: false };
+  const pad = n => String(n).padStart(2, '0');
+  const NOTES_KEY = 'deck-notes:' + document.title;
+
+  /* ---------- 程式碼上色（逐行 tokenizer） ---------- */
+  const RULES = {
+    yaml: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['e', /\$\{\{.*?\}\}/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['v', /\$[A-Za-z_]\w*/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    ps: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['v', /\$[A-Za-z_][\w:]*/y],
+      ['k-ps', /(?<![\w-])[A-Z][a-z]+-[A-Z][A-Za-z]+/y],
+      ['x', /(?<=^\s*)(?:git|dotnet|robocopy)\b/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    sh: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['k', /^\s*(?:\$|>|PS>)(?=\s)/y],
+      ['x', /(?<=^\s*(?:(?:\$|>|PS>)\s+)?)[a-z][\w.-]*/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    ts: [
+      ['c', /\/\/.*/y],
+      ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
+      ['p', /(?<![\w$])(?:import|from|const|async|await)\b/y],
+      ['x', /(?<![\w$.])(?:test|expect)\b/y],
+    ],
+    js: [
+      ['c', /\/\/.*|\/\*.*?\*\//y],
+      ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
+      ['p', /(?<![\w$])(?:import|from|export|default|const|let|var|new|function|return|async|await|class|extends|if|else|for|of|while)\b/y],
+      ['x', /(?<![\w$.])(?:THREE|Math|document|window|requestAnimationFrame)\b/y],
+      ['v', /(?<![\w$.])\d+(?:\.\d+)?(?![\w$])/y],
+    ],
+    cs: [
+      ['c', /\/\/.*/y],
+      ['s', /\$?"(?:[^"\\]|\\.)*"/y],
+      ['p', /(?<![\w$])(?:var|new|using|class|static|void|string)\b/y],
+      ['x', /(?<![\w.])(?:Console|File|DateTime)\b/y],
+    ],
+    md: [
+      ['k', /^#{1,6} .*/y],
+      ['p', /^---\s*$/y],
+      ['e', /^[\w-]+(?=:\s)/y],
+      ['v', /^\s*(?:[-*]|\d+\.)(?=\s)/y],
+      ['s', /`[^`]*`/y],
+      ['c', /<!--.*?-->/y],
+    ],
+    css: [
+      ['c', /\/\*.*?\*\//y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['p', /@[\w-]+/y],
+      ['k', /(?<![\w.:#-])-{0,2}[a-z][\w-]*(?=\s*:(?!:))/y],
+      ['x', /(?<![\w-])[a-z][\w-]*(?=\()/y],
+      ['v', /(?<![\w#.-])-?\.?\d[\d.]*(?:ms|s|px|deg|%|turn|em|fr)?(?![\w])/y],
+    ],
+    html: [
+      ['c', /<!--.*?-->/y],
+      ['s', /"[^"]*"/y],
+      ['k', /<\/?[\w-]+|\/?>/y],
+      ['p', /(?<=\s)[\w-]+(?==)/y],
+    ],
+  };
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  function tokenize(line, lang) {
+    const rules = RULES[lang] || [];
+    let out = '', plain = '', i = 0;
+    if (lang === 'yaml') {
+      const m = /^(\s*(?:-\s+)?)([\w.-]+)(?=:(?:\s|$))/.exec(line);
+      if (m) { out = esc(m[1]) + `<span class="t-k">${esc(m[2])}</span>`; i = m[0].length; }
+    }
+    while (i < line.length) {
+      let hit = null;
+      for (const [cls, re] of rules) {
+        re.lastIndex = i;
+        const m = re.exec(line);
+        if (m && m[0].length) { hit = [cls, m[0]]; break; }
+      }
+      if (hit) { out += esc(plain) + `<span class="t-${hit[0]}">${esc(hit[1])}</span>`; plain = ''; i += hit[1].length; }
+      else plain += line[i++];
+    }
+    return out + esc(plain);
+  }
+  $$('pre.code').forEach(pre => {
+    const lines = pre.textContent.replace(/\s+$/, '').split('\n');
+    pre.innerHTML = lines.map(l => `<span class="ln">${tokenize(l, pre.dataset.lang)}</span>`).join('');
+  });
+
+  /* ---------- 進場設定：打字長度、依序延遲 ---------- */
+  $$('.typed').forEach(el => el.style.setProperty('--n', [...el.textContent].length));
+  $$('[data-stagger]').forEach(box => {
+    const step = +box.dataset.stagger, count = {};
+    $$(':scope > .fx', box).forEach(el => {
+      const k = el.dataset.in || '0';
+      count[k] = (count[k] ?? -1) + 1;
+      el.style.setProperty('--d', count[k] * step + 'ms');
+    });
+  });
+
+  /* ---------- 計時器：換步驟時 flush，換場景時 cancel ---------- */
+  let timers = [];
+  function later(ms, fn) {
+    const t = { fn };
+    t.id = setTimeout(() => { timers = timers.filter(x => x !== t); fn(); }, ms);
+    timers.push(t);
+  }
+  function flush() { const ts = timers; timers = []; ts.forEach(t => { clearTimeout(t.id); t.fn(); }); }
+  function cancel() { timers.forEach(t => clearTimeout(t.id)); timers = []; }
+
+  /* ---------- 自訂動畫（hook）
+     deck.hook(name, fn)                       fn(scene, beat, animate)：每一步重建狀態
+     deck.hook(name, { enter, leave, beat })   enter(scene)／leave(scene)：開始、停止持續動畫 ---------- */
+  const HOOKS = {};
+  let entered = null, booted = false;
+  function callHook(sc, kind, ...args) {
+    const h = sc && HOOKS[sc.dataset.hook];
+    if (!h) return;
+    try {
+      if (typeof h === 'function') { if (kind === 'beat') h(sc, ...args); }
+      else h[kind]?.(sc, ...args);
+    } catch (e) { console.error(`[hook ${sc.dataset.hook}.${kind}]`, e); }
+  }
+  function hook(name, h) {
+    HOOKS[name] = h;
+    const sc = scenes[st.s];
+    if (booted && sc.dataset.hook === name) { callHook(sc, 'enter'); callHook(sc, 'beat', st.b, false); }
+  }
+  // 進場時重播 CSS keyframes；不播動畫（倒退、減少動態）時直接跳到結束狀態
+  function restartCss(sc, animate) {
+    if (!sc.getAnimations || !window.CSSAnimation) return;
+    for (const a of sc.getAnimations({ subtree: true })) {
+      if (!(a instanceof CSSAnimation)) continue;
+      try {
+        if (animate) a.currentTime = 0;
+        else if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish();
+      } catch (e) {}
+    }
+  }
+
+  /* ---------- 步驟（beat）套用 ---------- */
+  function beatsOf(sc) {
+    if (sc.dataset.beats) return +sc.dataset.beats;
+    const ks = $$('[data-in],[data-cur]', sc).map(e => +(e.dataset.in ?? e.dataset.cur));
+    $$('pre.code[data-focus]', sc).forEach(p => ks.push(p.dataset.focus.split('|').length - 1));
+    return Math.max(0, ...ks) + 1;
+  }
+  function ranges(str) {
+    const set = new Set();
+    str.split(',').filter(Boolean).forEach(p => {
+      const [a, z] = p.split('-').map(Number);
+      for (let k = a; k <= (z || a); k++) set.add(k);
+    });
+    return set;
+  }
+  function applyBeat(sc, b, animate) {
+    if (!animate) sc.classList.add('instant');
+    $$('.fx', sc).forEach(el => {
+      const i = +(el.dataset.in || 0), o = el.dataset.out;
+      el.classList.toggle('on', b >= i && !(o !== undefined && b >= +o));
+    });
+    $$('.typed', sc).forEach(el => {
+      const on = el.closest('.fx')?.classList.contains('on');
+      if (!on) el.classList.remove('done');
+      else if (!animate) el.classList.add('done');
+    });
+    $$('[data-cur]', sc).forEach(el => el.classList.toggle('cur', +el.dataset.cur === b));
+    $$('pre.code[data-focus]', sc).forEach(pre => {
+      const list = pre.dataset.focus.split('|');
+      const set = ranges(list[Math.min(b, list.length - 1)]);
+      pre.classList.toggle('focused', set.size > 0);
+      $$('.ln', pre).forEach((ln, i) => ln.classList.toggle('hot', set.has(i + 1)));
+    });
+    sc.dataset.beat = b;
+    callHook(sc, 'beat', b, animate);
+    if (!animate) { void sc.offsetWidth; sc.classList.remove('instant'); }
+  }
+  function resetScene(sc) {
+    sc.classList.add('instant');
+    $$('.fx', sc).forEach(e => e.classList.remove('on'));
+    $$('.typed', sc).forEach(e => e.classList.remove('done'));
+    $$('.cur', sc).forEach(e => e.classList.remove('cur'));
+    void sc.offsetWidth;
+    sc.classList.remove('instant');
+  }
+
+  /* ---------- 導覽 ---------- */
+  function enter(s, b, animate) {
+    cancel();
+    const prev = scenes[st.s], sc = scenes[s];
+    animate = animate && !reduce.matches;
+    if (prev !== sc) prev.classList.remove('active');
+    if (entered !== sc) { callHook(entered, 'leave'); entered = sc; callHook(sc, 'enter'); }
+    if (animate) resetScene(sc);
+    sc.classList.add('active');
+    st.s = s; st.b = b;
+    applyBeat(sc, b, animate);
+    restartCss(sc, animate);
+    sync();
+  }
+  function step(dir) {
+    const sc = scenes[st.s];
+    if (dir > 0) {
+      if (st.b + 1 < beatsOf(sc)) { flush(); st.b++; applyBeat(sc, st.b, !reduce.matches); sync(); return true; }
+      if (st.s + 1 < scenes.length) { enter(st.s + 1, 0, true); return true; }
+      return false;
+    }
+    if (st.b > 0) { cancel(); st.b--; applyBeat(sc, st.b, false); sync(); return true; }
+    if (st.s > 0) { enter(st.s - 1, beatsOf(scenes[st.s - 1]) - 1, false); return true; }
+    return false;
+  }
+  // 重播目前這一步：前面的步驟立即完成，這一步重新播放
+  function replay() {
+    const sc = scenes[st.s], animate = !reduce.matches;
+    cancel();
+    callHook(sc, 'leave');
+    resetScene(sc);
+    callHook(sc, 'enter');
+    if (st.b > 0) applyBeat(sc, st.b - 1, false);
+    applyBeat(sc, st.b, animate);
+    restartCss(sc, animate);
+    if (st.playing) arm();
+  }
+  function nav(dir) { step(dir); if (st.playing) arm(); }
+  function jump(s) { enter(s, 0, true); if (st.playing) arm(); }
+
+  /* ---------- 控制列、進度、講稿 ---------- */
+  const segs = $('#segs');
+  const last = scenes.length - 1;
+  scenes.forEach((sc, i) => {
+    const b = document.createElement('button');
+    b.className = 'seg'; b.type = 'button';
+    b.title = `${pad(i)} ${sc.dataset.title}`;
+    b.setAttribute('aria-label', `跳到 ${pad(i)}：${sc.dataset.title}`);
+    b.addEventListener('click', () => jump(i));
+    segs.append(b);
+  });
+  const segEls = [...segs.children];
+  function sync() {
+    const sc = scenes[st.s], n = beatsOf(sc);
+    stage.dataset.s = st.s;
+    $('#wIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    $('#wTitle').textContent = sc.dataset.title;
+    $('#fPart').textContent = sc.dataset.part;
+    $('#fIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    segEls.forEach((el, i) => el.style.setProperty('--p', i < st.s ? 1 : i > st.s ? 0 : (st.b + 1) / n));
+    $('#notesH').textContent = `講稿 · ${pad(st.s)} ${sc.dataset.title}`;
+    $('#notesL').innerHTML = $('template.say', sc)?.innerHTML ?? '';
+    try { history.replaceState(null, '', '#s' + st.s); } catch (e) {}
+  }
+
+  let playT = 0, wake = null;
+  const bPlay = $('#bPlay');
+  function durOf(sc, b) {
+    const d = (sc.dataset.dur || '').split(',').map(Number);
+    return d[Math.min(b, d.length - 1)] || 5500;
+  }
+  function arm() {
+    clearTimeout(playT);
+    if (!st.playing) return;
+    playT = setTimeout(() => { if (step(1)) arm(); else setPlay(false); }, durOf(scenes[st.s], st.b));
+  }
+  async function setPlay(on) {
+    st.playing = on;
+    bPlay.setAttribute('aria-pressed', on);
+    $('#bPlayL').textContent = on ? '暫停' : '自動播放';
+    if (on) {
+      if (st.s === last && st.b === beatsOf(scenes[last]) - 1) enter(0, 0, true);
+      arm();
+      try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
+    } else {
+      clearTimeout(playT);
+      try { await wake?.release(); } catch (e) {}
+      wake = null;
+    }
+  }
+  const notes = $('#notes'), bNotes = $('#bNotes');
+  function showNotes(on) {
+    notes.hidden = !on;
+    bNotes.setAttribute('aria-pressed', on);
+    try { localStorage.setItem(NOTES_KEY, on ? '1' : '0'); } catch (e) {}
+  }
+  async function toggleFull() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await app.requestFullscreen();
+    } catch (e) {}
+  }
+  document.addEventListener('fullscreenchange', () => $('#bFull').setAttribute('aria-pressed', !!document.fullscreenElement));
+
+  $('#bPrev').addEventListener('click', () => nav(-1));
+  $('#bNext').addEventListener('click', () => nav(1));
+  $('#bReplay').addEventListener('click', replay);
+  bPlay.addEventListener('click', () => setPlay(!st.playing));
+  bNotes.addEventListener('click', () => showNotes(notes.hidden));
+  $('#bFull').addEventListener('click', toggleFull);
+  // 滑鼠點按鈕不搶焦點，空白鍵才會一直是「下一步」
+  $('#bar').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+
+  // 場景自己要用的按鍵：在 capture 階段 preventDefault，引擎就不處理
+  addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if ((k === ' ' || k === 'Enter') && e.target.closest?.('button')) return;
+    if (e.target.closest?.('input,textarea,select,[contenteditable]')) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); nav(1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); nav(-1); }
+    else if (k === 'Home') { e.preventDefault(); jump(0); }
+    else if (k === 'End') { e.preventDefault(); jump(last); }
+    else if (k === 'p' || k === 'P') setPlay(!st.playing);
+    else if (k === 'r' || k === 'R') replay();
+    else if (k === 'n' || k === 'N') showNotes(notes.hidden);
+    else if (k === 'f' || k === 'F') toggleFull();
+  });
+
+  // 點舞台前進；左右滑動切換。加了 data-interactive 的區塊（可拖曳、可操作的展示）不觸發換頁
+  let px = null, py = 0;
+  vp.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('[data-interactive]')) { px = null; return; }
+    px = e.clientX; py = e.clientY;
+  });
+  vp.addEventListener('pointerup', e => {
+    if (px === null) return;
+    const dx = e.clientX - px, dy = e.clientY - py;
+    px = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) nav(dx < 0 ? 1 : -1);
+    else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) nav(1);
+  });
+  vp.addEventListener('pointercancel', () => { px = null; });
+
+  /* ---------- 舞台縮放 ---------- */
+  function fit() {
+    const r = vp.getBoundingClientRect();
+    stage.style.setProperty('--s', Math.max(.05, Math.min(r.width / 1600, r.height / 900)));
+  }
+  new ResizeObserver(fit).observe(vp);
+  fit();
+
+  /* ---------- 對外介面：場景腳本、檢查工具用 ---------- */
+  window.deck = {
+    scenes, beatsOf, hook, later, replay,
+    get index() { return { s: st.s, b: st.b }; },
+    go(s, b = 0, animate = false) {
+      s = Math.min(Math.max(s, 0), last);
+      enter(s, Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1), animate);
+    },
+    next: () => nav(1),
+    prev: () => nav(-1),
+    // 讀主題 token，給 Canvas／WebGL 用，例如 deck.css('--accent')
+    css: name => getComputedStyle(stage).getPropertyValue(name).trim(),
+    get reduced() { return reduce.matches; },
+  };
+
+  /* ---------- 啟動 ---------- */
+  try { if (localStorage.getItem(NOTES_KEY) === '1') showNotes(true); } catch (e) {}
+  function boot(data) {
+    let s = 0, b = 0;
+    const m = /^#s(\d+)$/.exec(location.hash);
+    if (data && Number.isInteger(data.s)) { s = data.s; b = data.b | 0; }
+    else if (m) s = +m[1];
+    s = Math.min(Math.max(s, 0), last);
+    b = Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1);
+    enter(s, b, false);
+    booted = true;
+  }
+  window.claude?.hot?.snapshot?.(() => ({ s: st.s, b: st.b }));
+  window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+})();
+</script>
+
+<script>
+/* ==================== git-history：分支地圖（工作目錄、暫存區、commit 圖）、終端機的動畫 ====================
+   有 data-story 的段落，在 STORIES 寫初始狀態（init）與每一步的操作（beats）。
+   換步時先立即畫出上一步的結果，再播放這一步的操作；不播動畫（倒退、跳段、減少動態）時直接畫出這一步的結果。 */
+(() => {
+  /* ---------- 檔案、Program.cs 的版本、commit：ID 與輸出取自 doc/git-history/story.ps1 的實際執行結果 ---------- */
+  // 排列順序：一開始就有的檔案在前，後來才出現的排在最後，出現時不會在中間空一格
+  const FILES = {
+    prog:   { name: 'Program.cs', tag: 'C#' },
+    readme: { name: 'README.md', tag: 'MD' },
+    proj:   { name: 'ReportTool.csproj', tag: 'PROJ', html: 'ReportTool.<wbr>csproj' },
+    gi:     { name: '.gitignore', tag: 'TXT' },
+    pdf:    { name: 'PdfExporter.cs', tag: 'C#', html: 'PdfExporter<wbr>.cs' },
+    todo:   { name: 'todo.txt', tag: 'TXT' },
+  };
+  const ORDER = Object.keys(FILES);
+  const L1 = 'Console.WriteLine("Report start");', L2 = 'var total = 42;', L3 = 'Console.WriteLine($"Total: {total}");', L4 = 'Console.WriteLine("Report done");';
+  const N0 = 'Console.WriteLine($"Total: {total:N0}");', SAVE = 'PdfExporter.Save(total);', YUAN = 'Console.WriteLine($"Total: {total} 元");';
+  const P = {
+    v1: [L1], v2: [L1, L4], d: [L1, L2, L3, L4],
+    p3: [L1, L2, L3, L4, SAVE], f: [L1, L2, N0, L4, SAVE], cp: [L1, L2, N0, L4],
+    m2: [L1, L2, YUAN, L4], k3: [L1, L2, YUAN, L4, SAVE], k4: [L1, L2, 'Console.WriteLine($"Total: {total:N0} 元");', L4, SAVE],
+    rclash: [L1, L2, '{m}<<<<<<< HEAD', `{o}${YUAN}`, '{m}=======', `{t}${N0}`, '{m}>>>>>>> 390d7c1 (合計加上千分位)', L4, SAVE],
+    bad: [L1, 'var total = 0;', L3, L4], e2: ['Console.WriteLine("== Report ==");', L2, L3, L4],
+  };
+  const F3 = ['prog', 'readme', 'proj'], F4 = [...F3, 'gi'], F5 = [...F4, 'pdf'];
+  // 每個 commit 的檔案與 Program.cs 的版本；col 是由左往右的時間順序，lane 0 是 main 那條線、1 在它上方
+  const C = {
+    c1: { hash: 'cf41077', msg: '第一版', col: 0, lane: 0, parents: [], files: F3, prog: 'v1' },
+    c2: { hash: '8cbab6c', msg: '輸出完成訊息', col: 1, lane: 0, parents: ['c1'], files: F3, prog: 'v2' },
+    c3: { hash: '92d47fe', msg: '忽略 bin 與 obj', col: 2, lane: 0, parents: ['c2'], files: F4, prog: 'v2' },
+    d:  { hash: 'bf83e48', msg: '顯示合計', col: 3, lane: 0, parents: ['c3'], files: F4, prog: 'd' },
+    M:  { hash: 'b6575d6', msg: '更新說明', col: 4, lane: 0, parents: ['d'], files: F4, prog: 'd' },
+    a1: { hash: '2b0f7f2', msg: '更新 README', col: 4, lane: 1, parents: ['d'], files: F4, prog: 'd' },
+    p1: { hash: '43c129c', msg: '新增 PdfExporter', col: 4, lane: 1, parents: ['d'], files: F5, prog: 'd' },
+    p2: { hash: 'fb48b26', msg: '修正錯字', col: 5, lane: 1, parents: ['p1'], files: F5, prog: 'd' },
+    p3: { hash: '47a1089', msg: '匯出 PDF', col: 6, lane: 1, parents: ['p2'], files: F5, prog: 'p3' },
+    f:  { hash: '390d7c1', msg: '合計加上千分位', col: 7, lane: 1, parents: ['p3'], files: F5, prog: 'f' },
+    r1: { hash: '4e69cf8', msg: '新增 PdfExporter', col: 5, lane: 0, parents: ['M'], files: F5, prog: 'd' },
+    r2: { hash: '0fff0a8', msg: '修正錯字', col: 6, lane: 0, parents: ['r1'], files: F5, prog: 'd' },
+    r3: { hash: '84e5847', msg: '匯出 PDF', col: 7, lane: 0, parents: ['r2'], files: F5, prog: 'p3' },
+    r4: { hash: '3d9a76d', msg: '合計加上千分位', col: 8, lane: 0, parents: ['r3'], files: F5, prog: 'f' },
+    m2: { hash: 'eff84ea', msg: '合計加上單位', col: 4, lane: 0, parents: ['d'], files: F4, prog: 'm2' },
+    k1: { hash: 'a1f319c', msg: '新增 PdfExporter', col: 5, lane: 0, parents: ['m2'], files: F5, prog: 'm2' },
+    k2: { hash: '21cf702', msg: '修正錯字', col: 6, lane: 0, parents: ['k1'], files: F5, prog: 'm2' },
+    k3: { hash: '481d44b', msg: '匯出 PDF', col: 7, lane: 0, parents: ['k2'], files: F5, prog: 'k3' },
+    k4: { hash: 'fb1990a', msg: '合計加上千分位', col: 8, lane: 0, parents: ['k3'], files: F5, prog: 'k4' },
+    s:  { hash: 'b85103d', msg: '匯出 PDF 報表', col: 5, lane: 0, parents: ['M'], files: F5, prog: 'f' },
+    i1: { hash: '1ba9a8c', msg: '新增 PdfExporter', col: 4, lane: 1, parents: ['d'], files: F5, prog: 'd' },
+    i2: { hash: 'f539ebe', msg: '匯出 PDF', col: 5, lane: 1, parents: ['i1'], files: F5, prog: 'p3' },
+    i3: { hash: 'ae4325b', msg: '合計加上千分位', col: 6, lane: 1, parents: ['i2'], files: F5, prog: 'f' },
+    fp: { hash: '6c46e46', msg: '合計加上千分位', col: 5, lane: 0, parents: ['M'], files: F4, prog: 'cp' },
+    bad: { hash: '2fbf02b', msg: '合計先寫死成 0', col: 5, lane: 0, parents: ['M'], files: F4, prog: 'bad' },
+    rev: { hash: '5bd6a5b', msg: 'Revert "合計先寫死成 0"', col: 6, lane: 0, parents: ['bad'], files: F4, prog: 'd' },
+    e1: { hash: '02c6c40', msg: '實驗一', col: 7, lane: 0, parents: ['rev'], files: F4, prog: 'd' },
+    e2: { hash: '0b7452b', msg: '實驗二', col: 8, lane: 0, parents: ['e1'], files: F4, prog: 'e2' },
+  };
+  const HOME = 'PS C:\\dev\\ReportTool> ';
+
+  /* ---------- 終端機輸出 ----------
+     顏色標記 {g}綠 {r}紅 {c}青 {y}黃，以 {/} 結束；{B…} 是粗體。和 git 在終端機的預設配色一致：
+     HEAD 粗體青、分支粗體綠、tag 粗體黃，括號與逗號用 commit 那一行的黃色。 */
+  const refTxt = r => r.startsWith('HEAD -> ') ? `{Bc}HEAD{/}{y} -> {/}{Bg}${r.slice(8)}{/}` : r.startsWith('tag: ') ? `{By}${r}{/}` : `{Bg}${r}{/}`;
+  const deco = refs => `{y}({/}${refs.map(refTxt).join('{y}, {/}')}{y}){/}`;
+  const one = (cid, refs) => `{y}${C[cid].hash}{/}${refs ? ' ' + deco(refs) : ''} ${C[cid].msg}`;
+  const SW = b => [`Switched to branch '${b}'`];
+  const REBASING = ['Rebasing (1/4)', 'Rebasing (2/4)', 'Rebasing (3/4)', 'Rebasing (4/4)'];
+  const RB_CONFLICT = ['Auto-merging Program.cs', 'CONFLICT (content): Merge conflict in Program.cs', 'error: could not apply 390d7c1... 合計加上千分位',
+    'hint: Resolve all conflicts manually, mark them as resolved with', 'hint: "git add/rm <conflicted_files>", then run "git rebase --continue".',
+    'hint: You can instead skip this commit: run "git rebase --skip".', 'hint: To abort and get back to the state before "git rebase", run "git rebase --abort".',
+    'hint: Disable this message with "git config set advice.mergeConflict false"', 'Could not apply 390d7c1... # 合計加上千分位'];
+  const NOT_MERGED = ["error: the branch 'feature/pdf' is not fully merged", "hint: If you are sure you want to delete it, run 'git branch -D feature/pdf'", 'hint: Disable this message with "git config set advice.forceDeleteBranch false"'];
+  const LOG_E2 = [one('e2', ['HEAD -> main']), one('e1'), one('rev')];
+  const HARD = ['HEAD is now at 5bd6a5b Revert "合計先寫死成 0"'];
+
+  /* ---------- 劇本 ----------
+     op：cmd 打指令、out 印輸出、wait 停頓、show／hide 顯示或隱藏 data-show 元素、chip／unchip 標亮 data-chip 元素（會保留到之後的步）、
+     hold 指令還在執行（這一步結束時不出現提示字元）、release 指令結束、set 換一個情境（同一個起點重來）、
+     檔案：edit 修改、add 加入暫存區、resolve 標成已解決、fix 改寫程式碼視窗的內容、refuse 被拒絕、
+     改寫歷史：commit（fly：commit 之後換內容的檔案）、detach HEAD 移到某個 commit、rewrite 把 commit 一個個重做成新的、
+     rebaseDone rebase 結束（分支移到新的頂端、記下 ORIG_HEAD）、rconflict rebase 衝突、squash 變更放進暫存區、pick cherry-pick、
+     reset 把分支往回撥（mode：soft、mixed、hard）；其他：ping 標亮 commit */
+  const n = ids => Object.fromEntries(ids.map(i => [i, null]));
+  const ghost = ids => Object.fromEntries(ids.map(i => [i, { ghost: true }]));
+  const at = cid => ({ wt: n(C[cid].files), idx: ghost(C[cid].files), code: P[C[cid].prog].slice() });
+  const LINE = ['c1', 'c2', 'c3', 'd'], PDF = [...LINE, 'M', 'p1', 'p2', 'p3', 'f'], UNDO = [...LINE, 'M', 'bad', 'rev', 'e1', 'e2'];
+  const E2 = () => ({ ...at('e2'), commits: UNDO, refs: { main: 'e2' }, head: 'main', orig: null, term: [{ c: 'git log --oneline -3' }, { o: LOG_E2 }] });
+  const STORIES = {
+    amend: {
+      shift: 1,
+      init: { ...at('M'), commits: [...LINE, 'M'], refs: { main: 'M' }, head: 'main', term: [{ c: 'git log --oneline -1' }, { o: [one('M', ['HEAD -> main'])] }] },
+      beats: [
+        [],
+        [{ cmd: 'git commit --amend -m "更新 README"' }, { out: ['[main 2b0f7f2] 更新 README', ' Date: Thu Nov 5 11:30:00 2026 +0800', ' 1 file changed, 2 insertions(+)'] }, { commit: 'a1' }, { show: 'new' }],
+        [{ cmd: 'git reflog -3' }, { out: [`{y}2b0f7f2{/} ${deco(['HEAD -> main'])} HEAD@{0}: commit (amend): 更新 README`, '{y}b6575d6{/} HEAD@{1}: commit: 更新說明', '{y}bf83e48{/} HEAD@{2}: checkout: moving from feature/pdf to main'] },
+         { ping: 'M' }, { show: 'still' }],
+      ],
+    },
+    rebase: {
+      shift: 2,
+      init: { ...at('f'), commits: PDF, refs: { main: 'M', 'feature/pdf': 'f' }, head: 'feature/pdf', term: [{ c: 'git switch feature/pdf' }, { o: SW('feature/pdf') }] },
+      beats: [
+        [],
+        [{ chip: 's1' }, { cmd: 'git rebase main' }, { hold: true }, { detach: 'M', gone: ['pdf'], fly: ['prog'] }],
+        [{ chip: 's2' }, { hold: true }, { out: REBASING }, { rewrite: [['p1', 'r1'], ['p2', 'r2'], ['p3', 'r3'], ['f', 'r4']], fly: ['pdf', 'prog'] }],
+        [{ chip: 's3' }, { out: ['Successfully rebased and updated refs/heads/feature/pdf.'] }, { rebaseDone: 'feature/pdf', at: 'r4', orig: 'f' }, { release: true }],
+      ],
+    },
+    rebaseff: {
+      shift: 2,
+      init: { ...at('r4'), commits: [...PDF, 'r1', 'r2', 'r3', 'r4'], refs: { main: 'M', 'feature/pdf': 'r4' }, head: 'feature/pdf',
+        term: [{ c: 'git rebase main' }, { o: [...REBASING, 'Successfully rebased and updated refs/heads/feature/pdf.'] }] },
+      beats: [
+        [],
+        [{ cmd: 'git switch main' }, { out: SW('main') }, { switch: 'main', gone: ['pdf'], fly: ['prog'] }, { cmd: 'git merge feature/pdf' },
+         { out: ['Updating b6575d6..3d9a76d', 'Fast-forward', ' PdfExporter.cs | 5 {g}+++++{/}', ' Program.cs     | 3 {g}++{/}{r}-{/}', ' 2 files changed, 7 insertions(+), 1 deletion(-)', ' create mode 100644 PdfExporter.cs'] },
+         { ff: 'r4', fly: ['pdf', 'prog'] }, { show: 'line' }],
+      ],
+    },
+    rconf: {
+      shift: 2,
+      init: { ...at('f'), commits: [...LINE, 'm2', 'p1', 'p2', 'p3', 'f'], refs: { main: 'm2', 'feature/pdf': 'f' }, head: 'feature/pdf', term: [{ c: 'git switch feature/pdf' }, { o: SW('feature/pdf') }] },
+      beats: [
+        [],
+        [{ cmd: 'git rebase main' }, { detach: 'm2', gone: ['pdf'], fly: ['prog'] }, { out: REBASING }, { rewrite: [['p1', 'k1'], ['p2', 'k2'], ['p3', 'k3']], fly: ['pdf', 'prog'] }, { out: RB_CONFLICT }, { rconflict: true }],
+        [{ chip: 'ours' }, { wait: 1000 }, { chip: 'theirs' }, { show: 'swap' }],
+        [{ hide: 'swap' }, { fix: P.k4, hi: [2] }, { wait: 300 }, { cmd: 'git add Program.cs' }, { resolve: ['prog'] }, { cmd: 'git rebase --continue' },
+         { out: ['[detached HEAD fb1990a] 合計加上千分位', ' 1 file changed, 1 insertion(+), 1 deletion(-)', 'Successfully rebased and updated refs/heads/feature/pdf.'] },
+         { rewrite: [['f', 'k4']] }, { rebaseDone: 'feature/pdf', at: 'k4', orig: 'f' }, { show: 'rule' }],
+      ],
+    },
+    squash: {
+      shift: 2,
+      init: { ...at('M'), commits: PDF, refs: { main: 'M', 'feature/pdf': 'f' }, head: 'main', term: [{ c: 'git switch main' }, { o: SW('main') }] },
+      beats: [
+        [],
+        [{ cmd: 'git merge --squash feature/pdf' }, { out: ['Automatic merge went well; stopped before committing as requested', 'Squash commit -- not updating HEAD'] },
+         { squash: 'f', files: { pdf: 'A', prog: 'M' } }, { cmd: 'git status -s' }, { out: ['{g}A{/}  PdfExporter.cs', '{g}M{/}  Program.cs'] }, { show: 'nohead' }],
+        [{ cmd: 'git commit' }, { hold: true }, { show: 'editor' }],
+        [{ hide: 'editor' }, { wait: 300 }, { out: ['[main b85103d] 匯出 PDF 報表', ' 2 files changed, 7 insertions(+), 1 deletion(-)', ' create mode 100644 PdfExporter.cs'] }, { commit: 's' }, { release: true },
+         { cmd: 'git branch -d feature/pdf' }, { out: NOT_MERGED }, { refuse: [] }, { show: 'nomerge' }],
+      ],
+    },
+    rebasei: {
+      shift: 2,
+      init: { ...at('f'), commits: PDF, refs: { main: 'M', 'feature/pdf': 'f' }, head: 'feature/pdf', term: [{ c: 'git switch feature/pdf' }, { o: SW('feature/pdf') }] },
+      beats: [
+        [],
+        [{ cmd: 'git rebase -i bf83e48' }, { hold: true }, { show: 'editor' }, { wait: 1600 }, { chip: 'fixup' }],
+        [{ hide: 'editor' }, { wait: 300 }, { out: ['Rebasing (2/4)', 'Rebasing (3/4)', 'Rebasing (4/4)', 'Successfully rebased and updated refs/heads/feature/pdf.'] },
+         { rewrite: [['p1', 'i1'], ['p2', 'i1'], ['p3', 'i2'], ['f', 'i3']], keep: false, ref: 'feature/pdf' }, { release: true }],
+      ],
+    },
+    cherry: {
+      shift: 2,
+      init: { ...at('M'), commits: PDF, refs: { main: 'M', 'feature/pdf': 'f' }, head: 'main', term: [{ c: 'git switch main' }, { o: SW('main') }] },
+      beats: [
+        [],
+        [{ cmd: 'git cherry-pick -x 390d7c1' }, { out: ['Auto-merging Program.cs', '[main 6c46e46] 合計加上千分位', ' Date: Thu Nov 5 11:00:00 2026 +0800', ' 1 file changed, 1 insertion(+), 1 deletion(-)'] },
+         { pick: 'fp', from: 'f', fly: ['prog'], hi: [2] }],
+        [{ cmd: 'git log -1 --format=%B' }, { out: ['合計加上千分位', '', '(cherry picked from commit 390d7c14174f5a3c9b3fec67ff19c7ba8b620802)'] }, { show: 'x' }],
+      ],
+    },
+    revert: {
+      shift: 2,
+      init: { ...at('M'), commits: [...LINE, 'M'], refs: { main: 'M' }, head: 'main', term: [{ c: 'git switch main' }, { o: SW('main') }] },
+      beats: [
+        [],
+        [{ edit: ['prog'], code: P.bad, hi: [1] }, { cmd: 'git add Program.cs' }, { add: ['prog'] }, { cmd: 'git commit -m "合計先寫死成 0"' }, { out: ['[main 2fbf02b] 合計先寫死成 0', ' 1 file changed, 1 insertion(+), 1 deletion(-)'] }, { commit: 'bad' }],
+        [{ cmd: 'git revert --no-edit HEAD' }, { out: ['[main 5bd6a5b] Revert "合計先寫死成 0"', ' Date: Thu Nov 5 15:10:00 2026 +0800', ' 1 file changed, 1 insertion(+), 1 deletion(-)'] }, { commit: 'rev', fly: ['prog'], hi: [1] }],
+        [{ cmd: 'git log --oneline -3' }, { out: [one('rev', ['HEAD -> main']), one('bad'), one('M')] }, { show: 'both' }],
+      ],
+    },
+    reset1: {
+      shift: 2,
+      init: E2(),
+      beats: [
+        [],
+        [{ cmd: 'git reset HEAD~2' }, { out: ['Unstaged changes after reset:', 'M\tProgram.cs', 'M\tREADME.md'] }, { reset: 'rev', mode: 'mixed', files: ['prog', 'readme'] }, { show: 'ghost' }],
+      ],
+    },
+    modes: {
+      shift: 2,
+      init: E2(),
+      beats: [
+        [],
+        [{ chip: 'soft' }, { cmd: 'git reset --soft HEAD~2' }, { reset: 'rev', mode: 'soft', files: ['prog', 'readme'] }, { cmd: 'git status -s' }, { out: ['{g}M{/}  Program.cs', '{g}M{/}  README.md'] }],
+        [{ unchip: 'soft' }, { chip: 'mixed' }, { set: E2() }, { cmd: 'git reset HEAD~2' }, { out: ['Unstaged changes after reset:', 'M\tProgram.cs', 'M\tREADME.md'] },
+         { reset: 'rev', mode: 'mixed', files: ['prog', 'readme'] }, { cmd: 'git status -s' }, { out: [' {r}M{/} Program.cs', ' {r}M{/} README.md'] }],
+        [{ unchip: 'mixed' }, { chip: 'hard' }, { set: E2() }, { cmd: 'git reset --hard HEAD~2' }, { out: HARD }, { reset: 'rev', mode: 'hard', files: ['prog', 'readme'] }, { cmd: 'git status -s' }],
+      ],
+    },
+    hardcost: {
+      shift: 2,
+      init: { ...E2(), wt: { ...n(F4), proj: 'M', todo: '??' }, term: [{ c: 'git status -s' }, { o: [' {r}M{/} ReportTool.csproj', '{r}??{/} todo.txt'] }] },
+      beats: [
+        [],
+        [{ cmd: 'git reset --hard HEAD~2' }, { out: HARD }, { reset: 'rev', mode: 'hard', files: ['prog', 'readme', 'proj'], lose: ['proj'] }, { cmd: 'git status -s' }, { out: ['{r}??{/} todo.txt'] }, { show: 'gone' }],
+      ],
+    },
+    reflog: {
+      shift: 2,
+      init: { ...at('rev'), commits: UNDO, refs: { main: 'rev' }, head: 'main', orig: 'e2', term: [{ c: 'git reset --hard HEAD~2' }, { o: HARD }] },
+      beats: [
+        [],
+        [{ cmd: 'git reflog -4' }, { out: [`{y}5bd6a5b{/} ${deco(['HEAD -> main'])} HEAD@{0}: reset: moving to HEAD~2`, '{y}0b7452b{/} HEAD@{1}: commit: 實驗二', '{y}02c6c40{/} HEAD@{2}: commit: 實驗一',
+          `{y}5bd6a5b{/} ${deco(['HEAD -> main'])} HEAD@{3}: revert: Revert "合計先寫死成 0"`] }, { chip: 'r1' }, { ping: 'e2' }],
+        [{ cmd: 'git reset --hard HEAD@{1}' }, { out: ['HEAD is now at 0b7452b 實驗二'] }, { reset: 'e2', mode: 'hard', files: ['prog', 'readme'] }, { show: 'keep' }],
+      ],
+    },
+  };
+
+  /* ---------- 狀態：初始狀態依序套用每一步的 op ---------- */
+  const blank = () => ({ wt: {}, idx: {}, commits: [], refs: {}, head: 'main', tags: {}, mhead: null, base: null, ping: null, three: false,
+    xp: null, lit: [], term: [], ps: HOME, shown: [], chips: [], hold: false, code: [], hi: [], np: null, stash: 0, mode: 'h', reach: [], orig: null });
+  // lit、ping、reach 只在發生的那一步標亮
+  const begin = m => { m.lit = []; m.ping = null; m.reach = []; };
+  const arr = v => [].concat(v);
+  const headC = m => (typeof m.head === 'string' ? m.refs[m.head] : m.head.c);
+  const dirty = (m, id) => (m.wt[id] != null) || !!m.idx[id]?.badge || !!m.idx[id]?.stages;
+  // 切換或快轉後，沒有修改的檔案換成目標 commit 的樣子；有修改的（包括沒追蹤的）留著
+  function checkout(m, cid) {
+    const files = C[cid].files;
+    for (const id of new Set([...Object.keys(m.wt), ...Object.keys(m.idx)])) if (!files.includes(id) && !dirty(m, id)) { delete m.wt[id]; delete m.idx[id]; }
+    for (const id of files) if (!dirty(m, id)) { m.wt[id] = null; m.idx[id] = { ghost: true }; }
+    if (!dirty(m, 'prog')) { m.code = P[C[cid].prog].slice(); m.hi = []; }
+  }
+  const snap = m => { for (const id in m.idx) if (m.idx[id]) m.idx[id] = { ghost: true }; };
+  function apply(m, op) {
+    if (op.cmd !== undefined) { m.term.push({ c: op.cmd, p: m.ps }); m.hold = false; }
+    else if (op.out) m.term.push({ o: op.out });
+    else if (op.hold) m.hold = true;
+    else if (op.release) m.hold = false;
+    else if (op.set) Object.assign(m, structuredClone(op.set), { base: null, mhead: null, stash: 0 });
+    else if (op.appear) for (const id of op.appear) m.wt[id] = '??';
+    else if (op.edit) { for (const id of op.edit) m.wt[id] = 'M'; if (op.code) { m.code = op.code.slice(); m.hi = op.hi || []; } }
+    else if (op.add) for (const id of op.add) { m.idx[id] = { badge: C[headC(m)].files.includes(id) ? 'M' : 'A' }; m.wt[id] = null; }
+    else if (op.restore) for (const id of op.restore) m.wt[id] = null;
+    else if (op.clean) for (const id of op.clean) { m.wt[id] = null; m.idx[id] = { ghost: true }; }
+    else if (op.branch) m.refs[op.branch] = op.at || headC(m);
+    else if (op.switch) { m.head = op.switch; checkout(m, headC(m)); }
+    else if (op.commit) {
+      m.commits = [...m.commits, op.commit];
+      if (typeof m.head === 'string') m.refs[m.head] = op.commit; else m.head = { c: op.commit };
+      snap(m);
+      // revert 這類指令 commit 之後工作目錄也換了內容
+      if (op.fly) { checkout(m, op.commit); if (op.hi) m.hi = op.hi; }
+    }
+    else if (op.detach) { m.head = { c: op.detach }; checkout(m, op.detach); }
+    // rebase：把舊的 commit 一個個重做成新的；keep:false 時舊的直接拿掉（rebase -i 在原地整理）
+    else if (op.rewrite) {
+      const news = [...new Set(op.rewrite.map(p => p[1]))], last = news[news.length - 1];
+      if (op.keep === false) m.commits = m.commits.filter(c => !op.rewrite.some(p => p[0] === c));
+      m.commits = [...m.commits, ...news.filter(c => !m.commits.includes(c))];
+      if (op.ref) { m.refs[op.ref] = last; m.head = op.ref; } else m.head = { c: last };
+      snap(m);
+      checkout(m, last);
+    }
+    else if (op.rebaseDone) { m.refs[op.rebaseDone] = op.at; m.head = op.rebaseDone; if (op.orig) m.orig = op.orig; }
+    else if (op.rconflict) { m.wt.prog = 'UU'; m.idx.prog = { stages: true }; m.code = P.rclash.slice(); m.hi = []; }
+    else if (op.squash) { for (const [id, b] of Object.entries(op.files)) { m.idx[id] = { badge: b }; m.wt[id] = null; } }
+    else if (op.pick) { m.commits = [...m.commits, op.pick]; m.refs[m.head] = op.pick; snap(m); checkout(m, op.pick); if (op.hi) m.hi = op.hi; }
+    // reset：分支往回撥到目標；soft 只動分支，mixed 也重設暫存區，hard 連工作目錄一起蓋掉
+    else if (op.reset) {
+      m.orig = headC(m);
+      if (typeof m.head === 'string') m.refs[m.head] = op.reset; else m.head = { c: op.reset };
+      if (op.mode === 'soft') for (const id of op.files) m.idx[id] = { badge: 'M' };
+      else if (op.mode === 'mixed') { snap(m); for (const id of op.files) m.wt[id] = 'M'; }
+      else { for (const id in m.wt) if (m.wt[id] !== '??') m.wt[id] = null; snap(m); checkout(m, op.reset); }
+    }
+    else if (op.ff) { m.refs[m.head] = op.ff; checkout(m, op.ff); }
+    else if (op.del) delete m.refs[op.del];
+    else if (op.tag) m.tags[op.tag] = op.at;
+    else if (op.stash) { m.stash++; for (const id of op.stash) m.wt[id] = null; }
+    else if (op.pop) { m.stash--; for (const id of op.pop) m.wt[id] = 'M'; }
+    else if (op.autostash) { m.head = op.autostash; for (const id of op.ids) m.wt[id] = null; checkout(m, headC(m)); for (const id of op.ids) m.wt[id] = 'M'; }
+    else if (op.xp) { m.xp = { crumb: op.xp.crumb, items: op.xp.items }; m.lit = op.xp.lit || []; }
+    else if (op.np) m.np = op.np;
+    else if (op.ping) m.ping = op.ping;
+    else if (op.reach) m.reach = op.reach;
+    else if (op.base) m.base = op.base;
+    else if (op.three) { m.three = true; m.shown = [...new Set([...m.shown, 'three'])]; }
+    else if (op.mergeHead) m.mhead = op.mergeHead;
+    else if (op.conflict) { m.base = null; m.wt.prog = 'UU'; m.wt.csv = null; m.idx.prog = { stages: true }; m.idx.csv = { badge: 'A' }; m.code = P.clash.slice(); m.hi = []; }
+    else if (op.fix) { m.code = op.fix.slice(); m.hi = op.hi || []; m.chips = m.chips.filter(c => !['ours', 'sep', 'theirs'].includes(c)); }
+    else if (op.resolve) for (const id of op.resolve) { m.wt[id] = null; m.idx[id] = { badge: 'M' }; }
+    else if (op.merge) {
+      m.commits = [...m.commits, op.merge];
+      if (typeof m.head === 'string') m.refs[m.head] = op.merge;
+      m.base = null; m.mhead = null;
+      snap(m);
+      checkout(m, op.merge);
+    }
+    else if (op.mode) m.mode = op.mode;
+    else if (op.show) m.shown = [...new Set([...m.shown, ...arr(op.show)])];
+    else if (op.hide) m.shown = m.shown.filter(s => !arr(op.hide).includes(s));
+    else if (op.chip) m.chips = [...new Set([...m.chips, op.chip])];
+    else if (op.unchip) m.chips = m.chips.filter(c => c !== op.unchip);
+  }
+  function modelAt(st, b) {
+    const m = Object.assign(blank(), structuredClone(st.init));
+    for (let i = 0; i <= b; i++) { begin(m); st.beats[i].forEach(op => apply(m, op)); }
+    return m;
+  }
+  // 這一段會出現哪些檔案，依固定順序排在格子裡
+  function sceneFiles(st) {
+    const s = new Set();
+    const add = o => { Object.keys(o?.wt || {}).forEach(i => s.add(i)); Object.keys(o?.idx || {}).forEach(i => s.add(i)); };
+    add(st.init);
+    for (const ops of st.beats) for (const op of ops) {
+      ['appear', 'edit', 'add', 'fly', 'gone'].forEach(k => (op[k] || []).forEach(i => s.add(i)));
+      if (op.set) add(op.set);
+      if (op.conflict) s.add('csv');
+      if (op.merge) C[op.merge].files.forEach(i => s.add(i));
+      for (const c of [op.detach, op.pick, op.reset, ...(op.rewrite || []).map(p => p[1])].filter(Boolean)) C[c].files.forEach(i => s.add(i));
+      if (op.squash) Object.keys(op.files).forEach(i => s.add(i));
+      (op.files && Array.isArray(op.files) ? op.files : []).forEach(i => s.add(i));
+      if (op.switch || op.ff) { const c = op.ff || (typeof op.switch === 'string' ? null : op.switch.c); if (c) C[c].files.forEach(i => s.add(i)); }
+    }
+    return ORDER.filter(i => s.has(i));
+  }
+
+  /* ---------- commit 圖的版面 ---------- */
+  const DX = 124, NW = 84, NH = 30, RH = 26, RGAP = 4;
+  const LANE_Y = [150, 56];
+  const VX = 70, VY = 18, VR = 31, VL = 46, VW = 76, VLABEL = 190;   // git log 的直排
+  const LANE_COLOR = ['var(--br-main)', 'var(--br-feat)'];
+  const REF_ORDER = ['main', 'feature/pdf'];
+  const REF_COLOR = { main: 'var(--br-main)', 'feature/pdf': 'var(--br-feat)' };
+  const ROWS = { list: ['m1', 'h1', 'f2', 'f1', 'd', 'c3', 'c2', 'c1'], vgraph: ['m1', 'f2', 'f1', 'h1', 'd', 'c3', 'c2', 'c1'] };
+  const vert = m => m.mode !== 'h';
+  function pos(R, m, cid) {
+    if (vert(m)) {
+      const row = ROWS[m.mode].indexOf(cid);
+      return { x: VX + (m.mode === 'vgraph' ? C[cid].lane * VL : 0), y: VY + row * VR };
+    }
+    return { x: R.padx + (C[cid].col - R.shift) * DX, y: LANE_Y[C[cid].lane] };
+  }
+  const shown = (R, cid) => C[cid].col >= R.shift;
+  // 同一個 commit 上的分支由下往上疊
+  function refPos(R, m) {
+    const out = {}, k = {};
+    for (const name of REF_ORDER) {
+      const cid = m.refs[name];
+      if (!cid) continue;
+      const p = pos(R, m, cid), i = k[cid] = (k[cid] ?? -1) + 1;
+      out[name] = { x: p.x, y: p.y - NH / 2 - 10 - RH / 2 - i * (RH + RGAP) };
+    }
+    return out;
+  }
+  // HEAD 通常在分支貼紙的左邊（和 git log 的 HEAD -> main 同方向）；
+  // merge commit 的左上方有從另一條線接進來的連線，這時改放到貼紙堆的最上面；detached 時直接貼在 commit 左邊
+  function headPos(R, m, rp) {
+    const hw = R.head.offsetWidth;
+    if (typeof m.head === 'string') {
+      const r = rp[m.head];
+      if (!r) return { x: -999, y: -999 };
+      const rw = R.refs[m.head].offsetWidth, cid = m.refs[m.head];
+      const joined = C[cid].parents.some(p => C[p].lane > C[cid].lane && m.commits.includes(p));
+      if (joined) {
+        const top = Math.min(...Object.keys(rp).filter(k => m.refs[k] === cid).map(k => rp[k].y));
+        return { x: r.x, y: top - RH - RGAP, up: true };
+      }
+      return { x: r.x - rw / 2 - 9 - hw / 2, y: r.y };
+    }
+    const p = pos(R, m, m.head.c);
+    return { x: p.x - NW / 2 - 9 - hw / 2, y: p.y };
+  }
+  const edgeKey = (c, p) => `${c}>${p}`;
+  function edgeSvg(R, m, c, p, cls) {
+    const color = LANE_COLOR[Math.max(C[c].lane, C[p].lane)];
+    let d, ar;
+    if (vert(m)) {
+      // 直排和 git log --graph 一樣只畫線：連到兩個節點的中心，節點蓋在線上面
+      const a = pos(R, m, c), b = pos(R, m, p), my = (a.y + b.y) / 2;
+      d = a.x === b.x ? `M${a.x} ${a.y}V${b.y}` : `M${a.x} ${a.y}C${a.x} ${my} ${b.x} ${my} ${b.x} ${b.y}`;
+      ar = '';
+    } else {
+      const a = pos(R, m, c), b = pos(R, m, p), sx = a.x - NW / 2, sy = a.y, ex = b.x + NW / 2 + 2, ey = b.y, mx = (sx + ex + 8) / 2;
+      // 換線時用 S 形：兩個控制點都放在水平方向的中點，節點再近也不會繞圈
+      d = sy === ey ? `M${sx} ${sy}H${ex + 8}` : `M${sx} ${sy}C${mx} ${sy} ${mx} ${ey} ${ex + 8} ${ey}`;
+      ar = `M${ex} ${ey}l10 -5.5v11z`;
+    }
+    return `<g class="b-e ${cls}" data-k="${edgeKey(c, p)}" style="--ec:${color}"><path class="ln" pathLength="1" d="${d}"/><path class="ar" d="${ar}"/></g>`;
+  }
+  // 從分支、HEAD、MERGE_HEAD 走得到的 commit；走不到的畫淡
+  function reachable(m) {
+    const s = new Set(), todo = [...Object.values(m.refs), headC(m), m.mhead].filter(Boolean);
+    while (todo.length) { const c = todo.pop(); if (s.has(c) || !m.commits.includes(c)) continue; s.add(c); todo.push(...C[c].parents); }
+    return s;
+  }
+  // 共同祖先到兩個頂端之間的 commit
+  function basePath(m) {
+    if (!m.base) return new Set();
+    const s = new Set([m.base.at]);
+    for (const tip of m.base.tips) { let c = tip; while (c && c !== m.base.at) { s.add(c); c = C[c].parents[0]; } }
+    return s;
+  }
+
+  /* ---------- DOM ---------- */
+  const RT = new WeakMap();
+  function rt(sc) {
+    if (RT.has(sc)) return RT.get(sc);
+    const q = s => sc.querySelector(s), st = STORIES[sc.dataset.story];
+    const R = { gen: 0, pending: false, ps: HOME, wt: {}, idx: {}, nodes: {}, refs: {}, tags: {}, speed: +sc.dataset.speed || 1, shift: st.shift || 0, padx: st.padx || 58 };
+    R.ids = sceneFiles(st);
+    const wtDock = q('[data-dock="wt"]'), idxDock = q('[data-dock="idx"]');
+    R.ids.forEach((id, i) => {
+      const p = { gridColumn: i % 3 + 1, gridRow: Math.floor(i / 3) + 1 };
+      if (wtDock) wtDock.append(R.wt[id] = fileEl(id, 'r', p));
+      if (idxDock) idxDock.append(R.idx[id] = fileEl(id, 'g', p, true));
+    });
+    R.graph = q('[data-dock="graph"]');
+    R.graph.innerHTML = '<svg class="b-edges"></svg>';
+    R.edges = R.graph.firstElementChild;
+    const mk = (cls, txt) => Object.assign(document.createElement('span'), { className: cls, textContent: txt });
+    R.head = mk('b-head', 'HEAD');
+    R.baseLbl = mk('b-baselbl', '共同祖先 merge base');
+    R.mh = mk('b-mhead', 'MERGE_HEAD');
+    R.oh = mk('b-mhead oh', 'ORIG_HEAD');
+    R.graph.append(R.head, R.baseLbl, R.mh, R.oh);
+    Object.assign(R, { refsPath: q('[data-path="refs"]'), term: q('.g-tbody'), crumb: q('.g-crumb'), xlist: q('.g-xlist'), three: q('.b-3w'), drawer: q('.b-drawer'),
+      code: q('.b-code'), np: q('[data-np]'), npTitle: q('[data-np-title]'), idxZone: q('.g-zone.z-index'), map: q('.g-map'),
+      fly: q('.g-fly'), shows: [...sc.querySelectorAll('[data-show]')], chipEls: [...sc.querySelectorAll('[data-chip]')] });
+    const cs = getComputedStyle(R.term);
+    R.maxl = Math.max(3, Math.floor((R.term.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) / parseFloat(cs.lineHeight)));
+    RT.set(sc, R);
+    return R;
+  }
+  function fileEl(id, tone, p, stg) {
+    const f = FILES[id], el = document.createElement('div');
+    el.className = 'g-file';
+    el.dataset.id = id;
+    Object.assign(el.style, p);
+    const doc = '<svg viewBox="0 0 64 78"><use href="#i-doc"/></svg>';
+    // 暫存區的檔案多兩份疊在後面：衝突時同一個檔案存了 stage 1、2、3 三份
+    const extra = stg ? `<svg class="g-st s1" viewBox="0 0 64 78"><use href="#i-doc"/></svg><svg class="g-st s3" viewBox="0 0 64 78"><use href="#i-doc"/></svg>` : '';
+    el.innerHTML = `<div class="g-ico">${extra}${doc}<span class="g-tag">${f.tag}</span><span class="g-badge ${tone}"></span></div><span class="g-name">${f.html || f.name}</span>`;
+    return el;
+  }
+  const wtState = (m, id) => (id in m.wt ? { badge: m.wt[id] } : null);
+  function paintFile(el, s) {
+    el.classList.toggle('off', !s);
+    el.classList.toggle('ghost', !!s?.ghost);
+    el.classList.toggle('stg', !!s?.stages);
+    el.classList.toggle('uu', s?.badge === 'UU');
+    el.querySelector('.g-badge').textContent = s?.badge || '';
+  }
+  function nodeOf(R, cid) {
+    if (!R.nodes[cid]) {
+      const el = document.createElement('div');
+      el.className = 'b-node';
+      el.dataset.c = cid;
+      el.style.setProperty('--lc', LANE_COLOR[C[cid].lane]);
+      el.innerHTML = `<b class="b-hash">${C[cid].hash}</b><span class="b-msg">${C[cid].msg}</span>`;
+      R.graph.append(R.nodes[cid] = el);
+    }
+    return R.nodes[cid];
+  }
+  function refOf(R, name) {
+    if (!R.refs[name]) {
+      const el = Object.assign(document.createElement('span'), { className: 'b-ref', textContent: name });
+      el.style.setProperty('--rc', REF_COLOR[name]);
+      R.graph.append(R.refs[name] = el);
+    }
+    return R.refs[name];
+  }
+  function tagOf(R, name) {
+    if (!R.tags[name]) R.graph.append(R.tags[name] = Object.assign(document.createElement('span'), { className: 'b-tagv', textContent: name }));
+    return R.tags[name];
+  }
+  const place = (el, p) => { el.style.left = `${p.x}px`; el.style.top = `${p.y}px`; };
+  function paintGraph(R, m) {
+    const hot = basePath(m), live = reachable(m), v = vert(m);
+    R.graph.classList.toggle('vert', v);
+    for (const cid in R.nodes) R.nodes[cid].hidden = !m.commits.includes(cid) || !shown(R, cid);
+    for (const cid of m.commits) {
+      if (!shown(R, cid)) continue;
+      const el = nodeOf(R, cid), p = pos(R, m, cid);
+      place(el, p);
+      el.classList.toggle('hot', hot.has(cid) && cid !== m.base?.at);
+      el.classList.toggle('base', m.base?.at === cid);
+      el.classList.toggle('ping', m.ping === cid || m.reach.includes(cid));
+      el.classList.toggle('lost', !live.has(cid));
+      el.querySelector('.b-msg').style.left = v ? `${VLABEL - (p.x - VW / 2)}px` : '';
+    }
+    let svg = '';
+    for (const c of m.commits) {
+      if (!shown(R, c) || m.mode === 'list') continue;
+      for (const p of C[c].parents) {
+        if (!m.commits.includes(p)) continue;
+        const cls = [hot.has(c) && hot.has(p) && 'hot', !live.has(c) && 'lost'].filter(Boolean).join(' ');
+        if (shown(R, p)) svg += edgeSvg(R, m, c, p, cls);
+        else { const a = pos(R, m, c); svg += `<g class="b-e stub" style="--ec:${LANE_COLOR[0]}"><path class="ln" pathLength="1" d="M${a.x - NW / 2} ${a.y}H0"/></g>`; }
+      }
+    }
+    R.edges.innerHTML = svg;
+    const rp = refPos(R, m);
+    for (const name in R.refs) R.refs[name].hidden = !rp[name];
+    for (const name in rp) place(refOf(R, name), rp[name]);
+    for (const name in R.tags) R.tags[name].hidden = !m.tags[name];
+    for (const name in m.tags) { const p = pos(R, m, m.tags[name]); place(tagOf(R, name), { x: p.x, y: p.y + NH / 2 + 26 }); }
+    R.head.hidden = false;
+    const hp = headPos(R, m, rp);
+    place(R.head, hp);
+    R.head.classList.toggle('up', !!hp.up);
+    R.baseLbl.hidden = !m.base;
+    if (m.base) { const p = pos(R, m, m.base.at); place(R.baseLbl, { x: p.x, y: p.y - NH / 2 - 12 }); }
+    R.mh.hidden = !m.mhead;
+    if (m.mhead) { const p = pos(R, m, m.mhead); place(R.mh, { x: p.x + NW / 2 + 12, y: p.y }); }
+    R.oh.hidden = !m.orig || !shown(R, m.orig);
+    if (!R.oh.hidden) { const p = pos(R, m, m.orig); place(R.oh, { x: p.x - R.oh.offsetWidth / 2, y: p.y - NH / 2 - 20 }); }
+  }
+  function paintXp(R, m) {
+    if (!R.xlist || !m.xp) return;
+    R.crumb.innerHTML = m.xp.crumb.map(esc).join('<i>›</i>');
+    R.xlist.replaceChildren(...m.xp.items.map(([name, kind, size]) => {
+      const el = document.createElement('div');
+      el.className = `g-xi${m.lit.includes(name) ? ' lit' : ''}`;
+      el.dataset.n = name;
+      el.innerHTML = `<svg viewBox="0 0 48 40"><use href="#${kind === 'dir' ? 'i-folder' : 'i-docs'}"/></svg><span>${name}</span><small>${size}</small>`;
+      return el;
+    }));
+  }
+  function paintThree(R, m) {
+    if (!R.three) return;
+    R.three.querySelectorAll('[data-take]').forEach(el => {
+      const keys = el.dataset.take.split(' ');
+      el.classList.remove('pend');
+      el.classList.toggle('set', m.three);
+      el.classList.toggle('clash', m.three && keys.length > 1);
+      el.classList.toggle('m', m.three && keys.length === 1 && keys[0][0] === 'm');
+      el.classList.toggle('f', m.three && keys.length === 1 && keys[0][0] === 'f');
+    });
+  }
+  // 程式碼視窗：{m} 衝突標記、{o} HEAD 那一段、{t} 合併進來的那一段
+  function paintCode(R, m) {
+    if (!R.code) return;
+    const ol = R.code.querySelector('ol');
+    ol.replaceChildren(...m.code.map((l, i) => {
+      const [, k, t] = l.match(/^(?:\{([mot])\})?(.*)$/);
+      const li = document.createElement('li');
+      li.className = [k, m.hi.includes(i) && 'hi'].filter(Boolean).join(' ');
+      li.textContent = t;
+      return li;
+    }));
+    for (const c of ['ours', 'sep', 'theirs']) R.code.classList.toggle(`c-${c}`, m.chips.includes(c));
+  }
+  function paintNp(R, m) {
+    if (!R.np || !m.np) return;
+    R.npTitle.textContent = m.np.title;
+    R.np.innerHTML = m.np.lines.map(l => (m.np.mark ? `<mark>${esc(l)}</mark>` : esc(l))).join('\n');
+  }
+  function paintDrawer(R, m) {
+    if (!R.drawer) return;
+    R.drawer.classList.toggle('full', m.stash > 0);
+  }
+
+  /* ---------- 終端機：PowerShell 的提示字元與 PSReadLine 的上色 ---------- */
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  function hlCmd(s) {
+    let out = '', first = true;
+    for (const [, str, sp, w] of s.matchAll(/("[^"]*"?|'[^']*'?)|(\s+)|([^\s"']+)/g)) {
+      if (str) out += `<span class="k-c">${esc(str)}</span>`;
+      else if (sp) out += sp;
+      else { out += first ? `<span class="k-y">${esc(w)}</span>` : w.startsWith('-') ? `<span class="k-d">${esc(w)}</span>` : esc(w); first = false; }
+    }
+    return out;
+  }
+  const paint = s => esc(s).replace(/\{(B?)([grcy])\}(.*?)\{\/\}/g, (_, b, k, t) => `<span class="k-${k}${b ? ' k-b' : ''}">${t}</span>`);
+  const lineEl = html => Object.assign(document.createElement('div'), { className: 'g-tl', innerHTML: html });
+  const cmdLine = (c, p, caret) => lineEl(`<span class="g-pr">${esc(p)}</span><span class="g-in">${hlCmd(c)}</span>${caret ? '<span class="g-caret"></span>' : ''}`);
+  const trim = R => { while (R.term.children.length > R.maxl) R.term.firstElementChild.remove(); };
+  function paintTerm(R, m) {
+    const lines = [];
+    for (const e of m.term) {
+      if (e.c !== undefined) lines.push(cmdLine(e.c, e.p || HOME));
+      else e.o.forEach(l => lines.push(lineEl(paint(l))));
+    }
+    if (!m.hold) lines.push(cmdLine('', m.ps, true));
+    R.term.replaceChildren(...lines.slice(-R.maxl));
+  }
+
+  function render(sc, R, m) {
+    sc.classList.add('g-noanim');
+    for (const id of R.ids) { if (R.wt[id]) paintFile(R.wt[id], wtState(m, id)); if (R.idx[id]) paintFile(R.idx[id], m.idx[id]); }
+    paintGraph(R, m);
+    paintXp(R, m);
+    paintThree(R, m);
+    paintCode(R, m);
+    paintNp(R, m);
+    paintDrawer(R, m);
+    R.ps = m.ps;
+    paintTerm(R, m);
+    R.shows.forEach(el => el.classList.toggle('shown', m.shown.includes(el.dataset.show)));
+    R.chipEls.forEach(el => el.classList.toggle('lit', m.chips.includes(el.dataset.chip)));
+    R.fly.replaceChildren();
+    void sc.offsetWidth;
+    sc.classList.remove('g-noanim');
+  }
+
+  /* ---------- 動畫工具 ---------- */
+  const wait = ms => new Promise(r => deck.later(ms, r));
+  const LINEAR = CSS.supports('animation-timing-function', 'linear(0, 1)');
+  // 阻尼彈簧取樣成 CSS linear()：k 硬度、c 阻尼（質量 1）
+  function spring(k, c, n = 48) {
+    const w0 = Math.sqrt(k), z = c / (2 * w0), wd = w0 * Math.sqrt(1 - z * z), T = Math.log(1000) / (z * w0);
+    const pts = Array.from({ length: n + 1 }, (_, i) => {
+      const t = T * i / n;
+      return 1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + z * w0 / wd * Math.sin(wd * t));
+    });
+    pts[n] = 1;
+    return { ease: LINEAR ? `linear(${pts.map(p => +p.toFixed(4)).join(',')})` : 'cubic-bezier(.34,1.56,.64,1)', ms: Math.round(T * 1000) };
+  }
+  const BOUNCY = spring(230, 15);   // 指標移動、落下，約 15% 回彈
+  const SOFT = spring(170, 22);     // 出現，幾乎不回彈
+  const arcLift = dist => Math.min(260, 80 + dist * .4);
+  const loc = (sc, el) => {
+    const S = sc.getBoundingClientRect(), k = S.width / 1600, r = el.getBoundingClientRect();
+    return { x: (r.left - S.left) / k, y: (r.top - S.top) / k, w: r.width / k, h: r.height / k };
+  };
+  // 複製一份 look（預設是 from），從 from 的位置沿拋物線飛到 to 的位置並縮放成 to 的大小；回傳複本，落地後由呼叫端移除
+  function fly(sc, R, from, to, { dur = 700, spin = 9, lift, look, end = 1 } = {}) {
+    const B = loc(sc, to);
+    let A = loc(sc, from);
+    if (look) { const L = loc(sc, look); A = { x: A.x + A.w / 2 - L.w / 2, y: A.y + A.h / 2 - L.h / 2, w: L.w, h: L.h }; }
+    const c = (look || from).cloneNode(true);
+    c.classList.remove('off', 'ghost', 'pend', 'stg', 'uu');
+    c.hidden = false;
+    c.style.visibility = '';
+    c.style.translate = 'none';
+    c.querySelectorAll('.g-badge').forEach(b => b.replaceChildren());
+    Object.assign(c.style, { left: `${A.x}px`, top: `${A.y}px`, width: `${A.w}px`, height: `${A.h}px`, gridColumn: '', gridRow: '' });
+    R.fly.append(c);
+    const ex = B.x + B.w / 2 - (A.x + A.w / 2), ey = B.y + B.h / 2 - (A.y + A.h / 2), s1 = B.w / A.w * end;
+    const cx = ex / 2, cy = Math.min(ey, 0) - (lift ?? arcLift(Math.hypot(ex, ey)));
+    const frames = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24, u = 1 - t;
+      const x = 2 * u * t * cx + t * t * ex, y = 2 * u * t * cy + t * t * ey;
+      const s = 1 + (s1 - 1) * t, st = 1 + .08 * Math.sin(Math.PI * t), r = spin * Math.sin(Math.PI * t) * Math.sign(ex || 1);
+      frames.push({ transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(2)}deg) scale(${(s / st).toFixed(3)},${(s * st).toFixed(3)})`, opacity: end < 1 ? 1 - t * .9 : 1 });
+    }
+    c.animate(frames, { duration: dur, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'both' });
+    return c;
+  }
+  const crouch = el => el.animate([{ transform: 'none' }, { transform: 'scale(1.1,.86)', offset: .65 }, { transform: 'none' }], { duration: 320, easing: 'ease-in-out' });
+  const land = el => el.animate([{ transform: 'scale(1.16,.82)' }, { transform: 'scale(.94,1.06)', offset: .4 }, { transform: 'scale(1.02,.99)', offset: .72 }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.3,.7,.4,1)' });
+  const pop = el => el.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.25)', offset: .55 }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.3,.7,.4,1)' });
+  const pulse = el => el?.animate([{ transform: 'none' }, { transform: 'scale(1.1)', offset: .35 }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
+  const shake = el => el?.animate([{ transform: 'none' }, { transform: 'translateX(-7px)', offset: .15 }, { transform: 'translateX(6px)', offset: .35 }, { transform: 'translateX(-4px)', offset: .55 },
+    { transform: 'translateX(3px)', offset: .75 }, { transform: 'none' }], { duration: 520, easing: 'ease-in-out' });
+  function badgeOut(R, g, b) {
+    if (!b.textContent) return;
+    b.animate([{ transform: 'none' }, { transform: 'scale(0)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' })
+      .onfinish = e => { if (R.gen === g) { b.textContent = ''; e.target.cancel(); } };
+  }
+  // 從舊的 left/top 彈到新的位置（FLIP）
+  function slide(el, from, ease = BOUNCY, delay = 0) {
+    const dx = from.x - parseFloat(el.style.left), dy = from.y - parseFloat(el.style.top);
+    if (!(Math.abs(dx) + Math.abs(dy) > .5)) return;
+    el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: ease.ms, delay, easing: ease.ease, fill: 'backwards' });
+  }
+  const xy = el => ({ x: parseFloat(el.style.left), y: parseFloat(el.style.top) });
+  const drop = el => el.animate([{ opacity: 0, transform: 'translateY(-26px) rotate(-8deg)' }, { opacity: 1, transform: 'none' }], { duration: BOUNCY.ms, easing: BOUNCY.ease });
+  function drawEdge(R, key, delay = 0) {
+    const g = R.edges.querySelector(`[data-k="${key}"]`);
+    if (!g) return;
+    g.querySelector('.ln').animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 520, delay, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' });
+    g.querySelector('.ar').animate([{ opacity: 0 }, { opacity: 0, offset: .7 }, { opacity: 1 }], { duration: 560, delay, fill: 'backwards' });
+  }
+  async function scramble(R, g, el, text) {
+    const HEX = '0123456789abcdef';
+    for (let i = 0; i <= 9; i++) {
+      el.textContent = [...text].map((ch, j) => (j < i * .8 ? ch : HEX[(Math.random() * 16) | 0])).join('');
+      await wait(45);
+      if (R.gen !== g) return;
+    }
+    el.textContent = text;
+  }
+  // 重新畫 commit 圖，貼紙、HEAD、tag 從舊位置滑到新位置
+  function regraph(R, m, { hideNew = [] } = {}) {
+    const keep = [...Object.values(R.refs), R.head, ...Object.values(R.tags), R.mh].map(el => [el, el.hidden ? null : xy(el)]);
+    paintGraph(R, m);
+    for (const [el, from] of keep) if (from && !el.hidden) slide(el, from);
+    hideNew.forEach(el => { el.style.visibility = 'hidden'; });
+  }
+
+  /* ---------- 每種 op 的動畫 ---------- */
+  async function typeCmd(R, text, g) {
+    let ln = R.term.lastElementChild;
+    if (!ln?.querySelector('.g-caret')) { ln = cmdLine('', R.ps, true); R.term.append(ln); trim(R); }
+    const inp = ln.querySelector('.g-in'), caret = ln.querySelector('.g-caret');
+    caret.classList.add('busy');
+    for (let i = 1; i <= text.length; i++) {
+      inp.innerHTML = hlCmd(text.slice(0, i));
+      await wait((text[i - 1] === ' ' ? 60 : 30 + (i * 7) % 16) * R.speed);
+      if (R.gen !== g) return;
+    }
+    await wait(260 * R.speed);
+    if (R.gen !== g) return;
+    caret.remove();
+    R.pending = true;   // 已按 Enter：新的提示字元等這個指令做完才出現
+  }
+  function prompt(R) {
+    if (!R.pending) return;
+    R.pending = false;
+    R.term.append(cmdLine('', R.ps, true));
+    trim(R);
+  }
+  async function printOut(R, lines, g) {
+    for (const l of lines) {
+      R.term.append(lineEl(paint(l)));
+      trim(R);
+      await wait(45);
+      if (R.gen !== g) return;
+    }
+  }
+  async function appear(R, m, ids) {
+    ids.forEach((id, i) => {
+      paintFile(R.wt[id], wtState(m, id));
+      R.wt[id].animate([{ opacity: 0, transform: 'translateY(12px) scale(.7)' }, { opacity: 1, transform: 'none' }], { duration: SOFT.ms, delay: i * 130, easing: SOFT.ease, fill: 'backwards' });
+    });
+    await wait(500 + ids.length * 130);
+  }
+  // 修改檔案：筆在圖示上寫幾下，標上紅色 M；有程式碼視窗時一起換內容
+  async function edit(sc, R, m, ids, g) {
+    for (const id of ids) {
+      const ico = R.wt[id].querySelector('.g-ico'), A = loc(sc, ico), pen = document.createElement('div');
+      pen.className = 'g-pen';
+      pen.innerHTML = '<svg viewBox="0 0 24 24" width="34" height="34"><use href="#i-pen"/></svg>';
+      Object.assign(pen.style, { left: `${A.x + A.w - 14}px`, top: `${A.y + 4}px` });
+      R.fly.append(pen);
+      pen.animate([{ opacity: 0, transform: 'translate(12px,-14px) rotate(12deg)' }, { opacity: 1, transform: 'none', offset: .18 },
+        { transform: 'translate(-10px,8px) rotate(-6deg)', offset: .38 }, { transform: 'translate(2px,14px) rotate(5deg)', offset: .58 },
+        { transform: 'translate(-8px,20px) rotate(-4deg)', offset: .8 }, { opacity: 0, transform: 'translate(10px,6px)' }], { duration: 1000, easing: 'ease-in-out', fill: 'forwards' });
+      ico.animate([{ transform: 'none' }, { transform: 'scale(1.07)', offset: .5 }, { transform: 'none' }], { duration: 480, delay: 380 });
+      await wait(850);
+      if (R.gen !== g) return;
+      pen.remove();
+      paintFile(R.wt[id], wtState(m, id));
+      pop(R.wt[id].querySelector('.g-badge'));
+      if (id === 'prog') codeSwap(R, m);
+      await wait(220);
+    }
+  }
+  function codeSwap(R, m) {
+    if (!R.code) return;
+    paintCode(R, m);
+    R.code.querySelectorAll('li').forEach((li, i) => li.animate([{ opacity: 0, transform: 'translateX(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: i * 35, easing: 'ease-out', fill: 'backwards' }));
+  }
+  // git add：工作目錄的檔案複製一份，跳進暫存區
+  async function hop(sc, R, m, ids, g) {
+    await Promise.all(ids.map(async (id, i) => {
+      await wait(i * 150);
+      if (R.gen !== g) return;
+      const src = R.wt[id], dst = R.idx[id];
+      paintFile(dst, m.idx[id]);
+      dst.classList.add('off');
+      crouch(src.querySelector('.g-ico'));
+      await wait(190);
+      if (R.gen !== g) return;
+      badgeOut(R, g, src.querySelector('.g-badge'));
+      const c = fly(sc, R, src.querySelector('.g-ico'), dst.querySelector('.g-ico'), { dur: 680 });
+      await wait(680);
+      if (R.gen !== g) return;
+      c.remove();
+      dst.classList.remove('off');
+      land(dst.querySelector('.g-ico'));
+      await wait(100);
+      pop(dst.querySelector('.g-badge'));
+    }));
+  }
+  // git restore：暫存區那一份複製回工作目錄，蓋掉修改
+  async function restore(sc, R, m, ids, g) {
+    for (const id of ids) {
+      const c = fly(sc, R, R.idx[id].querySelector('.g-ico'), R.wt[id].querySelector('.g-ico'), { dur: 680 });
+      await wait(680);
+      if (R.gen !== g) return;
+      c.remove();
+      badgeOut(R, g, R.wt[id].querySelector('.g-badge'));
+      land(R.wt[id].querySelector('.g-ico'));
+      if (id === 'prog') codeSwap(R, m);
+    }
+    await wait(250);
+  }
+  async function cleanAnim(R, m, ids, g) {
+    for (const id of ids) { badgeOut(R, g, R.wt[id].querySelector('.g-badge')); badgeOut(R, g, R.idx[id].querySelector('.g-badge')); }
+    await wait(300);
+    if (R.gen !== g) return;
+    for (const id of ids) { paintFile(R.wt[id], wtState(m, id)); paintFile(R.idx[id], m.idx[id]); }
+    await wait(250);
+  }
+  // 工作目錄換成目標 commit：gone 的檔案縮進 commit 消失，fly 的檔案從 commit 經過暫存區寫回工作目錄
+  async function treeAnim(sc, R, m, target, gone = [], flyIds = [], g) {
+    const node = R.nodes[target];
+    await Promise.all(gone.map(async (id, i) => {
+      await wait(i * 120);
+      if (R.gen !== g) return;
+      for (const el of [R.wt[id], R.idx[id]]) {
+        if (!el || el.classList.contains('off')) continue;
+        const f = fly(sc, R, el.querySelector('.g-ico'), node, { dur: 560, lift: 50, end: .35 });
+        el.classList.add('off');
+        deck.later(560, () => f.remove());
+      }
+    }));
+    if (gone.length) await wait(500);
+    for (const id of flyIds) {
+      if (R.gen !== g) return;
+      const ix = R.idx[id], w = R.wt[id], ixi = ix.querySelector('.g-ico');
+      const fresh = w.classList.contains('off');
+      paintFile(ix, m.idx[id]);
+      if (fresh) ix.classList.add('off');
+      const f = fly(sc, R, node, ixi, { look: ixi, dur: 560, lift: 60, spin: 5 });
+      await wait(560);
+      if (R.gen !== g) return;
+      f.remove();
+      ix.classList.remove('off');
+      land(ixi);
+      const f2 = fly(sc, R, ixi, w.querySelector('.g-ico'), { dur: 600 });
+      await wait(600);
+      if (R.gen !== g) return;
+      f2.remove();
+      paintFile(w, wtState(m, id));
+      land(w.querySelector('.g-ico'));
+      if (id === 'prog') codeSwap(R, m);
+    }
+    for (const id of R.ids) { if (R.wt[id]) paintFile(R.wt[id], wtState(m, id)); if (R.idx[id]) paintFile(R.idx[id], m.idx[id]); }
+    if (!flyIds.includes('prog')) paintCode(R, m);
+    await wait(200);
+  }
+  // git switch：HEAD 移過去（新分支的貼紙先落下），工作目錄換成那個 commit
+  async function switchAnim(sc, R, m, op, g) {
+    regraph(R, m);
+    pulse(R.head);
+    await wait(650);
+    if (R.gen !== g) return;
+    await treeAnim(sc, R, m, headC(m), op.gone, op.fly, g);
+  }
+  async function branchAnim(R, m, name) {
+    paintGraph(R, m);
+    drop(R.refs[name]);
+    if (R.refsPath) pulse(R.refsPath);
+    await wait(650);
+  }
+  // git commit：暫存區的檔案飛進新的 commit，ID 解碼，HEAD 所在的分支（或 detached 的 HEAD）移過去
+  async function commitAnim(sc, R, m, cid, g) {
+    const before = [...Object.values(R.refs), R.head, ...Object.values(R.tags)].map(el => [el, el.hidden ? null : xy(el)]);
+    paintGraph(R, m);
+    const node = R.nodes[cid], hash = node.querySelector('.b-hash'), key = edgeKey(cid, C[cid].parents[0]);
+    node.style.visibility = 'hidden';
+    const eg = R.edges.querySelector(`[data-k="${key}"]`);
+    if (eg) eg.style.visibility = 'hidden';
+    const moved = before.filter(([el, from]) => from && !el.hidden && (from.x !== xy(el).x || from.y !== xy(el).y));
+    moved.forEach(([el]) => { el.style.visibility = 'hidden'; });
+    if (R.idxZone) R.idxZone.animate([{ transform: 'none' }, { transform: 'scale(.985)', offset: .25 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
+    await wait(150);
+    if (R.gen !== g) return;
+    node.style.visibility = '';
+    hash.textContent = '·······';
+    node.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'none' }], { duration: SOFT.ms, easing: SOFT.ease });
+    if (eg) { eg.style.visibility = ''; drawEdge(R, key, 80); }
+    const staged = R.ids.filter(id => R.idx[id] && R.idx[id].querySelector('.g-badge').textContent);
+    await Promise.all(staged.map(async (id, i) => {
+      await wait(120 + i * 110);
+      if (R.gen !== g) return;
+      const f = fly(sc, R, R.idx[id].querySelector('.g-ico'), node, { dur: 600, spin: 5, lift: 70, end: .45 });
+      await wait(600);
+      if (R.gen !== g) return;
+      f.remove();
+      badgeOut(R, g, R.idx[id].querySelector('.g-badge'));
+      R.idx[id].classList.add('ghost');
+    }));
+    if (R.gen !== g) return;
+    await scramble(R, g, hash, C[cid].hash);
+    if (R.gen !== g) return;
+    moved.forEach(([el, from]) => { el.style.visibility = ''; slide(el, from); });
+    await wait(700);
+  }
+  // 快轉：HEAD 所在的分支沿著線滑到目標，新版的檔案寫回來
+  async function ffAnim(sc, R, m, op, g) {
+    regraph(R, m);
+    await wait(750);
+    if (R.gen !== g) return;
+    await treeAnim(sc, R, m, op.ff, op.gone, op.fly, g);
+  }
+  async function delAnim(R, m, name, g) {
+    const el = R.refs[name];
+    el.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(10px,-8px) rotate(14deg)', opacity: 1, offset: .3 }, { transform: 'translate(26px,60px) rotate(40deg)', opacity: 0 }],
+      { duration: 800, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).onfinish = e => { if (R.gen === g) { regraph(R, m); e.target.cancel(); } };
+    await wait(950);
+  }
+  async function refuseAnim(R, ids) {
+    ids.forEach(id => { const el = R.wt[id]?.querySelector('.g-ico'); shake(el); el?.animate([{ filter: 'drop-shadow(0 0 0 transparent)' }, { filter: 'drop-shadow(0 0 8px var(--fail))', offset: .3 }, { filter: 'drop-shadow(0 0 0 transparent)' }], { duration: 900 }); });
+    shake(R.head);
+    await wait(650);
+  }
+  // stash：修改過的檔案收進抽屜，工作目錄回到沒改過的樣子
+  async function stashAnim(sc, R, m, ids, g) {
+    for (const id of ids) {
+      const f = fly(sc, R, R.wt[id].querySelector('.g-ico'), R.drawer.querySelector('.b-dbox'), { dur: 620, lift: 80, end: .6 });
+      badgeOut(R, g, R.wt[id].querySelector('.g-badge'));
+      await wait(620);
+      if (R.gen !== g) return;
+      f.remove();
+    }
+    paintDrawer(R, m);
+    pop(R.drawer.querySelector('.b-dbox'));
+    if (ids.includes('prog')) codeSwap(R, m);
+    await wait(350);
+  }
+  async function popAnim(sc, R, m, ids, g) {
+    paintDrawer(R, m);
+    for (const id of ids) {
+      const f = fly(sc, R, R.drawer.querySelector('.b-dbox'), R.wt[id].querySelector('.g-ico'), { dur: 620, lift: 80, look: R.wt[id].querySelector('.g-ico') });
+      await wait(620);
+      if (R.gen !== g) return;
+      f.remove();
+      paintFile(R.wt[id], wtState(m, id));
+      land(R.wt[id].querySelector('.g-ico'));
+      pop(R.wt[id].querySelector('.g-badge'));
+    }
+    await wait(300);
+  }
+  async function autostashAnim(sc, R, m, op, g) {
+    const keep = { stash: 1 };
+    for (const id of op.ids) {
+      const f = fly(sc, R, R.wt[id].querySelector('.g-ico'), R.drawer.querySelector('.b-dbox'), { dur: 560, lift: 70, end: .6 });
+      badgeOut(R, g, R.wt[id].querySelector('.g-badge'));
+      await wait(560);
+      if (R.gen !== g) return;
+      f.remove();
+    }
+    paintDrawer(R, Object.assign({}, m, keep));
+    pop(R.drawer.querySelector('.b-dbox'));
+    // 換分支的這段時間，修改收在抽屜裡：工作目錄先畫成沒改過的樣子，換完再倒回來
+    const mods = Object.fromEntries(op.ids.map(id => [id, m.wt[id]]));
+    op.ids.forEach(id => { m.wt[id] = null; });
+    regraph(R, m);
+    await wait(650);
+    if (R.gen !== g) return;
+    await treeAnim(sc, R, m, headC(m), op.gone, op.fly, g);
+    if (R.gen !== g) return;
+    Object.assign(m.wt, mods);
+    paintDrawer(R, m);
+    await popAnim(sc, R, m, op.ids, g);
+  }
+  // 共同祖先：兩個頂端先亮起來，沿著線往回走，最後落在共同祖先上
+  async function baseAnim(R, m, g) {
+    paintGraph(R, m);
+    R.baseLbl.style.visibility = 'hidden';
+    const order = [];
+    for (const tip of m.base.tips) { let c = tip, i = 0; while (c && c !== m.base.at) { order.push([c, i++]); c = C[c].parents[0]; } }
+    order.forEach(([c, i]) => R.nodes[c].animate([{ transform: 'none' }, { transform: 'scale(1.12)', offset: .4 }, { transform: 'none' }], { duration: 520, delay: i * 260, easing: 'ease-out' }));
+    R.edges.querySelectorAll('.b-e.hot .ln').forEach((ln, i) => ln.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 600, delay: 150 + (i % 2) * 260, easing: 'ease-in-out', fill: 'backwards' }));
+    await wait(Math.max(...order.map(([, i]) => i)) * 260 + 650);
+    if (R.gen !== g) return;
+    R.nodes[m.base.at].animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)', offset: .45 }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.3,.7,.4,1)' });
+    R.baseLbl.style.visibility = '';
+    R.baseLbl.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: SOFT.ms, easing: SOFT.ease });
+    await wait(700);
+  }
+  // 三方比對：三份文件出現，兩邊各自改的那幾行飛進合併結果；兩邊改到同一行就撞在一起
+  async function threeAnim(sc, R, m, g) {
+    R.three.querySelectorAll('[data-take]').forEach(el => el.classList.add('pend'));
+    R.three.classList.add('shown');
+    await wait(700);
+    if (R.gen !== g) return;
+    R.three.querySelectorAll('.b-ln.chg').forEach(pulse);
+    await wait(600);
+    if (R.gen !== g) return;
+    await Promise.all([...R.three.querySelectorAll('[data-take]')].map(async (dst, i) => {
+      await wait(i * 220);
+      if (R.gen !== g) return;
+      const keys = dst.dataset.take.split(' ');
+      const fl = keys.map(k => fly(sc, R, R.three.querySelector(`[data-k="${k}"]`), dst, { dur: 620, spin: 3, lift: 40 }));
+      await wait(620);
+      if (R.gen !== g) return;
+      fl.forEach(f => f.remove());
+      dst.classList.remove('pend');
+      if (keys.length > 1) { dst.classList.add('set', 'clash'); shake(dst); } else { dst.classList.add('set', keys[0][0]); land(dst); }
+    }));
+    await wait(300);
+  }
+  // merge commit：新節點長出來、兩條線接上兩個 parent，HEAD 所在的分支移過去，新版的檔案寫回來
+  async function mergeAnim(sc, R, m, op, g) {
+    const before = [...Object.values(R.refs), R.head, ...Object.values(R.tags)].map(el => [el, el.hidden ? null : xy(el)]);
+    paintGraph(R, m);
+    const node = R.nodes[op.merge], hash = node.querySelector('.b-hash');
+    const moved = before.filter(([el, from]) => from && !el.hidden && (from.x !== xy(el).x || from.y !== xy(el).y));
+    moved.forEach(([el]) => { el.style.visibility = 'hidden'; });
+    const keys = C[op.merge].parents.map(p => edgeKey(op.merge, p));
+    keys.forEach(k => { const e = R.edges.querySelector(`[data-k="${k}"]`); if (e) e.style.visibility = 'hidden'; });
+    node.style.visibility = 'hidden';
+    hash.textContent = '·······';
+    for (const id of R.ids) if (R.idx[id] && !(op.fly || []).includes(id)) paintFile(R.idx[id], m.idx[id]);
+    await wait(150);
+    if (R.gen !== g) return;
+    node.style.visibility = '';
+    node.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'none' }], { duration: SOFT.ms, easing: SOFT.ease });
+    keys.forEach((k, i) => { const e = R.edges.querySelector(`[data-k="${k}"]`); if (e) { e.style.visibility = ''; drawEdge(R, k, 120 + i * 160); } });
+    await wait(500);
+    if (R.gen !== g) return;
+    await scramble(R, g, hash, C[op.merge].hash);
+    if (R.gen !== g) return;
+    moved.forEach(([el, from]) => { el.style.visibility = ''; slide(el, from); });
+    await wait(750);
+    if (R.gen !== g) return;
+    await treeAnim(sc, R, m, op.merge, [], op.fly || [], g);
+  }
+  // 衝突：CsvExporter.cs 已經合併好、寫進暫存區；Program.cs 在暫存區分成三份，工作目錄的那一份標上 UU
+  async function conflictAnim(sc, R, m, g) {
+    paintGraph(R, m);
+    const src = R.nodes[m.mhead];
+    const ix = R.idx.csv, w = R.wt.csv;
+    paintFile(ix, m.idx.csv); ix.classList.add('off');
+    const f = fly(sc, R, src, ix.querySelector('.g-ico'), { look: ix.querySelector('.g-ico'), dur: 560, lift: 60 });
+    await wait(560);
+    if (R.gen !== g) return;
+    f.remove(); ix.classList.remove('off'); land(ix.querySelector('.g-ico')); pop(ix.querySelector('.g-badge'));
+    const f2 = fly(sc, R, ix.querySelector('.g-ico'), w.querySelector('.g-ico'), { dur: 600 });
+    await wait(600);
+    if (R.gen !== g) return;
+    f2.remove(); paintFile(w, wtState(m, 'csv')); land(w.querySelector('.g-ico'));
+    paintFile(R.idx.prog, m.idx.prog);
+    await wait(500);
+    if (R.gen !== g) return;
+    paintFile(R.wt.prog, wtState(m, 'prog'));
+    shake(R.wt.prog.querySelector('.g-ico'));
+    pop(R.wt.prog.querySelector('.g-badge'));
+    codeSwap(R, m);
+    await wait(400);
+  }
+  async function resolveAnim(sc, R, m, ids, g) {
+    for (const id of ids) {
+      const c = fly(sc, R, R.wt[id].querySelector('.g-ico'), R.idx[id].querySelector('.g-ico'), { dur: 680 });
+      badgeOut(R, g, R.wt[id].querySelector('.g-badge'));
+      await wait(680);
+      if (R.gen !== g) return;
+      c.remove();
+      paintFile(R.wt[id], wtState(m, id));
+      paintFile(R.idx[id], m.idx[id]);
+      land(R.idx[id].querySelector('.g-ico'));
+      pop(R.idx[id].querySelector('.g-badge'));
+    }
+    await wait(250);
+  }
+  // 一路往回走：每條連線依序亮一次，最後停在沒有 parent 的第一個 commit
+  async function chainAnim(R, m, g) {
+    let c = headC(m), i = 0;
+    while (c) {
+      pulse(R.nodes[c]);
+      const p = C[c].parents[0];
+      if (!p) break;
+      drawEdge(R, edgeKey(c, p), 0);
+      await wait(420);
+      if (R.gen !== g) return;
+      c = p; i++;
+    }
+    await wait(300);
+  }
+  // 換成 git log 的排法：節點滑到新位置，連線重新畫
+  async function modeAnim(R, m, g) {
+    const keep = Object.entries(R.nodes).filter(([, el]) => !el.hidden).map(([c, el]) => [el, xy(el)]);
+    R.edges.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' });
+    await wait(250);
+    if (R.gen !== g) return;
+    paintGraph(R, m);
+    R.edges.getAnimations().forEach(a => a.cancel());
+    keep.forEach(([el, from], i) => slide(el, from, SOFT, i * 50));
+    R.edges.animate([{ opacity: 0 }, { opacity: 0, offset: .6 }, { opacity: 1 }], { duration: 1100, fill: 'backwards' });
+    await wait(1100);
+  }
+
+  // rebase 第一步：HEAD 先分離到新的起點，工作目錄換成那個 commit
+  async function detachAnim(sc, R, m, op, g) {
+    regraph(R, m);
+    pulse(R.head);
+    await wait(650);
+    if (R.gen !== g) return;
+    await treeAnim(sc, R, m, op.detach, op.gone, op.fly, g);
+  }
+  // 重做：舊的 commit 複製一份飛到新的位置，新的 ID 解碼出來，HEAD 跟著；keep:false 時舊的最後消失
+  async function rewriteAnim(sc, R, m, op, g) {
+    const olds = op.rewrite.map(p => p[0]), news = [...new Set(op.rewrite.map(p => p[1]))];
+    const before = [...Object.values(R.refs), R.head, R.oh].map(el => [el, el.hidden ? null : xy(el)]);
+    paintGraph(R, m);
+    if (op.keep === false) olds.forEach(c => { R.nodes[c].hidden = false; });
+    news.forEach(c => { R.nodes[c].style.visibility = 'hidden'; R.edges.querySelectorAll(`[data-k^="${c}>"]`).forEach(e => { e.style.visibility = 'hidden'; }); });
+    const moved = before.filter(([el, from]) => from && !el.hidden && (from.x !== xy(el).x || from.y !== xy(el).y));
+    moved.forEach(([el]) => { el.style.visibility = 'hidden'; });
+    const done = new Set();
+    for (const [o, nw] of op.rewrite) {
+      if (R.gen !== g) return;
+      const f = fly(sc, R, R.nodes[o], R.nodes[nw], { dur: 620, spin: 3, lift: 50 });
+      await wait(620);
+      if (R.gen !== g) return;
+      f.remove();
+      const node = R.nodes[nw];
+      if (done.has(nw)) { land(node); await wait(200); continue; }
+      done.add(nw);
+      node.style.visibility = '';
+      const hash = node.querySelector('.b-hash');
+      hash.textContent = '·······';
+      node.animate([{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'none' }], { duration: SOFT.ms, easing: SOFT.ease });
+      R.edges.querySelectorAll(`[data-k^="${nw}>"]`).forEach(e => { e.style.visibility = ''; drawEdge(R, e.dataset.k, 0); });
+      await scramble(R, g, hash, C[nw].hash);
+      await wait(120);
+    }
+    if (R.gen !== g) return;
+    if (op.keep === false) olds.forEach(c => { if (!m.commits.includes(c)) { R.nodes[c].animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }).onfinish = () => { if (R.gen === g) R.nodes[c].hidden = true; }; } });
+    moved.forEach(([el, from]) => { el.style.visibility = ''; slide(el, from); });
+    await wait(650);
+    if (R.gen !== g) return;
+    if (op.fly) await treeAnim(sc, R, m, news[news.length - 1], [], op.fly, g);
+  }
+  // rebase 結束：分支貼紙移到新的頂端，HEAD 回到分支上，舊的頂端標上 ORIG_HEAD
+  async function rebaseDoneAnim(R, m, g) {
+    regraph(R, m);
+    if (!R.oh.hidden) R.oh.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: SOFT.ms, delay: 400, easing: SOFT.ease, fill: 'backwards' });
+    await wait(900);
+  }
+  async function rconflictAnim(R, m, g) {
+    paintFile(R.idx.prog, m.idx.prog);
+    await wait(450);
+    if (R.gen !== g) return;
+    paintFile(R.wt.prog, wtState(m, 'prog'));
+    shake(R.wt.prog.querySelector('.g-ico'));
+    pop(R.wt.prog.querySelector('.g-badge'));
+    codeSwap(R, m);
+    await wait(450);
+  }
+  // merge --squash：分支上所有變更從頂端飛進暫存區（標好 A、M），再寫到工作目錄；HEAD 不動
+  async function squashAnim(sc, R, m, op, g) {
+    const node = R.nodes[op.squash];
+    for (const id of Object.keys(op.files)) {
+      const ix = R.idx[id], w = R.wt[id], ixi = ix.querySelector('.g-ico'), fresh = w.classList.contains('off');
+      paintFile(ix, m.idx[id]);
+      ix.classList.add('off');
+      const f = fly(sc, R, node, ixi, { look: ixi, dur: 600, lift: 70, spin: 5 });
+      await wait(600);
+      if (R.gen !== g) return;
+      f.remove();
+      ix.classList.remove('off');
+      land(ixi);
+      pop(ix.querySelector('.g-badge'));
+      if (fresh || id === 'prog') {
+        const f2 = fly(sc, R, ixi, w.querySelector('.g-ico'), { dur: 600 });
+        await wait(600);
+        if (R.gen !== g) return;
+        f2.remove();
+        paintFile(w, wtState(m, id));
+        land(w.querySelector('.g-ico'));
+      }
+    }
+    await wait(250);
+  }
+  // cherry-pick：那個 commit 的變更複製一份，變成目前分支上的新 commit
+  async function pickAnim(sc, R, m, op, g) {
+    const before = [...Object.values(R.refs), R.head].map(el => [el, el.hidden ? null : xy(el)]);
+    paintGraph(R, m);
+    const node = R.nodes[op.pick], hash = node.querySelector('.b-hash'), key = edgeKey(op.pick, C[op.pick].parents[0]), eg = R.edges.querySelector(`[data-k="${key}"]`);
+    node.style.visibility = 'hidden';
+    if (eg) eg.style.visibility = 'hidden';
+    const moved = before.filter(([el, from]) => from && !el.hidden && (from.x !== xy(el).x || from.y !== xy(el).y));
+    moved.forEach(([el]) => { el.style.visibility = 'hidden'; });
+    pulse(R.nodes[op.from]);
+    await wait(300);
+    if (R.gen !== g) return;
+    const f = fly(sc, R, R.nodes[op.from], node, { dur: 760, spin: 4, lift: 60 });
+    await wait(760);
+    if (R.gen !== g) return;
+    f.remove();
+    node.style.visibility = '';
+    hash.textContent = '·······';
+    land(node);
+    if (eg) { eg.style.visibility = ''; drawEdge(R, key, 0); }
+    await scramble(R, g, hash, C[op.pick].hash);
+    if (R.gen !== g) return;
+    moved.forEach(([el, from]) => { el.style.visibility = ''; slide(el, from); });
+    await wait(700);
+    if (R.gen !== g) return;
+    await treeAnim(sc, R, m, op.pick, [], op.fly || [], g);
+  }
+  // reset：分支（帶著 HEAD）往回撥，原本的位置標上 ORIG_HEAD；再依模式處理暫存區、工作目錄
+  async function resetAnim(sc, R, m, op, g) {
+    const from = R.nodes[m.orig];
+    regraph(R, m);
+    if (!R.oh.hidden) R.oh.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: SOFT.ms, delay: 300, easing: SOFT.ease, fill: 'backwards' });
+    await wait(900);
+    if (R.gen !== g) return;
+    if (op.mode === 'soft' || op.mode === 'mixed') {
+      const zone = op.mode === 'soft' ? R.idx : R.wt;
+      for (const id of op.files) {
+        const dst = zone[id].querySelector('.g-ico');
+        const f = fly(sc, R, from, dst, { look: dst, dur: 620, lift: 70, spin: 5 });
+        await wait(620);
+        if (R.gen !== g) return;
+        f.remove();
+        paintFile(R.idx[id], m.idx[id]);
+        paintFile(R.wt[id], wtState(m, id));
+        land(dst);
+        pop(zone[id].querySelector('.g-badge'));
+      }
+      await wait(250);
+      return;
+    }
+    for (const id of op.lose || []) {
+      const ico = R.wt[id].querySelector('.g-ico');
+      shake(ico);
+      ico.animate([{ filter: 'drop-shadow(0 0 0 transparent)' }, { filter: 'drop-shadow(0 0 10px var(--fail))', offset: .3 }, { filter: 'drop-shadow(0 0 0 transparent)' }], { duration: 1000 });
+      badgeOut(R, g, R.wt[id].querySelector('.g-badge'));
+    }
+    if (op.lose) await wait(700);
+    if (R.gen !== g) return;
+    await treeAnim(sc, R, m, op.reset, [], op.files, g);
+  }
+
+  // 這些 op 代表上一個指令已經做完，先讓提示字元出現；其他 op 發生在指令執行中
+  const AFTER = ['cmd', 'branch', 'appear', 'edit', 'add', 'restore', 'clean', 'commit', 'refuse', 'del', 'tag', 'stash', 'pop', 'resolve', 'fix', 'mode', 'switch', 'ff', 'merge', 'conflict', 'autostash', 'rebaseDone', 'rconflict', 'squash', 'pick', 'reset'];
+  async function play(sc, R, m, ops, g) {
+    for (const op of ops) {
+      if (R.gen !== g) return;
+      if (AFTER.some(k => k in op) && !m.hold && !op.merge) prompt(R);
+      apply(m, op);
+      if (op.cmd !== undefined) await typeCmd(R, op.cmd, g);
+      else if (op.out) await printOut(R, op.out, g);
+      else if (op.wait) await wait(op.wait);
+      else if (op.release) R.pending = true;
+      else if (op.set) {
+        R.map.animate([{ opacity: 1 }, { opacity: .15 }], { duration: 260, fill: 'forwards' });
+        await wait(260);
+        if (R.gen !== g) return;
+        render(sc, R, m);
+        R.map.getAnimations().forEach(a => a.cancel());
+        R.map.animate([{ opacity: .15 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
+        await wait(500);
+      }
+      else if (op.appear) await appear(R, m, op.appear);
+      else if (op.edit) await edit(sc, R, m, op.edit, g);
+      else if (op.add) await hop(sc, R, m, op.add, g);
+      else if (op.restore) await restore(sc, R, m, op.restore, g);
+      else if (op.clean) await cleanAnim(R, m, op.clean, g);
+      else if (op.branch) await branchAnim(R, m, op.branch);
+      else if (op.switch) await switchAnim(sc, R, m, op, g);
+      else if (op.commit) { await commitAnim(sc, R, m, op.commit, g); if (op.fly && R.gen === g) await treeAnim(sc, R, m, op.commit, [], op.fly, g); }
+      else if (op.detach) await detachAnim(sc, R, m, op, g);
+      else if (op.rewrite) await rewriteAnim(sc, R, m, op, g);
+      else if (op.rebaseDone) await rebaseDoneAnim(R, m, g);
+      else if (op.rconflict) await rconflictAnim(R, m, g);
+      else if (op.squash) await squashAnim(sc, R, m, op, g);
+      else if (op.pick) await pickAnim(sc, R, m, op, g);
+      else if (op.reset) await resetAnim(sc, R, m, op, g);
+      else if (op.ff) await ffAnim(sc, R, m, op, g);
+      else if (op.del) await delAnim(R, m, op.del, g);
+      else if (op.tag) { paintGraph(R, m); R.tags[op.tag].animate([{ opacity: 0, transform: 'translateY(-20px) rotate(-30deg)' }, { opacity: 1, transform: 'none' }], { duration: BOUNCY.ms, easing: BOUNCY.ease }); await wait(600); }
+      else if (op.refuse) await refuseAnim(R, op.refuse);
+      else if (op.carry) { op.carry.forEach(id => { pulse(R.wt[id]?.querySelector('.g-ico')); pulse(R.idx[id]?.querySelector('.g-ico')); }); await wait(500); }
+      else if (op.stash) await stashAnim(sc, R, m, op.stash, g);
+      else if (op.pop) await popAnim(sc, R, m, op.pop, g);
+      else if (op.autostash) await autostashAnim(sc, R, m, op, g);
+      else if (op.xp) {
+        paintXp(R, m);
+        for (const name of m.lit) R.xlist.querySelector(`[data-n="${name}"]`)?.animate([{ opacity: 0, transform: 'translateX(-12px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: SOFT.ease });
+        await wait(300);
+      }
+      else if (op.np) { paintNp(R, m); pulse(R.np); await wait(400); }
+      else if (op.ping || op.reach) { paintGraph(R, m); [op.ping, ...(op.reach || [])].filter(Boolean).forEach((c, i) => R.nodes[c].animate([{ transform: 'none' }, { transform: 'scale(1.12)', offset: .4 }, { transform: 'none' }], { duration: 520, delay: i * 200 })); await wait(500); }
+      else if (op.pingHead) { pulse(R.head); await wait(500); }
+      else if (op.chain) await chainAnim(R, m, g);
+      else if (op.base) await baseAnim(R, m, g);
+      else if (op.three) await threeAnim(sc, R, m, g);
+      else if (op.merge) await mergeAnim(sc, R, m, op, g);
+      else if (op.mergeHead) { paintGraph(R, m); R.mh.animate([{ opacity: 0, transform: 'translateX(-14px)' }, { opacity: 1, transform: 'none' }], { duration: SOFT.ms, easing: SOFT.ease }); await wait(500); }
+      else if (op.conflict) await conflictAnim(sc, R, m, g);
+      else if (op.stages) { R.idx.prog.querySelectorAll('.g-st').forEach(pulse); await wait(400); }
+      else if (op.fix) { codeSwap(R, m); await wait(700); }
+      else if (op.resolve) await resolveAnim(sc, R, m, op.resolve, g);
+      else if (op.mode) await modeAnim(R, m, g);
+      else if (op.show || op.hide) { R.shows.forEach(el => el.classList.toggle('shown', m.shown.includes(el.dataset.show))); await wait(450); }
+      else if (op.chip || op.unchip) { R.chipEls.forEach(el => el.classList.toggle('lit', m.chips.includes(el.dataset.chip))); paintCode(R, m); if (op.chip) R.chipEls.filter(el => el.dataset.chip === op.chip).forEach(pulse); await wait(300); }
+    }
+    if (R.gen === g && !m.hold) prompt(R);
+  }
+
+  // 第一步進場：檔案、commit、貼紙依序浮現（目標值用目前的樣式，淡化的檔案維持淡化）
+  function entrance(R, m) {
+    const els = [...R.ids.map(id => R.wt[id]), ...R.ids.map(id => R.idx[id])].filter(el => el && !el.classList.contains('off'));
+    els.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(12px) scale(.94)' }], { duration: 520, delay: 100 + i * 35, easing: SOFT.ease, fill: 'backwards' }));
+    const nodes = m.commits.filter(c => R.nodes[c] && !R.nodes[c].hidden);
+    nodes.forEach((c, i) => R.nodes[c].animate([{ opacity: 0, transform: 'scale(.6)' }], { duration: 480, delay: 160 + i * 60, easing: SOFT.ease, fill: 'backwards' }));
+    R.edges.animate([{ opacity: 0 }], { duration: 500, delay: 260, fill: 'backwards' });
+    const late = 260 + nodes.length * 60;
+    [...Object.values(R.refs), R.head, ...Object.values(R.tags), R.mh].filter(el => !el.hidden)
+      .forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(-16px)' }], { duration: BOUNCY.ms, delay: late + i * 90, easing: BOUNCY.ease, fill: 'backwards' }));
+  }
+  function stop(sc, R) {
+    R.gen++;
+    R.pending = false;
+    for (const a of sc.getAnimations({ subtree: true })) {
+      if (!(window.CSSAnimation && a instanceof CSSAnimation) && !(window.CSSTransition && a instanceof CSSTransition)) a.cancel();
+    }
+    R.fly.replaceChildren();
+    [...Object.values(R.nodes), ...Object.values(R.refs), ...Object.values(R.tags), R.head, R.baseLbl, R.mh, R.oh].forEach(el => { el.style.visibility = ''; });
+    R.edges.querySelectorAll('.b-e').forEach(el => { el.style.visibility = ''; });
+  }
+
+  deck.hook('git', {
+    leave(sc) { if (RT.has(sc)) stop(sc, RT.get(sc)); },
+    beat(sc, b, animate) {
+      const st = STORIES[sc.dataset.story];
+      if (!st) return;
+      const R = rt(sc);
+      stop(sc, R);
+      if (!animate) { render(sc, R, modelAt(st, b)); return; }
+      const m = b ? modelAt(st, b - 1) : Object.assign(blank(), structuredClone(st.init));
+      begin(m);
+      render(sc, R, m);
+      if (b === 0) entrance(R, m);
+      play(sc, R, m, st.beats[b], R.gen);
+    },
+  });
+  // 字型載入完成後重畫一次：貼紙、HEAD 的位置依文字寬度計算
+  document.fonts?.ready.then(() => {
+    document.querySelectorAll('.scene.active[data-story]').forEach(sc => {
+      const st = STORIES[sc.dataset.story];
+      if (st && RT.has(sc)) render(sc, RT.get(sc), modelAt(st, +(sc.dataset.beat ?? 0)));
+    });
+  });
+})();
+</script>
