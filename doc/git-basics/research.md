@@ -5,7 +5,7 @@
 | slug | `git-basics` |
 | 狀態 | 完成 |
 | 計畫 | [plan.md](plan.md) |
-| 最後更新 | 2026-10-30 |
+| 最後更新 | 2026-11-07 |
 
 本主題用到的來源資料都記在這裡。第 5 節全部打勾、狀態改成「完成」後，才開始寫大綱和製作簡報。
 
@@ -58,6 +58,7 @@
 | GitHub Changelog 2020-10-01 | 官方 release | [github.blog](https://github.blog/changelog/2020-10-01-the-default-branch-for-newly-created-repositories-is-now-main/) | GitHub 新 repo 預設 `main` |
 | GitHub Docs：Managing the default branch name | 官方文件 | [docs.github.com](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/managing-the-default-branch-name-for-your-repositories) | 預設分支名稱的設定位置 |
 | Using Embedded Git or System Git in Sourcetree | 官方文件 | [support.atlassian.com](https://support.atlassian.com/sourcetree/kb/using-embedded-git-or-system-git-in-sourcetree/) | Sourcetree 用的是內建或系統的 Git |
+| How to show hidden files on Windows 11（PureInfoTech、How-To Geek） | 社群文章 | [pureinfotech.com](https://pureinfotech.com/show-hidden-files-windows-11-file-explorer/)、[howtogeek.com](https://www.howtogeek.com/743079/how-to-show-hidden-files-on-windows-11/) | 檔案總管「檢視 → 顯示 → 隱藏的項目」 |
 | Google Fonts CSS API | 官方 API | `fonts.googleapis.com/css2?family=…` | 主題字型 Huninn、Fredoka、Cascadia Mono 可用，Huninn 含繁中 |
 | 本機實測 | 實測 | 第 4 節 | Git 2.56.0.windows.4、Windows 11（zh-TW）上的實際輸出 |
 
@@ -83,7 +84,7 @@
 | `git add` | 把檔案目前的內容加入 index（staging area），準備下一個 commit；只加入執行當下的內容，之後再改要再 add。第一次 add 才建立 `.git\index`，內容同時寫入 `.git\objects` | git-add(1)；本機實測 | 2026-10-30 |
 | `git commit` | 用 index 的內容建立新 commit，新 commit 是上一個 commit 的子節點，目前分支（`main`）改指向它；`.git\refs\heads\main` 存的是 40 字元的 commit 雜湊 | git-commit(1)；本機實測 | 2026-10-30 |
 | commit 之後的 index | 不會清空：`git ls-files --stage` 仍列出全部追蹤中的檔案；`git status` 顯示「nothing to commit, working tree clean」，代表 index 與最新 commit 相同 | git(1) Discussion（index 存每個路徑的內容）；本機實測 | 2026-10-30 |
-| commit 的輸出 | 第一次：`[main (root-commit) 599d084] 第一版`，接著 `3 files changed, 12 insertions(+)` 與每個新檔一行 `create mode 100644 <檔名>`；之後：`[main a7bd699] 輸出完成訊息`、`1 file changed, 1 insertion(+)` | 本機實測（`story.ps1`） | 2026-10-30 |
+| commit 的輸出 | 第一次：`[main (root-commit) cf41077] 第一版`，接著 `3 files changed, 12 insertions(+)` 與每個新檔一行 `create mode 100644 <檔名>`；之後：`[main 8cbab6c] 輸出完成訊息`、`1 file changed, 1 insertion(+)` | 本機實測（`story.ps1`） | 2026-10-30 |
 | commit ID | 依內容算出的 SHA-1 雜湊，40 個十六進位字元，畫面常只顯示前 7 碼；包含作者與時間，所以每次實際執行都不同 | git(1) Discussion；本機實測 | 2026-10-30 |
 | `git status` | 分成「Untracked files」「Changes to be committed」「Changes not staged for commit」；`-s` 短格式：`??` 未追蹤，左欄是 index、右欄是工作目錄（`M ` 已 add、` M` 改了沒 add） | git-status(1)；本機實測 | 2026-10-30 |
 | `git status` 不連線 | 遠端已有新 commit，本機 fetch 之前 `git status` 仍顯示「Your branch is up to date with 'origin/main'」 | 本機實測 | 2026-10-30 |
@@ -99,12 +100,16 @@
 | 第一次 push 的登入 | Git Credential Manager 自動開視窗引導登入，之後的指令重用儲存的憑證；支援 Azure DevOps、Bitbucket、GitHub、GitLab | GCM README；`install.iss` | 2026-10-30 |
 | `git clone <url>` | 建立新資料夾、下載全部歷史、建立 remote-tracking branch（`origin/main`）、checkout 出檔案，`origin` 自動設好；clone 完 `git status` 顯示「up to date with 'origin/main'」 | git-clone(1)；本機實測 | 2026-10-30 |
 | `git fetch` | 下載遠端的新 commit、更新 `origin/main`；不改工作目錄與目前的 `main`。之後 `git status` 顯示「Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.」 | git-fetch(1)；gitfaq(7)；本機實測 | 2026-10-30 |
-| 快轉（fast-forward） | 本機沒有新 commit 時，`git merge` 只把 `main` 移到 `origin/main` 的位置，不產生新的 commit，工作目錄的檔案跟著更新；輸出「Updating 2b99046..3d70f3d」「Fast-forward」 | git-config(1)（`pull.ff`）；本機實測（`story.ps1`） | 2026-10-30 |
+| 快轉（fast-forward） | 本機沒有新 commit 時，`git merge` 只把 `main` 移到 `origin/main` 的位置，不產生新的 commit，工作目錄的檔案跟著更新；輸出「Updating 92d47fe..2b48c87」「Fast-forward」 | git-config(1)（`pull.ff`）；本機實測（`story.ps1`） | 2026-10-30 |
 | `git pull` | 先用同樣的參數執行 `git fetch`，再把 upstream（`origin/main`）整合進目前分支；沒有分歧時就是快轉，輸出同時有 fetch 與 merge 的兩段 | git-pull(1)；gitcore-tutorial(7)；本機實測 | 2026-10-30 |
 | 有分歧時的 pull | 依設定：沒設定時失敗，「fatal: Need to specify how to reconcile divergent branches.」（文件：預設只快轉）；Git for Windows 安裝預設寫入 `pull.rebase=false`，會改成建立 merge commit。本簡報不展開 | git-pull(1)；`install.iss`；本機實測 | 2026-10-30 |
 | push 被拒絕 | 遠端有本機沒有的 commit 時失敗：「! [rejected] main -> main (fetch first)」，hint 建議先 `git pull`。本簡報不使用，留給分支與合併的主題 | 本機實測 | 2026-10-30 |
 | `dotnet new console` 的內容 | .NET 10 SDK（10.0.302）產生 `Program.cs`、`ReportTool.csproj`（10 行：`OutputType` Exe、`TargetFramework` net10.0、`ImplicitUsings`、`Nullable`），並先 restore，所以 `obj` 立刻出現 | 本機實測 | 2026-10-30 |
 | `dotnet new gitignore` | SDK 內建範本（簡短名稱 `gitignore`、`.gitignore`），產生 .NET 專案用的 `.gitignore`，含 `[Bb]in/`、`[Oo]bj/`、`.vs/` | 本機實測（`dotnet new list gitignore`） | 2026-10-30 |
+| `git log` 的標記 | `log.decorate` 沒設定時是 `auto`：輸出到終端機時以 `short` 格式標出指向該 commit 的名稱，例如 `commit 8cbab6c… (HEAD -> main)`、`8cbab6c (HEAD -> main) 輸出完成訊息`；clone 下來的 repo 另有 `origin/main`、`origin/HEAD`。劇本是非互動執行，所以另外用 `--decorate` 實測格式 | git-config(1)（`log.decorate`）；git-log(1)（`--decorate` 預設 auto）；本機實測 | 2026-11-07 |
+| `git log` 的顏色 | 終端機中 commit 行（或 oneline 的 ID）黃色；`HEAD` 青色、本機分支綠色、遠端分支紅色；`git diff` 的 meta 行粗體、`@@` 青色、`+` 綠色。畫面照這組預設配色 | git 預設配色（color.diff.*、color.decorate.*）；本機終端機目視 | 2026-11-07 |
+| 遠端傳輸的輸出 | push：`Enumerating objects`、`Counting objects`、`Delta compression`、`Compressing objects`、`Writing objects`、`Total`，再來是 `To <網址>` 與更新的分支；clone、fetch 先印 `remote:` 開頭的行，clone 另有 `Receiving objects`、`Resolving deltas`；fetch 印 `From <網址，去掉 .git>`。pull 的輸出就是 fetch 的輸出接著 merge 的輸出 | 本機實測（`story.ps1`，`file://` 遠端） | 2026-11-07 |
+| 檔案總管顯示隱藏項目 | Windows 11：檔案總管的「檢視」→「顯示」→勾「隱藏的項目」；隱藏的項目以半透明圖示顯示 | PureInfoTech、How-To Geek、KOC 等教學（未查到 support.microsoft.com 的頁面） | 2026-11-07 |
 | Sourcetree 與 git | Sourcetree for Windows 內建一份 Git（Embedded Git），也可以在 Tools > Options > Git 改用系統安裝的 Git（System Git）；按鈕背後執行的是 git | Atlassian 知識庫 | 2026-10-30 |
 | 主題字型 | Google Fonts 有 Huninn（jf open 粉圓，含繁中字集，只有一種字重）、Fredoka（可變字重）、Cascadia Mono（Windows Terminal 預設字型家族） | Google Fonts CSS API | 2026-10-30 |
 
@@ -116,17 +121,21 @@
 - **pull 的整合方式依設定而不同：**沒有分歧時一律是快轉，所以「pull = fetch + merge（fast-forward）」在本簡報的範圍內完全成立。有分歧時，沒設定會失敗、Git for Windows 預設會建立 merge commit；這部分留到分支與合併的主題。
 - **需要畫出 `origin/main`：**fetch 和 merge 的差別要靠兩個指標才看得出來：fetch 移動 `origin/main`（remote-tracking branch），merge 移動 `main`。畫面把它們畫成指向 commit 的指標（ref），不稱為「標籤」，因為 git 的「標籤」是 `tag`；講稿把 `origin/main` 說成「本機記錄的遠端 `main` 位置」，不展開定義。`HEAD` 不畫，只在講稿提。
 - **訊息是英文：**Git for Windows 不附翻譯，終端機畫面照實際輸出放英文，必要時在旁邊用圖示標註，不翻譯輸出本身。
-- **commit ID 每次都不同：**畫面的指令輸出都來自 [`story.ps1`](story.ps1)：照計畫的劇本執行，固定作者與時間，所以每次跑出的 ID 都一樣：`599d084` 第一版、`a7bd699` 輸出完成訊息、`2b99046` 忽略 bin 與 obj、`3d70f3d` 顯示合計（Ben）。講稿說明觀眾自己做會得到不同的值。腳本用本機的 bare repo 代替 GitHub，畫面上的路徑換成 `C:\dev\ReportTool` 與 `https://github.com/acme/ReportTool.git`，push、fetch 的進度行只留最後一行。
-- **兩個人的情境用「輪流」：**你 push、同事 clone 後 commit 再 push、你 pull。每次都在對方 push 之後才動手，所以不會分歧。兩人都 commit 時 push 被拒絕的情況，需求方決定這份簡報不放。
+- **commit ID 每次都不同：**畫面的指令輸出都來自 [`story.ps1`](story.ps1)：照計畫的劇本執行，固定作者與時間，所以每次跑出的 ID 都一樣：`cf41077` 第一版、`8cbab6c` 輸出完成訊息、`92d47fe` 忽略 bin 與 obj、`2b48c87` 顯示合計（B）。人名用 `A`、`B`（需求方要求，避免和真人同名；作者不同 ID 也不同，所以改名後重跑）。講稿說明觀眾自己做會得到不同的值。腳本用本機的 bare repo 代替 GitHub，以 `file://` 網址連線（直接寫路徑會走本機複製，clone 只印 `done.`，和網路傳輸的輸出不同），畫面上的路徑換成 `C:\dev\ReportTool` 與 `https://github.com/acme/ReportTool.git`，push、fetch 的進度行只留最後一行。
+- **兩個人的情境用「輪流」：**A push、B clone 後 commit 再 push、A pull。每次都在對方 push 之後才動手，所以不會分歧。兩人都 commit 時 push 被拒絕的情況，需求方決定這份簡報不放。
 - **`add` 時內容已經寫進 `.git\objects`：**add 把檔案內容存成 blob 物件寫進 `.git\objects`，再更新 index 記錄的版本；實測第一次 add 後 objects 就多了一個檔案。簡報畫成「檔案複製一份到暫存區、原檔留在工作目錄」，和實際一致。
 - **專案一開始就有三個檔案：**`README.md`、`Program.cs`、`ReportTool.csproj`（內容和 `dotnet new console` 產生的一樣）。真實的 .NET 專案一定有 csproj，第 12 段 build 出 `bin`、`obj` 也需要它；三個檔案也讓 `git add .` 依序飛入的效果看得出來。
 - **`obj` 其實很早就會出現：**`dotnet new console` 建立專案時會先 restore，`obj` 馬上就有；Visual Studio 開專案也會。簡報為了由簡入繁，第 12 段才講 `.gitignore`；講稿補實務做法：建立專案後先執行 `dotnet new gitignore`（產生含 `[Bb]in/`、`[Oo]bj/`、`.vs/` 的標準檔案）再第一次 commit。
 - 終端機用 Windows Terminal 的 PowerShell 分頁。git 是執行檔，cmd 和 PowerShell 的寫法相同，講稿說明。
-- 製作中發現（樣張）：
+- 製作中發現：
   - Huninn 只有一種字重。封面大標題的「Git」用 Fredoka 600、「入門」讓瀏覽器合成粗體，粗細才平衡；段落標題（h2）不合成粗體。
   - 檔案飛行用二次貝茲曲線，頂點只到控制點高度的一半。跨區的 `git add` 要用較高的控制點，才會從其他檔案上方越過；commit 時檔案飛進同高度的卡片，改用低弧線，不越過區域標題列。
   - 每一步開始先取消場景內所有 Web Animations（保留 CSS 動畫與轉場），否則 `fill: forwards` 的動畫會蓋住重建後的狀態。
   - 引擎換步時會先執行 `deck.later` 排好的回呼，讓等待中的 promise 提早 resolve；hook 用世代編號（gen）判斷，上一步留下的非同步流程會自己停止。
+  - 同資料夾複製檔案時，Windows 自動加的檔名後綴沒能在這台機器上驗證，所以第 01 段只用人工命名的檔名（`_v2`、`_final`、日期），不依賴系統的命名規則。
+  - commit 列的高度包含邊框時，四列會比區塊高幾 px，超出地圖；`.g-row` 改用 `box-sizing: border-box`。
+  - 飛行中的複本放在場景最上層的圖層，不在第三部分地圖的元素裡，所以「第三部分不顯示訊息」的規則要另外對飛行圖層寫一次。
+  - 檔案總管的 `.git` 是資料夾，依「資料夾在前」排在第一格；從隱藏切換成顯示時，其他檔案往右移一格（和實際一樣），淡入用 `@starting-style` 做。
   - `story.ps1` 第一次執行時，`[IO.File]::WriteAllText` 的相對路徑以行程的目前目錄為準（不跟著 `Set-Location`），把檔案寫進了 repo 根目錄；已用 `git restore` 還原並刪除多出的檔案，腳本改成先轉絕對路徑並檢查。
 
 ## 5. 完成確認
