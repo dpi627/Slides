@@ -42,6 +42,7 @@ Slides/
 | `threejs-intro` | three.js 入門：WebGL 原理、最小範例與四個 3D 展示 | 前端、3D | [research.md](doc/threejs-intro/research.md) | [plan.md](doc/threejs-intro/plan.md) | [index.html](pub/threejs-intro/index.html) | [Artifact](https://claude.ai/artifact/TC516TZGT2K21krVzgPWfN) | v1.1 完成 |
 | `oad-ai-dev` | OAD：Optimized AI Development，2021～2026 AI 開發演進與部門做法 | AI、開發流程 | [research.md](doc/oad-ai-dev/research.md) | [plan.md](doc/oad-ai-dev/plan.md) | [index.html](pub/oad-ai-dev/index.html) | [Artifact](https://claude.ai/artifact/Mr5S2CLPvZEg3QHfcZ2mNF) | v1 完成 |
 | `windows-env-vars` | Windows 環境變數：範圍與生命週期、cmd／PowerShell、.NET 設定，桌面、排程、服務、IIS 的設定位置 | 開發流程、Windows | [research.md](doc/windows-env-vars/research.md) | [plan.md](doc/windows-env-vars/plan.md) | [index.html](pub/windows-env-vars/index.html) | [Artifact](https://claude.ai/artifact/2yubQGZjyiwVGiX1k7Y8XR) | v1.2 完成 |
+| `git-basics` | Git 入門：用動畫看懂 init、add、commit 與 push、clone、fetch、merge、pull（只用 main） | 開發流程 | [research.md](doc/git-basics/research.md) | [plan.md](doc/git-basics/plan.md) | [index.html](pub/git-basics/index.html) | [Artifact](https://claude.ai/artifact/SSMgGNk4haR8WsNkAn7ygK) | v2 完成 |
 
 ## 新增主題
 
