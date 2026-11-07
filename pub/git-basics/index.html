@@ -178,6 +178,7 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
   --term-cyan:#3A96DD;
   --term-green:#16C60C;
   --term-red:#E74856;
+  --who-b:#D9731F;
   --f-win:"Segoe UI Variable Text","Segoe UI","Microsoft JhengHei UI","Microsoft JhengHei",var(--f-body);
 }
 .z-work{--zc:var(--z-work)}
@@ -229,8 +230,8 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
   box-shadow:0 1px 2px color-mix(in srgb,var(--fg) 6%,transparent),0 10px 26px -16px color-mix(in srgb,var(--zc) 50%,transparent)}
 .g-map > .z-work,.g-map > .z-remote{margin-top:40px}
 .z-remote.g-zone{border-style:dashed;opacity:.45;align-items:center;justify-content:center;gap:8px;color:var(--zc)}
-.z-remote.g-zone svg{width:70px;height:47px}
-.z-remote.g-zone b{font:400 19px var(--f-body);color:var(--dim)}
+.z-remote.g-zone > svg{width:70px;height:47px}
+.z-remote.g-zone > b{font:400 19px var(--f-body);color:var(--dim)}
 .g-zh{display:flex;align-items:center;gap:9px;height:30px;white-space:nowrap;color:var(--zc)}
 .g-zh svg{width:26px;height:26px;flex:none}
 .g-zh b{font:400 22px var(--f-body);color:var(--fg)}
@@ -275,7 +276,7 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .g-av{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:600 12px var(--f-display);font-style:normal}
 .g-hash{font:600 15px var(--f-mono);color:var(--z-repo);background:color-mix(in srgb,var(--z-repo) 11%,transparent);border-radius:6px;padding:2px 8px}
 .g-msg{font:400 19px var(--f-body);color:var(--fg)}
-.g-ptr{position:absolute;right:16px;top:-34px;height:28px;padding:0 13px;border-radius:14px;background:var(--accent);color:var(--on-accent);
+.g-ptr{position:absolute;z-index:2;right:16px;top:-34px;height:28px;padding:0 13px;border-radius:14px;background:var(--accent);color:var(--on-accent);
   font:600 15px/28px var(--f-mono);box-shadow:0 6px 12px -4px color-mix(in srgb,var(--accent) 55%,transparent)}
 .g-ptr::after{content:"";position:absolute;left:50%;bottom:-5px;width:11px;height:11px;margin-left:-5.5px;background:inherit;border-radius:2px;rotate:45deg}
 .g-same{position:absolute;left:50%;bottom:-15px;translate:-50% 0;white-space:nowrap;font:600 15px var(--f-mono);color:var(--z-repo);
@@ -325,9 +326,297 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .g-xi[class*="z-"]::after{content:"";margin-left:auto;width:9px;height:9px;border-radius:50%;background:var(--zc)}
 .g-xi.lit{background:color-mix(in srgb,var(--zc) 13%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--zc) 55%,transparent)}
 
+
+/* ---------- 由 hook 控制顯示的元素：data-show（和終端機的打字同步） ---------- */
+[data-show]{opacity:0;translate:0 10px;transition:opacity .45s var(--ease) var(--d,0ms),translate .55s var(--ease) var(--d,0ms)}
+[data-show].shown{opacity:1;translate:none}
+.g-chip{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:19px;font:600 19px var(--f-mono);color:var(--dim);
+  background:var(--panel);border:1.5px solid var(--line-2);transition:color .35s,border-color .35s,background-color .35s}
+.g-chip.lit{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* ---------- 人物、commit 列、指標（ref） ---------- */
+.g-av[data-who="B"]{background:var(--who-b)}
+.g-rows{flex:1;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.g-row{position:relative;box-sizing:border-box;flex:none;height:38px;display:flex;align-items:center;gap:9px;padding:0 10px;border-radius:10px;background:var(--panel);
+  border:1px solid color-mix(in srgb,var(--zc) 26%,transparent);box-shadow:0 6px 14px -10px color-mix(in srgb,var(--zc) 60%,transparent)}
+.g-row .g-hash{font-size:14px;padding:1px 7px;color:var(--zc);background:color-mix(in srgb,var(--zc) 11%,transparent)}
+.g-row .g-msg{font-size:16px;white-space:nowrap}
+.g-row time{font:500 12.5px var(--f-mono);color:var(--faint);white-space:nowrap;margin-left:auto}
+.g-mth{display:flex;gap:3px;margin-left:auto}
+.g-mth svg{width:14px;height:17px}
+.g-refs{display:flex;gap:6px;margin-left:auto}
+.g-mth + .g-refs{margin-left:0}
+.g-ref{position:relative;z-index:2;height:24px;padding:0 10px;border-radius:12px;font:600 13px/24px var(--f-mono);white-space:nowrap}
+.r-main{background:var(--accent);color:var(--on-accent)}
+.r-origin{background:var(--panel);color:var(--z-remote);box-shadow:inset 0 0 0 1.5px var(--z-remote)}
+.r-rmain{background:var(--z-remote);color:var(--on-accent)}
+
+/* 檔案的其他狀態：資料夾、亂改、被忽略 */
+.g-file.dir .g-ico > svg{position:absolute;left:0;bottom:4px;height:auto;filter:none}
+.g-scr{position:absolute;inset:0;width:100%;height:100%;clip-path:inset(0 100% 0 0);transition:clip-path .7s ease-out}
+.g-file.scrib .g-scr{clip-path:inset(0 0 0 0)}
+.g-file.ign{opacity:.32;filter:grayscale(1)}
+.g-pen{position:absolute;width:38px;height:38px}
+.g-conf{position:absolute;width:11px;height:7px;border-radius:2px}
+.g-cmp{position:absolute;height:0;border-top:2.5px dashed var(--accent);transform-origin:0 50%}
+.g-cmp b{position:absolute;left:50%;top:-17px;translate:-50% 0;font:600 15px var(--f-mono);color:var(--accent);background:var(--panel);border:1.5px solid var(--accent-line);border-radius:12px;padding:1px 10px}
+.g-note{position:absolute;right:16px;top:5px;font:400 16px var(--f-body);color:var(--dim);background:var(--panel);border:1px solid var(--line-2);border-radius:14px;padding:3px 12px;white-space:nowrap}
+
+/* 版面變化：終端機比較高、檔案比較多、終端機佔滿寬度 */
+.s-tall .g-map{height:250px}
+.s-tall .g-bottom{height:330px}
+.s-ignore .g-map{height:330px}
+.s-ignore .g-bottom{height:250px}
+.s-ignore .g-ico{width:54px;height:66px}
+.s-ignore .g-file{gap:5px}
+.s-ignore .g-name{font-size:13px}
+.s-ignore .g-dock{row-gap:6px}
+.g-bottom.wide{grid-template-columns:minmax(0,1fr)}
+.g-dock{row-gap:10px}
+
+/* ---------- 第三部分：本機與遠端 ---------- */
+.g-map.net{grid-template-columns:270px minmax(0,1fr) 400px}
+.g-map.net .g-gitdir{grid-template-columns:230px minmax(0,1fr)}
+.g-map.net > .z-remote{opacity:1;border-style:solid;align-items:stretch;justify-content:flex-start;gap:10px;color:inherit}
+.g-map > .z-work,.g-map > .g-gitdir{transition:opacity .6s,filter .6s}
+.g-map.g-void > .z-work,.g-map.g-void > .g-gitdir{opacity:.3;filter:grayscale(.8)}
+.net .g-dock{grid-template-columns:repeat(4,minmax(0,1fr))}
+.net .g-file{width:56px;gap:0}
+.net .g-name{display:none}
+.net .g-ico{width:44px;height:54px}
+.net .g-tag{font-size:10px;bottom:7px}
+.net .g-badge{min-width:22px;height:19px;padding:0 4px;font-size:11px;right:-15px;bottom:-5px}
+.net .g-row .g-msg,.net .g-row .g-mth{display:none}
+/* 只有第三部分會讓 commit 列飛行，飛行中的複本也照第三部分的樣子 */
+.g-fly .g-row .g-msg,.g-fly .g-row .g-mth{display:none}
+.g-owner{position:absolute;left:2px;top:4px;display:flex;align-items:center;gap:9px;font:400 20px var(--f-body);color:var(--fg)}
+.g-owner .g-av{width:28px;height:28px;font-size:15px}
+.g-rtab{position:absolute;left:4px;top:-33px;display:flex;align-items:center;gap:8px;font:500 15px var(--f-mono);color:var(--dim)}
+.g-rtab svg{width:30px;height:20px;color:var(--z-remote)}
+.g-formula{position:absolute;right:84px;top:92px;display:flex;align-items:center;gap:12px;font:600 22px var(--f-mono);color:var(--dim)}
+
+/* 登入視窗（抽象的 Windows 對話框） */
+.g-dlg{position:absolute;left:50%;top:40%;z-index:7;width:440px;margin-left:-220px;border-radius:10px;overflow:hidden;background:var(--panel);font-family:var(--f-win);
+  border:1px solid var(--line-2);box-shadow:0 30px 60px -20px color-mix(in srgb,var(--fg) 55%,transparent)}
+.g-dlg header{height:36px;display:flex;align-items:center;padding:0 0 0 14px;font-size:13px;color:var(--dim);background:color-mix(in srgb,var(--raise) 50%,var(--panel))}
+.g-dlg header .g-wctl{height:36px}
+.g-dlg section{display:grid;justify-items:center;gap:14px;padding:22px 26px 26px;text-align:center}
+.g-dlg section > svg{width:44px;height:44px;color:var(--z-remote)}
+.g-dlg b{font:600 20px var(--f-win);color:var(--fg)}
+.g-dlg p{font-size:15px;color:var(--dim)}
+.g-dlg i{font-style:normal;padding:8px 22px;border-radius:6px;background:var(--z-remote);color:var(--on-accent);font-size:15px}
+
+/* ---------- 視窗：檔案總管、記事本 ---------- */
+.xpw{position:relative;display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:var(--panel);font-family:var(--f-win);
+  border:1px solid var(--line-2);box-shadow:0 24px 48px -26px color-mix(in srgb,var(--fg) 50%,transparent)}
+.xpw-cmd{flex:none;height:44px;display:flex;align-items:center;gap:22px;padding:0 18px;border-bottom:1px solid var(--line);font-size:14px;color:var(--dim)}
+.xpw-cmd .x-view{margin-left:auto;display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;color:var(--fg)}
+.xpw-cmd .x-view.shown{background:color-mix(in srgb,var(--z-remote) 14%,transparent)}
+.xpw-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,112px);align-content:start;gap:16px 10px;padding:20px 22px}
+.xpw-grid .g-file{width:112px}
+.g-file.hid .g-ico,.g-file.hid .g-name{opacity:.5}
+.xpw-menu{position:absolute;right:14px;top:122px;z-index:3;display:flex;align-items:flex-start;gap:4px;font-size:14px;color:var(--fg)}
+.xpw-menu > div{display:grid;gap:2px;padding:6px;border-radius:8px;background:var(--panel);border:1px solid var(--line-2);box-shadow:0 14px 30px -12px color-mix(in srgb,var(--fg) 40%,transparent)}
+.xpw-menu span{display:flex;align-items:center;gap:10px;min-width:150px;height:32px;padding:0 10px;border-radius:5px}
+.xpw-menu span.on{background:color-mix(in srgb,var(--z-remote) 12%,transparent)}
+.xpw-menu svg{width:16px;height:16px;color:var(--z-remote);flex:none}
+.xpw-menu em{width:16px;flex:none;font-style:normal}
+.xpw-list{flex:1;display:grid;align-content:start;padding:10px 14px}
+.xpw-list > div{display:grid;grid-template-columns:30px 170px minmax(0,1fr);align-items:center;gap:10px;height:46px;padding:0 12px;border-radius:6px;font-size:16px;color:var(--fg)}
+.xpw-list > div.hd{height:34px;font-size:13px;color:var(--faint);border-bottom:1px solid var(--line);border-radius:0}
+.xpw-list svg{width:24px;height:20px}
+.xpw-list .ghost-row{border:1.5px dashed color-mix(in srgb,var(--z-index) 55%,transparent);color:var(--z-index)}
+.xpw-list b{font:400 17px var(--f-body);display:flex;align-items:center;gap:8px}
+.xpw-list b::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--zc,var(--faint))}
+.g-np{display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:var(--panel);font-family:var(--f-win);
+  border:1px solid var(--line-2);box-shadow:0 20px 40px -22px color-mix(in srgb,var(--fg) 50%,transparent)}
+.g-np pre{flex:1;margin:0;padding:12px 18px;font:400 17px/1.6 var(--f-mono);color:var(--fg);white-space:pre;tab-size:4}
+.g-np pre span{display:block}
+.g-np pre span.add{background:color-mix(in srgb,var(--z-remote) 12%,transparent);box-shadow:inset 3px 0 var(--z-remote);margin:0 -18px;padding:0 18px}
+
+.xpw-cmd .x-view{position:relative}
+.x-hl{position:absolute;inset:0;border-radius:6px;box-shadow:inset 0 0 0 2px var(--z-remote);background:color-mix(in srgb,var(--z-remote) 10%,transparent)}
+.xpw-grid [data-show="dotgit"]:not(.shown){display:none}
+.xpw-grid [data-show="dotgit"].shown{transition:opacity .7s var(--ease),translate .7s var(--ease)}
+@starting-style{.xpw-grid [data-show="dotgit"].shown{opacity:0;translate:0 12px}}
+.zv .z-remote.fx:not(.on){opacity:0}
+.zv .g-map > .fx{transition:opacity .5s var(--ease) var(--d,0ms),transform .6s var(--ease) var(--d,0ms)}
+.cmap .g-map{grid-template-columns:300px minmax(0,1fr) 300px}
+.cmap .g-map .g-gitdir{grid-template-columns:1fr 1fr}
+.rav .g-np pre{font-size:15px;line-height:1.55}
+
+/* ---------- 01 沒有 git 的時候 ---------- */
+.why{flex:1;min-height:0;display:grid;grid-template-columns:820px minmax(0,1fr);gap:40px}
+.why .xpw{height:540px}
+.why-grids{flex:1;min-height:0;display:grid}
+.why-grids > .xpw-grid{grid-area:1/1}
+.why-side{display:grid;align-items:center}
+.why-side > div{grid-area:1/1;display:grid;gap:16px;align-content:center}
+.why-q{justify-self:start;font:400 30px var(--f-body);color:var(--fg);padding:12px 24px;border-radius:24px 24px 24px 6px;background:var(--panel);border:1.5px solid var(--line-2)}
+.why-q:nth-child(even){justify-self:end;border-radius:24px 24px 6px 24px}
+.why-h{display:grid;gap:8px;padding:16px;border-radius:14px;background:color-mix(in srgb,var(--z-repo) 7%,var(--panel));border:1px solid color-mix(in srgb,var(--z-repo) 30%,transparent);--zc:var(--z-repo)}
+.why-h .g-zh{margin-bottom:4px}
+.why-lb{display:flex;justify-content:space-between;font:400 18px var(--f-body);color:var(--dim);padding:0 12px}
+
+/* ---------- 02 第一次設定 ---------- */
+.cfg{flex:1;min-height:0;display:grid;grid-template-columns:820px minmax(0,1fr);gap:36px}
+.cfg-l{display:grid;grid-template-rows:340px auto;gap:22px;align-content:start}
+.cfg-get{display:grid;gap:8px;padding:16px 20px;border-radius:14px;background:var(--panel);border:1px solid var(--line-2)}
+.cfg-get b{font:400 20px var(--f-body);color:var(--fg)}
+.cfg-get code{font-size:16px;color:var(--dim)}
+.cfg-r{display:grid;gap:22px;align-content:start}
+.idc{display:grid;gap:12px;padding:20px 24px;border-radius:18px;background:var(--panel);border:1.5px solid var(--accent-line);
+  box-shadow:0 18px 36px -20px color-mix(in srgb,var(--accent) 60%,transparent)}
+.idc-h{display:flex;align-items:center;gap:14px;font:400 22px var(--f-body);color:var(--fg)}
+.idc-h .g-av{width:46px;height:46px;font-size:24px}
+.idc-r{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:center;height:40px;border-bottom:1px dashed var(--line-2)}
+.idc-r code{font-size:16px;color:var(--faint)}
+.idc-r b{font:600 21px var(--f-mono);color:var(--fg)}
+.idc-r .g-ref{justify-self:start;font-size:15px;height:28px;line-height:28px}
+.cfg .g-np{height:240px}
+
+/* ---------- 03 git init ---------- */
+.initv{position:relative;flex:1;min-height:0;display:grid;grid-template-rows:330px 250px;gap:30px}
+.init-q{position:absolute;right:250px;top:170px;font:400 24px var(--f-body);color:var(--accent);padding:10px 20px;border-radius:20px;background:var(--panel);border:1.5px solid var(--accent-line)}
+
+/* ---------- 04 .git 裡面有什麼 ---------- */
+.gdv{flex:1;min-height:0;display:grid;grid-template-columns:820px minmax(0,1fr);gap:40px}
+.gdv .xpw{height:560px}
+.del{position:relative;height:560px;border-radius:18px;border:2px dashed var(--line-2)}
+.del-title{position:absolute;left:30px;top:22px;font:400 21px var(--f-body);color:var(--dim)}
+.del-f{position:absolute;left:36px;top:76px;width:250px;height:210px}
+.del-f > svg{position:absolute;inset:0;width:100%;height:100%}
+.del-f .del-files{position:absolute;left:44px;top:6px;display:flex;gap:12px}
+.del-f .g-ico{width:46px;height:56px}
+.del-git{position:absolute;left:300px;top:140px;display:grid;justify-items:center;gap:2px;font:600 18px var(--f-mono);color:var(--dim);
+  transition:translate 1s var(--ease) .6s,scale 1s var(--ease) .6s,opacity .4s 1.4s}
+.del-git svg{width:90px;height:75px;opacity:.55}
+.del-bin{position:absolute;right:40px;top:290px;width:110px;display:grid;justify-items:center;gap:6px;font:400 16px var(--f-body);color:var(--dim)}
+.del-bin svg{width:72px;height:84px}
+.del-hist{position:absolute;left:36px;bottom:34px;width:380px;display:grid;gap:6px;--zc:var(--z-repo);transition:opacity .6s 1.6s,filter .6s 1.6s}
+.s-gitdir[data-beat="2"] .del-git{translate:196px 186px;scale:.35;opacity:0}
+.s-gitdir[data-beat="2"] .del-hist{opacity:.22;filter:grayscale(1)}
+.scene.instant .del-git,.scene.instant .del-hist{transition:none}
+.del-cap{position:absolute;display:flex;align-items:center;gap:10px;font:400 22px var(--f-body);color:var(--fg)}
+.del-cap.ok{left:36px;top:300px;color:var(--ok)}
+.del-cap.no{right:36px;bottom:70px;color:var(--fail)}
+
+/* ---------- 05 四個區域 ---------- */
+.zv{position:relative;flex:1;min-height:0}
+.zv .g-map{height:330px}
+.zv-empty{flex:1;display:grid;place-items:center;font:400 17px var(--f-body);color:var(--faint)}
+.zcap{display:grid;grid-template-columns:372px minmax(0,1fr) 150px;gap:24px;margin-top:28px}
+.zcap > div.g2{display:grid;grid-template-columns:360px minmax(0,1fr);gap:16px;padding:0 14px}
+.zcap p{font:400 21px/1.5 var(--f-body);color:var(--dim);border-top:3px solid var(--zc);padding-top:12px}
+.zcap .z-remote{font-size:17px}
+.zv .xbig{position:absolute;left:250px;top:0;width:900px;height:440px;z-index:4;transition:translate .9s var(--ease),scale .9s var(--ease),opacity .5s .4s;transform-origin:0 0}
+.s-zones:not([data-beat="0"]) .xbig{translate:-250px 40px;scale:.41;opacity:0}
+.scene.instant .xbig{transition:none}
+
+/* ---------- 10 git log ---------- */
+.logv{flex:1;min-height:0;display:grid;grid-template-columns:860px minmax(0,1fr);gap:34px}
+.logv .g-term{height:620px}
+.logc{display:grid;align-content:start;gap:12px;--zc:var(--z-repo)}
+.logc .g-commit{width:auto}
+.logc dl{display:grid;grid-template-columns:64px minmax(0,1fr);gap:7px 10px;margin:0;font-size:15px}
+.logc dt{color:var(--faint);font-family:var(--f-body)}
+.logc dd{margin:0;font:500 15px var(--f-mono);color:var(--fg);overflow-wrap:anywhere}
+.logc .link{justify-self:center;width:2px;height:20px;background:color-mix(in srgb,var(--z-repo) 45%,transparent)}
+.logc mark{background:none;color:inherit;border-radius:5px;box-shadow:0 0 0 0 transparent;transition:box-shadow .4s,background-color .4s}
+.logc mark.shown{background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent-line)}
+.logc mark[data-show]{opacity:1;translate:none}
+
+/* ---------- 13 為什麼要遠端 ---------- */
+.rem{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:40px}
+.pc{position:relative;display:grid;justify-items:center;gap:14px}
+.pc > svg{width:280px;height:196px}
+.pc-in{position:absolute;top:30px;left:50%;width:200px;margin-left:-100px;display:flex;justify-content:center;align-items:flex-end;gap:12px}
+.pc-in svg{width:60px;height:50px}
+.pc-who{display:flex;align-items:center;gap:10px;font:400 24px var(--f-body);color:var(--fg)}
+.pc-who .g-av{width:34px;height:34px;font-size:18px}
+.pc-x{position:absolute;top:14px;left:50%;margin-left:-62px;width:124px;height:124px;color:var(--fail)}
+.pc-tag{font:400 21px var(--f-body);color:var(--dim);text-align:center}
+.pc-tag.bad{color:var(--fail)}
+.srv{display:grid;justify-items:center;gap:14px;color:var(--z-remote)}
+.srv > svg{width:200px;height:133px}
+.srv .g-rows{width:320px;--zc:var(--z-remote);flex:none}
+.srv-hosts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:380px}
+.srv-hosts span{font:500 14px var(--f-win);color:var(--dim);padding:3px 10px;border-radius:12px;border:1px solid var(--line-2)}
+.rem-arw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.rem-arw path{fill:none;stroke:var(--z-remote);stroke-width:3;stroke-linecap:round;stroke-dasharray:2 10}
+.rem-arw text{font:600 20px var(--f-mono);fill:var(--z-remote)}
+
+/* ---------- 14 連上遠端 ---------- */
+.rav{flex:1;min-height:0;display:grid;grid-template-rows:330px 250px;gap:30px}
+.rav-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.brw{display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:var(--panel);font-family:var(--f-win);border:1px solid var(--line-2);
+  box-shadow:0 20px 40px -22px color-mix(in srgb,var(--fg) 50%,transparent)}
+.brw-url{flex:none;height:42px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line);font-size:14px;color:var(--dim)}
+.brw-url span{flex:1;height:28px;display:flex;align-items:center;padding:0 12px;border-radius:14px;background:color-mix(in srgb,var(--raise) 45%,var(--panel));color:var(--fg)}
+.brw-body{flex:1;display:grid;align-content:center;gap:16px;padding:20px 34px}
+.brw-body h3{margin:0;font:400 28px var(--f-body);color:var(--fg)}
+.brw-body p{font-size:17px;color:var(--dim)}
+.brw-clip{position:relative;display:flex;align-items:center;gap:10px;height:46px;padding:0 6px 0 14px;border-radius:8px;border:1.5px solid var(--line-2);font:500 16px var(--f-mono);color:var(--fg)}
+.brw-clip i{margin-left:auto;font:400 14px var(--f-win);font-style:normal;padding:6px 12px;border-radius:6px;background:color-mix(in srgb,var(--raise) 60%,var(--panel));color:var(--dim)}
+.brw-clip i[data-show]{position:absolute;right:6px;background:var(--ok);color:var(--on-accent)}
+
+/* ---------- 21 每天的節奏 ---------- */
+.loop{flex:1;min-height:0;display:grid;grid-template-columns:600px minmax(0,1fr);align-items:center;gap:50px}
+.ring{position:relative;width:560px;height:560px;justify-self:center}
+.ring > svg{position:absolute;inset:0;width:560px;height:560px;overflow:visible}
+.ring circle.trk{fill:none;stroke:var(--line-2);stroke-width:3;stroke-dasharray:4 10}
+.ring .orb{transform-origin:280px 280px;animation:ring-spin 10s linear infinite}
+.ring .orb circle{fill:var(--accent)}
+@keyframes ring-spin{to{rotate:360deg}}
+.ring-c{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;font:400 24px var(--f-body);color:var(--dim)}
+.ring-c b{font:400 40px var(--f-body);color:var(--fg)}
+.rn{position:absolute;width:160px;margin:-46px 0 0 -80px;display:grid;justify-items:center;gap:6px}
+.rn i{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:2px solid var(--zc);color:var(--zc);
+  box-shadow:0 10px 22px -12px color-mix(in srgb,var(--zc) 70%,transparent)}
+.rn i svg{width:30px;height:30px}
+.rn code{font:600 20px var(--f-mono);color:var(--fg)}
+.lanes{display:grid;gap:22px}
+.lane{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:14px}
+.lane .pc-who{font-size:22px}
+.lane-steps{display:flex;gap:8px}
+.lane-steps span{height:40px;padding:0 14px;border-radius:20px;display:grid;place-items:center;font:600 16px var(--f-mono);color:var(--fg);background:var(--panel);border:1.5px solid var(--line-2)}
+.lane-steps span.gap{background:none;border:1.5px dashed var(--line);color:var(--faint);font:400 15px var(--f-body)}
+.lane-steps span.hot{border-color:var(--z-remote);color:var(--z-remote)}
+.loop-tip{font:400 26px/1.6 var(--f-body);color:var(--fg)}
+.loop-tip em{font-style:normal;color:var(--accent)}
+
+/* ---------- 22 指令地圖 ---------- */
+.cmap{position:relative;flex:1;min-height:0}
+.cmap .g-map{position:absolute;left:0;right:0;top:150px;height:250px}
+.cmap .g-map > .z-remote{opacity:1;border-style:solid}
+.cmap .g-zone{justify-content:center}
+.cmap .g-zh{justify-content:center}
+.cmap-arw{position:absolute;left:0;top:0;width:1432px;height:657px;overflow:visible;pointer-events:none}
+.cmap-arw path{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s var(--ease) var(--d,0ms)}
+.cmap-arw .on path{stroke-dashoffset:0}
+.scene.instant .cmap-arw path{transition:none}
+.cmap-arw text{font:600 21px var(--f-mono)}
+.cmap-arw .lc path{stroke:var(--z-repo)}
+.cmap-arw .lc text{fill:var(--z-repo)}
+.cmap-arw .rm path{stroke:var(--z-remote)}
+.cmap-arw .rm text{fill:var(--z-remote)}
+.cmap-arw .bk path{stroke:var(--accent)}
+.cmap-arw .bk text{fill:var(--accent)}
+.cmap-view{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:14px;font:400 20px var(--f-body);color:var(--dim)}
+.cmap-view .g-chip{color:var(--fg)}
+.cmap-tool{margin-left:auto;font-size:18px;color:var(--dim)}
+
+/* ---------- 23 三句話帶走 ---------- */
+.sum{flex:1;min-height:0;display:grid;align-content:center;gap:34px;padding-left:40px}
+.sum > div{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;gap:30px}
+.sum i{width:104px;height:104px;border-radius:28px;display:grid;place-items:center;background:color-mix(in srgb,var(--zc) 12%,var(--panel));border:2px solid color-mix(in srgb,var(--zc) 45%,transparent);color:var(--zc)}
+.sum i svg{width:56px;height:56px}
+.sum p{font:400 46px/1.3 var(--f-body);color:var(--fg)}
+.sum p code{font:600 .9em var(--f-mono);color:var(--accent)}
+
 @media (prefers-reduced-motion:reduce){
-  .cv-art *,.cv-art,.g-caret{animation:none!important}
-  .g-file,.g-xi{transition:none!important}
+  .cv-art *,.cv-art,.g-caret,.ring .orb{animation:none!important}
+  .g-file,.g-xi,[data-show],.g-chip,.g-map > *{transition:none!important}
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -364,6 +653,15 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
   <symbol id="i-min" viewBox="0 0 12 12"><path d="M1 6h10"/></symbol>
   <symbol id="i-max" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5"/></symbol>
   <symbol id="i-x" viewBox="0 0 12 12"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 120 84"><rect x="15" y="4" width="90" height="60" rx="6" style="fill:var(--code)"/><rect x="21" y="10" width="78" height="48" rx="3" style="fill:color-mix(in srgb,var(--panel) 90%,var(--z-remote))"/><path d="M4 70h112l-6 10H10z" style="fill:color-mix(in srgb,var(--fg) 16%,var(--panel));stroke:color-mix(in srgb,var(--fg) 28%,transparent);stroke-width:2;stroke-linejoin:round"/></symbol>
+  <symbol id="i-bin" viewBox="0 0 48 56"><path d="M9 15h30l-3 35a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" style="fill:color-mix(in srgb,var(--z-remote) 16%,var(--panel));stroke:color-mix(in srgb,var(--z-remote) 70%,var(--fg));stroke-width:2;stroke-linejoin:round"/><path d="M5 15h38M18 15V9h12v6M19 23l1 24M29 23l-1 24" style="fill:none;stroke:color-mix(in srgb,var(--z-remote) 70%,var(--fg));stroke-width:2;stroke-linecap:round"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z" style="fill:var(--folder-front);stroke:var(--fg);stroke-width:1.3;stroke-linejoin:round"/><path d="M14 7l3 3M4 20l1-4 3 3z" style="fill:var(--fg);stroke:var(--fg);stroke-width:1.3;stroke-linejoin:round"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4.2" style="fill:none;stroke:currentColor;stroke-width:1.8"/><path d="M12.2 12H21M18 12v3.2M21 12v2.4" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" style="fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" style="fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round"/></symbol>
+  <symbol id="i-scrib" viewBox="0 0 64 78"><path d="M13 30l7-7 6 9 8-10 6 9 7-8 6 6M13 47l8-8 6 10 8-11 7 10 9-8" style="fill:none;stroke:var(--fail);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v13M6 11l6 6 6-6M5 20h14" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V7M6 13l6-6 6 6M5 4h14" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/></symbol>
 </svg>
 
 
@@ -392,16 +690,252 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
           </div>
           <div class="cv-git"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>.git</b></div>
           <div class="cv-stack">
-            <div class="cv-mini"><span class="g-av">A</span><span class="g-hash">599d084</span></div>
-            <div class="cv-mini"><span class="g-av">A</span><span class="g-hash">a7bd699</span></div>
-            <div class="cv-mini"><span class="g-av">A</span><span class="g-hash">2b99046</span><span class="g-ptr">main</span></div>
+            <div class="cv-mini"><span class="g-av">A</span><span class="g-hash">cf41077</span></div>
+            <div class="cv-mini"><span class="g-av">A</span><span class="g-hash">8cbab6c</span></div>
+            <div class="cv-mini"><span class="g-av">A</span><span class="g-hash">92d47fe</span><span class="g-ptr">main</span></div>
           </div>
         </div>
         <template class="say">
           <li>操作：→ 或空白鍵下一步、← 上一步、P 自動播放、R 重播這一步、N 開關講稿、F 全螢幕；也可以直接點舞台。</li>
           <li>這份簡報只用一條分支 <code>main</code>：先在自己的電腦用 init、add、commit 存版本，再用 push、pull 和遠端同步。</li>
-          <li>每一段先看指令，再看檔案被搬到哪個區域、<code>.git</code> 資料夾裡多了什麼。</li>
-          <li>目前是樣張：封面、git add、git commit 三段，用來確認配色與動畫風格。</li>
+          <li>每一段先看指令，再看檔案被搬到哪個區域、<code>.git</code> 資料夾裡多了什麼。畫面上的指令輸出都是實際執行 Git 2.56（Git for Windows）得到的。</li>
+          <li>範例裡的兩個人用 A、B 代稱。</li>
+        </template>
+      </section>
+
+      <!-- 01 沒有 git 的時候 -->
+      <section class="scene" data-title="沒有 git 的時候" data-part="一 · 開始之前" data-dur="5000,7000,7500">
+        <header class="sh"><p class="eyebrow">一 · 開始之前</p><h2>沒有 git 的時候</h2></header>
+        <div class="why">
+          <div class="xpw">
+            <div class="g-xbar"><div class="g-xtab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>ReportTool</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+            <div class="g-xaddr"><span class="g-xnav"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg><svg viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></svg></span><div class="g-crumb">本機<i>›</i>本機磁碟 (C:)<i>›</i>dev<i>›</i>ReportTool</div></div>
+            <div class="why-grids">
+              <div class="xpw-grid fx fade" data-out="2" data-stagger="160"><div class="g-file"><div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">C#</span></div><span class="g-name">Program.cs</span></div><div class="g-file"><div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">MD</span></div><span class="g-name">README.md</span></div><div class="g-file"><div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">PROJ</span></div><span class="g-name">ReportTool.<wbr>csproj</span></div><div class="fx" data-in="1"><div class="g-file"><div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">C#</span></div><span class="g-name">Program_v2.cs</span></div></div><div class="fx" data-in="1"><div class="g-file"><div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">C#</span></div><span class="g-name">Program_final.cs</span></div></div><div class="fx" data-in="1"><div class="g-file"><div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">C#</span></div><span class="g-name">Program_final2.cs</span></div></div><div class="fx" data-in="1"><div class="g-file"><div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">MD</span></div><span class="g-name">README_舊.md</span></div></div><div class="fx" data-in="1"><div class="g-file"><div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">ZIP</span></div><span class="g-name">ReportTool_<wbr>1030.zip</span></div></div></div>
+              <div class="xpw-grid fx fade" data-in="2"><div class="g-file hid"><div class="g-ico"><svg viewBox="0 0 48 40" style="position:absolute;left:0;bottom:4px;height:auto"><use href="#i-folder"/></svg></div><span class="g-name">.git</span></div><div class="g-file"><div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">C#</span></div><span class="g-name">Program.cs</span></div><div class="g-file"><div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">MD</span></div><span class="g-name">README.md</span></div><div class="g-file"><div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">PROJ</span></div><span class="g-name">ReportTool.<wbr>csproj</span></div></div>
+            </div>
+          </div>
+          <div class="why-side">
+            <div data-stagger="220">
+              <p class="why-q fx" data-in="1" data-out="2">誰改的？</p>
+              <p class="why-q fx" data-in="1" data-out="2">什麼時候改的？</p>
+              <p class="why-q fx" data-in="1" data-out="2">為什麼要改？</p>
+              <p class="why-q fx" data-in="1" data-out="2">哪一個才是對的？</p>
+            </div>
+            <div>
+              <div class="why-h fx" data-in="2" style="--d:500ms">
+                <div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>每個版本都記下來</b></div>
+                <div class="why-lb"><span>誰 · 版本 ID · 為什麼</span><span>什麼時候</span></div>
+                <div class="g-row"><i class="g-av" data-who="A">A</i><span class="g-hash">92d47fe</span><span class="g-msg">忽略 bin 與 obj</span><time>11/02 11:00</time></div>
+                <div class="g-row"><i class="g-av" data-who="A">A</i><span class="g-hash">8cbab6c</span><span class="g-msg">輸出完成訊息</span><time>11/02 10:15</time></div>
+                <div class="g-row"><i class="g-av" data-who="A">A</i><span class="g-hash">cf41077</span><span class="g-msg">第一版</span><time>11/02 09:30</time></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <template class="say">
+          <li>沒有版本控制時，大家會複製檔案、加上 <code>_v2</code>、<code>_final</code>、日期，或整個資料夾壓成 zip 備份。</li>
+          <li>過一陣子就說不清楚：哪個檔案是誰改的、什麼時候、為什麼改，哪一份才是現在用的。</li>
+          <li>git 把每個版本存在專案資料夾裡一個叫 <code>.git</code> 的資料夾，資料夾裡只留一份檔案；每個版本都記下作者、時間、說明和一個 ID。</li>
+        </template>
+      </section>
+
+      <!-- 02 安裝與第一次設定 -->
+      <section class="scene" data-title="安裝與第一次設定" data-part="一 · 開始之前" data-hook="git" data-story="config" data-beats="3" data-dur="6000,9500,7500">
+        <header class="sh"><p class="eyebrow">一 · 開始之前</p><h2>安裝與第一次設定</h2></header>
+        <div class="cfg">
+          <div class="cfg-l">
+            <div class="g-term" data-clip-ok>
+              <div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+              <div class="g-tbody"></div>
+            </div>
+            <div class="cfg-get" data-show="ver">
+              <b>安裝 Git for Windows（任選一種）</b>
+              <code>git-scm.com/install/windows</code>
+              <code>winget install --id Git.Git -e --source winget</code>
+            </div>
+          </div>
+          <div class="cfg-r">
+            <div class="idc">
+              <div class="idc-h"><i class="g-av" data-who="A">A</i>作者資訊：每個 commit 都會記下</div>
+              <div class="idc-r"><code>user.name</code><b data-show="id-name">A</b></div>
+              <div class="idc-r"><code>user.email</code><b data-show="id-mail">a@example.com</b></div>
+              <div class="idc-r"><code>init.defaultBranch</code><span class="g-ref r-main" data-show="id-main">main</span></div>
+            </div>
+            <div class="g-np" data-show="gcfg">
+              <div class="g-xbar"><div class="g-xtab"><svg viewBox="0 0 48 40"><use href="#i-docs"/></svg>.gitconfig</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+              <div class="g-xaddr"><div class="g-crumb">C:\Users\&lt;使用者&gt;\.gitconfig</div></div>
+<pre>[user]
+	name = A
+	email = a@example.com
+[init]
+	defaultBranch = main</pre>
+            </div>
+          </div>
+        </div>
+        <template class="say">
+          <li>到 git-scm.com 下載 Git for Windows 安裝程式，或用 <code>winget install --id Git.Git -e --source winget</code>（winget 的套件不是 Git for Windows 官方維護，版本可能稍晚）。裝好後 <code>git --version</code> 確認。</li>
+          <li>每台電腦只要設定一次。<code>user.name</code>、<code>user.email</code> 會記在之後的每個 commit 上；沒設定時 commit 會失敗，出現 <code>Author identity unknown</code>。</li>
+          <li><code>init.defaultBranch main</code>：Git for Windows 照預設安裝時，新 repo 的分支叫 <code>master</code>，GitHub 新建的 repo 叫 <code>main</code>。先設好，後面 <code>git push -u origin main</code> 才不會出錯。只想改一次也可以用 <code>git init -b main</code>。</li>
+          <li><code>--global</code> 的設定寫在 <code>C:\Users\&lt;使用者&gt;\.gitconfig</code>，用記事本打開就是右邊這幾行。</li>
+          <li>git 是一般的執行檔，cmd 和 PowerShell 的寫法相同。Git for Windows 的訊息都是英文。</li>
+        </template>
+      </section>
+
+      <!-- 03 git init -->
+      <section class="scene" data-title="git init" data-part="二 · 本機" data-hook="git" data-story="init" data-beats="3" data-dur="4500,6500,7500">
+        <header class="sh"><p class="eyebrow">二 · 本機</p><h2><code>git init</code>把資料夾變成 repo</h2></header>
+        <div class="initv">
+          <div class="xpw">
+            <div class="g-xbar"><div class="g-xtab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>ReportTool</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+            <div class="g-xaddr"><span class="g-xnav"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg><svg viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></svg></span><div class="g-crumb">本機<i>›</i>本機磁碟 (C:)<i>›</i>dev<i>›</i>ReportTool</div></div>
+            <div class="xpw-cmd"><span>新增</span><span>排序</span><span class="x-view">檢視 ▾<em class="x-hl" data-show="view"></em></span></div>
+            <div class="xpw-grid">
+              <div class="g-file hid" data-show="dotgit"><div class="g-ico"><svg viewBox="0 0 48 40" style="position:absolute;left:0;bottom:4px;height:auto"><use href="#i-folder"/></svg></div><span class="g-name">.git</span></div>
+              <div class="g-file"><div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">C#</span></div><span class="g-name">Program.cs</span></div>
+              <div class="g-file"><div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">MD</span></div><span class="g-name">README.md</span></div>
+              <div class="g-file"><div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">PROJ</span></div><span class="g-name">ReportTool.<wbr>csproj</span></div>
+            </div>
+            <div class="xpw-menu" data-show="menu">
+              <div><span><em></em>大圖示</span><span><em></em>詳細資料</span><span><em></em>精簡檢視</span><span class="on"><em></em>顯示 ›</span></div>
+              <div><span><em></em>導覽窗格</span><span><em></em>詳細資料窗格</span><span><svg viewBox="0 0 16 16"><use href="#i-check"/></svg>副檔名</span><span class="on"><em><svg viewBox="0 0 16 16" data-show="check"><use href="#i-check"/></svg></em>隱藏的項目</span></div>
+            </div>
+            <p class="init-q" data-show="where">.git 在哪裡？</p>
+          </div>
+          <div class="g-term" data-clip-ok>
+            <div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+            <div class="g-tbody"></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>在專案資料夾執行 <code>git init</code>，git 會在裡面建立 <code>.git</code> 資料夾，這個資料夾就是 repo（儲存庫）。原本的檔案完全不動。</li>
+          <li>Windows 上 <code>.git</code> 會被設成隱藏（<code>core.hideDotFiles</code> 預設 <code>dotGitOnly</code>），所以檔案總管預設看不到。</li>
+          <li>Windows 11 檔案總管：<code>檢視</code> → <code>顯示</code> → 勾 <code>隱藏的項目</code>，<code>.git</code> 就會出現，圖示是半透明的，表示隱藏。</li>
+          <li>輸出路徑用斜線 <code>C:/dev/ReportTool/.git/</code> 是 Git for Windows 的寫法，指的就是這個資料夾。</li>
+        </template>
+      </section>
+
+      <!-- 04 .git 裡面有什麼 -->
+      <section class="scene s-gitdir" data-title=".git 裡面有什麼" data-part="二 · 本機" data-dur="5500,8000,8500">
+        <header class="sh"><p class="eyebrow">二 · 本機</p><h2><code>.git</code>裡面有什麼</h2></header>
+        <div class="gdv">
+          <div class="xpw">
+            <div class="g-xbar"><div class="g-xtab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+            <div class="g-xaddr"><span class="g-xnav"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg><svg viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></svg></span><div class="g-crumb">ReportTool<i>›</i>.git</div></div>
+            <div class="xpw-list" data-stagger="140">
+              <div class="hd"><span></span><span>名稱</span><span>用途</span></div>
+              <div><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><span>hooks</span><span></span></div>
+              <div><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><span>info</span><span></span></div>
+              <div><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><span>objects</span><b class="fx" data-in="1" style="--zc:var(--z-repo)">每個版本的內容</b></div>
+              <div><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><span>refs</span><b class="fx" data-in="1" style="--zc:var(--z-repo)">main 指向哪個版本</b></div>
+              <div><svg viewBox="0 0 48 40"><use href="#i-docs"/></svg><span>config</span><b class="fx" data-in="1">這個 repo 的設定</b></div>
+              <div><svg viewBox="0 0 48 40"><use href="#i-docs"/></svg><span>description</span><span></span></div>
+              <div><svg viewBox="0 0 48 40"><use href="#i-docs"/></svg><span>HEAD</span><b class="fx" data-in="1">目前在哪個分支</b></div>
+              <div class="ghost-row fx" data-in="1"><svg viewBox="0 0 48 40"><use href="#i-docs"/></svg><span>index</span><b style="--zc:var(--z-index)">第一次 git add 之後才出現</b></div>
+            </div>
+          </div>
+          <div class="del fx" data-in="2">
+            <p class="del-title">把 .git 丟進資源回收筒</p>
+            <div class="del-f">
+              <svg viewBox="0 0 48 40"><use href="#i-folder-back"/></svg>
+              <div class="del-files">
+                <div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">C#</span></div>
+                <div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">MD</span></div>
+                <div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">PROJ</span></div>
+              </div>
+              <svg viewBox="0 0 48 40"><use href="#i-folder-front"/></svg>
+            </div>
+            <div class="del-git"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <div class="del-bin"><svg viewBox="0 0 48 56"><use href="#i-bin"/></svg>資源回收筒</div>
+            <p class="del-cap ok fx" data-in="2" style="--d:1500ms"><svg viewBox="0 0 16 16" width="26" height="26"><use href="#i-check"/></svg>檔案還在</p>
+            <div class="del-hist">
+              <div class="g-row"><i class="g-av" data-who="A">A</i><span class="g-hash">8cbab6c</span><span class="g-msg">輸出完成訊息</span></div>
+              <div class="g-row"><i class="g-av" data-who="A">A</i><span class="g-hash">cf41077</span><span class="g-msg">第一版</span></div>
+            </div>
+            <p class="del-cap no fx" data-in="2" style="--d:2000ms"><svg viewBox="0 0 24 24" width="24" height="24"><use href="#i-cross"/></svg>歷史沒了</p>
+          </div>
+        </div>
+        <template class="say">
+          <li>剛 init 完的 <code>.git</code>：<code>objects</code> 存每個版本的內容（檔案內容、資料夾結構、commit）；<code>refs</code> 記錄 <code>main</code> 這類名稱指向哪個 commit；<code>HEAD</code> 記錄目前在哪個分支；<code>config</code> 是這個 repo 自己的設定。</li>
+          <li><code>index</code> 就是暫存區，第一次 <code>git add</code> 之後才會出現。<code>hooks</code> 裡只有 <code>.sample</code> 範例，<code>info</code>、<code>description</code> 平常用不到。</li>
+          <li>不需要手動改 <code>.git</code> 裡的檔案，用指令操作就好。</li>
+          <li>把 <code>.git</code> 刪掉，資料夾裡的檔案都還在，但所有版本、作者、說明都沒了，資料夾變回普通資料夾。所以複製專案時要連 <code>.git</code> 一起，或用後面講的 clone。</li>
+        </template>
+      </section>
+
+      <!-- 05 四個區域 -->
+      <section class="scene s-zones" data-title="四個區域" data-part="二 · 本機" data-dur="5000,8500,7500">
+        <header class="sh"><p class="eyebrow">二 · 本機</p><h2>git 的四個區域</h2></header>
+        <div class="zv">
+          <div class="g-map">
+            <div class="g-zone z-work fx" data-in="1" style="--d:500ms"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b><span class="g-path">C:\dev\ReportTool</span></div>
+              <div class="g-dock">
+                <div class="g-file"><div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">C#</span></div><span class="g-name">Program.cs</span></div>
+                <div class="g-file"><div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">MD</span></div><span class="g-name">README.md</span></div>
+                <div class="g-file"><div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">PROJ</span></div><span class="g-name">ReportTool.<wbr>csproj</span></div>
+              </div>
+            </div>
+            <div class="g-gitdir fx" data-in="1" style="--d:900ms">
+              <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+              <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b><span class="g-path">.git\index</span></div><p class="zv-empty">（還是空的）</p></div>
+              <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b><span class="g-path">.git\objects</span><span class="g-path">.git\refs</span></div><p class="zv-empty">（還沒有版本）</p></div>
+            </div>
+            <div class="g-zone z-remote fx" data-in="2"><svg viewBox="0 0 48 32"><use href="#i-cloud"/></svg><b>遠端儲存庫</b></div>
+          </div>
+          <div class="zcap">
+            <p class="z-work fx" data-in="1" style="--d:1300ms">你看得到、會去編輯的檔案</p>
+            <div class="g2"><p class="z-index fx" data-in="1" style="--d:1500ms">挑好要放進下一個版本的檔案</p><p class="z-repo fx" data-in="1" style="--d:1700ms">存下來的每一個版本</p></div>
+            <p class="z-remote fx" data-in="2" style="--d:300ms">伺服器上的另一份 repo</p>
+          </div>
+          <div class="xpw xbig">
+            <div class="g-xbar"><div class="g-xtab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>ReportTool</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+            <div class="g-xaddr"><span class="g-xnav"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg><svg viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></svg></span><div class="g-crumb">本機<i>›</i>本機磁碟 (C:)<i>›</i>dev<i>›</i>ReportTool</div></div>
+            <div class="xpw-grid">
+              <div class="g-file hid"><div class="g-ico"><svg viewBox="0 0 48 40" style="position:absolute;left:0;bottom:4px;height:auto"><use href="#i-folder"/></svg></div><span class="g-name">.git</span></div>
+              <div class="g-file"><div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">C#</span></div><span class="g-name">Program.cs</span></div>
+              <div class="g-file"><div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">MD</span></div><span class="g-name">README.md</span></div>
+              <div class="g-file"><div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">PROJ</span></div><span class="g-name">ReportTool.<wbr>csproj</span></div>
+            </div>
+          </div>
+        </div>
+        <template class="say">
+          <li>檔案總管看到的這個資料夾，對 git 來說分成幾個區域。</li>
+          <li>工作目錄（working tree）：<code>.git</code> 以外、你看得到也會編輯的檔案。</li>
+          <li><code>.git</code> 裡有兩個區域：暫存區（index，也叫 staging area）是 <code>.git\index</code> 這個檔案，記錄下一個版本要放哪些內容；本機儲存庫（local repository）是 <code>.git\objects</code> 與 <code>.git\refs</code>，存每一個版本。</li>
+          <li>遠端儲存庫（remote repository）是放在伺服器上的另一份 repo，第三部分再講。</li>
+          <li>接下來的每個指令，都是在這幾個區域之間搬檔案。</li>
+        </template>
+      </section>
+
+      <!-- 06 git status -->
+      <section class="scene s-git s-tall" data-title="git status" data-part="二 · 本機" data-hook="git" data-story="status" data-beats="3" data-dur="4500,8500,6500">
+        <header class="sh"><p class="eyebrow">二 · 本機</p><h2><code>git status</code>看現在的狀態</h2></header>
+        <div class="g-map">
+          <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b><span class="g-path">C:\dev\ReportTool</span></div><div class="g-dock" data-dock="wt"></div></div>
+          <div class="g-gitdir">
+            <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b><span class="g-path">.git\index</span></div><div class="g-dock" data-dock="idx"></div></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b><span class="g-path">.git\objects</span><span class="g-path">.git\refs</span></div><div class="g-rows" data-dock="repo"></div></div>
+          </div>
+          <div class="g-zone z-remote"><svg viewBox="0 0 48 32"><use href="#i-cloud"/></svg><b>遠端儲存庫</b></div>
+        </div>
+        <div class="g-bottom">
+          <div class="g-term" data-clip-ok>
+            <div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+            <div class="g-tbody"></div>
+          </div>
+          <div class="g-xp" data-clip-ok>
+            <div class="g-xbar"><div class="g-xtab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+            <div class="g-xaddr"><span class="g-xnav"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg><svg viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></svg></span><div class="g-crumb">ReportTool<i>›</i>.git</div></div>
+            <div class="g-xlist"></div>
+          </div>
+        </div>
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li><code>git status</code> 告訴你每個檔案現在在哪個狀態，隨時可以打，不會改任何東西。</li>
+          <li>剛 init 完，三個檔案都是 Untracked（未追蹤）：git 看到了，但還沒開始管理，以紅色顯示。</li>
+          <li><code>git status -s</code> 是短格式：<code>??</code> 表示未追蹤。之後還會看到兩欄字母：左欄（綠）是暫存區和上一個 commit 比，右欄（紅）是工作目錄和暫存區比。</li>
+          <li>畫面上檔案的紅綠標記就是照這兩欄畫的。</li>
         </template>
       </section>
 
@@ -412,8 +946,8 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
           <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b><span class="g-path">C:\dev\ReportTool</span></div><div class="g-dock" data-dock="wt"></div></div>
           <div class="g-gitdir">
             <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
-            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b><span class="g-path">.git\index</span></div><div class="g-dock" data-dock="idx"></div><div class="g-flash"></div><span class="g-same"></span></div>
-            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b><span class="g-path">.git\objects</span><span class="g-path" data-path="refs">.git\refs</span></div><div class="g-repo" data-dock="repo"></div></div>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b><span class="g-path">.git\index</span></div><div class="g-dock" data-dock="idx"></div></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b><span class="g-path">.git\objects</span><span class="g-path">.git\refs</span></div><div class="g-rows" data-dock="repo"></div></div>
           </div>
           <div class="g-zone z-remote"><svg viewBox="0 0 48 32"><use href="#i-cloud"/></svg><b>遠端儲存庫</b></div>
         </div>
@@ -432,15 +966,14 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
         <template class="say">
           <li>工作目錄就是檔案總管裡的 <code>C:\dev\ReportTool</code>，用編輯器改的就是這裡的檔案。</li>
           <li><code>git add</code> 把檔案「現在的內容」複製一份到暫存區（index），原本的檔案還在工作目錄。第一次 add 之後，<code>.git</code> 裡才出現 <code>index</code> 這個檔案。</li>
-          <li>狀態標記和 <code>git status -s</code> 的兩欄一樣：左欄綠色是暫存區和上一個 commit 比，右欄紅色是工作目錄和暫存區比；<code>??</code> 是 git 還沒追蹤的新檔案。</li>
+          <li>add 之後，左欄變成綠色 <code>A</code>（新加入），右欄空白：工作目錄和暫存區一樣了。</li>
           <li><code>git add .</code> 加入目前資料夾底下所有的變更。add 之後再改檔案，要再 add 一次，新的內容才會進暫存區。</li>
           <li>細節：add 時 git 已經把內容存成物件寫進 <code>.git\objects</code>，index 記錄每個檔案對應哪個物件。</li>
-          <li>git 是一般的執行檔，cmd 和 PowerShell 的寫法相同；Git for Windows 的訊息是英文。</li>
         </template>
       </section>
 
       <!-- 08 git commit：暫存區整份存成一個快照 -->
-      <section class="scene s-git" data-title="git commit" data-part="二 · 本機" data-hook="git" data-story="commit" data-beats="3" data-dur="4500,8500,7000">
+      <section class="scene s-git" data-title="git commit" data-part="二 · 本機" data-hook="git" data-story="commit" data-repo="card" data-beats="3" data-dur="4500,8500,7000">
         <header class="sh"><p class="eyebrow">二 · 本機</p><h2><code>git commit</code>存成一個版本</h2></header>
         <div class="g-map">
           <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b><span class="g-path">C:\dev\ReportTool</span></div><div class="g-dock" data-dock="wt"></div></div>
@@ -464,12 +997,463 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
         </div>
         <div class="g-fly" aria-hidden="true"></div>
         <template class="say">
-          <li><code>git commit</code> 把暫存區「整份」存成一個版本，也就是快照（snapshot），附上作者、時間、訊息，得到一個 ID，這裡是 <code>599d084</code>。</li>
+          <li><code>git commit</code> 把暫存區「整份」存成一個版本，也就是快照（snapshot），附上作者、時間、訊息，得到一個 ID，這裡是 <code>cf41077</code>。</li>
           <li><code>-m</code> 後面是這一版的說明。沒加 <code>-m</code> 會開編輯器（Git for Windows 預設是 Vim），初學先用 <code>-m</code>。</li>
           <li>第一個 commit 會標 <code>root-commit</code>。<code>main</code> 是指向最新 commit 的指標：<code>.git\refs\heads\main</code> 這個檔案存的就是 commit 的完整 ID。</li>
           <li>commit 之後暫存區不會清空，內容和最新的 commit 一樣，所以 <code>git status</code> 說 <code>nothing to commit, working tree clean</code>。</li>
-          <li>作者來自第一次設定的 <code>user.name</code>、<code>user.email</code>；沒設定時 commit 會失敗，出現 <code>Author identity unknown</code>。</li>
           <li>自己做會得到不同的 ID：ID 由內容、作者與時間算出來。</li>
+        </template>
+      </section>
+
+      <!-- 09 改了再存一版 -->
+      <section class="scene s-git s-tall" data-title="改了再存一版" data-part="二 · 本機" data-hook="git" data-story="edit" data-beats="5" data-dur="4500,6500,7500,7000,8000">
+        <header class="sh"><p class="eyebrow">二 · 本機</p><h2>改了檔案，再存一版</h2></header>
+        <div class="g-map">
+          <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b><span class="g-path">C:\dev\ReportTool</span></div><div class="g-dock" data-dock="wt"></div></div>
+          <div class="g-gitdir">
+            <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b><span class="g-path">.git\index</span></div><div class="g-dock" data-dock="idx"></div><div class="g-flash"></div></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b><span class="g-path">.git\objects</span><span class="g-path" data-path="refs">.git\refs</span></div><div class="g-rows" data-dock="repo"></div></div>
+          </div>
+          <div class="g-zone z-remote"><svg viewBox="0 0 48 32"><use href="#i-cloud"/></svg><b>遠端儲存庫</b></div>
+        </div>
+        <div class="g-bottom">
+          <div class="g-term" data-clip-ok>
+            <div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+            <div class="g-tbody"></div>
+          </div>
+          <div class="g-xp" data-clip-ok>
+            <div class="g-xbar"><div class="g-xtab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+            <div class="g-xaddr"><span class="g-xnav"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg><svg viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></svg></span><div class="g-crumb">ReportTool<i>›</i>.git</div></div>
+            <div class="g-xlist"></div>
+          </div>
+        </div>
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li>改了 <code>Program.cs</code>，多一行輸出。<code>git status -s</code> 顯示 <code> M</code>：右欄紅色 M，工作目錄和暫存區不一樣。</li>
+          <li><code>git diff</code> 比較工作目錄和暫存區：<code>+</code> 開頭的綠色行是新增的，<code>-</code> 開頭的紅色行是刪掉的。</li>
+          <li>add 之後變成 <code>M </code>：左欄綠色 M，暫存區和上一個 commit 不一樣，下次 commit 會帶走這個修改。這時 <code>git diff</code> 沒有輸出，要看暫存區的內容用 <code>git diff --staged</code>。</li>
+          <li>commit 之後新的版本 <code>8cbab6c</code> 接在上一版後面，<code>main</code> 指標移到最新的版本。只有 Program.cs 改了，但每個版本都是整個專案的快照。</li>
+        </template>
+      </section>
+
+      <!-- 10 git log -->
+      <section class="scene" data-title="git log" data-part="二 · 本機" data-hook="git" data-story="log" data-beats="3" data-dur="4500,8000,7000">
+        <header class="sh"><p class="eyebrow">二 · 本機</p><h2><code>git log</code>看歷史</h2></header>
+        <div class="logv">
+          <div class="g-term" data-clip-ok>
+            <div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+            <div class="g-tbody"></div>
+          </div>
+          <div class="logc">
+            <div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b></div>
+            <div class="g-commit">
+              <div class="g-cf"><mark data-show="m-short"><span class="g-hash">8cbab6c</span></mark><mark class="g-msg" data-show="m-short">輸出完成訊息</mark><span class="g-ref r-main" style="margin-left:auto">main</span></div>
+              <dl><dt>完整 ID</dt><dd><mark data-show="m-full">8cbab6c4148a63d6d989188faa817767349a9d42</mark></dd><dt>作者</dt><dd><mark data-show="m-full">A &lt;a@example.com&gt;</mark></dd><dt>時間</dt><dd><mark data-show="m-full">2026-11-02 10:15 +0800</mark></dd></dl>
+            </div>
+            <span class="link"></span>
+            <div class="g-commit">
+              <div class="g-cf"><mark data-show="m-short"><span class="g-hash">cf41077</span></mark><mark class="g-msg" data-show="m-short">第一版</mark></div>
+              <dl><dt>完整 ID</dt><dd><mark data-show="m-full">cf41077b17841c99a68496a5b877ee3eef5a5bb5</mark></dd><dt>作者</dt><dd><mark data-show="m-full">A &lt;a@example.com&gt;</mark></dd><dt>時間</dt><dd><mark data-show="m-full">2026-11-02 09:30 +0800</mark></dd></dl>
+            </div>
+          </div>
+        </div>
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li><code>git log</code> 列出歷史，新的在上面：完整的 40 碼 ID、作者、時間、說明。</li>
+          <li>在終端機裡，第一行後面會自動標出 <code>(HEAD -&gt; main)</code>：<code>main</code> 指向這個 commit，<code>HEAD</code> 表示目前在 main 這條分支上。</li>
+          <li>歷史很長時，git 會用分頁程式顯示，按 <code>q</code> 離開。</li>
+          <li><code>git log --oneline</code> 一個版本一行，ID 只顯示前 7 碼，平常最常用。7 碼通常就夠用來指定一個版本。</li>
+        </template>
+      </section>
+
+      <!-- 11 改壞了：git restore -->
+      <section class="scene s-git" data-title="改壞了：git restore" data-part="二 · 本機" data-hook="git" data-story="restore" data-beats="3" data-dur="4500,6500,7500">
+        <header class="sh"><p class="eyebrow">二 · 本機</p><h2>改壞了：<code>git restore</code></h2></header>
+        <div class="g-map">
+          <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b><span class="g-path">C:\dev\ReportTool</span></div><div class="g-dock" data-dock="wt"></div></div>
+          <div class="g-gitdir">
+            <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b><span class="g-path">.git\index</span></div><div class="g-dock" data-dock="idx"></div></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b><span class="g-path">.git\objects</span><span class="g-path">.git\refs</span></div><div class="g-rows" data-dock="repo"></div></div>
+          </div>
+          <div class="g-zone z-remote"><svg viewBox="0 0 48 32"><use href="#i-cloud"/></svg><b>遠端儲存庫</b></div>
+        </div>
+        <div class="g-bottom">
+          <div class="g-term" data-clip-ok>
+            <div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+            <div class="g-tbody"></div>
+          </div>
+          <div class="g-xp" data-clip-ok>
+            <div class="g-xbar"><div class="g-xtab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+            <div class="g-xaddr"><span class="g-xnav"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg><svg viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></svg></span><div class="g-crumb">ReportTool<i>›</i>.git</div></div>
+            <div class="g-xlist"></div>
+          </div>
+        </div>
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li>不小心把 <code>Program.cs</code> 改壞了，還沒 add。</li>
+          <li><code>git restore Program.cs</code> 用暫存區那一份蓋掉工作目錄的檔案，回到上次 add（這裡也就是上次 commit）的內容。</li>
+          <li>注意：沒 add、沒 commit 的修改被蓋掉就找不回來，執行前先用 <code>git diff</code> 看一下。</li>
+          <li>已經 add 了想撤回：<code>git restore --staged Program.cs</code>，從上一個 commit 還原暫存區，工作目錄的檔案不動。<code>git status</code> 的提示也會告訴你這兩個指令。</li>
+        </template>
+      </section>
+
+      <!-- 12 .gitignore -->
+      <section class="scene s-git s-ignore" data-title=".gitignore" data-part="二 · 本機" data-hook="git" data-story="ignore" data-beats="4" data-dur="4500,7000,8000,9000">
+        <header class="sh"><p class="eyebrow">二 · 本機</p><h2>不想管的檔案：<code>.gitignore</code></h2></header>
+        <div class="g-map">
+          <span class="g-note" data-show="build" style="left:0;right:auto;top:4px">build 之後多了 bin、obj</span>
+          <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b><span class="g-path">C:\dev\ReportTool</span></div><div class="g-dock" data-dock="wt"></div></div>
+          <div class="g-gitdir">
+            <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b><span class="g-path">.git\index</span></div><div class="g-dock" data-dock="idx"></div><div class="g-flash"></div></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b><span class="g-path">.git\objects</span><span class="g-path" data-path="refs">.git\refs</span></div><div class="g-rows" data-dock="repo"></div></div>
+          </div>
+          <div class="g-zone z-remote"><svg viewBox="0 0 48 32"><use href="#i-cloud"/></svg><b>遠端儲存庫</b></div>
+        </div>
+        <div class="g-bottom">
+          <div class="g-term" data-clip-ok>
+            <div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+            <div class="g-tbody"></div>
+          </div>
+          <div class="g-np" data-show="gi">
+            <div class="g-xbar"><div class="g-xtab"><svg viewBox="0 0 48 40"><use href="#i-docs"/></svg>.gitignore</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+<pre><span>bin/</span><span>obj/</span></pre>
+          </div>
+        </div>
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li>專案變大了：build 之後多了 <code>bin</code>、<code>obj</code>，裡面是編譯產生的檔案，每次 build 都會變，不該放進版本。</li>
+          <li>在專案根目錄建立 <code>.gitignore</code>，一行一個規則；結尾的 <code>/</code> 表示資料夾。寫好之後 <code>git status</code> 就不再列出它們。</li>
+          <li><code>.gitignore</code> 本身要 add、commit，同事 clone 下來也會套用。已經被追蹤的檔案不受影響，要先 <code>git rm --cached</code>。</li>
+          <li>實務上：<code>dotnet new console</code> 或 Visual Studio 建立專案時就會產生 <code>obj</code>，建立專案後先執行 <code>dotnet new gitignore</code>（內建 .NET 專案常用的規則，含 <code>bin</code>、<code>obj</code>、<code>.vs</code>），再做第一次 commit。</li>
+        </template>
+      </section>
+
+      <!-- 13 為什麼要遠端 -->
+      <section class="scene" data-title="為什麼要遠端" data-part="三 · 遠端" data-dur="5500,7000,8500">
+        <header class="sh"><p class="eyebrow">三 · 遠端</p><h2>為什麼需要遠端儲存庫</h2></header>
+        <div class="rem">
+          <div class="pc">
+            <svg viewBox="0 0 120 84"><use href="#i-laptop"/></svg>
+            <div class="pc-in"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><svg viewBox="0 0 48 40" style="opacity:.5;width:46px;height:38px"><use href="#i-folder"/></svg></div>
+            <svg class="pc-x fx fade" data-in="1" data-out="2" viewBox="0 0 24 24"><use href="#i-cross"/></svg>
+            <p class="pc-who"><i class="g-av" data-who="A">A</i>A 的電腦</p>
+            <p class="pc-tag bad fx" data-in="1" data-out="2" style="grid-area:3/1">硬碟壞了：檔案和 .git 一起消失</p>
+            <p class="pc-tag fx" data-in="2" style="--d:900ms;grid-area:3/1"><code>git push</code> 送一份上去</p>
+          </div>
+          <div class="srv fx" data-in="2">
+            <svg viewBox="0 0 48 32"><use href="#i-cloud"/></svg>
+            <div class="g-rows">
+              <div class="g-row"><i class="g-av" data-who="A">A</i><span class="g-hash">92d47fe</span><span class="g-msg">忽略 bin 與 obj</span></div>
+              <div class="g-row"><i class="g-av" data-who="A">A</i><span class="g-hash">8cbab6c</span><span class="g-msg">輸出完成訊息</span></div>
+              <div class="g-row"><i class="g-av" data-who="A">A</i><span class="g-hash">cf41077</span><span class="g-msg">第一版</span></div>
+            </div>
+            <div class="srv-hosts"><span>GitHub</span><span>Azure DevOps</span><span>GitLab</span><span>公司的 Git 伺服器</span></div>
+          </div>
+          <div class="pc">
+            <svg viewBox="0 0 120 84"><use href="#i-laptop"/></svg>
+            <p class="pc-who"><i class="g-av" data-who="B">B</i>B 的電腦</p>
+            <p class="pc-tag bad fx" data-in="1" data-out="2" style="grid-area:3/1">拿不到程式和歷史</p>
+            <p class="pc-tag fx" data-in="2" style="--d:900ms;grid-area:3/1"><code>git clone</code> 拿到全部歷史</p>
+          </div>
+          <svg class="rem-arw fx fade" data-in="2" style="--d:500ms" viewBox="0 0 1432 640" aria-hidden="true">
+            <path d="M362 248C420 140 540 130 612 196"/><text x="486" y="150" text-anchor="middle">push</text>
+            <path d="M812 196C884 130 1004 140 1062 248"/><text x="946" y="150" text-anchor="middle">clone</text>
+          </svg>
+        </div>
+        <template class="say">
+          <li>到目前為止，所有版本都只在自己電腦的 <code>.git</code> 裡。電腦壞了，檔案和歷史一起不見；同事也拿不到程式。</li>
+          <li>遠端儲存庫是放在伺服器上的另一份 repo，內容就是一份 <code>.git</code>。常見的有 GitHub、Azure DevOps、GitLab，或公司自己架的 Git 伺服器，指令都一樣，只有網址不同。</li>
+          <li>把版本送上去叫 push；同事第一次拿下來叫 clone，之後拿新的版本叫 pull。</li>
+        </template>
+      </section>
+
+      <!-- 14 連上遠端：remote add -->
+      <section class="scene" data-title="連上遠端" data-part="三 · 遠端" data-hook="git" data-story="remote" data-beats="2" data-dur="5500,10000">
+        <header class="sh"><p class="eyebrow">三 · 遠端</p><h2>連上遠端：<code>git remote add</code></h2></header>
+        <div class="rav">
+          <div class="rav-top">
+            <div class="brw">
+              <div class="g-xbar"><div class="g-xtab"><svg viewBox="0 0 48 32" style="color:var(--z-remote)"><use href="#i-cloud"/></svg>acme/ReportTool</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+              <div class="brw-url"><span>github.com/acme/ReportTool</span></div>
+              <div class="brw-body">
+                <h3>acme / ReportTool</h3>
+                <p>在網站上先建立一個空的 repository，複製它的網址：</p>
+                <div class="brw-clip">https://github.com/acme/ReportTool.git<i>複製</i><i data-show="copied">已複製</i></div>
+              </div>
+            </div>
+            <div class="g-np">
+              <div class="g-xbar"><div class="g-xtab"><svg viewBox="0 0 48 40"><use href="#i-docs"/></svg>config</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+<pre><span>[core]</span><span>	repositoryformatversion = 0</span><span>	filemode = false</span><span>	bare = false</span><span>	logallrefupdates = true</span><span>	symlinks = false</span><span>	ignorecase = true</span><span class="add" data-show="cfg-remote">[remote "origin"]</span><span class="add" data-show="cfg-remote" style="--d:120ms">	url = https://github.com/acme/ReportTool.git</span><span class="add" data-show="cfg-remote" style="--d:240ms">	fetch = +refs/heads/*:refs/remotes/origin/*</span></pre>
+            </div>
+          </div>
+          <div class="g-term" data-clip-ok>
+            <div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+            <div class="g-tbody"></div>
+          </div>
+        </div>
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li>先在 GitHub（或 Azure DevOps、GitLab）建立一個空的 repository，不要勾選「加入 README」之類的選項，複製 HTTPS 網址。這裡用 <code>acme/ReportTool</code> 當例子。</li>
+          <li><code>git remote add origin &lt;網址&gt;</code> 幫這個網址取名叫 <code>origin</code>（慣用名稱），寫進 <code>.git\config</code>，之後就用 origin 代替網址。</li>
+          <li><code>git remote -v</code> 列出遠端：fetch（拿）和 push（送）用的網址。</li>
+          <li>這一步只是記下網址，還沒有傳任何東西。</li>
+        </template>
+      </section>
+
+      <!-- 15 第一次 push -->
+      <section class="scene s-git" data-title="第一次 push" data-part="三 · 遠端" data-hook="git" data-story="push" data-beats="3" data-dur="4500,12500,7000">
+        <header class="sh"><p class="eyebrow">三 · 遠端</p><h2><code>git push</code>送到遠端</h2></header>
+        <div class="g-map net">
+          <div class="g-owner"><i class="g-av" data-who="A">A</i>A 的電腦</div>
+          <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b></div><div class="g-dock" data-dock="wt"></div></div>
+          <div class="g-gitdir">
+            <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <span class="g-note" data-show="onote">origin/main：本機記錄的遠端 main 位置</span>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b></div><div class="g-dock" data-dock="idx"></div></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b><span class="g-path" data-path="refs">.git\refs</span></div><div class="g-rows" data-dock="repo"></div></div>
+          </div>
+          <div class="g-zone z-remote"><div class="g-rtab"><svg viewBox="0 0 48 32"><use href="#i-cloud"/></svg>github.com/acme/ReportTool</div><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>遠端儲存庫</b><span class="g-path">origin</span></div><div class="g-rows" data-dock="remote"></div></div>
+          <div class="g-dlg" data-show="gcm">
+            <header>Git Credential Manager<div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></header>
+            <section><svg viewBox="0 0 24 24"><use href="#i-key"/></svg><b>登入 github.com</b><p>第一次連線要登入，之後會記住</p><i>用瀏覽器登入</i></section>
+          </div>
+        </div>
+        <div class="g-bottom wide">
+          <div class="g-term" data-clip-ok>
+            <div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+            <div class="g-tbody"></div>
+          </div>
+        </div>
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li><code>git push -u origin main</code>：把本機的 <code>main</code> 送到 origin 的 <code>main</code>。只送 commit（版本），沒 commit 的修改和暫存區都不會送出。</li>
+          <li>第一次連線，Git for Windows 內建的 Git Credential Manager 會跳出視窗引導登入，之後會記住，不用再登入。</li>
+          <li><code>-u</code> 讓本機的 main 記住要對應 origin 的 main（設定 upstream），之後只要打 <code>git push</code>、<code>git pull</code>。</li>
+          <li>本機多了 <code>origin/main</code>：本機記錄的「遠端 main 在哪個版本」，存在 <code>.git\refs\remotes\origin\main</code>，push、fetch 時才會更新。</li>
+          <li>畫面的輸出是用本機的 bare repo 代替 GitHub 實測的；連到 GitHub 時可能多幾行 <code>remote:</code> 開頭的訊息。</li>
+        </template>
+      </section>
+
+      <!-- 16 B 加入：git clone -->
+      <section class="scene s-git" data-title="git clone" data-part="三 · 遠端" data-hook="git" data-story="clone" data-beats="3" data-dur="4500,11500,7500">
+        <header class="sh"><p class="eyebrow">三 · 遠端</p><h2>B 加入：<code>git clone</code></h2></header>
+        <div class="g-map net">
+          <div class="g-owner"><i class="g-av" data-who="B">B</i>B 的電腦</div>
+          <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b></div><div class="g-dock" data-dock="wt"></div></div>
+          <div class="g-gitdir">
+            <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b></div><div class="g-dock" data-dock="idx"></div></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b><span class="g-path" data-path="refs">.git\refs</span></div><div class="g-rows" data-dock="repo"></div></div>
+          </div>
+          <div class="g-zone z-remote"><div class="g-rtab"><svg viewBox="0 0 48 32"><use href="#i-cloud"/></svg>github.com/acme/ReportTool</div><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>遠端儲存庫</b><span class="g-path">origin</span></div><div class="g-rows" data-dock="remote"></div></div>
+        </div>
+        <div class="g-bottom wide">
+          <div class="g-term" data-clip-ok>
+            <div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+            <div class="g-tbody"></div>
+          </div>
+        </div>
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li>B 的電腦還沒有這個專案。<code>git clone &lt;網址&gt;</code> 在目前資料夾建立 <code>ReportTool</code>，下載全部的版本，再把最新版的檔案展開到工作目錄。</li>
+          <li>clone 會自動設定 <code>origin</code> 和 upstream，B 不用再 <code>remote add</code>，之後直接 <code>git pull</code>、<code>git push</code>。</li>
+          <li>clone 下來的 <code>git log</code> 和 A 的一模一樣；<code>origin/HEAD</code> 表示遠端的預設分支，可以先不管。</li>
+          <li>B 的電腦也要先做第 02 段的第一次設定（B 的 name、email）。</li>
+        </template>
+      </section>
+
+      <!-- 17 B commit、push -->
+      <section class="scene s-git" data-title="B commit、push" data-part="三 · 遠端" data-hook="git" data-story="bpush" data-speed=".75" data-beats="3" data-dur="4500,10000,8500">
+        <header class="sh"><p class="eyebrow">三 · 遠端</p><h2>B 改了程式，commit 再 push</h2></header>
+        <div class="g-map net">
+          <div class="g-owner"><i class="g-av" data-who="B">B</i>B 的電腦</div>
+          <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b></div><div class="g-dock" data-dock="wt"></div></div>
+          <div class="g-gitdir">
+            <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b></div><div class="g-dock" data-dock="idx"></div><div class="g-flash"></div></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b><span class="g-path" data-path="refs">.git\refs</span></div><div class="g-rows" data-dock="repo"></div></div>
+          </div>
+          <div class="g-zone z-remote"><div class="g-rtab"><svg viewBox="0 0 48 32"><use href="#i-cloud"/></svg>github.com/acme/ReportTool</div><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>遠端儲存庫</b><span class="g-path">origin</span></div><div class="g-rows" data-dock="remote"></div></div>
+        </div>
+        <div class="g-bottom wide">
+          <div class="g-term" data-clip-ok>
+            <div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+            <div class="g-tbody"></div>
+          </div>
+        </div>
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li>B 在自己的電腦改 <code>Program.cs</code>，一樣是 add、commit，得到新版本 <code>2b48c87</code>，作者是 B。</li>
+          <li><code>git push</code>：clone 時已經設好 upstream，不用再加 <code>-u origin main</code>。遠端的 main 移到 B 的新版本。</li>
+          <li>這時 A 的電腦還不知道有這個版本，下一段看 A 怎麼拿到。</li>
+        </template>
+      </section>
+
+      <!-- 18 git fetch -->
+      <section class="scene s-git" data-title="git fetch" data-part="三 · 遠端" data-hook="git" data-story="fetch" data-beats="3" data-dur="4500,7000,11000">
+        <header class="sh"><p class="eyebrow">三 · 遠端</p><h2><code>git fetch</code>只下載，不動檔案</h2></header>
+        <div class="g-map net">
+          <div class="g-owner"><i class="g-av" data-who="A">A</i>A 的電腦</div>
+          <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b></div><div class="g-dock" data-dock="wt"></div></div>
+          <div class="g-gitdir">
+            <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <span class="g-note" data-show="offline">git status 不會連網，只比對本機的 origin/main</span>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b></div><div class="g-dock" data-dock="idx"></div></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b><span class="g-path" data-path="refs">.git\refs</span></div><div class="g-rows" data-dock="repo"></div></div>
+          </div>
+          <div class="g-zone z-remote"><div class="g-rtab"><svg viewBox="0 0 48 32"><use href="#i-cloud"/></svg>github.com/acme/ReportTool</div><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>遠端儲存庫</b><span class="g-path">origin</span></div><div class="g-rows" data-dock="remote"></div></div>
+        </div>
+        <div class="g-bottom wide">
+          <div class="g-term" data-clip-ok>
+            <div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+            <div class="g-tbody"></div>
+          </div>
+        </div>
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li>回到 A 的電腦。遠端已經有 B 的 <code>2b48c87</code>，但 <code>git status</code> 還是說 up to date：status 不會連網，只拿本機記錄的 <code>origin/main</code> 來比。</li>
+          <li><code>git fetch</code> 連到遠端，下載本機沒有的版本，更新 <code>origin/main</code>。<code>main</code>、暫存區、工作目錄都不會動。</li>
+          <li>fetch 之後 <code>git status</code> 才知道落後一個版本，而且可以 fast-forward（快轉）。</li>
+          <li>fetch 很安全，隨時可以做，先看看遠端有什麼新版本再決定。</li>
+        </template>
+      </section>
+
+      <!-- 19 git merge（快轉） -->
+      <section class="scene s-git" data-title="git merge" data-part="三 · 遠端" data-hook="git" data-story="merge" data-beats="2" data-dur="4500,9000">
+        <header class="sh"><p class="eyebrow">三 · 遠端</p><h2><code>git merge</code>跟上 origin/main</h2></header>
+        <div class="g-map net">
+          <div class="g-owner"><i class="g-av" data-who="A">A</i>A 的電腦</div>
+          <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b></div><div class="g-dock" data-dock="wt"></div></div>
+          <div class="g-gitdir">
+            <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b></div><div class="g-dock" data-dock="idx"></div></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b><span class="g-path" data-path="refs">.git\refs</span></div><div class="g-rows" data-dock="repo"></div></div>
+          </div>
+          <div class="g-zone z-remote"><div class="g-rtab"><svg viewBox="0 0 48 32"><use href="#i-cloud"/></svg>github.com/acme/ReportTool</div><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>遠端儲存庫</b><span class="g-path">origin</span></div><div class="g-rows" data-dock="remote"></div></div>
+        </div>
+        <div class="g-bottom wide">
+          <div class="g-term" data-clip-ok>
+            <div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+            <div class="g-tbody"></div>
+          </div>
+        </div>
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li><code>git merge</code>（不加參數）把 upstream，也就是 <code>origin/main</code>，合進目前的 main。</li>
+          <li>A 自己沒有新的 commit，所以只要把 <code>main</code> 往前移到 <code>origin/main</code> 的位置，這叫 fast-forward（快轉），不會產生新的 commit。</li>
+          <li>main 移動後，git 把新版的 <code>Program.cs</code> 寫進暫存區和工作目錄，A 打開檔案就看得到 B 加的那一行。</li>
+        </template>
+      </section>
+
+      <!-- 20 git pull = fetch + merge -->
+      <section class="scene s-git" data-title="git pull" data-part="三 · 遠端" data-hook="git" data-story="pull" data-beats="2" data-dur="5000,12000">
+        <header class="sh"><p class="eyebrow">三 · 遠端</p><h2><code>git pull</code>一次做完</h2></header>
+        <div class="g-formula"><span>pull =</span><span class="g-chip" data-chip="fetch">fetch</span><span>+</span><span class="g-chip" data-chip="merge">merge</span></div>
+        <div class="g-map net">
+          <div class="g-owner"><i class="g-av" data-who="A">A</i>A 的電腦</div>
+          <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b></div><div class="g-dock" data-dock="wt"></div></div>
+          <div class="g-gitdir">
+            <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+            <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b></div><div class="g-dock" data-dock="idx"></div></div>
+            <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b><span class="g-path" data-path="refs">.git\refs</span></div><div class="g-rows" data-dock="repo"></div></div>
+          </div>
+          <div class="g-zone z-remote"><div class="g-rtab"><svg viewBox="0 0 48 32"><use href="#i-cloud"/></svg>github.com/acme/ReportTool</div><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>遠端儲存庫</b><span class="g-path">origin</span></div><div class="g-rows" data-dock="remote"></div></div>
+        </div>
+        <div class="g-bottom wide">
+          <div class="g-term" data-clip-ok>
+            <div class="g-tbar"><div class="g-tab"><i>&gt;_</i>PowerShell</div><div class="g-wctl"><span><svg viewBox="0 0 12 12"><use href="#i-min"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-max"/></svg></span><span><svg viewBox="0 0 12 12"><use href="#i-x"/></svg></span></div></div>
+            <div class="g-tbody"></div>
+          </div>
+        </div>
+        <div class="g-fly" aria-hidden="true"></div>
+        <template class="say">
+          <li>同樣的情況重來一次，這次只打 <code>git pull</code>：git 先執行 fetch，再把 origin/main 合進 main。輸出也是兩段：前面是 fetch 的，<code>Updating</code> 之後是 merge 的。</li>
+          <li>平常直接用 pull；想先看看遠端有什麼再決定，就分開 fetch、merge。</li>
+          <li>這份簡報只示範 fast-forward：一個人改完 push，另一個人先 pull 再開始改，就不會有分歧。兩個人同時改了同一條分支的情況，留到分支與合併的主題。</li>
+        </template>
+      </section>
+
+      <!-- 21 每天的節奏 -->
+      <section class="scene" data-title="每天的節奏" data-part="三 · 遠端" data-dur="7000,8000">
+        <header class="sh"><p class="eyebrow">三 · 遠端</p><h2>每天的節奏</h2></header>
+        <div class="loop">
+          <div class="ring">
+            <svg viewBox="0 0 560 560" aria-hidden="true"><circle class="trk" cx="280" cy="280" r="230"/><g class="orb"><circle cx="280" cy="50" r="9"/></g></svg>
+            <div class="ring-c"><b>每天</b>做完一件事就推上去</div>
+            <div class="rn z-remote" style="left:280px;top:50px"><i><svg viewBox="0 0 24 24"><use href="#i-down"/></svg></i><code>pull</code></div>
+            <div class="rn z-work" style="left:499px;top:209px"><i><svg viewBox="0 0 24 24"><use href="#i-pen"/></svg></i><code>改檔案</code></div>
+            <div class="rn z-index" style="left:415px;top:466px"><i><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg></i><code>add</code></div>
+            <div class="rn z-repo" style="left:145px;top:466px"><i><svg viewBox="0 0 24 24"><use href="#i-db"/></svg></i><code>commit</code></div>
+            <div class="rn z-remote" style="left:61px;top:209px"><i><svg viewBox="0 0 24 24"><use href="#i-up"/></svg></i><code>push</code></div>
+          </div>
+          <div class="lanes">
+            <p class="loop-tip fx" data-in="0" style="--d:600ms">開始工作前先 <em>pull</em>，<br>做完一件事就 <em>commit</em>、<em>push</em>。</p>
+            <div class="lane fx" data-in="1"><p class="pc-who"><i class="g-av" data-who="A">A</i>A</p><div class="lane-steps"><span class="hot">pull</span><span>add</span><span>commit</span><span class="hot">push</span><span class="gap">B 在改</span></div></div>
+            <div class="lane fx" data-in="1" style="--d:400ms"><p class="pc-who"><i class="g-av" data-who="B">B</i>B</p><div class="lane-steps"><span class="gap">A 在改</span><span class="hot">pull</span><span>add</span><span>commit</span><span class="hot">push</span></div></div>
+            <p class="loop-tip fx" data-in="1" style="--d:900ms;font-size:22px;color:var(--dim)">一人 push 之後，另一人 pull 再開始，就一直是 fast-forward。</p>
+          </div>
+        </div>
+        <template class="say">
+          <li>一天的節奏：開始前 <code>git pull</code> 拿最新版，改檔案，<code>git add</code>、<code>git commit</code>，做完一件事就 <code>git push</code>。</li>
+          <li>commit 要小：一件事一個 commit，訊息寫「做了什麼」，之後看 log 才看得懂。</li>
+          <li>中途隨時用 <code>git status</code>、<code>git diff</code> 確認狀態。</li>
+          <li>兩個人輪流：一個人 push 之後，另一個人先 pull 再開始改，就不會互相卡住。</li>
+        </template>
+      </section>
+
+      <!-- 22 指令地圖 -->
+      <section class="scene" data-title="指令地圖" data-part="收尾" data-dur="7000,8500,7000">
+        <header class="sh"><p class="eyebrow">收尾</p><h2>指令地圖</h2></header>
+        <div class="cmap">
+          <div class="g-map">
+            <div class="g-zone z-work"><div class="g-zh"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg><b>工作目錄</b></div></div>
+            <div class="g-gitdir">
+              <div class="g-gittab"><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>.git</div>
+              <div class="g-zone z-index"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg><b>暫存區</b></div></div>
+              <div class="g-zone z-repo"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-db"/></svg><b>本機儲存庫</b></div></div>
+            </div>
+            <div class="g-zone z-remote"><div class="g-zh"><svg viewBox="0 0 24 24"><use href="#i-cloud"/></svg><b>遠端儲存庫</b></div></div>
+          </div>
+          <svg class="cmap-arw" viewBox="0 0 1432 657" aria-hidden="true">
+            <defs>
+              <marker id="mk-lc" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--z-repo);stroke:none"/></marker>
+              <marker id="mk-rm" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--z-remote);stroke:none"/></marker>
+              <marker id="mk-bk" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent);stroke:none"/></marker>
+            </defs>
+            <g class="lc fx fade" data-in="0" style="--d:300ms"><path pathLength="1" marker-end="url(#mk-lc)" d="M180 182C220 72 460 62 506 180"/><text x="345" y="128" text-anchor="middle">add</text></g>
+            <g class="lc fx fade" data-in="0" style="--d:700ms"><path pathLength="1" marker-end="url(#mk-lc)" d="M562 182C602 72 852 72 892 180"/><text x="727" y="128" text-anchor="middle">commit</text></g>
+            <g class="bk fx fade" data-in="0" style="--d:1100ms"><path pathLength="1" marker-end="url(#mk-bk)" d="M470 380C430 466 262 466 204 400"/><text x="335" y="432" text-anchor="middle">restore</text></g>
+            <g class="rm fx fade" data-in="1"><path pathLength="1" marker-end="url(#mk-rm)" d="M944 182C984 72 1222 72 1258 180"/><text x="1103" y="128" text-anchor="middle">push</text></g>
+            <g class="rm fx fade" data-in="1" style="--d:400ms"><path pathLength="1" marker-end="url(#mk-rm)" d="M1252 400C1202 466 1018 466 964 380"/><text x="1106" y="432" text-anchor="middle">fetch</text></g>
+            <g class="lc fx fade" data-in="1" style="--d:800ms"><path pathLength="1" marker-end="url(#mk-lc)" d="M860 380C780 520 330 520 164 402"/><text x="540" y="510" text-anchor="middle">merge</text></g>
+            <g class="bk fx fade" data-in="1" style="--d:1200ms"><path pathLength="1" marker-end="url(#mk-bk)" d="M1330 400C1200 600 260 600 112 402"/><text x="727" y="590" text-anchor="middle">pull = fetch + merge</text></g>
+            <g class="rm fx fade" data-in="1" style="--d:1600ms"><path pathLength="1" marker-end="url(#mk-rm)" d="M1300 182C1250 -12 200 -12 126 180"/><text x="716" y="26" text-anchor="middle">clone（第一次）</text></g>
+          </svg>
+          <div class="cmap-view fx" data-in="2"><span>只看不搬：</span><span class="g-chip">git status</span><span class="g-chip">git diff</span><span class="g-chip">git log</span><span class="cmap-tool">Sourcetree、Visual Studio 的按鈕，背後也是這些指令</span></div>
+        </div>
+        <template class="say">
+          <li>本機：<code>add</code> 從工作目錄放進暫存區，<code>commit</code> 從暫存區存成版本，<code>restore</code> 從暫存區還原工作目錄的檔案。</li>
+          <li>遠端：<code>push</code> 把版本送上去，<code>fetch</code> 把版本拿下來（只更新 origin/main），<code>merge</code> 讓 main 跟上並更新檔案，<code>pull</code> 一次做 fetch + merge，<code>clone</code> 是第一次整份拿下來。</li>
+          <li><code>status</code>、<code>diff</code>、<code>log</code> 只看不改，隨時可以打。另外兩個只做一次的：<code>git config</code>（每台電腦）、<code>git init</code>（每個專案，或用 clone 取代）。</li>
+          <li>公司之前用的 Sourcetree 內建一份 Git（也可以改用系統安裝的 Git），Visual Studio 的 Git 視窗也一樣：按鈕背後執行的就是這些指令，看懂這張圖，用哪個工具都一樣。</li>
+        </template>
+      </section>
+
+      <!-- 23 三句話帶走 -->
+      <section class="scene" data-title="三句話帶走" data-part="收尾" data-dur="6500,7000">
+        <header class="sh"><p class="eyebrow">收尾</p><h2>三句話帶走</h2></header>
+        <div class="sum" data-stagger="300">
+          <div class="fx z-repo" data-in="0"><i><svg viewBox="0 0 48 40"><use href="#i-folder"/></svg></i><p><code>.git</code> 資料夾就是全部的歷史</p></div>
+          <div class="fx z-index" data-in="0"><i><svg viewBox="0 0 24 24"><use href="#i-stack"/></svg></i><p><code>add</code> 挑選，<code>commit</code> 存成一個版本</p></div>
+          <div class="fx z-remote" data-in="1"><i><svg viewBox="0 0 48 32"><use href="#i-cloud"/></svg></i><p><code>push</code> 送出去，<code>pull</code> 拿回來</p></div>
+        </div>
+        <template class="say">
+          <li><code>.git</code> 就是全部的歷史：刪掉它歷史就沒了，複製專案要連它一起，或用 clone。</li>
+          <li>add 決定下一個版本放什麼，commit 才真的存下來；commit 之後暫存區和最新版本一樣。</li>
+          <li>push 送出版本、pull 拿回版本；先 pull 再開始改，做完就 push。</li>
         </template>
       </section>
 
@@ -881,31 +1865,88 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 
 <script>
 /* ==================== git-basics：四區地圖、終端機、檔案總管的動畫 ====================
-   每段在 STORIES 寫初始狀態（init）與每一步的操作（beats）。
+   有 data-story 的段落，在 STORIES 寫初始狀態（init）與每一步的操作（beats）。
    換步時先立即畫出上一步的結果，再播放這一步的操作；不播動畫（倒退、跳段、減少動態）時直接畫出這一步的結果。 */
 (() => {
+  /* ---------- 檔案與 commit：ID 與輸出取自 doc/git-basics/story.ps1 的實際執行結果 ---------- */
   const FILES = {
     prog:   { name: 'Program.cs', tag: 'C#' },
     readme: { name: 'README.md', tag: 'MD' },
     proj:   { name: 'ReportTool.csproj', tag: 'PROJ', html: 'ReportTool.<wbr>csproj' },
+    gi:     { name: '.gitignore', tag: 'TXT' },
+    bin:    { name: 'bin', dir: true },
+    obj:    { name: 'obj', dir: true },
   };
-  const ORDER = ['prog', 'readme', 'proj'];
+  const ORDER = Object.keys(FILES);
+  const F3 = ['prog', 'readme', 'proj'], F4 = [...F3, 'gi'];
+  const C = {
+    c1: { hash: 'cf41077', msg: '第一版', who: 'A', when: '2026-11-02 09:30', files: F3 },
+    c2: { hash: '8cbab6c', msg: '輸出完成訊息', who: 'A', when: '2026-11-02 10:15', files: F3 },
+    c3: { hash: '92d47fe', msg: '忽略 bin 與 obj', who: 'A', when: '2026-11-02 11:00', files: F4 },
+    c4: { hash: '2b48c87', msg: '顯示合計', who: 'B', when: '2026-11-03 09:05', files: F4 },
+  };
   // 檔案總管的排列：資料夾在前，再依名稱
   const XP = ['hooks', 'info', 'objects', 'refs', 'config', 'description', 'HEAD', 'index'];
   const XP_DIR = new Set(['hooks', 'info', 'objects', 'refs']);
   const XP_ZONE = { index: 'z-index', objects: 'z-repo', refs: 'z-repo' };
-  const PROMPT = 'PS C:\\dev\\ReportTool&gt; ';
-  const MAXL = 7;
-  const ADDED = ['{g}A{/}  Program.cs', '{g}A{/}  README.md', '{g}A{/}  ReportTool.csproj'];
+  const HOME = 'PS C:\\dev\\ReportTool> ', DEV = 'PS C:\\dev> ';
+  const URL = 'https://github.com/acme/ReportTool.git';
 
-  /* ---------- 劇本：指令輸出取自 doc/git-basics/story.ps1 的實際執行結果 ----------
-     op：cmd 打指令、out 印輸出、add 檔案進暫存區、commit 建立快照、xp 檔案總管多了項目、lit 標亮項目、same 暫存區與 commit 相同 */
+  /* ---------- 終端機輸出 ----------
+     顏色標記 {g}綠 {r}紅 {c}青 {y}黃 {b}粗體，以 {/} 結束，和 git 在終端機的預設配色一致。
+     git log 輸出到終端機時會自動標出指向該 commit 的名稱（log.decorate 預設 auto）。 */
+  const deco = refs => `{y}({/}${refs.map(r => (r === 'HEAD -> main' ? '{c}HEAD{/}{y} -> {/}{g}main{/}' : `{r}${r}{/}`)).join('{y}, {/}')}{y}){/}`;
+  const one = (cid, refs) => `{y}${C[cid].hash}{/}${refs ? ' ' + deco(refs) : ''} ${C[cid].msg}`;
+  const UNTRACKED = ['{r}??{/} Program.cs', '{r}??{/} README.md', '{r}??{/} ReportTool.csproj'];
+  const ADDED = ['{g}A{/}  Program.cs', '{g}A{/}  README.md', '{g}A{/}  ReportTool.csproj'];
+  const CLEAN = ['On branch main', 'nothing to commit, working tree clean'];
+  const UPTODATE = ['On branch main', "Your branch is up to date with 'origin/main'.", '', 'nothing to commit, working tree clean'];
+  const BEHIND = ['On branch main', "Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.", '  (use "git pull" to update your local branch)', '', 'nothing to commit, working tree clean'];
+  const REMOTE_V = [`origin\t${URL} (fetch)`, `origin\t${URL} (push)`];
+  const PUSHED = [`To ${URL}`, ' * [new branch]      main -> main', "branch 'main' set up to track 'origin/main'."];
+  const FETCHED = ['remote: Enumerating objects: 5, done.', 'remote: Counting objects: 100% (5/5), done.', 'remote: Compressing objects: 100% (3/3), done.',
+    'remote: Total 3 (delta 1), reused 0 (delta 0), pack-reused 0 (from 0)', 'From https://github.com/acme/ReportTool', '   92d47fe..2b48c87  main       -> origin/main'];
+  const MERGED = ['Updating 92d47fe..2b48c87', 'Fast-forward', ' Program.cs | 1 {g}+{/}', ' 1 file changed, 1 insertion(+)'];
+  const LOG3 = [one('c3', ['HEAD -> main']), one('c2'), one('c1')];
+  const LOG3B = [one('c3', ['HEAD -> main', 'origin/main', 'origin/HEAD']), one('c2'), one('c1')];
+
+  /* ---------- 劇本 ----------
+     op：cmd 打指令、out 印輸出、cd 換提示字元、wait 停頓、badge 標上狀態、pulse 狀態標記跳一下、
+     add 進暫存區、edit 修改檔案、scrib 亂改、restore 從暫存區還原、appear 新出現的檔案、ignore 被 .gitignore 忽略、
+     commit 建立快照、push／fetch／clone 和遠端傳輸、ff 快轉、xp 檔案總管多了項目、lit 標亮項目、same 暫存區與 commit 相同、
+     cmp 比較工作目錄與暫存區、show／hide 顯示或隱藏 data-show 元素、chip 點亮 data-chip 元素 */
+  const n = ids => Object.fromEntries(ids.map(i => [i, null]));
+  const ghost = ids => Object.fromEntries(ids.map(i => [i, { ghost: true }]));
+  const AHEAD = { wt: n(F4), idx: ghost(F4), local: ['c1', 'c2', 'c3'], main: 'c3', origin: 'c3', remote: ['c1', 'c2', 'c3', 'c4'], rmain: 'c4' };
   const STORIES = {
+    config: {
+      init: { ps: DEV },
+      beats: [
+        [{ cmd: 'git --version' }, { out: ['git version 2.56.0.windows.4'] }, { show: 'ver' }],
+        [{ cmd: 'git config --global user.name "A"' }, { show: 'id-name' }, { cmd: 'git config --global user.email "a@example.com"' }, { show: 'id-mail' }],
+        [{ cmd: 'git config --global init.defaultBranch main' }, { show: 'id-main' }, { wait: 350 }, { show: 'gcfg' }],
+      ],
+    },
+    init: {
+      init: { term: [{ c: 'cd C:\\dev\\ReportTool', p: DEV }] },
+      beats: [
+        [],
+        [{ cmd: 'git init' }, { out: ['Initialized empty Git repository in C:/dev/ReportTool/.git/'] }, { wait: 500 }, { show: 'where' }],
+        [{ hide: 'where' }, { show: 'view' }, { wait: 450 }, { show: 'menu' }, { wait: 800 }, { show: 'check' }, { wait: 450 }, { show: 'dotgit' }, { wait: 1000 }, { hide: ['menu', 'check', 'view'] }],
+      ],
+    },
+    status: {
+      init: { wt: n(F3), xp: XP.slice(0, 7), term: [{ c: 'git init' }, { o: ['Initialized empty Git repository in C:/dev/ReportTool/.git/'] }] },
+      beats: [
+        [],
+        [{ cmd: 'git status' }, { out: ['On branch main', '', 'No commits yet', '', 'Untracked files:', '  (use "git add <file>..." to include in what will be committed)',
+          '\t{r}Program.cs{/}', '\t{r}README.md{/}', '\t{r}ReportTool.csproj{/}', '', 'nothing added to commit but untracked files present (use "git add" to track)'] },
+         { badge: { prog: '??', readme: '??', proj: '??' } }],
+        [{ cmd: 'git status -s' }, { out: UNTRACKED }, { pulse: 1 }],
+      ],
+    },
     add: {
-      init: {
-        wt: { prog: '??', readme: '??', proj: '??' }, idx: {}, commits: [], main: null, xp: XP.slice(0, 7),
-        term: [{ c: 'git status -s' }, { o: ['{r}??{/} Program.cs', '{r}??{/} README.md', '{r}??{/} ReportTool.csproj'] }],
-      },
+      init: { wt: { prog: '??', readme: '??', proj: '??' }, xp: XP.slice(0, 7), term: [{ c: 'git status -s' }, { o: UNTRACKED }] },
       beats: [
         [],
         [{ cmd: 'git add README.md' }, { add: ['readme'] }, { xp: ['index'] }, { cmd: 'git status -s' },
@@ -914,92 +1955,239 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
       ],
     },
     commit: {
-      init: {
-        wt: { prog: null, readme: null, proj: null }, idx: { prog: { badge: 'A' }, readme: { badge: 'A' }, proj: { badge: 'A' } },
-        commits: [], main: null, xp: XP.slice(),
-        term: [{ c: 'git add .' }, { c: 'git status -s' }, { o: ADDED }],
-      },
+      init: { wt: n(F3), idx: { prog: { badge: 'A' }, readme: { badge: 'A' }, proj: { badge: 'A' } }, xp: XP.slice(),
+        term: [{ c: 'git add .' }, { c: 'git status -s' }, { o: ADDED }] },
       beats: [
         [],
         [{ cmd: 'git commit -m "第一版"' },
-         { out: ['[main (root-commit) 599d084] 第一版', ' 3 files changed, 12 insertions(+)',
+         { out: ['[main (root-commit) cf41077] 第一版', ' 3 files changed, 12 insertions(+)',
                  ' create mode 100644 Program.cs', ' create mode 100644 README.md', ' create mode 100644 ReportTool.csproj'] },
-         { commit: { id: 'c1', hash: '599d084', msg: '第一版', who: 'Amy Chen', when: '2026-11-02 09:30' } },
-         { lit: ['objects', 'refs'] }],
-        [{ cmd: 'git status' }, { out: ['On branch main', 'nothing to commit, working tree clean'] }, { same: '＝ 599d084' }],
+         { commit: 'c1' }, { lit: ['objects', 'refs'] }],
+        [{ cmd: 'git status' }, { out: CLEAN }, { same: '＝ cf41077' }],
+      ],
+    },
+    edit: {
+      init: { wt: n(F3), idx: ghost(F3), local: ['c1'], main: 'c1', xp: XP.slice(), term: [{ c: 'git status' }, { o: CLEAN }] },
+      beats: [
+        [],
+        [{ edit: ['prog'] }, { cmd: 'git status -s' }, { out: [' {r}M{/} Program.cs'] }],
+        [{ cmd: 'git diff' }, { out: ['{b}diff --git a/Program.cs b/Program.cs{/}', '{b}index 229ac3a..6a0ce6a 100644{/}', '{b}--- a/Program.cs{/}', '{b}+++ b/Program.cs{/}',
+          '{c}@@ -1 +1,2 @@{/}', ' Console.WriteLine("Report start");', '{g}+Console.WriteLine("Report done");{/}'] }, { cmp: 'prog' }],
+        [{ cmd: 'git add Program.cs' }, { add: ['prog'] }, { cmd: 'git status -s' }, { out: ['{g}M{/}  Program.cs'] }],
+        [{ cmd: 'git commit -m "輸出完成訊息"' }, { out: ['[main 8cbab6c] 輸出完成訊息', ' 1 file changed, 1 insertion(+)'] }, { commit: 'c2' }, { lit: ['objects', 'refs'] }],
+      ],
+    },
+    log: {
+      init: { term: [{ c: 'git commit -m "輸出完成訊息"' }, { o: ['[main 8cbab6c] 輸出完成訊息', ' 1 file changed, 1 insertion(+)'] }] },
+      beats: [
+        [],
+        [{ cmd: 'git log' }, { out: [`{y}commit 8cbab6c4148a63d6d989188faa817767349a9d42{/} ${deco(['HEAD -> main'])}`, 'Author: A <a@example.com>', 'Date:   Mon Nov 2 10:15:00 2026 +0800', '', '    輸出完成訊息', '',
+          '{y}commit cf41077b17841c99a68496a5b877ee3eef5a5bb5{/}', 'Author: A <a@example.com>', 'Date:   Mon Nov 2 09:30:00 2026 +0800', '', '    第一版'] }, { show: 'm-full' }],
+        [{ cmd: 'git log --oneline' }, { out: [one('c2', ['HEAD -> main']), one('c1')] }, { hide: 'm-full' }, { show: 'm-short' }],
+      ],
+    },
+    restore: {
+      init: { wt: n(F3), idx: ghost(F3), local: ['c1', 'c2'], main: 'c2', xp: XP.slice(), term: [{ c: 'git log --oneline' }, { o: [one('c2', ['HEAD -> main']), one('c1')] }] },
+      beats: [
+        [],
+        [{ scrib: ['prog'] }, { cmd: 'git status -s' }, { out: [' {r}M{/} Program.cs'] }],
+        [{ cmd: 'git restore Program.cs' }, { restore: ['prog'] }, { cmd: 'git status -s' }],
+      ],
+    },
+    ignore: {
+      init: { wt: n(F3), idx: ghost(F3), local: ['c1', 'c2'], main: 'c2', term: [{ c: 'git restore Program.cs' }, { c: 'git status -s' }] },
+      beats: [
+        [],
+        [{ show: 'build' }, { appear: ['bin', 'obj'] }, { cmd: 'git status -s' }, { out: ['{r}??{/} bin/', '{r}??{/} obj/'] }],
+        [{ show: 'gi' }, { appear: ['gi'] }, { wait: 300 }, { ignore: ['bin', 'obj'] }, { cmd: 'git status -s' }, { out: ['{r}??{/} .gitignore'] }],
+        [{ cmd: 'git add .gitignore' }, { add: ['gi'] }, { cmd: 'git commit -m "忽略 bin 與 obj"' },
+         { out: ['[main 92d47fe] 忽略 bin 與 obj', ' 1 file changed, 2 insertions(+)', ' create mode 100644 .gitignore'] }, { commit: 'c3' }],
+      ],
+    },
+    remote: {
+      init: { term: [{ c: 'git log --oneline' }, { o: LOG3 }] },
+      beats: [
+        [{ wait: 1200 }, { show: 'copied' }],
+        [{ cmd: `git remote add origin ${URL}` }, { show: 'cfg-remote' }, { cmd: 'git remote -v' }, { out: REMOTE_V }],
+      ],
+    },
+    push: {
+      init: { wt: n(F4), idx: ghost(F4), local: ['c1', 'c2', 'c3'], main: 'c3', term: [{ c: `git remote add origin ${URL}` }, { c: 'git remote -v' }, { o: REMOTE_V }] },
+      beats: [
+        [],
+        [{ cmd: 'git push -u origin main' }, { show: 'gcm' }, { wait: 2300 }, { hide: 'gcm' }, { wait: 300 },
+         { out: ['Enumerating objects: 11, done.', 'Counting objects: 100% (11/11), done.', 'Delta compression using up to 12 threads', 'Compressing objects: 100% (8/8), done.',
+                 'Writing objects: 100% (11/11), 1.04 KiB | 532.00 KiB/s, done.', 'Total 11 (delta 1), reused 0 (delta 0), pack-reused 0 (from 0)'] },
+         { push: true, party: true }, { out: PUSHED }],
+        [{ cmd: 'git status' }, { out: UPTODATE }, { show: 'onote' }],
+      ],
+    },
+    clone: {
+      init: { void: true, remote: ['c1', 'c2', 'c3'], rmain: 'c3', ps: DEV },
+      beats: [
+        [],
+        [{ cmd: `git clone ${URL}` }, { out: ["Cloning into 'ReportTool'...", 'remote: Enumerating objects: 11, done.', 'remote: Counting objects: 100% (11/11), done.', 'remote: Compressing objects: 100% (8/8), done.',
+          'remote: Total 11 (delta 1), reused 0 (delta 0), pack-reused 0 (from 0)', 'Receiving objects: 100% (11/11), done.', 'Resolving deltas: 100% (1/1), done.'] }, { clone: true }],
+        [{ cmd: 'cd ReportTool' }, { cd: HOME }, { cmd: 'git log --oneline' }, { out: LOG3B }],
+      ],
+    },
+    bpush: {
+      init: { wt: n(F4), idx: ghost(F4), local: ['c1', 'c2', 'c3'], main: 'c3', origin: 'c3', remote: ['c1', 'c2', 'c3'], rmain: 'c3',
+        term: [{ c: 'cd ReportTool', p: DEV }, { c: 'git log --oneline' }, { o: LOG3B }] },
+      beats: [
+        [],
+        [{ edit: ['prog'] }, { cmd: 'git add .' }, { add: ['prog'] }, { cmd: 'git commit -m "顯示合計"' }, { out: ['[main 2b48c87] 顯示合計', ' 1 file changed, 1 insertion(+)'] }, { commit: 'c4' }],
+        [{ cmd: 'git push' }, { out: ['Enumerating objects: 5, done.', 'Counting objects: 100% (5/5), done.', 'Delta compression using up to 12 threads', 'Compressing objects: 100% (3/3), done.',
+          'Writing objects: 100% (3/3), 316 bytes | 316.00 KiB/s, done.', 'Total 3 (delta 1), reused 0 (delta 0), pack-reused 0 (from 0)'] },
+         { push: true }, { out: [`To ${URL}`, '   92d47fe..2b48c87  main -> main'] }],
+      ],
+    },
+    fetch: {
+      init: { ...AHEAD, term: [{ c: 'git push -u origin main' }, { o: PUSHED }] },
+      beats: [
+        [],
+        [{ cmd: 'git status' }, { out: UPTODATE }, { show: 'offline' }],
+        [{ hide: 'offline' }, { cmd: 'git fetch' }, { out: FETCHED }, { fetch: true }, { cmd: 'git status' }, { out: BEHIND }],
+      ],
+    },
+    merge: {
+      init: { ...AHEAD, local: ['c1', 'c2', 'c3', 'c4'], origin: 'c4', term: [{ c: 'git status' }, { o: BEHIND.slice(0, 3) }] },
+      beats: [
+        [],
+        [{ cmd: 'git merge' }, { out: MERGED }, { ff: ['prog'] }],
+      ],
+    },
+    pull: {
+      init: { ...AHEAD, term: [{ c: 'git status' }, { o: UPTODATE }] },
+      beats: [
+        [],
+        [{ cmd: 'git pull' }, { chip: 'fetch' }, { out: FETCHED }, { fetch: true }, { chip: 'merge' }, { out: MERGED }, { ff: ['prog'] }],
       ],
     },
   };
 
   /* ---------- 狀態：初始狀態依序套用每一步的 op ---------- */
-  // lit、same 只在發生的那一步顯示
-  const begin = m => { m.lit = []; m.same = ''; };
-  const headFiles = m => m.commits.find(c => c.id === m.main)?.files || [];
+  const blank = () => ({ wt: {}, ws: {}, idx: {}, local: [], main: null, origin: null, remote: [], rmain: null, void: false, xp: [], term: [], ps: HOME, shown: [] });
+  // lit、same、cmp、chips 只在發生的那一步顯示
+  const begin = m => { m.lit = []; m.same = ''; m.cmp = null; m.chips = []; };
+  const arr = v => [].concat(v);
+  const headHas = (m, id) => !!m.main && C[m.main].files.includes(id);
   function apply(m, op) {
-    if (op.cmd) m.term.push({ c: op.cmd });
+    if (op.cmd !== undefined) m.term.push({ c: op.cmd, p: m.ps });
     else if (op.out) m.term.push({ o: op.out });
-    else if (op.add) for (const id of op.add) { m.idx[id] = { badge: headFiles(m).includes(id) ? 'M' : 'A' }; m.wt[id] = null; }
-    else if (op.commit) {
-      m.commits.push({ ...op.commit, files: ORDER.filter(id => m.idx[id]) });
-      m.main = op.commit.id;
-      for (const id in m.idx) m.idx[id] = { ghost: true };
-    }
-    else if (op.xp) { m.xp = XP.filter(n => m.xp.includes(n) || op.xp.includes(n)); m.lit.push(...op.xp); }
+    else if (op.cd) m.ps = op.cd;
+    else if (op.badge) Object.assign(m.wt, op.badge);
+    else if (op.add) for (const id of op.add) { m.idx[id] = { badge: headHas(m, id) ? 'M' : 'A' }; m.wt[id] = null; delete m.ws[id]; }
+    else if (op.edit) for (const id of op.edit) m.wt[id] = 'M';
+    else if (op.scrib) for (const id of op.scrib) { m.wt[id] = 'M'; m.ws[id] = 'scrib'; }
+    else if (op.restore) for (const id of op.restore) { m.wt[id] = null; delete m.ws[id]; }
+    else if (op.appear) for (const id of op.appear) m.wt[id] = '??';
+    else if (op.ignore) for (const id of op.ignore) { m.wt[id] = null; m.ws[id] = 'ign'; }
+    else if (op.commit) { m.local.push(op.commit); m.main = op.commit; for (const id in m.idx) m.idx[id] = { ghost: true }; }
+    else if (op.push) { m.remote = [...m.local]; m.rmain = m.origin = m.main; }
+    else if (op.fetch) { for (const c of m.remote) if (!m.local.includes(c)) m.local.push(c); m.origin = m.rmain; }
+    else if (op.ff) m.main = m.origin;
+    else if (op.clone) { m.void = false; m.local = [...m.remote]; m.main = m.origin = m.rmain; for (const id of C[m.main].files) { m.wt[id] = null; m.idx[id] = { ghost: true }; } }
+    else if (op.xp) { m.xp = XP.filter(x => m.xp.includes(x) || op.xp.includes(x)); m.lit.push(...op.xp); }
     else if (op.lit) m.lit.push(...op.lit);
     else if (op.same) m.same = op.same;
+    else if (op.cmp) m.cmp = op.cmp;
+    else if (op.show) m.shown = [...new Set([...m.shown, ...arr(op.show)])];
+    else if (op.hide) m.shown = m.shown.filter(s => !arr(op.hide).includes(s));
+    else if (op.chip) m.chips.push(op.chip);
   }
   function modelAt(st, b) {
-    const m = structuredClone(st.init);
+    const m = Object.assign(blank(), structuredClone(st.init));
     begin(m);
     for (let i = 0; i <= b; i++) { begin(m); st.beats[i].forEach(op => apply(m, op)); }
     return m;
+  }
+  // 這一段會出現哪些檔案，依固定順序排在格子裡
+  function sceneFiles(st) {
+    const s = new Set([...Object.keys(st.init.wt || {}), ...Object.keys(st.init.idx || {})]);
+    for (const ops of st.beats) for (const op of ops) {
+      for (const k of ['add', 'edit', 'scrib', 'restore', 'appear', 'ignore']) (op[k] || []).forEach(i => s.add(i));
+      if (op.badge) Object.keys(op.badge).forEach(i => s.add(i));
+      if (op.clone) C[st.init.rmain].files.forEach(i => s.add(i));
+    }
+    return ORDER.filter(i => s.has(i));
   }
 
   /* ---------- DOM ---------- */
   const RT = new WeakMap();
   function rt(sc) {
     if (RT.has(sc)) return RT.get(sc);
-    const q = s => sc.querySelector(s);
-    const R = { gen: 0, pending: false, wt: {}, idx: {} };
-    for (const id of ORDER) {
-      q('[data-dock="wt"]').append(R.wt[id] = fileEl(id, 'r'));
-      q('[data-dock="idx"]').append(R.idx[id] = fileEl(id, 'g'));
+    const q = s => sc.querySelector(s), st = STORIES[sc.dataset.story];
+    const R = { gen: 0, pending: false, ps: HOME, wt: {}, idx: {}, net: !!q('.g-map.net'), card: sc.dataset.repo === 'card', speed: +sc.dataset.speed || 1 };
+    R.ids = sceneFiles(st);
+    const cols = R.net ? 4 : 3, wtDock = q('[data-dock="wt"]'), idxDock = q('[data-dock="idx"]');
+    R.ids.forEach((id, i) => {
+      const pos = { gridColumn: i % cols + 1, gridRow: Math.floor(i / cols) + 1 };
+      if (wtDock) wtDock.append(R.wt[id] = fileEl(id, 'r', pos));
+      if (idxDock && !FILES[id].dir) idxDock.append(R.idx[id] = fileEl(id, 'g', pos));
+    });
+    Object.assign(R, { map: q('.g-map'), repo: q('[data-dock="repo"]'), remote: q('[data-dock="remote"]'), remoteZone: q('.g-map > .z-remote'),
+      idxZone: q('.g-zone.z-index'), flash: q('.g-flash'), same: q('.g-same'), refs: q('[data-path="refs"]'), term: q('.g-tbody'), xlist: q('.g-xlist'),
+      fly: q('.g-fly'), shows: [...sc.querySelectorAll('[data-show]')], chips: [...sc.querySelectorAll('[data-chip]')] });
+    if (R.term) {
+      const cs = getComputedStyle(R.term);
+      R.maxl = Math.max(3, Math.floor((R.term.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) / parseFloat(cs.lineHeight)));
     }
-    Object.assign(R, { repo: q('[data-dock="repo"]'), idxZone: q('.g-zone.z-index'), flash: q('.g-flash'), same: q('.g-same'),
-      refs: q('[data-path="refs"]'), term: q('.g-tbody'), xlist: q('.g-xlist'), fly: q('.g-fly') });
     RT.set(sc, R);
     return R;
   }
-  function fileEl(id, tone) {
+  function fileEl(id, tone, pos) {
     const f = FILES[id], el = document.createElement('div');
-    el.className = 'g-file';
+    el.className = 'g-file' + (f.dir ? ' dir' : '');
     el.dataset.id = id;
-    el.style.gridColumn = ORDER.indexOf(id) + 1;
-    el.innerHTML = `<div class="g-ico"><svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">${f.tag}</span><span class="g-badge ${tone}"></span></div><span class="g-name">${f.html || f.name}</span>`;
+    Object.assign(el.style, pos);
+    const ico = f.dir ? '<svg viewBox="0 0 48 40"><use href="#i-folder"/></svg>'
+      : `<svg viewBox="0 0 64 78"><use href="#i-doc"/></svg><span class="g-tag">${f.tag}</span><svg class="g-scr" viewBox="0 0 64 78"><use href="#i-scrib"/></svg>`;
+    el.innerHTML = `<div class="g-ico">${ico}<span class="g-badge ${tone}"></span></div><span class="g-name">${f.html || f.name}</span>`;
     return el;
   }
+  const wtState = (m, id) => (id in m.wt ? { badge: m.wt[id], st: m.ws[id] } : null);
   function paintFile(el, s) {
     el.classList.toggle('off', !s);
     el.classList.toggle('ghost', !!s?.ghost);
+    el.classList.toggle('scrib', s?.st === 'scrib');
+    el.classList.toggle('ign', s?.st === 'ign');
     el.querySelector('.g-badge').textContent = s?.badge || '';
   }
   const ptrEl = () => Object.assign(document.createElement('span'), { className: 'g-ptr', textContent: 'main' });
-  function cardEl(c, withPtr) {
-    const el = document.createElement('div');
+  // 只有一個 commit 時畫成完整的快照卡片（第 08 段）
+  function cardEl(cid, withPtr) {
+    const c = C[cid], el = document.createElement('div');
     el.className = 'g-commit';
-    el.dataset.id = c.id;
-    const thumbs = ORDER.map(id => `<svg class="g-thumb${c.files.includes(id) ? '' : ' off'}" data-id="${id}" viewBox="0 0 64 78"><use href="#i-doc"/></svg>`).join('');
+    el.dataset.c = cid;
+    const thumbs = c.files.map(id => `<svg class="g-thumb" data-id="${id}" viewBox="0 0 64 78"><use href="#i-doc"/></svg>`).join('');
     el.innerHTML = `<div class="g-cf"><span class="g-hash">${c.hash}</span><span class="g-msg">${c.msg}</span></div>`
-      + `<div class="g-cb"><div class="g-thumbs">${thumbs}</div><div class="g-meta"><span><i class="g-av">${c.who[0]}</i>${c.who}</span><time>${c.when}</time></div></div>`;
+      + `<div class="g-cb"><div class="g-thumbs">${thumbs}</div><div class="g-meta"><span><i class="g-av" data-who="${c.who}">${c.who}</i>${c.who}</span><time>${c.when}</time></div></div>`;
     if (withPtr) el.append(ptrEl());
     return el;
   }
+  // 多個 commit 時畫成一列一個，新的在上面，和 git log 的順序相同
+  function rowEl(cid, refs) {
+    const c = C[cid], el = document.createElement('div');
+    el.className = 'g-row';
+    el.dataset.c = cid;
+    el.innerHTML = `<i class="g-av" data-who="${c.who}">${c.who}</i><span class="g-hash">${c.hash}</span><span class="g-msg">${c.msg}</span>`
+      + `<span class="g-mth">${c.files.map(id => `<svg data-id="${id}" viewBox="0 0 64 78"><use href="#i-doc"/></svg>`).join('')}</span>`
+      + `<span class="g-refs">${refs.map(([cls, txt]) => `<span class="g-ref ${cls}">${txt}</span>`).join('')}</span>`;
+    return el;
+  }
+  function rowsOf(m, side) {
+    const list = side === 'remote' ? m.remote : m.local;
+    return [...list].reverse().map(cid => rowEl(cid, side === 'remote'
+      ? (cid === m.rmain ? [['r-rmain', 'main']] : [])
+      : [cid === m.main && ['r-main', 'main'], cid === m.origin && ['r-origin', 'origin/main']].filter(Boolean)));
+  }
   function paintXp(R, m) {
-    R.xlist.replaceChildren(...m.xp.map(n => {
+    R.xlist.replaceChildren(...m.xp.map(x => {
       const el = document.createElement('div');
-      el.className = `g-xi ${XP_ZONE[n] || ''}${m.lit.includes(n) ? ' lit' : ''}`;
-      el.dataset.n = n;
-      el.innerHTML = `<svg viewBox="0 0 48 40"><use href="#${XP_DIR.has(n) ? 'i-folder' : 'i-docs'}"/></svg><span>${n}</span>`;
+      el.className = `g-xi ${XP_ZONE[x] || ''}${m.lit.includes(x) ? ' lit' : ''}`;
+      el.dataset.n = x;
+      el.innerHTML = `<svg viewBox="0 0 48 40"><use href="#${XP_DIR.has(x) ? 'i-folder' : 'i-docs'}"/></svg><span>${x}</span>`;
       return el;
     }));
   }
@@ -1015,32 +2203,50 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
     }
     return out;
   }
-  // 輸出的顏色標記：{g}綠{/}、{r}紅{/}，和 git 在終端機的顏色一致
-  const paint = s => esc(s).replace(/\{([grcyd])\}(.*?)\{\/\}/g, '<span class="k-$1">$2</span>');
+  const paint = s => esc(s).replace(/\{([grcyb])\}(.*?)\{\/\}/g, '<span class="k-$1">$2</span>');
   const lineEl = html => Object.assign(document.createElement('div'), { className: 'g-tl', innerHTML: html });
-  const cmdLine = (c, caret) => lineEl(`<span class="g-pr">${PROMPT}</span><span class="g-in">${hlCmd(c)}</span>${caret ? '<span class="g-caret"></span>' : ''}`);
-  const trim = R => { while (R.term.children.length > MAXL) R.term.firstElementChild.remove(); };
-  function paintTerm(R, term) {
+  const cmdLine = (c, p, caret) => lineEl(`<span class="g-pr">${esc(p)}</span><span class="g-in">${hlCmd(c)}</span>${caret ? '<span class="g-caret"></span>' : ''}`);
+  const trim = R => { while (R.term.children.length > R.maxl) R.term.firstElementChild.remove(); };
+  function paintTerm(R, m) {
     const lines = [];
-    for (const e of term) {
-      if (e.c !== undefined) lines.push(cmdLine(e.c));
+    for (const e of m.term) {
+      if (e.c !== undefined) lines.push(cmdLine(e.c, e.p || HOME));
       else e.o.forEach(l => lines.push(lineEl(paint(l))));
     }
-    lines.push(cmdLine('', true));
-    R.term.replaceChildren(...lines.slice(-MAXL));
+    lines.push(cmdLine('', m.ps, true));
+    R.term.replaceChildren(...lines.slice(-R.maxl));
   }
 
+  const loc = (sc, el) => {
+    const S = sc.getBoundingClientRect(), k = S.width / 1600, r = el.getBoundingClientRect();
+    return { x: (r.left - S.left) / k, y: (r.top - S.top) / k, w: r.width / k, h: r.height / k };
+  };
+  function drawCmp(sc, R, id, animate) {
+    const a = loc(sc, R.wt[id].querySelector('.g-ico')), b = loc(sc, R.idx[id].querySelector('.g-ico'));
+    const x1 = a.x + a.w + 30, x2 = b.x - 16, el = document.createElement('div');
+    el.className = 'g-cmp';
+    Object.assign(el.style, { left: `${x1}px`, top: `${a.y + a.h / 2}px`, width: `${x2 - x1}px` });
+    el.innerHTML = '<b>git diff</b>';
+    R.fly.append(el);
+    if (animate) el.animate([{ transform: 'scaleX(0)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 650, easing: 'cubic-bezier(.2,.75,.2,1)' });
+  }
   function render(sc, R, m) {
     sc.classList.add('g-noanim');
-    for (const id of ORDER) {
-      paintFile(R.wt[id], m.wt[id] === undefined ? null : { badge: m.wt[id] });
-      paintFile(R.idx[id], m.idx[id]);
+    R.map?.classList.toggle('g-void', !!m.void);
+    for (const id of R.ids) {
+      paintFile(R.wt[id], wtState(m, id));
+      if (R.idx[id]) paintFile(R.idx[id], m.idx[id]);
     }
-    R.repo.replaceChildren(...m.commits.map(c => cardEl(c, c.id === m.main)));
-    paintXp(R, m);
-    paintTerm(R, m.term);
-    R.same.textContent = m.same;
-    R.fly.replaceChildren();
+    if (R.repo) R.repo.replaceChildren(...(R.card ? m.local.map(c => cardEl(c, c === m.main)) : rowsOf(m, 'local')));
+    if (R.remote) R.remote.replaceChildren(...rowsOf(m, 'remote'));
+    if (R.xlist) paintXp(R, m);
+    R.ps = m.ps;
+    if (R.term) paintTerm(R, m);
+    if (R.same) R.same.textContent = m.same;
+    R.shows.forEach(el => el.classList.toggle('shown', m.shown.includes(el.dataset.show)));
+    R.chips.forEach(el => el.classList.toggle('lit', m.chips.includes(el.dataset.chip)));
+    R.fly?.replaceChildren();
+    if (m.cmp) drawCmp(sc, R, m.cmp, false);
     void sc.offsetWidth;
     sc.classList.remove('g-noanim');
   }
@@ -1058,24 +2264,24 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
     pts[n] = 1;
     return { ease: LINEAR ? `linear(${pts.map(p => +p.toFixed(4)).join(',')})` : 'cubic-bezier(.34,1.56,.64,1)', ms: Math.round(T * 1000) };
   }
-  const BOUNCY = spring(230, 15);   // 指標落下，約 15% 回彈
-  const SOFT = spring(170, 22);     // 卡片出現，幾乎不回彈
+  const BOUNCY = spring(230, 15);   // 指標移動、落下，約 15% 回彈
+  const SOFT = spring(170, 22);     // 卡片與列出現，幾乎不回彈
 
   // 拋物線的高度決定檔案「跳」起來的感覺：距離越遠跳越高，有上限，避免飛出 .git 框或讓動作拖慢。
   // 回傳的是二次貝茲曲線控制點的高度，實際頂點只有它的一半，所以要夠高才會從其他檔案的上方越過。
   const arcLift = dist => Math.min(260, 80 + dist * .4);
 
-  function loc(sc, el) {
-    const S = sc.getBoundingClientRect(), k = S.width / 1600, r = el.getBoundingClientRect();
-    return { x: (r.left - S.left) / k, y: (r.top - S.top) / k, w: r.width / k, h: r.height / k };
-  }
-  // 從 from 複製一份，沿拋物線飛到 to 的位置並縮放成 to 的大小；回傳複本，落地後由呼叫端移除
-  function fly(sc, R, from, to, { dur = 700, spin = 9, lift } = {}) {
-    const A = loc(sc, from), B = loc(sc, to);
-    const c = from.cloneNode(true);
+  // 複製一份 look（預設是 from），從 from 的位置沿拋物線飛到 to 的位置並縮放成 to 的大小；回傳複本，落地後由呼叫端移除
+  function fly(sc, R, from, to, { dur = 700, spin = 9, lift, look } = {}) {
+    const B = loc(sc, to);
+    let A = loc(sc, from);
+    if (look) { const L = loc(sc, look); A = { x: A.x + A.w / 2 - L.w / 2, y: A.y + A.h / 2 - L.h / 2, w: L.w, h: L.h }; }
+    const c = (look || from).cloneNode(true);
     c.classList.remove('off', 'ghost');
+    c.style.visibility = '';
     c.querySelectorAll('.g-badge').forEach(b => b.replaceChildren());
-    Object.assign(c.style, { left: `${A.x}px`, top: `${A.y}px`, width: `${A.w}px`, height: `${A.h}px`, gridColumn: '' });
+    c.querySelectorAll('.g-refs').forEach(b => b.remove());
+    Object.assign(c.style, { left: `${A.x}px`, top: `${A.y}px`, width: `${A.w}px`, height: `${A.h}px`, gridColumn: '', gridRow: '' });
     R.fly.append(c);
     const ex = B.x + B.w / 2 - (A.x + A.w / 2), ey = B.y + B.h / 2 - (A.y + A.h / 2), s1 = B.w / A.w;
     const cx = ex / 2, cy = Math.min(ey, 0) - (lift ?? arcLift(Math.hypot(ex, ey)));
@@ -1093,34 +2299,76 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
   const crouch = el => el.animate([{ transform: 'none' }, { transform: 'scale(1.1,.86)', offset: .65 }, { transform: 'none' }], { duration: 320, easing: 'ease-in-out' });
   const land = el => el.animate([{ transform: 'scale(1.16,.82)' }, { transform: 'scale(.94,1.06)', offset: .4 }, { transform: 'scale(1.02,.99)', offset: .72 }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.3,.7,.4,1)' });
   const pop = el => el.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.25)', offset: .55 }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.3,.7,.4,1)' });
-  const pulse = el => el.animate([{ transform: 'none' }, { transform: 'scale(1.07)', offset: .35 }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
+  const pulse = el => el.animate([{ transform: 'none' }, { transform: 'scale(1.08)', offset: .35 }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
   const fadeIn = (el, ms = 320) => { el.style.opacity = ''; el.animate([{ opacity: 0 }], { duration: ms, easing: 'ease-out' }); };
   function badgeOut(R, g, b) {
     if (!b.textContent) return;
     b.animate([{ transform: 'none' }, { transform: 'scale(0)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' })
       .onfinish = e => { if (R.gen === g) { b.textContent = ''; e.target.cancel(); } };
   }
+  const kOf = sc => sc.getBoundingClientRect().width / 1600;
+  const rectMap = box => new Map([...box.children].map(el => [el.dataset.c, el.getBoundingClientRect()]));
+  // FLIP：列重新排列後，從原本的位置滑到新位置
+  function flipRows(sc, box, first) {
+    const k = kOf(sc);
+    for (const el of box.children) {
+      const a = first.get(el.dataset.c);
+      if (!a) continue;
+      const b = el.getBoundingClientRect(), dx = (a.left - b.left) / k, dy = (a.top - b.top) / k;
+      if (Math.abs(dx) + Math.abs(dy) > .5) el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: SOFT.ms, easing: SOFT.ease });
+    }
+  }
+  // 指標從舊位置彈到新位置；沒有舊位置就從上方落下
+  function moveRef(sc, el, from) {
+    if (!el) return;
+    if (!from) { el.animate([{ opacity: 0, transform: 'translateY(-20px) scale(.8)' }, { opacity: 1, transform: 'none' }], { duration: BOUNCY.ms, easing: BOUNCY.ease }); return; }
+    const k = kOf(sc), b = el.getBoundingClientRect();
+    el.animate([{ transform: `translate(${(from.left - b.left) / k}px,${(from.top - b.top) / k}px)` }, { transform: 'none' }], { duration: BOUNCY.ms, easing: BOUNCY.ease });
+  }
+  async function scramble(R, g, el, text) {
+    const HEX = '0123456789abcdef';
+    for (let i = 0; i <= 9; i++) {
+      el.textContent = [...text].map((ch, j) => (j < i * .8 ? ch : HEX[(Math.random() * 16) | 0])).join('');
+      await wait(45);
+      if (R.gen !== g) return;
+    }
+    el.textContent = text;
+  }
+  // 第一次 push 成功：彩紙從遠端灑出來（Particles）
+  function confetti(sc, R, zone) {
+    const B = loc(sc, zone), cx = B.x + B.w / 2, cy = B.y + B.h * .35;
+    const tones = ['--accent', '--z-work', '--z-index', '--z-repo', '--z-remote'];
+    for (let i = 0; i < 30; i++) {
+      const p = document.createElement('i'), a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 130;
+      p.className = 'g-conf';
+      Object.assign(p.style, { left: `${cx}px`, top: `${cy}px`, background: `var(${tones[i % tones.length]})` });
+      R.fly.append(p);
+      p.animate([{ transform: 'translate(-50%,-50%) rotate(0)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${(Math.cos(a) * d).toFixed(0)}px), calc(-50% + ${(Math.sin(a) * d * .7 + 90).toFixed(0)}px)) rotate(${(Math.random() * 600) | 0}deg)`, opacity: 0 }],
+        { duration: 1100 + Math.random() * 600, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'forwards' });
+    }
+  }
 
   /* ---------- 每種 op 的動畫 ---------- */
   async function typeCmd(R, text, g) {
     let ln = R.term.lastElementChild;
-    if (!ln?.querySelector('.g-caret')) { ln = cmdLine('', true); R.term.append(ln); trim(R); }
+    if (!ln?.querySelector('.g-caret')) { ln = cmdLine('', R.ps, true); R.term.append(ln); trim(R); }
     const inp = ln.querySelector('.g-in'), caret = ln.querySelector('.g-caret');
     caret.classList.add('busy');
     for (let i = 1; i <= text.length; i++) {
       inp.innerHTML = hlCmd(text.slice(0, i));
-      await wait(text[i - 1] === ' ' ? 70 : 34 + (i * 7) % 18);
+      await wait((text[i - 1] === ' ' ? 70 : 34 + (i * 7) % 18) * R.speed);
       if (R.gen !== g) return;
     }
-    await wait(280);
+    await wait(280 * R.speed);
     if (R.gen !== g) return;
     caret.remove();
-    R.pending = true;   // 已按 Enter：新的提示字元等輸出印完才出現
+    R.pending = true;   // 已按 Enter：新的提示字元等這個指令做完才出現
   }
   function prompt(R) {
-    if (!R.pending) return;
+    if (!R.pending || !R.term) return;
     R.pending = false;
-    R.term.append(cmdLine('', true));
+    R.term.append(cmdLine('', R.ps, true));
     trim(R);
   }
   async function printOut(R, lines, g) {
@@ -1154,14 +2402,79 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
       if (b.textContent) pop(b);
     }));
   }
-  // git commit：快門一閃，暫存區的每個檔案縮小飛進新的快照卡片，ID 解碼出來，main 指標落在卡片上
-  async function snap(sc, R, m, g) {
-    const c = m.commits.at(-1);
+  // 修改檔案：筆在圖示上寫幾下，標上紅色 M
+  async function edit(sc, R, m, ids, g) {
+    for (const id of ids) {
+      const ico = R.wt[id].querySelector('.g-ico'), A = loc(sc, ico), pen = document.createElement('div');
+      pen.className = 'g-pen';
+      pen.innerHTML = '<svg viewBox="0 0 24 24" width="38" height="38"><use href="#i-pen"/></svg>';
+      Object.assign(pen.style, { left: `${A.x + A.w - 16}px`, top: `${A.y + 6}px` });
+      R.fly.append(pen);
+      pen.animate([{ opacity: 0, transform: 'translate(12px,-14px) rotate(12deg)' }, { opacity: 1, transform: 'none', offset: .18 },
+        { transform: 'translate(-10px,8px) rotate(-6deg)', offset: .38 }, { transform: 'translate(2px,14px) rotate(5deg)', offset: .58 },
+        { transform: 'translate(-8px,22px) rotate(-4deg)', offset: .8 }, { opacity: 0, transform: 'translate(10px,6px)' }], { duration: 1150, easing: 'ease-in-out', fill: 'forwards' });
+      ico.animate([{ transform: 'none' }, { transform: 'scale(1.07)', offset: .5 }, { transform: 'none' }], { duration: 480, delay: 420 });
+      await wait(950);
+      if (R.gen !== g) return;
+      pen.remove();
+      paintFile(R.wt[id], wtState(m, id));
+      pop(R.wt[id].querySelector('.g-badge'));
+      await wait(250);
+    }
+  }
+  async function scrib(R, m, ids, g) {
+    for (const id of ids) {
+      R.wt[id].classList.add('scrib');
+      R.wt[id].querySelector('.g-ico').animate([{ transform: 'none' }, { transform: 'rotate(-5deg)', offset: .25 }, { transform: 'rotate(4deg)', offset: .5 },
+        { transform: 'rotate(-2deg)', offset: .75 }, { transform: 'none' }], { duration: 650 });
+    }
+    await wait(750);
+    if (R.gen !== g) return;
+    for (const id of ids) { const b = R.wt[id].querySelector('.g-badge'); b.textContent = m.wt[id] || ''; pop(b); }
+    await wait(250);
+  }
+  // git restore：暫存區那一份複製回工作目錄，蓋掉改壞的內容
+  async function restore(sc, R, m, ids, g) {
+    await Promise.all(ids.map(async (id, i) => {
+      await wait(i * 150);
+      if (R.gen !== g) return;
+      const src = R.idx[id], dst = R.wt[id];
+      crouch(src.querySelector('.g-ico'));
+      await wait(180);
+      if (R.gen !== g) return;
+      const c = fly(sc, R, src, dst, { dur: 720 });
+      await wait(720);
+      if (R.gen !== g) return;
+      c.remove();
+      badgeOut(R, g, dst.querySelector('.g-badge'));
+      dst.classList.remove('scrib');
+      land(dst.querySelector('.g-ico'));
+    }));
+  }
+  async function appear(R, m, ids) {
+    ids.forEach((id, i) => {
+      paintFile(R.wt[id], wtState(m, id));
+      R.wt[id].animate([{ opacity: 0, transform: 'translateY(12px) scale(.7)' }, { opacity: 1, transform: 'none' }], { duration: SOFT.ms, delay: i * 130, easing: SOFT.ease, fill: 'backwards' });
+    });
+    await wait(450 + ids.length * 130);
+  }
+  async function badges(R, map, g) {
+    for (const id in map) {
+      const b = R.wt[id].querySelector('.g-badge');
+      b.textContent = map[id] || '';
+      if (map[id]) pop(b);
+      await wait(120);
+      if (R.gen !== g) return;
+    }
+  }
+  // git commit（第 08 段）：快門一閃，暫存區的每個檔案縮小飛進新的快照卡片，ID 解碼出來，main 指標落在卡片上
+  async function snapCard(sc, R, m, g) {
+    const c = C[m.main];
     R.flash.animate([{ opacity: 0 }, { opacity: 1, offset: .18 }, { opacity: 0 }], { duration: 640, easing: 'ease-out' });
     R.idxZone.animate([{ transform: 'none' }, { transform: 'scale(.985)', offset: .25 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
     await wait(160);
     if (R.gen !== g) return;
-    const card = cardEl(c, false), hash = card.querySelector('.g-hash'), msg = card.querySelector('.g-msg'), meta = card.querySelector('.g-meta');
+    const card = cardEl(m.main, false), hash = card.querySelector('.g-hash'), msg = card.querySelector('.g-msg'), meta = card.querySelector('.g-meta');
     card.querySelectorAll('.g-thumb').forEach(t => t.classList.add('off'));
     hash.textContent = '·······';
     msg.style.opacity = 0;
@@ -1182,19 +2495,14 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
     }));
     if (R.gen !== g) return;
     // 快照完成：暫存區和這個 commit 相同，淡化並拿掉狀態標記
-    for (const id of ORDER) {
+    for (const id of R.ids) {
       if (!m.idx[id]) continue;
       badgeOut(R, g, R.idx[id].querySelector('.g-badge'));
       R.idx[id].classList.add('ghost');
     }
     fadeIn(meta);
-    const HEX = '0123456789abcdef';
-    for (let i = 0; i <= 9; i++) {
-      hash.textContent = [...c.hash].map((ch, j) => (j < i * .8 ? ch : HEX[(Math.random() * 16) | 0])).join('');
-      await wait(45);
-      if (R.gen !== g) return;
-    }
-    hash.textContent = c.hash;
+    await scramble(R, g, hash, c.hash);
+    if (R.gen !== g) return;
     fadeIn(msg);
     await wait(180);
     if (R.gen !== g) return;
@@ -1204,20 +2512,190 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
     pulse(R.refs);
     await wait(500);
   }
+  // git commit（列）：新的一列從暫存區那側滑進來放在最上面，舊的列往下移，main 指標彈到新的一列
+  async function snapRow(sc, R, m, g) {
+    const c = C[m.main];
+    R.flash.animate([{ opacity: 0 }, { opacity: 1, offset: .18 }, { opacity: 0 }], { duration: 640, easing: 'ease-out' });
+    R.idxZone.animate([{ transform: 'none' }, { transform: 'scale(.985)', offset: .25 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
+    await wait(160);
+    if (R.gen !== g) return;
+    const oldTag = R.repo.querySelector('.r-main')?.getBoundingClientRect(), first = rectMap(R.repo);
+    R.repo.replaceChildren(...rowsOf(m, 'local'));
+    flipRows(sc, R.repo, first);
+    const row = R.repo.querySelector(`[data-c="${m.main}"]`), tag = row.querySelector('.r-main'), hash = row.querySelector('.g-hash');
+    tag.style.visibility = 'hidden';
+    hash.textContent = '·······';
+    row.querySelectorAll('.g-mth svg').forEach(s => { s.style.visibility = 'hidden'; });
+    row.animate([{ opacity: 0, transform: 'translateX(-30px) scale(.92)' }, { opacity: 1, transform: 'none' }], { duration: SOFT.ms, easing: SOFT.ease });
+    await Promise.all(c.files.map(async (id, i) => {
+      await wait(180 + i * 90);
+      if (R.gen !== g) return;
+      const target = R.net ? hash : row.querySelector(`.g-mth [data-id="${id}"]`);
+      const f = fly(sc, R, R.idx[id].querySelector('.g-ico'), target, { dur: 600, spin: 5, lift: 50 });
+      await wait(600);
+      if (R.gen !== g) return;
+      f.remove();
+      if (!R.net) { target.style.visibility = ''; pop(target); }
+    }));
+    if (R.gen !== g) return;
+    for (const id of R.ids) {
+      if (!R.idx[id] || !m.idx[id]) continue;
+      badgeOut(R, g, R.idx[id].querySelector('.g-badge'));
+      R.idx[id].classList.add('ghost');
+    }
+    await scramble(R, g, hash, c.hash);
+    if (R.gen !== g) return;
+    tag.style.visibility = '';
+    moveRef(sc, tag, oldTag);
+    if (R.refs) pulse(R.refs);
+    await wait(600);
+  }
+  // git push：遠端沒有的 commit 一列一列飛上去，遠端的 main 與本機的 origin/main 跟著移動
+  async function push(sc, R, m, g, party) {
+    const had = [...R.remote.children].map(e => e.dataset.c), fresh = m.remote.filter(c => !had.includes(c));
+    const oldR = R.remote.querySelector('.r-rmain')?.getBoundingClientRect(), oldO = R.repo.querySelector('.r-origin')?.getBoundingClientRect(), first = rectMap(R.remote);
+    R.remote.replaceChildren(...rowsOf(m, 'remote'));
+    flipRows(sc, R.remote, first);
+    const rtag = R.remote.querySelector('.r-rmain');
+    if (rtag) rtag.style.visibility = 'hidden';
+    fresh.forEach(c => { R.remote.querySelector(`[data-c="${c}"]`).style.visibility = 'hidden'; });
+    await Promise.all(fresh.map(async (cid, i) => {
+      await wait(i * 180);
+      if (R.gen !== g) return;
+      const to = R.remote.querySelector(`[data-c="${cid}"]`);
+      const f = fly(sc, R, R.repo.querySelector(`[data-c="${cid}"]`), to, { dur: 760, spin: 3, lift: 110 });
+      await wait(760);
+      if (R.gen !== g) return;
+      f.remove();
+      to.style.visibility = '';
+      land(to);
+    }));
+    if (R.gen !== g) return;
+    if (rtag) { rtag.style.visibility = ''; moveRef(sc, rtag, oldR); }
+    R.repo.replaceChildren(...rowsOf(m, 'local'));
+    moveRef(sc, R.repo.querySelector('.r-origin'), oldO);
+    if (party) confetti(sc, R, R.remoteZone);
+    await wait(650);
+  }
+  // git fetch：本機沒有的 commit 從遠端飛下來，只有 origin/main 移過去，main 與檔案都不動
+  async function fetchAnim(sc, R, m, g) {
+    const had = [...R.repo.children].map(e => e.dataset.c), fresh = m.local.filter(c => !had.includes(c));
+    const oldO = R.repo.querySelector('.r-origin')?.getBoundingClientRect(), first = rectMap(R.repo);
+    R.repo.replaceChildren(...rowsOf(m, 'local'));
+    flipRows(sc, R.repo, first);
+    const otag = R.repo.querySelector('.r-origin');
+    if (otag) otag.style.visibility = 'hidden';
+    fresh.forEach(c => { R.repo.querySelector(`[data-c="${c}"]`).style.visibility = 'hidden'; });
+    await Promise.all(fresh.map(async (cid, i) => {
+      await wait(i * 180);
+      if (R.gen !== g) return;
+      const to = R.repo.querySelector(`[data-c="${cid}"]`);
+      const f = fly(sc, R, R.remote.querySelector(`[data-c="${cid}"]`), to, { dur: 760, spin: 3, lift: 110 });
+      await wait(760);
+      if (R.gen !== g) return;
+      f.remove();
+      to.style.visibility = '';
+      land(to);
+    }));
+    if (R.gen !== g) return;
+    if (otag) { otag.style.visibility = ''; moveRef(sc, otag, oldO); }
+    await wait(700);
+  }
+  // 快轉：main 彈到 origin/main 的位置，新版的檔案從 commit 依序寫進暫存區、工作目錄
+  async function ff(sc, R, m, ids, g) {
+    const oldM = R.repo.querySelector('.r-main')?.getBoundingClientRect();
+    R.repo.replaceChildren(...rowsOf(m, 'local'));
+    const tag = R.repo.querySelector('.r-main');
+    moveRef(sc, tag, oldM);
+    await wait(700);
+    if (R.gen !== g) return;
+    const row = tag.closest('.g-row');
+    for (const id of ids) {
+      const ix = R.idx[id].querySelector('.g-ico'), w = R.wt[id].querySelector('.g-ico');
+      const f = fly(sc, R, row, ix, { look: ix, dur: 620, lift: 70, spin: 5 });
+      await wait(620);
+      if (R.gen !== g) return;
+      f.remove();
+      land(ix);
+      const f2 = fly(sc, R, ix, w, { dur: 680 });
+      await wait(680);
+      if (R.gen !== g) return;
+      f2.remove();
+      land(w);
+    }
+    await wait(300);
+  }
+  // git clone：遠端的每個 commit 都下載下來，指標設好，再把最新版的檔案展開到暫存區與工作目錄
+  async function cloneAnim(sc, R, m, g) {
+    R.map.classList.remove('g-void');
+    R.repo.replaceChildren(...rowsOf(m, 'local'));
+    const tags = [...R.repo.querySelectorAll('.g-ref')];
+    [...R.repo.children].forEach(r => { r.style.visibility = 'hidden'; });
+    tags.forEach(t => { t.style.visibility = 'hidden'; });
+    await Promise.all(m.local.map(async (cid, i) => {
+      await wait(350 + i * 180);
+      if (R.gen !== g) return;
+      const to = R.repo.querySelector(`[data-c="${cid}"]`);
+      const f = fly(sc, R, R.remote.querySelector(`[data-c="${cid}"]`), to, { dur: 760, spin: 3, lift: 110 });
+      await wait(760);
+      if (R.gen !== g) return;
+      f.remove();
+      to.style.visibility = '';
+      land(to);
+    }));
+    if (R.gen !== g) return;
+    tags.forEach(t => { t.style.visibility = ''; moveRef(sc, t, null); });
+    await wait(550);
+    if (R.gen !== g) return;
+    const top = R.repo.querySelector(`[data-c="${m.main}"]`), ids = C[m.main].files;
+    ids.forEach(id => { paintFile(R.idx[id], m.idx[id]); R.idx[id].classList.add('off'); paintFile(R.wt[id], wtState(m, id)); R.wt[id].classList.add('off'); });
+    await Promise.all(ids.map(async (id, i) => {
+      await wait(i * 120);
+      if (R.gen !== g) return;
+      const ix = R.idx[id], w = R.wt[id], ixi = ix.querySelector('.g-ico');
+      const f = fly(sc, R, top, ixi, { look: ixi, dur: 580, lift: 60, spin: 5 });
+      await wait(580);
+      if (R.gen !== g) return;
+      f.remove();
+      ix.classList.remove('off');
+      land(ixi);
+      const f2 = fly(sc, R, ixi, w.querySelector('.g-ico'), { dur: 620 });
+      await wait(620);
+      if (R.gen !== g) return;
+      f2.remove();
+      w.classList.remove('off');
+      land(w.querySelector('.g-ico'));
+    }));
+  }
 
+  // 這些 op 代表上一個指令已經做完，先讓提示字元出現；其他 op（輸出、傳輸、對話框）發生在指令執行中
+  const AFTER = ['cmd', 'add', 'edit', 'scrib', 'restore', 'appear', 'ignore', 'commit'];
   async function play(sc, R, m, ops, g) {
     for (const op of ops) {
       if (R.gen !== g) return;
-      if (!op.out) prompt(R);
+      if (op.cd) { apply(m, op); R.ps = m.ps; continue; }
+      if (AFTER.some(k => k in op)) prompt(R);
       apply(m, op);
-      if (op.cmd) await typeCmd(R, op.cmd, g);
+      if (op.cmd !== undefined) await typeCmd(R, op.cmd, g);
       else if (op.out) await printOut(R, op.out, g);
+      else if (op.wait) await wait(op.wait);
+      else if (op.badge) await badges(R, op.badge, g);
+      else if (op.pulse) R.ids.forEach(id => { const b = R.wt[id].querySelector('.g-badge'); if (b.textContent) pulse(b); });
       else if (op.add) await hop(sc, R, m, op.add, g);
-      else if (op.commit) await snap(sc, R, m, g);
+      else if (op.edit) await edit(sc, R, m, op.edit, g);
+      else if (op.scrib) await scrib(R, m, op.scrib, g);
+      else if (op.restore) await restore(sc, R, m, op.restore, g);
+      else if (op.appear) await appear(R, m, op.appear);
+      else if (op.ignore) { op.ignore.forEach(id => { badgeOut(R, g, R.wt[id].querySelector('.g-badge')); R.wt[id].classList.add('ign'); }); await wait(650); }
+      else if (op.commit) await (R.card ? snapCard(sc, R, m, g) : snapRow(sc, R, m, g));
+      else if (op.push) await push(sc, R, m, g, op.party);
+      else if (op.fetch) await fetchAnim(sc, R, m, g);
+      else if (op.ff) await ff(sc, R, m, op.ff, g);
+      else if (op.clone) await cloneAnim(sc, R, m, g);
       else if (op.xp || op.lit) {
         paintXp(R, m);
-        for (const n of op.xp || op.lit) {
-          const el = R.xlist.querySelector(`[data-n="${n}"]`);
+        for (const x of op.xp || op.lit) {
+          const el = R.xlist.querySelector(`[data-n="${x}"]`);
           if (op.xp) el.animate([{ opacity: 0, transform: 'translateX(-12px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: SOFT.ease });
           else pulse(el);
         }
@@ -1226,18 +2704,22 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
       else if (op.same) {
         R.same.textContent = op.same;
         pop(R.same);
-        R.repo.querySelectorAll('.g-commit').forEach(pulse);
-        ORDER.forEach(id => m.idx[id] && pulse(R.idx[id].querySelector('.g-ico')));
+        R.repo.querySelectorAll('.g-commit,.g-row').forEach(pulse);
+        R.ids.forEach(id => m.idx[id] && pulse(R.idx[id].querySelector('.g-ico')));
         await wait(400);
       }
+      else if (op.cmp) { drawCmp(sc, R, op.cmp, true); await wait(500); }
+      else if (op.show || op.hide) { R.shows.forEach(el => el.classList.toggle('shown', m.shown.includes(el.dataset.show))); await wait(300); }
+      else if (op.chip) { R.chips.forEach(el => { if (el.dataset.chip === op.chip) { el.classList.add('lit'); pulse(el); } }); await wait(250); }
     }
     if (R.gen === g) prompt(R);
   }
 
-  // 第一步進場：檔案與卡片依序浮現（目標值用目前的樣式，淡化的檔案維持淡化）
+  // 第一步進場：檔案與 commit 依序浮現（目標值用目前的樣式，淡化的檔案維持淡化）
   function entrance(R) {
-    const els = [...ORDER.map(id => R.wt[id]), ...ORDER.map(id => R.idx[id]).filter(el => !el.classList.contains('off')), ...R.repo.children];
-    els.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(12px) scale(.94)' }], { duration: 520, delay: 100 + i * 60, easing: SOFT.ease, fill: 'backwards' }));
+    const els = [...R.ids.map(id => R.wt[id]), ...R.ids.map(id => R.idx[id]).filter(Boolean), ...(R.repo ? R.repo.children : []), ...(R.remote ? R.remote.children : [])]
+      .filter(el => !el.classList.contains('off'));
+    els.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(12px) scale(.94)' }], { duration: 520, delay: 100 + i * 50, easing: SOFT.ease, fill: 'backwards' }));
   }
   function stop(sc, R) {
     R.gen++;
@@ -1245,7 +2727,7 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
     for (const a of sc.getAnimations({ subtree: true })) {
       if (!(window.CSSAnimation && a instanceof CSSAnimation) && !(window.CSSTransition && a instanceof CSSTransition)) a.cancel();
     }
-    R.fly.replaceChildren();
+    R.fly?.replaceChildren();
   }
 
   deck.hook('git', {
