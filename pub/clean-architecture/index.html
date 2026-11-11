@@ -1,0 +1,950 @@
+<meta charset="utf-8">
+<title>積木拆解軟體架構</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* THEME:BEGIN nordic
+   主題區塊：只放字型與 tokens。換公司 CIS 時整塊替換，見 doc/_theme/README.md。
+   這個區塊以外的 CSS 一律用這裡的 token 或由它衍生的顏色，不寫死色碼。
+   nordic：白色北歐風桌面。冷調的白當舞台、炭灰文字、皮革棕是唯一強調色；顏色留給積木。 */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Jost:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap");
+:root{
+  color-scheme:light;
+  --void:#E3E5E7;
+  --ink:#F4F5F5;
+  --panel:#FFFFFF;
+  --raise:#ECEEEF;
+  --line:rgba(35,38,42,.10);
+  --line-2:rgba(35,38,42,.22);
+  --grid:rgba(35,38,42,0);
+  --fg:#23262A;
+  --dim:#555B62;
+  --faint:#8A9097;
+  --accent:#9A6535;
+  --on-accent:#FFFFFF;
+  --ok:#2E8B57;
+  --fail:#C8452F;
+  --run:#2F6FD0;
+  --code:#FFFFFF;
+  --code-fg:#23262A;
+  --syn-c:#8A9097;
+  --syn-k:#2F5FB8;
+  --syn-s:#9A6535;
+  --syn-e:#B0447A;
+  --syn-v:#2E7D5B;
+  --syn-p:#6B4FB8;
+  --syn-x:#1F7F8C;
+  --ps:#012456;
+  --f-display:"Jost","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono","Cascadia Mono",Consolas,"Noto Sans TC",monospace;
+  --radius:14px;
+  --radius-sm:9px;
+  --brand-logo:none;
+  --brand-w:0px;
+}
+/* THEME:END */
+
+/* ---------- 衍生 token：由主題計算，換主題時自動跟著變 ---------- */
+:root{
+  --accent-soft:color-mix(in srgb,var(--accent) 12%,transparent);
+  --accent-line:color-mix(in srgb,var(--accent) 50%,transparent);
+  --ok-soft:color-mix(in srgb,var(--ok) 12%,transparent);
+  --fail-soft:color-mix(in srgb,var(--fail) 12%,transparent);
+  --run-soft:color-mix(in srgb,var(--run) 12%,transparent);
+  /* 程式碼視窗內的次要文字與分隔線：由視窗自己的顏色算出，淺色主題下深色視窗也看得清楚 */
+  --code-dim:color-mix(in srgb,var(--code-fg) 66%,var(--code));
+  --code-faint:color-mix(in srgb,var(--code-fg) 46%,var(--code));
+  --code-line:color-mix(in srgb,var(--code-fg) 13%,transparent);
+  --ease:cubic-bezier(.2,.75,.2,1);
+}
+/* Layout：1600×900 固定舞台，依視窗等比縮放置中；下方為播放控制列與可收合講稿 */
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--void);color:var(--fg);font-family:var(--f-body);-webkit-font-smoothing:antialiased;overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+p{margin:0}
+code{font-family:var(--f-mono)}
+
+/* ---------- 外框：舞台 + 控制列 + 講稿 ---------- */
+.app{height:100%;box-sizing:border-box;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:10px;padding-block:14px;background:var(--void)}
+.app:fullscreen{padding:14px 16px}
+.viewport{position:relative;min-height:0;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,.5));border-radius:20px;overflow:hidden;
+  background:radial-gradient(1100px 520px at 88% -8%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 62%),radial-gradient(900px 600px at -8% 108%,color-mix(in srgb,var(--run) 8%,transparent),transparent 60%),var(--ink);
+  box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px var(--line)}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%)}
+.sfoot{position:absolute;z-index:5;left:84px;right:84px;bottom:22px;display:flex;justify-content:space-between;align-items:center;font:500 15px var(--f-mono);color:var(--faint);pointer-events:none;transition:opacity .4s}
+.brand{width:var(--brand-w);height:22px;background:var(--brand-logo) center/contain no-repeat}
+.stage[data-s="0"] .sfoot{opacity:0}
+
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}
+.btns{display:flex;gap:8px}
+.btn{appearance:none;background:var(--panel);color:var(--fg);border:1px solid var(--line-2);border-radius:var(--radius-sm);height:40px;min-width:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 14px var(--f-body);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn .i-pause{display:none}
+.btn[aria-pressed="true"] .i-play{display:none}
+.btn[aria-pressed="true"] .i-pause{display:inline}
+.where{display:flex;gap:12px;align-items:baseline;min-width:0;max-width:280px;font-size:14px;color:var(--dim)}
+#wIdx{font:600 14px var(--f-mono);color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+#wTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.segs{flex:1;display:flex;gap:4px;min-width:180px}
+.seg{flex:1;height:24px;padding:0;background:none;border:0;cursor:pointer;position:relative;border-radius:3px}
+.seg::before,.seg::after{content:"";position:absolute;left:0;top:10px;height:4px;border-radius:2px}
+.seg::before{right:0;background:var(--line-2)}
+.seg::after{width:calc(var(--p,0)*100%);background:var(--accent);transition:width .35s var(--ease)}
+.seg:hover::before{background:var(--faint)}
+.notes{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 20px;max-height:26vh;overflow:auto;font-size:15px;line-height:1.75;color:var(--dim)}
+.notes h3{margin:0 0 6px;font:600 13px var(--f-mono);letter-spacing:.1em;color:var(--accent)}
+.notes ul{margin:0;padding-left:1.2em}
+.notes code{color:var(--fg);font-size:.92em}
+@media (max-width:760px){
+  .segs{order:5;flex-basis:100%}
+  #wTitle{display:none}
+  .btn .lbl{display:none}
+}
+
+/* ---------- 場景與進場 ---------- */
+.scene{position:absolute;inset:0;padding:60px 84px 64px;display:flex;flex-direction:column;gap:30px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.scene.active{opacity:1;visibility:visible;transition:opacity .45s ease}
+/* 不在畫面上的場景暫停 CSS 動畫，避免同時跑幾十個循環 */
+.scene:not(.active),.scene:not(.active) *{animation-play-state:paused!important}
+.sh{display:flex;flex-direction:column;gap:12px}
+.eyebrow{font:600 17px/1 var(--f-mono);letter-spacing:.14em;color:var(--accent)}
+.sh h2{margin:0;font:800 52px/1.15 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
+.fx{opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease) var(--d,0ms),transform .6s var(--ease) var(--d,0ms)}
+.fx.fade{transform:none}
+.fx.on{opacity:1;transform:none}
+.scene.instant .fx,.scene.instant .ln,.scene.instant .seg::after{transition:none!important}
+.typed{--w:calc(var(--n)*1ch);display:inline-block;vertical-align:bottom;white-space:nowrap;overflow:hidden;width:0;max-width:100%}
+.typed.em{--w:calc(var(--n)*1em)}
+.fx.on .typed:not(.done){animation:typing calc(var(--n)*26ms + 120ms) steps(var(--n),end) calc(var(--d,0ms) + 250ms) both}
+.typed.done{width:var(--w)}
+@keyframes typing{from{width:0}to{width:var(--w)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.chip{font:500 15px var(--f-body);color:var(--dim);border:1px solid var(--line-2);border-radius:7px;padding:3px 10px;white-space:nowrap}
+.punch{font:700 28px/1.45 var(--f-display);color:var(--fg)}
+.punch em{font-style:normal;color:var(--accent)}
+
+/* ---------- 程式碼視窗 ---------- */
+.win{background:var(--code);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.win-bar{flex:none;height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border-bottom:1px solid var(--code-line);font:500 14px var(--f-mono);color:var(--code-dim)}
+.win-bar span:last-child{color:var(--code-faint)}
+.win.ps{background:var(--ps)}
+.win.ps .win-bar{border-color:rgba(255,255,255,.12);color:#C9D6F2}
+pre.code{margin:0;padding:14px 0;font:400 var(--cfs,16px)/1.55 var(--f-mono);color:var(--code-fg);white-space:pre;overflow:hidden;counter-reset:ln var(--ln0,0);tab-size:2}
+.ln{display:block;padding-right:18px;transition:opacity .35s,background-color .35s,box-shadow .35s}
+.ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2ch;margin-right:2ch;text-align:right;color:var(--code-faint);opacity:.8}
+pre.code.focused .ln{opacity:.3}
+pre.code.focused .ln.hot{opacity:1;background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:inset 3px 0 var(--accent)}
+.t-c{color:var(--syn-c)}
+.t-k{color:var(--syn-k)}
+.t-s{color:var(--syn-s)}
+.t-e{color:var(--syn-e)}
+.t-v{color:var(--syn-v)}
+.t-p{color:var(--syn-p)}
+.t-x{color:var(--syn-x)}
+.win.ps .t-k,.t-k-ps{color:#FFFFFF;font-weight:600}
+
+/* ---------- 封面 ---------- */
+.s-title{justify-content:center;gap:34px;padding-left:110px}
+.s-title .eyebrow{font-size:20px}
+.title{margin:0;font:800 124px/1.04 var(--f-display);letter-spacing:-.02em}
+.title em{font-style:normal;color:var(--accent)}
+.title-sub{font-size:27px;line-height:1.65;color:var(--dim);max-width:31em}
+.keys{display:flex;flex-wrap:wrap;gap:26px;color:var(--faint);font-size:17px}
+kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:6px;padding:2px 8px;margin-right:6px;color:var(--dim)}
+
+/* ===================== 以下是本主題的場景 CSS ===================== */
+/* TOPIC tokens：積木與桌面的配色。JS 用 deck.css('--bk-…') 讀，值必須是 three.js 能直接解析的色碼。
+   --bk-* 積木、--dk-* 桌面與配件、--ly-* 各層的代表色（由積木色指定）。 */
+:root{
+  --bk-blue:#2F6FD0;
+  --bk-navy:#1F4585;
+  --bk-red:#D8362B;
+  --bk-orange:#F08A24;
+  --bk-yellow:#F6C515;
+  --bk-green:#2FA05A;
+  --bk-white:#F1F2F1;
+  --bk-gray:#A9AEB3;
+  --bk-dark:#4A4F55;
+  --bk-tan:#D9BE94;
+  --bk-sand:#EADDC5;
+  --bk-clear:#CFE6F2;
+  --dk-top:#FAFAF9;
+  --dk-device:#FFFFFF;
+  --dk-device-2:#E4E6E8;
+  --dk-screen:#22262A;
+  --dk-oak:#D9C3A0;
+  --dk-leather:#BF8F62;
+  --dk-khaki:#C9B892;
+  --ly-pres:var(--bk-blue);
+  --ly-app:var(--bk-red);
+  --ly-qry:var(--bk-orange);
+  --ly-dom:var(--bk-yellow);
+  --ly-inf:var(--bk-green);
+  --ly-shell:var(--bk-tan);
+}
+
+/* 版面：3D 桌面鋪滿舞台、整份簡報共用；文字放在左側欄，模型靠右。
+   場景本身不接滑鼠事件，空白處的拖曳會落到下面的 3D 世界（旋轉模型）。 */
+.stage{background:var(--ink);box-shadow:0 24px 70px color-mix(in srgb,var(--fg) 16%,transparent),0 0 0 1px var(--line)}
+.stage::before{display:none}
+.world{position:absolute;inset:0;overflow:hidden;cursor:grab}
+.world:active{cursor:grabbing}
+.stage.no3d .world{cursor:default}
+.world>canvas{position:absolute;inset:0;display:block;width:100%!important;height:100%!important}
+/* 左側往右淡出的遮罩：文字永遠落在乾淨的底色上 */
+.world::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,var(--ink) 0,color-mix(in srgb,var(--ink) 88%,transparent) 24%,transparent 50%)}
+.world-msg{position:absolute;z-index:1;right:110px;top:50%;width:520px;transform:translateY(-50%);padding:26px 30px;border:1px dashed var(--line-2);border-radius:var(--radius);
+  font:400 20px/1.75 var(--f-body);color:var(--dim);text-wrap:pretty}
+.stage.has3d .world-msg{display:none}
+
+.s3d{pointer-events:none}
+.s3d>*{pointer-events:auto}
+.col{width:520px;display:flex;flex-direction:column;gap:26px}
+.sh h2{font-weight:700;letter-spacing:0}
+.eyebrow{letter-spacing:.06em;font-weight:500}
+.lead{font-size:25px;line-height:1.7;color:var(--dim);text-wrap:pretty}
+.lead b{font-weight:700;color:var(--fg)}
+.lead code,.pts code{font-size:.86em;color:var(--fg);background:var(--raise);border-radius:6px;padding:1px 7px}
+
+/* 封面 */
+.s-title{padding-left:84px;gap:30px}
+.s-title>*{align-self:flex-start}
+.s-title .eyebrow{font-size:19px}
+.title{font-weight:700;font-size:112px;letter-spacing:0}
+.title-sub{font-size:25px;max-width:20em;text-wrap:pretty}
+.keys{max-width:560px;gap:14px 24px}
+
+@media (prefers-reduced-motion:reduce){
+  .scene,.fx,.ln,.seg::after{transition:none!important}
+  .typed{width:var(--w)!important;animation:none!important}
+}
+</style>
+
+<div class="app" id="app">
+  <main class="viewport" id="viewport">
+    <div class="stage" id="stage" data-s="0">
+
+      <!-- 3D 世界：整份簡報共用一個 canvas，放在所有場景下面。每段用 data-key 指定姿態 -->
+      <div class="world" id="world" data-interactive>
+        <p class="world-msg" id="worldMsg">正在載入 3D 模型…</p>
+      </div>
+
+      <!-- 00 封面：不放 .fx，靜止時內容完整 -->
+      <section class="scene s3d s-title active" data-key="cover" data-title="封面" data-part="" data-hook="shop" data-beats="1" data-dur="7000">
+        <p class="eyebrow">Clean Architecture</p>
+        <h1 class="title">把軟體拆開來看</h1>
+        <p class="title-sub">一間用積木蓋的小店，只做一件事：接訂單。把它一層一層拆開，看懂畫面底下是怎麼分工的。</p>
+        <div class="keys"><span><kbd>→</kbd>下一步</span><span><kbd>←</kbd>上一步</span><span><kbd>P</kbd>自動播放</span><span><kbd>R</kbd>重播</span><span><kbd>N</kbd>講稿</span><span><kbd>F</kbd>全螢幕</span><span><kbd>拖曳</kbd>旋轉模型</span></div>
+        <template class="say">
+          <li>操作：→ 或空白鍵下一步、← 上一步、P 自動播放、R 重播這一步、N 開關講稿、F 全螢幕。</li>
+          <li>模型可以用滑鼠拖曳旋轉、滾輪縮放；點一下（不拖曳）是下一步。</li>
+          <li>今天用一間積木小店代表一套軟體。它只做一件事：接訂單。接下來把它一層一層拆開，最後拆成一塊一塊攤在桌上。</li>
+        </template>
+      </section>
+
+      <!-- 01 使用者只看得到店面 -->
+      <section class="scene s3d" data-key="front" data-title="使用者只看得到店面" data-part="一 · 看得到的" data-hook="shop" data-beats="2" data-dur="6500,6500">
+        <div class="col">
+          <header class="sh"><p class="eyebrow">一 · 看得到的</p><h2>使用者只看得到店面</h2></header>
+          <p class="lead fx fade" data-in="0">招牌、櫥窗、門。對使用者來說，這一面就是整套軟體。</p>
+          <p class="lead fx fade" data-in="1">店面上有一顆按鈕：<b>送出訂單</b>。今天就追這一顆按鈕。</p>
+        </div>
+        <template class="say">
+          <li>先從使用者的角度看。使用者只看得到店面：招牌、櫥窗、門。對他來說這就是整套軟體。</li>
+          <li>軟體裡這一面叫做畫面，也就是 UI。大家討論需求、看設計稿，看的都是這一面。</li>
+          <li>店面上有一顆按鈕「送出訂單」。今天整場就追這一顆按鈕。</li>
+        </template>
+      </section>
+
+      <!-- 02 按下送出之後 -->
+      <section class="scene s3d" data-key="behind" data-title="按下送出之後" data-part="一 · 看得到的" data-hook="shop" data-beats="2" data-dur="6500,6500">
+        <div class="col">
+          <header class="sh"><p class="eyebrow">一 · 看得到的</p><h2>按下送出之後，發生什麼事？</h2></header>
+          <p class="lead fx fade" data-in="0">轉到背面看：店面只是薄薄一片，後面還有很多東西。</p>
+          <p class="lead fx fade" data-in="1">後面怎麼蓋，使用者看不到，卻決定之後好不好改。</p>
+        </div>
+        <template class="say">
+          <li>把模型轉到背面。店面只是薄薄一片，後面還有櫃台、工作檯、金庫、倉庫。</li>
+          <li>按下「送出訂單」之後，要算金額、要存起來、之後還要查得到。這些事都發生在店面後面。</li>
+          <li>後面怎麼蓋，使用者看不到，但會決定之後好不好改。先看最常見的蓋法。</li>
+        </template>
+      </section>
+
+      <!-- 03 一個按鈕事件包辦一切 -->
+      <section class="scene s3d" data-key="mud" data-title="一個按鈕事件包辦一切" data-part="二 · 全部寫在一起" data-hook="shop" data-beats="3" data-dur="6500,7500,7000">
+        <div class="col">
+          <header class="sh"><p class="eyebrow">二 · 全部寫在一起</p><h2>一個按鈕事件，包辦所有事</h2></header>
+          <p class="lead fx fade" data-in="0">最常見的蓋法：按下去要做的事，全部寫在按鈕事件裡。</p>
+        </div>
+        <template class="say">
+          <li>最常見的蓋法：按鈕按下去要做的事，全部寫在按鈕事件裡。</li>
+          <li>看這段程式：讀畫面上的輸入、算金額、寫進資料庫、再把結果顯示回畫面。四件事在同一個函式裡。</li>
+          <li>用顏色分：藍色是畫面，黃色是規則，綠色是資料庫。右邊這一坨積木就是同樣的東西，三種顏色咬在一起。</li>
+          <li>功能是對的，也跑得動。問題在後面要改的時候。</li>
+        </template>
+      </section>
+
+      <!-- 04 想改一個地方 -->
+      <section class="scene s3d" data-key="mudchange" data-title="想改一個地方" data-part="二 · 全部寫在一起" data-hook="shop" data-beats="3" data-dur="6500,7000,7000">
+        <div class="col">
+          <header class="sh"><p class="eyebrow">二 · 全部寫在一起</p><h2>想改一個地方，卻要動全部</h2></header>
+          <p class="lead fx fade" data-in="0">資料庫要換。SQL 散在每一個按鈕事件裡。</p>
+        </div>
+        <template class="say">
+          <li>第一個需求：資料庫要換。綠色的積木散在每個角落，每一個按鈕事件裡都有 SQL。</li>
+          <li>把綠色抽出來，整坨就鬆了。因為它們和畫面、規則是咬在一起的，動一塊就會碰到旁邊的。</li>
+          <li>再來要加手機版：畫面要重做，但規則和 SQL 寫在畫面的事件裡，只能再抄一份。</li>
+          <li>這就是難擴充、難維護的樣子：程式沒有寫錯，只是所有東西放在同一個地方。</li>
+        </template>
+      </section>
+
+      <!-- 05 換個蓋法：先分區 -->
+      <section class="scene s3d" data-key="zones" data-title="換個蓋法：先分區" data-part="三 · 分層" data-hook="shop" data-beats="2" data-dur="7000,7500">
+        <div class="col">
+          <header class="sh"><p class="eyebrow">三 · 分層</p><h2>換個蓋法：先分區</h2></header>
+          <p class="lead fx fade" data-in="0">同樣的功能，先決定每一種工作放在哪一區。掀開屋頂往下看。</p>
+        </div>
+        <template class="say">
+          <li>換個蓋法。同樣的功能，先決定每一種工作放在哪一區。</li>
+          <li>掀開屋頂往下看：最前面是店面，中間是工作檯，正中央是金庫，最後面是倉庫。</li>
+          <li>這四區對應四層：Presentation、Application、Domain、Infrastructure。這是 Clean Architecture 在 .NET 專案裡常見的分法。</li>
+          <li>微軟文件把中間兩層合稱 Application Core，意思一樣。接下來一層一層拆出來看。</li>
+        </template>
+      </section>
+
+      <!-- 06 店面：Presentation -->
+      <section class="scene s3d" data-key="facade" data-title="店面：Presentation" data-part="三 · 分層" data-hook="shop" data-beats="3" data-dur="6500,7000,7000">
+        <div class="col">
+          <header class="sh"><p class="eyebrow">三 · 分層</p><h2>店面：只收單、只回覆</h2></header>
+          <p class="lead fx fade" data-in="0">第一層是 Presentation。裡面有畫面，和一個點餐窗口。</p>
+        </div>
+        <template class="say">
+          <li>第一層：店面。裡面有兩樣東西：畫面，和點餐窗口。</li>
+          <li>畫面只負責顯示和收集輸入。點餐窗口在程式裡是 Controller，這裡叫 OrdersController。</li>
+          <li>Controller 只做兩件事：把收到的資料交給後面，把後面的結果回給畫面。它不算金額、不寫 SQL。</li>
+          <li>所以要做手機版時，只要再蓋一個店面，後面完全不用動。</li>
+        </template>
+      </section>
+
+      <!-- 07 訂單小單：Request／Response -->
+      <section class="scene s3d" data-key="slip" data-title="訂單小單：Request／Response" data-part="三 · 分層" data-hook="shop" data-beats="3" data-dur="6500,7000,7500">
+        <div class="col">
+          <header class="sh"><p class="eyebrow">三 · 分層</p><h2>每個動作，都是一張單</h2></header>
+          <p class="lead fx fade" data-in="0">店面把事情交給後面的方式：寫一張單，放上傳送帶。</p>
+        </div>
+        <template class="say">
+          <li>店面怎麼把事情交給後面？寫一張單。</li>
+          <li>每一個動作都是一張單。建立訂單的單叫 CreateOrderRequest，上面寫品項和數量。處理完會拿回一張 CreateOrderResponse，上面有訂單編號和金額。</li>
+          <li>傳送帶是 mediator：它看單子是哪一種，送到對應的那一張工作檯。店面不需要知道是誰處理的。</li>
+          <li>這是類似 MediatR 的做法。要用現成套件的話，先確認它的授權方式。</li>
+        </template>
+      </section>
+
+      <!-- 08 工作檯：Handler 與 CQRS -->
+      <section class="scene s3d" data-key="bench" data-title="工作檯：Handler 與 CQRS" data-part="三 · 分層" data-hook="shop" data-beats="3" data-dur="6500,7500,7000">
+        <div class="col">
+          <header class="sh"><p class="eyebrow">三 · 分層</p><h2>一張單，一張工作檯</h2></header>
+          <p class="lead fx fade" data-in="0">工作檯是 Handler。一種單只會送到一張工作檯。</p>
+        </div>
+        <template class="say">
+          <li>工作檯是 Handler。一種單只會送到一張工作檯，一張工作檯只處理一種單。</li>
+          <li>工作檯分兩區。紅色這一區處理會改變資料的單：建立、修改、刪除，叫 Command。橘色這一區只查資料，叫 Query。</li>
+          <li>把讀和寫分開處理，就是 CQRS。這裡只做到最基本的程度：同一個資料庫，讀和寫各走各的路。</li>
+          <li>要加新功能，就是加一張新的單和一張新的工作檯，原本的工作檯不用改。</li>
+        </template>
+      </section>
+
+      <!-- 09 金庫：Entity -->
+      <section class="scene s3d" data-key="vault" data-title="金庫：Entity" data-part="三 · 分層" data-hook="shop" data-beats="2" data-dur="7000,7000">
+        <div class="col">
+          <header class="sh"><p class="eyebrow">三 · 分層</p><h2>金庫：規則放在最裡面</h2></header>
+          <p class="lead fx fade" data-in="0">正中央是 Domain。這門生意的規則放在這裡。</p>
+        </div>
+        <template class="say">
+          <li>正中央是金庫，放的是這門生意的規則。在程式裡是 Entity，這裡叫 Order。</li>
+          <li>例如「金額等於數量乘單價」這種規則，寫在 Order 裡面，不寫在畫面，也不寫在 SQL。</li>
+          <li>金庫不認識外面任何人：不知道有店面，不知道資料存在哪裡。所以換畫面、換資料庫，都不會動到它。</li>
+          <li>整套軟體最值錢的就是這一塊。</li>
+        </template>
+      </section>
+
+      <!-- 10 倉庫：Repository＋Dapper -->
+      <section class="scene s3d" data-key="store" data-title="倉庫：Repository＋Dapper" data-part="三 · 分層" data-hook="shop" data-beats="3" data-dur="6500,7500,7500">
+        <div class="col">
+          <header class="sh"><p class="eyebrow">三 · 分層</p><h2>倉庫：SQL 只出現在這裡</h2></header>
+          <p class="lead fx fade" data-in="0">最後面是 Infrastructure。負責把資料存起來、拿出來。</p>
+        </div>
+        <template class="say">
+          <li>最後面是倉庫，負責把資料存起來、拿出來。在程式裡是 Repository，這裡叫 OrderRepository。</li>
+          <li>這裡用 Dapper：寫一句 SQL，Dapper 幫忙把參數帶進去、把結果轉成物件。整套軟體只有這裡看得到 SQL。</li>
+          <li>注意規格是誰訂的：「要能存訂單、要能查訂單」這份規格（介面 IOrderRepository）放在工作檯那一層，倉庫只是照著做。</li>
+          <li>所以要換資料庫時，只要換一個照同一份規格做的倉庫。</li>
+        </template>
+      </section>
+
+      <!-- 11 建立訂單（Command） -->
+      <section class="scene s3d" data-key="cmd" data-title="建立訂單（Command）" data-part="四 · 走一遍" data-hook="shop" data-beats="5" data-dur="6500,7000,7500,7000,8000">
+        <div class="col">
+          <header class="sh"><p class="eyebrow">四 · 走一遍</p><h2>建立訂單，走一遍</h2></header>
+          <p class="lead fx fade" data-in="0">顧客按下「送出訂單」。跟著這張單往裡面走。</p>
+        </div>
+        <template class="say">
+          <li>跟著一張訂單走一遍。顧客按下「送出訂單」。</li>
+          <li>點餐窗口 OrdersController 收到 CreateOrderRequest，交給傳送帶。</li>
+          <li>傳送帶送到 CreateOrderHandler。工作檯用單子上的資料建立一個 Order。</li>
+          <li>Order 自己算出金額。這是規則，在金庫裡。</li>
+          <li>工作檯請倉庫存起來，倉庫執行 INSERT，回傳新的編號。最後工作檯把編號和金額寫成 CreateOrderResponse，原路送回店面。</li>
+        </template>
+      </section>
+
+      <!-- 12 查詢訂單（Query） -->
+      <section class="scene s3d" data-key="qry" data-title="查詢訂單（Query）" data-part="四 · 走一遍" data-hook="shop" data-beats="4" data-dur="6500,7000,7500,7500">
+        <div class="col">
+          <header class="sh"><p class="eyebrow">四 · 走一遍</p><h2>查詢訂單，走另一條路</h2></header>
+          <p class="lead fx fade" data-in="0">查詢只讀資料，不會改變任何東西。</p>
+        </div>
+        <template class="say">
+          <li>查詢走另一條路。顧客查訂單，窗口收到 GetOrderRequest，上面只有訂單編號。</li>
+          <li>傳送帶送到查詢區的 GetOrderHandler。</li>
+          <li>查詢不需要套用規則，所以不經過金庫。工作檯直接請倉庫用 SELECT 把資料查出來。</li>
+          <li>Dapper 把查到的那一列直接轉成 GetOrderResponse 回給店面。讀和寫的路徑不同，可以各自調整。</li>
+        </template>
+      </section>
+
+      <!-- 13 依賴方向 -->
+      <section class="scene s3d" data-key="deps" data-title="依賴方向" data-part="四 · 走一遍" data-hook="shop" data-beats="2" data-dur="7500,7500">
+        <div class="col">
+          <header class="sh"><p class="eyebrow">四 · 走一遍</p><h2>依賴的方向，一律向內</h2></header>
+          <p class="lead fx fade" data-in="0">誰需要知道誰？把它畫成箭頭。</p>
+        </div>
+        <template class="say">
+          <li>把剛剛的關係畫成箭頭。注意方向：店面知道工作檯，工作檯知道金庫，倉庫照著工作檯訂的規格做。</li>
+          <li>所有箭頭都指向裡面。這條規則叫 Dependency Rule：外層可以依賴內層，內層不能知道外層。</li>
+          <li>金庫在最裡面，不依賴任何人。畫面和資料庫都在最外面，它們是可以換的細節。</li>
+        </template>
+      </section>
+
+      <!-- 14 換掉一塊、加一塊 -->
+      <section class="scene s3d" data-key="swap" data-title="換掉一塊、加一塊" data-part="五 · 好處" data-hook="shop" data-beats="3" data-dur="7000,7000,7000">
+        <div class="col">
+          <header class="sh"><p class="eyebrow">五 · 好處</p><h2>換掉一塊，加上一塊</h2></header>
+          <p class="lead fx fade" data-in="0">資料庫要換：只換倉庫這一塊，其他不動。</p>
+        </div>
+        <template class="say">
+          <li>分層之後的好處。第一，換資料庫：只換倉庫這一塊，其他不動。</li>
+          <li>第二，加手機版：再蓋一個店面，接到同一條傳送帶。</li>
+          <li>第三，加新功能：加一張單、一張工作檯。原本的不用改，也不容易改壞。</li>
+          <li>每一塊都可以單獨拿出來檢查，這也是分層之後比較好測試的原因。</li>
+        </template>
+      </section>
+
+      <!-- 15 全部拆開攤平 -->
+      <section class="scene s3d" data-key="flat" data-title="全部拆開攤平" data-part="五 · 好處" data-hook="shop" data-beats="3" data-dur="7500,7500,7500">
+        <div class="col">
+          <header class="sh"><p class="eyebrow">五 · 好處</p><h2>全部拆開，就是這些積木</h2></header>
+          <p class="lead fx fade" data-in="0">把整間店拆成一塊一塊，攤在桌上。</p>
+        </div>
+        <template class="say">
+          <li>現在把整間店全部拆開。</li>
+          <li>每一塊積木就是一個類別、一個檔案。依照層排在桌上：畫面、流程、規則、資料。</li>
+          <li>和前面那一坨比，積木的數量差不多。差別只在每一塊有沒有固定的位置。</li>
+        </template>
+      </section>
+
+      <!-- 16 帶走三件事 -->
+      <section class="scene s3d" data-key="takeaway" data-title="帶走三件事" data-part="五 · 好處" data-hook="shop" data-beats="2" data-dur="8000,9000">
+        <div class="col">
+          <header class="sh"><p class="eyebrow">五 · 好處</p><h2>帶走三件事</h2></header>
+          <p class="lead fx fade" data-in="0">架構不是多寫程式，是決定每一塊放在哪裡。</p>
+        </div>
+        <template class="say">
+          <li>對照表：小店的部位、對應的層、訂單範例裡的類別。</li>
+          <li>帶走三件事。一，畫面、流程、規則、資料是四種不同的工作，分開放。二，依賴一律向內，規則不認識畫面和資料庫。三，一個動作一張單、一張工作檯，新功能用加的。</li>
+          <li>最後提醒：很小、很單純的 CRUD 不一定需要全部做足。先分清楚四種工作，再依專案大小決定要拆到多細。</li>
+        </template>
+      </section>
+
+      <div class="sfoot" aria-hidden="true"><span id="fPart"></span><span class="brand"></span><span id="fIdx"></span></div>
+    </div>
+  </main>
+
+  <nav class="bar" id="bar" aria-label="播放控制">
+    <div class="btns">
+      <button class="btn" id="bPrev" type="button" aria-label="上一步"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="btn" id="bPlay" type="button" aria-pressed="false" aria-label="自動播放"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg><span class="lbl" id="bPlayL">自動播放</span></button>
+      <button class="btn" id="bNext" type="button" aria-label="下一步"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="where"><span id="wIdx">00 / 00</span><span id="wTitle">封面</span></div>
+    <div class="segs" id="segs"></div>
+    <div class="btns">
+      <button class="btn" id="bReplay" type="button" aria-label="重播這一步"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5"/></svg></button>
+      <button class="btn" id="bNotes" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span class="lbl">講稿</span></button>
+      <button class="btn" id="bFull" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">全螢幕</span></button>
+    </div>
+  </nav>
+
+  <aside class="notes" id="notes" hidden><h3 id="notesH"></h3><ul id="notesL"></ul></aside>
+</div>
+
+<script>
+/* ==================== 播放器引擎（複製時整段保留，不放本主題的內容） ==================== */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const app = $('#app'), vp = $('#viewport'), stage = $('#stage');
+  const scenes = $$('.scene', stage);
+  const st = { s: 0, b: 0, playing: false };
+  const pad = n => String(n).padStart(2, '0');
+  const NOTES_KEY = 'deck-notes:' + document.title;
+
+  /* ---------- 程式碼上色（逐行 tokenizer） ---------- */
+  const RULES = {
+    yaml: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['e', /\$\{\{.*?\}\}/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['v', /\$[A-Za-z_]\w*/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    ps: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['v', /\$[A-Za-z_][\w:]*/y],
+      ['k-ps', /(?<![\w-])[A-Z][a-z]+-[A-Z][A-Za-z]+/y],
+      ['x', /(?<=^\s*)(?:git|dotnet|robocopy)\b/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    sh: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['k', /^\s*(?:\$|>|PS>)(?=\s)/y],
+      ['x', /(?<=^\s*(?:(?:\$|>|PS>)\s+)?)[a-z][\w.-]*/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    ts: [
+      ['c', /\/\/.*/y],
+      ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
+      ['p', /(?<![\w$])(?:import|from|const|async|await)\b/y],
+      ['x', /(?<![\w$.])(?:test|expect)\b/y],
+    ],
+    js: [
+      ['c', /\/\/.*|\/\*.*?\*\//y],
+      ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
+      ['p', /(?<![\w$])(?:import|from|export|default|const|let|var|new|function|return|async|await|class|extends|if|else|for|of|while)\b/y],
+      ['x', /(?<![\w$.])(?:THREE|Math|document|window|requestAnimationFrame)\b/y],
+      ['v', /(?<![\w$.])\d+(?:\.\d+)?(?![\w$])/y],
+    ],
+    cs: [
+      ['c', /\/\/.*/y],
+      ['s', /\$?"(?:[^"\\]|\\.)*"/y],
+      ['p', /(?<![\w$])(?:var|new|using|class|static|void|string)\b/y],
+      ['x', /(?<![\w.])(?:Console|File|DateTime)\b/y],
+    ],
+    md: [
+      ['k', /^#{1,6} .*/y],
+      ['p', /^---\s*$/y],
+      ['e', /^[\w-]+(?=:\s)/y],
+      ['v', /^\s*(?:[-*]|\d+\.)(?=\s)/y],
+      ['s', /`[^`]*`/y],
+      ['c', /<!--.*?-->/y],
+    ],
+    css: [
+      ['c', /\/\*.*?\*\//y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['p', /@[\w-]+/y],
+      ['k', /(?<![\w.:#-])-{0,2}[a-z][\w-]*(?=\s*:(?!:))/y],
+      ['x', /(?<![\w-])[a-z][\w-]*(?=\()/y],
+      ['v', /(?<![\w#.-])-?\.?\d[\d.]*(?:ms|s|px|deg|%|turn|em|fr)?(?![\w])/y],
+    ],
+    html: [
+      ['c', /<!--.*?-->/y],
+      ['s', /"[^"]*"/y],
+      ['k', /<\/?[\w-]+|\/?>/y],
+      ['p', /(?<=\s)[\w-]+(?==)/y],
+    ],
+  };
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  function tokenize(line, lang) {
+    const rules = RULES[lang] || [];
+    let out = '', plain = '', i = 0;
+    if (lang === 'yaml') {
+      const m = /^(\s*(?:-\s+)?)([\w.-]+)(?=:(?:\s|$))/.exec(line);
+      if (m) { out = esc(m[1]) + `<span class="t-k">${esc(m[2])}</span>`; i = m[0].length; }
+    }
+    while (i < line.length) {
+      let hit = null;
+      for (const [cls, re] of rules) {
+        re.lastIndex = i;
+        const m = re.exec(line);
+        if (m && m[0].length) { hit = [cls, m[0]]; break; }
+      }
+      if (hit) { out += esc(plain) + `<span class="t-${hit[0]}">${esc(hit[1])}</span>`; plain = ''; i += hit[1].length; }
+      else plain += line[i++];
+    }
+    return out + esc(plain);
+  }
+  $$('pre.code').forEach(pre => {
+    const lines = pre.textContent.replace(/\s+$/, '').split('\n');
+    pre.innerHTML = lines.map(l => `<span class="ln">${tokenize(l, pre.dataset.lang)}</span>`).join('');
+  });
+
+  /* ---------- 進場設定：打字長度、依序延遲 ---------- */
+  $$('.typed').forEach(el => el.style.setProperty('--n', [...el.textContent].length));
+  $$('[data-stagger]').forEach(box => {
+    const step = +box.dataset.stagger, count = {};
+    $$(':scope > .fx', box).forEach(el => {
+      const k = el.dataset.in || '0';
+      count[k] = (count[k] ?? -1) + 1;
+      el.style.setProperty('--d', count[k] * step + 'ms');
+    });
+  });
+
+  /* ---------- 計時器：換步驟時 flush，換場景時 cancel ---------- */
+  let timers = [];
+  function later(ms, fn) {
+    const t = { fn };
+    t.id = setTimeout(() => { timers = timers.filter(x => x !== t); fn(); }, ms);
+    timers.push(t);
+  }
+  function flush() { const ts = timers; timers = []; ts.forEach(t => { clearTimeout(t.id); t.fn(); }); }
+  function cancel() { timers.forEach(t => clearTimeout(t.id)); timers = []; }
+
+  /* ---------- 自訂動畫（hook）
+     deck.hook(name, fn)                       fn(scene, beat, animate)：每一步重建狀態
+     deck.hook(name, { enter, leave, beat })   enter(scene)／leave(scene)：開始、停止持續動畫 ---------- */
+  const HOOKS = {};
+  let entered = null, booted = false;
+  function callHook(sc, kind, ...args) {
+    const h = sc && HOOKS[sc.dataset.hook];
+    if (!h) return;
+    try {
+      if (typeof h === 'function') { if (kind === 'beat') h(sc, ...args); }
+      else h[kind]?.(sc, ...args);
+    } catch (e) { console.error(`[hook ${sc.dataset.hook}.${kind}]`, e); }
+  }
+  function hook(name, h) {
+    HOOKS[name] = h;
+    const sc = scenes[st.s];
+    if (booted && sc.dataset.hook === name) { callHook(sc, 'enter'); callHook(sc, 'beat', st.b, false); }
+  }
+  // 進場時重播 CSS keyframes；不播動畫（倒退、減少動態）時直接跳到結束狀態
+  function restartCss(sc, animate) {
+    if (!sc.getAnimations || !window.CSSAnimation) return;
+    for (const a of sc.getAnimations({ subtree: true })) {
+      if (!(a instanceof CSSAnimation)) continue;
+      try {
+        if (animate) a.currentTime = 0;
+        else if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish();
+      } catch (e) {}
+    }
+  }
+
+  /* ---------- 步驟（beat）套用 ---------- */
+  function beatsOf(sc) {
+    if (sc.dataset.beats) return +sc.dataset.beats;
+    const ks = $$('[data-in],[data-cur]', sc).map(e => +(e.dataset.in ?? e.dataset.cur));
+    $$('pre.code[data-focus]', sc).forEach(p => ks.push(p.dataset.focus.split('|').length - 1));
+    return Math.max(0, ...ks) + 1;
+  }
+  function ranges(str) {
+    const set = new Set();
+    str.split(',').filter(Boolean).forEach(p => {
+      const [a, z] = p.split('-').map(Number);
+      for (let k = a; k <= (z || a); k++) set.add(k);
+    });
+    return set;
+  }
+  function applyBeat(sc, b, animate) {
+    if (!animate) sc.classList.add('instant');
+    $$('.fx', sc).forEach(el => {
+      const i = +(el.dataset.in || 0), o = el.dataset.out;
+      el.classList.toggle('on', b >= i && !(o !== undefined && b >= +o));
+    });
+    $$('.typed', sc).forEach(el => {
+      const on = el.closest('.fx')?.classList.contains('on');
+      if (!on) el.classList.remove('done');
+      else if (!animate) el.classList.add('done');
+    });
+    $$('[data-cur]', sc).forEach(el => el.classList.toggle('cur', +el.dataset.cur === b));
+    $$('pre.code[data-focus]', sc).forEach(pre => {
+      const list = pre.dataset.focus.split('|');
+      const set = ranges(list[Math.min(b, list.length - 1)]);
+      pre.classList.toggle('focused', set.size > 0);
+      $$('.ln', pre).forEach((ln, i) => ln.classList.toggle('hot', set.has(i + 1)));
+    });
+    sc.dataset.beat = b;
+    callHook(sc, 'beat', b, animate);
+    if (!animate) { void sc.offsetWidth; sc.classList.remove('instant'); }
+  }
+  function resetScene(sc) {
+    sc.classList.add('instant');
+    $$('.fx', sc).forEach(e => e.classList.remove('on'));
+    $$('.typed', sc).forEach(e => e.classList.remove('done'));
+    $$('.cur', sc).forEach(e => e.classList.remove('cur'));
+    void sc.offsetWidth;
+    sc.classList.remove('instant');
+  }
+
+  /* ---------- 導覽 ---------- */
+  function enter(s, b, animate) {
+    cancel();
+    const prev = scenes[st.s], sc = scenes[s];
+    animate = animate && !reduce.matches;
+    if (prev !== sc) prev.classList.remove('active');
+    if (entered !== sc) { callHook(entered, 'leave'); entered = sc; callHook(sc, 'enter'); }
+    if (animate) resetScene(sc);
+    sc.classList.add('active');
+    st.s = s; st.b = b;
+    applyBeat(sc, b, animate);
+    restartCss(sc, animate);
+    sync();
+  }
+  function step(dir) {
+    const sc = scenes[st.s];
+    if (dir > 0) {
+      if (st.b + 1 < beatsOf(sc)) { flush(); st.b++; applyBeat(sc, st.b, !reduce.matches); sync(); return true; }
+      if (st.s + 1 < scenes.length) { enter(st.s + 1, 0, true); return true; }
+      return false;
+    }
+    if (st.b > 0) { cancel(); st.b--; applyBeat(sc, st.b, false); sync(); return true; }
+    if (st.s > 0) { enter(st.s - 1, beatsOf(scenes[st.s - 1]) - 1, false); return true; }
+    return false;
+  }
+  // 重播目前這一步：前面的步驟立即完成，這一步重新播放
+  function replay() {
+    const sc = scenes[st.s], animate = !reduce.matches;
+    cancel();
+    callHook(sc, 'leave');
+    resetScene(sc);
+    callHook(sc, 'enter');
+    if (st.b > 0) applyBeat(sc, st.b - 1, false);
+    applyBeat(sc, st.b, animate);
+    restartCss(sc, animate);
+    if (st.playing) arm();
+  }
+  function nav(dir) { step(dir); if (st.playing) arm(); }
+  function jump(s) { enter(s, 0, true); if (st.playing) arm(); }
+
+  /* ---------- 控制列、進度、講稿 ---------- */
+  const segs = $('#segs');
+  const last = scenes.length - 1;
+  scenes.forEach((sc, i) => {
+    const b = document.createElement('button');
+    b.className = 'seg'; b.type = 'button';
+    b.title = `${pad(i)} ${sc.dataset.title}`;
+    b.setAttribute('aria-label', `跳到 ${pad(i)}：${sc.dataset.title}`);
+    b.addEventListener('click', () => jump(i));
+    segs.append(b);
+  });
+  const segEls = [...segs.children];
+  function sync() {
+    const sc = scenes[st.s], n = beatsOf(sc);
+    stage.dataset.s = st.s;
+    $('#wIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    $('#wTitle').textContent = sc.dataset.title;
+    $('#fPart').textContent = sc.dataset.part;
+    $('#fIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    segEls.forEach((el, i) => el.style.setProperty('--p', i < st.s ? 1 : i > st.s ? 0 : (st.b + 1) / n));
+    $('#notesH').textContent = `講稿 · ${pad(st.s)} ${sc.dataset.title}`;
+    $('#notesL').innerHTML = $('template.say', sc)?.innerHTML ?? '';
+    try { history.replaceState(null, '', '#s' + st.s); } catch (e) {}
+  }
+
+  let playT = 0, wake = null;
+  const bPlay = $('#bPlay');
+  function durOf(sc, b) {
+    const d = (sc.dataset.dur || '').split(',').map(Number);
+    return d[Math.min(b, d.length - 1)] || 5500;
+  }
+  function arm() {
+    clearTimeout(playT);
+    if (!st.playing) return;
+    playT = setTimeout(() => { if (step(1)) arm(); else setPlay(false); }, durOf(scenes[st.s], st.b));
+  }
+  async function setPlay(on) {
+    st.playing = on;
+    bPlay.setAttribute('aria-pressed', on);
+    $('#bPlayL').textContent = on ? '暫停' : '自動播放';
+    if (on) {
+      if (st.s === last && st.b === beatsOf(scenes[last]) - 1) enter(0, 0, true);
+      arm();
+      try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
+    } else {
+      clearTimeout(playT);
+      try { await wake?.release(); } catch (e) {}
+      wake = null;
+    }
+  }
+  const notes = $('#notes'), bNotes = $('#bNotes');
+  function showNotes(on) {
+    notes.hidden = !on;
+    bNotes.setAttribute('aria-pressed', on);
+    try { localStorage.setItem(NOTES_KEY, on ? '1' : '0'); } catch (e) {}
+  }
+  async function toggleFull() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await app.requestFullscreen();
+    } catch (e) {}
+  }
+  document.addEventListener('fullscreenchange', () => $('#bFull').setAttribute('aria-pressed', !!document.fullscreenElement));
+
+  $('#bPrev').addEventListener('click', () => nav(-1));
+  $('#bNext').addEventListener('click', () => nav(1));
+  $('#bReplay').addEventListener('click', replay);
+  bPlay.addEventListener('click', () => setPlay(!st.playing));
+  bNotes.addEventListener('click', () => showNotes(notes.hidden));
+  $('#bFull').addEventListener('click', toggleFull);
+  // 滑鼠點按鈕不搶焦點，空白鍵才會一直是「下一步」
+  $('#bar').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+
+  // 場景自己要用的按鍵：在 capture 階段 preventDefault，引擎就不處理
+  addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if ((k === ' ' || k === 'Enter') && e.target.closest?.('button')) return;
+    if (e.target.closest?.('input,textarea,select,[contenteditable]')) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); nav(1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); nav(-1); }
+    else if (k === 'Home') { e.preventDefault(); jump(0); }
+    else if (k === 'End') { e.preventDefault(); jump(last); }
+    else if (k === 'p' || k === 'P') setPlay(!st.playing);
+    else if (k === 'r' || k === 'R') replay();
+    else if (k === 'n' || k === 'N') showNotes(notes.hidden);
+    else if (k === 'f' || k === 'F') toggleFull();
+  });
+
+  // 點舞台前進；左右滑動切換。加了 data-interactive 的區塊（可拖曳、可操作的展示）不觸發換頁
+  let px = null, py = 0;
+  vp.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('[data-interactive]')) { px = null; return; }
+    px = e.clientX; py = e.clientY;
+  });
+  vp.addEventListener('pointerup', e => {
+    if (px === null) return;
+    const dx = e.clientX - px, dy = e.clientY - py;
+    px = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) nav(dx < 0 ? 1 : -1);
+    else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) nav(1);
+  });
+  vp.addEventListener('pointercancel', () => { px = null; });
+
+  /* ---------- 舞台縮放 ---------- */
+  function fit() {
+    const r = vp.getBoundingClientRect();
+    stage.style.setProperty('--s', Math.max(.05, Math.min(r.width / 1600, r.height / 900)));
+  }
+  new ResizeObserver(fit).observe(vp);
+  fit();
+
+  /* ---------- 對外介面：場景腳本、檢查工具用 ---------- */
+  window.deck = {
+    scenes, beatsOf, hook, later, replay,
+    get index() { return { s: st.s, b: st.b }; },
+    go(s, b = 0, animate = false) {
+      s = Math.min(Math.max(s, 0), last);
+      enter(s, Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1), animate);
+    },
+    next: () => nav(1),
+    prev: () => nav(-1),
+    // 讀主題 token，給 Canvas／WebGL 用，例如 deck.css('--accent')
+    css: name => getComputedStyle(stage).getPropertyValue(name).trim(),
+    get reduced() { return reduce.matches; },
+  };
+
+  /* ---------- 啟動 ---------- */
+  try { if (localStorage.getItem(NOTES_KEY) === '1') showNotes(true); } catch (e) {}
+  function boot(data) {
+    let s = 0, b = 0;
+    const m = /^#s(\d+)$/.exec(location.hash);
+    if (data && Number.isInteger(data.s)) { s = data.s; b = data.b | 0; }
+    else if (m) s = +m[1];
+    s = Math.min(Math.max(s, 0), last);
+    b = Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1);
+    enter(s, b, false);
+    booted = true;
+  }
+  window.claude?.hot?.snapshot?.(() => ({ s: st.s, b: st.b }));
+  window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+})();
+</script>
+
+<script>
+/* ==================== 本主題：小店控制器 ====================
+   每段的 data-key 加上目前的步數，對應到 3D 世界的一個「姿態」。3D 世界（下面的 module）載入後用 shop.attach() 接上來；
+   還沒載入或載入失敗時 hook 照樣存在，文字欄照常播放，世界層顯示說明文字。 */
+(() => {
+  const stage = document.getElementById('stage');
+  const worldEl = document.getElementById('world');
+  const msg = document.getElementById('worldMsg');
+  let world = null;
+
+  window.shop = {
+    // world：{ goto(key, beat, animate), enter?(scene), leave?(scene) }
+    attach(w) {
+      world = w;
+      stage.classList.add('has3d');
+      const sc = deck.scenes[deck.index.s];
+      w.enter?.(sc);
+      w.goto(sc.dataset.key, deck.index.b, false);
+    },
+    fail(text) {
+      stage.classList.add('no3d');
+      msg.textContent = text;
+    },
+  };
+
+  deck.hook('shop', {
+    enter(sc) { world?.enter?.(sc); },
+    leave(sc) { world?.leave?.(sc); },
+    beat(sc, b, animate) { world?.goto(sc.dataset.key, b, animate); },
+  });
+
+  // 世界層加了 data-interactive，引擎不會把這裡的點擊當成換頁：拖曳留給旋轉，沒有移動的點擊才是下一步
+  let down = null;
+  worldEl.addEventListener('pointerdown', e => {
+    down = e.button === 0 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
+  });
+  worldEl.addEventListener('pointerup', e => {
+    if (!down) return;
+    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+    const held = performance.now() - down.t;
+    down = null;
+    if (moved < 6 && held < 400) deck.next();
+  });
+  worldEl.addEventListener('pointercancel', () => { down = null; });
+
+  setTimeout(() => {
+    if (!world && !stage.classList.contains('no3d')) msg.textContent = '3D 模型還沒載入完成。如果一直停在這裡，請確認網路可以連到 cdn.jsdelivr.net。';
+  }, 10000);
+})();
+</script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+/* ==================== 本主題的 3D 世界（three.js r186，WebGLRenderer） ==================== */
+let THREE = null;
+try {
+  THREE = await import('three');
+} catch (e) {
+  shop.fail('無法從 CDN 載入 three.js（cdn.jsdelivr.net），3D 模型無法顯示。左側的說明不受影響，可以照常播放。');
+}
+if (THREE) shop.attach({ goto() {} });
+</script>
