@@ -186,6 +186,30 @@ await test('軟體繪圖時：移動用低解析度，停下來補一格清楚�
   expect(after > 0.9, `放開後解析度應該回復，實際是 ${after}`);
 });
 
+await test('零件庫：每種形狀一個 InstancedMesh，數量加總等於積木數', async () => {
+  const k = await page.evaluate(() => ({ bricks: shopWorld.kit.bricks, meshes: shopWorld.kit.meshes, used: shopWorld.kit.shapesUsed }));
+  expect(k.meshes.length === k.used.length, `形狀 ${k.used.length} 種，卻有 ${k.meshes.length} 個 InstancedMesh`);
+  const total = k.meshes.reduce((n, m) => n + m.count, 0);
+  expect(total === k.bricks, `instance 加總 ${total}，積木 ${k.bricks} 塊`);
+});
+
+await test('零件比例照實體積木', async () => {
+  const want = async (id, w, h, d) => {
+    const [x, y, z] = await page.evaluate(i => shopWorld.kit.size(i), id);
+    expect(near(x, w, 0.05) && near(y, h, 0.05) && near(z, d, 0.05), `${id} 應該是 ${w}×${h}×${d}，實際是 ${x.toFixed(2)}×${y.toFixed(2)}×${z.toFixed(2)}`);
+  };
+  await want('b2x4', 2, 1.4, 4);      // brick 高 1.2 + stud 0.2
+  await want('p2x4', 2, 0.6, 4);      // plate 高 0.4 + stud 0.2
+  await want('t2x2', 2, 0.4, 2);      // tile 沒有 stud
+  await want('s2x2', 2, 1.4, 2);
+  await want('r1x1', 1, 1.4, 1);
+});
+
+await test('每種零件的 geometry 沒有壞掉的數值', async () => {
+  const bad = await page.evaluate(() => shopWorld.kit.shapesUsed.filter(id => !shopWorld.kit.finite(id)));
+  expect(bad.length === 0, '有 NaN 或缺少屬性：' + bad.join(', '));
+});
+
 // 給人看的截圖：另開一頁，強制用完整品質（反鋸齒、4096 陰影）
 if (outDir) {
   await mkdir(outDir, { recursive: true });
@@ -208,6 +232,16 @@ if (outDir) {
     await hi.evaluate(n => shopWorld.view(n), name);
     await still();
     await hi.locator('#stage').screenshot({ path: path.join(outDir, `view-${name}.png`) });
+  }
+  // 托盤裡每種零件各有幾塊：從四個方向拍特寫
+  const spare = await hi.evaluate(() => shopWorld.kit.where('tray'));
+  if (spare.length) {
+    const cx = spare.reduce((n, b) => n + b.p[0], 0) / spare.length, cz = spare.reduce((n, b) => n + b.p[2], 0) / spare.length;
+    for (const [i, az] of [0.5, 2.07, 3.64, 5.21].entries()) {
+      await hi.evaluate(c => shopWorld.look(c), { az, pol: 0.86, dist: 44, tx: cx, ty: 1.5, tz: cz, shift: 0 });
+      await still();
+      await hi.locator('#stage').screenshot({ path: path.join(outDir, `parts-${i}.png`) });
+    }
   }
   await hi.close();
   console.log('截圖：' + outDir);

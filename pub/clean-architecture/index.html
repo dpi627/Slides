@@ -997,8 +997,8 @@ function createWorld() {
   const tier = window.SHOP_QUALITY || (software ? 'soft' : 'gpu');     // 驗收腳本可以用 window.SHOP_QUALITY 指定
   // stillRatio／moveRatio：靜止與移動時的解析度上限。軟體繪圖在移動時先降解析度，停下來再補一格清楚的
   const Q = {
-    gpu:  { antialias: true,  stillRatio: 2, moveRatio: 2,   shadow: 4096, damping: true,  spin: true,  idleFrames: 2 },
-    soft: { antialias: false, stillRatio: 1, moveRatio: 0.5, shadow: 1024, damping: false, spin: false, idleFrames: 1 },
+    gpu:  { antialias: true,  stillRatio: 2, moveRatio: 2,   shadow: 4096, damping: true,  spin: true,  idleFrames: 2, studSeg: 20, clearcoat: true },
+    soft: { antialias: false, stillRatio: 1, moveRatio: 0.5, shadow: 1024, damping: false, spin: false, idleFrames: 1, studSeg: 12, clearcoat: false },
   }[tier];
 
   /* ---------- renderer、場景、燈光 ---------- */
@@ -1246,6 +1246,174 @@ function createWorld() {
     props.add(g);
   }
 
+  /* ---------- 積木零件庫 ----------
+     比例照實體積木：stud 間距 1、brick 高 1.2、plate／tile 高 0.4、stud 半徑 0.3、高 0.2。
+     每種形狀只建一個 geometry（本體和 stud 合併），同形狀的積木用一個 InstancedMesh 一次畫完，顏色放在 instanceColor。
+     形狀代號：b2x4 brick、p2x4 plate、t1x2 tile（沒有 stud）、s2x2 斜面磚（往 +z 斜下去）、r1x1／r2x2 圓磚、rp1x1 圓 plate、
+     g4x3 玻璃片（寬 4、高 3 個 brick）、door 門片，以及印刷磚 sign、btn、slip。 */
+  const U = { H: 1.2, P: 0.4, GAP: 0.03, R: 0.04, SR: 0.3, SH: 0.2 };
+  const V2 = (x, y) => new T.Vector2(x, y);
+  const flat = g => g.index ? g.toNonIndexed() : g;     // mergeGeometries 要求全部沒有 index；RoundedBoxGeometry 本來就沒有
+  const studGeo = flat(new T.LatheGeometry([V2(U.SR, 0), V2(U.SR, U.SH - 0.04), V2(U.SR - 0.04, U.SH), V2(0, U.SH)], Q.studSeg));
+  // 在本體上方排 stud。rows 小於 d 時只排後面幾排（斜面磚）
+  function withStuds(body, w, d, top, rows = d) {
+    const parts = [body];
+    for (let i = 0; i < w; i++) for (let j = 0; j < rows; j++) {
+      parts.push(studGeo.clone().translate(i - (w - 1) / 2, top, j - (d - 1) / 2));
+    }
+    return mergeGeometries(parts);
+  }
+
+  const BRICK_COLOR = { blue: '--bk-blue', navy: '--bk-navy', red: '--bk-red', orange: '--bk-orange', yellow: '--bk-yellow', green: '--bk-green',
+    white: '--bk-white', gray: '--bk-gray', dark: '--bk-dark', tan: '--bk-tan', sand: '--bk-sand', clear: '--bk-clear' };
+  const colorCache = {};
+  const brickColor = name => colorCache[name] ??= C(BRICK_COLOR[name]);
+  // ABS 塑膠：有 GPU 時加一層 clearcoat，高光比較像射出成型的表面
+  const plastic = Q.clearcoat
+    ? new T.MeshPhysicalMaterial({ color: C('--dk-device'), roughness: 0.34, clearcoat: 0.55, clearcoatRoughness: 0.22 })
+    : std(C('--dk-device'), 0.36);
+  const glassMat = new T.MeshStandardMaterial({ color: C('--dk-device'), roughness: 0.08, metalness: 0, transparent: true, opacity: 0.42, depthWrite: false });
+
+  // 印刷磚的圖案：畫在 canvas 上，只貼在頂面
+  const PRINT = {
+    sign: { w: 8, d: 2, px: [1024, 256], draw(c, w, h) {
+      c.fillStyle = deck.css('--bk-white'); c.fillRect(0, 0, w, h);
+      c.fillStyle = deck.css('--fg'); c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = `700 150px ${deck.css('--f-display')}`;
+      if ('letterSpacing' in c) c.letterSpacing = '26px';
+      c.fillText('ACME', w / 2 + 13, h / 2 + 8);
+    } },
+    btn: { w: 4, d: 1, px: [512, 128], draw(c, w, h) {
+      c.fillStyle = deck.css('--bk-blue'); c.fillRect(0, 0, w, h);
+      c.fillStyle = deck.css('--on-accent'); c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = `700 76px ${deck.css('--f-body')}`;
+      c.fillText('送出訂單', w / 2, h / 2 + 4);
+    } },
+    slip: { w: 2, d: 3, px: [256, 384], draw(c, w, h) {
+      c.fillStyle = deck.css('--bk-white'); c.fillRect(0, 0, w, h);
+      c.fillStyle = deck.css('--bk-blue'); c.fillRect(0, 0, w, 70);
+      c.fillStyle = deck.css('--on-accent'); c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = `700 44px ${deck.css('--f-body')}`;
+      c.fillText('訂單', w / 2, 37);
+      c.fillStyle = deck.css('--bk-gray');
+      for (let i = 0; i < 5; i++) c.fillRect(34, 112 + i * 52, i === 4 ? 96 : 188 - (i % 2) * 44, 18);
+    } },
+  };
+
+  const SHAPES = {};
+  function shape(id) {
+    if (SHAPES[id]) return SHAPES[id];
+    let m, sh;
+    if ((m = /^(b|p|t)(\d+)x(\d+)$/.exec(id))) {
+      const w = +m[2], d = +m[3], h = m[1] === 'b' ? U.H : U.P;
+      const body = new RoundedBoxGeometry(w - U.GAP, h, d - U.GAP, 1, U.R);
+      sh = { w, d, h, geo: m[1] === 't' ? body : withStuds(body, w, d, h / 2) };
+    } else if ((m = /^s(\d+)x(\d+)$/.exec(id))) {
+      // 斜面磚：後面一排有 stud，前面往 +z 斜下去，前緣留一道小唇邊
+      const w = +m[1], d = +m[2], bv = 0.03, len = w - U.GAP - 2 * bv;
+      const z0 = -d / 2 + U.GAP / 2 + bv, z1 = d / 2 - U.GAP / 2 - bv, top = U.H / 2 - bv, bot = -U.H / 2 + bv;
+      const prof = new T.Shape();
+      prof.moveTo(z0, bot); prof.lineTo(z1, bot); prof.lineTo(z1, bot + 0.2); prof.lineTo(-d / 2 + 1, top); prof.lineTo(z0, top); prof.closePath();
+      const body = new T.ExtrudeGeometry(prof, { depth: len, steps: 1, curveSegments: 1, bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelSegments: 1 });
+      body.translate(0, 0, -len / 2).rotateY(-Math.PI / 2);     // 輪廓的橫軸轉成積木的 z，擠出方向轉成積木的 x
+      sh = { w, d, h: U.H, geo: withStuds(flat(body), w, d, U.H / 2, d - 1) };
+    } else if ((m = /^(rp|r)(\d)x\2$/.exec(id))) {
+      const n = +m[2], h = m[1] === 'r' ? U.H : U.P, r = (n - U.GAP) / 2, c = 0.04;
+      const body = flat(new T.LatheGeometry([V2(0, -h / 2), V2(r - c, -h / 2), V2(r, -h / 2 + c), V2(r, h / 2 - c), V2(r - c, h / 2), V2(0, h / 2)], n === 1 ? 20 : 36));
+      sh = { w: n, d: n, h, geo: withStuds(body, n, n, h / 2) };
+    } else if ((m = /^g(\d+)x(\d+)$/.exec(id))) {
+      const w = +m[1], h = +m[2] * U.H;
+      sh = { w, d: 1, h, geo: new RoundedBoxGeometry(w - U.GAP, h, 0.16, 1, 0.03), mat: glassMat, glass: true };
+    } else if (id === 'door') {
+      const h = 5 * U.H;
+      const knob = flat(new T.SphereGeometry(0.15, 14, 10)).translate(0.95, -0.2, 0.22);
+      sh = { w: 3, d: 1, h, geo: mergeGeometries([new RoundedBoxGeometry(3 - U.GAP, h, 0.3, 1, 0.05), knob]) };
+    } else if (PRINT[id]) {
+      const { w, d, px, draw } = PRINT[id];
+      const printed = std(C('--dk-device'), 0.4, { map: canvasTex(px[0], px[1], draw) });
+      // RoundedBoxGeometry 保留 BoxGeometry 的六個面分組（+x、-x、+y、-y、+z、-z）：只有頂面用印刷材質
+      sh = { w, d, h: U.P, geo: new RoundedBoxGeometry(w - U.GAP, U.P, d - U.GAP, 1, U.R), mat: [plastic, plastic, printed, plastic, plastic, plastic], printed: true };
+    } else {
+      throw new Error('沒有這種積木：' + id);
+    }
+    sh.id = id;
+    return SHAPES[id] = sh;
+  }
+
+  /* ---------- 積木清單與 instancing ---------- */
+  // 每塊積木：形狀、顏色、所屬模組（group）與組別（set），以及組裝時的位置 home。p／q／s 是目前的位置、方向、縮放
+  const bricks = [], brickMeshes = [];
+  const brickRoot = new T.Group();
+  scene.add(brickRoot);
+  function addBrick(shapeId, p, q, color, group, set) {
+    shape(shapeId);
+    const b = { id: bricks.length, shape: shapeId, color, group, set, home: { p: p.clone(), q: q.clone() }, p: p.clone(), q: q.clone(), s: 1, im: null, ix: -1 };
+    bricks.push(b);
+    return b;
+  }
+  const _m4 = new T.Matrix4(), _sc = new T.Vector3(), _eu = new T.Euler();
+  function writeBrick(b) {
+    b.im.setMatrixAt(b.ix, _m4.compose(b.p, b.q, _sc.setScalar(b.s)));
+    b.im.instanceMatrix.needsUpdate = true;
+  }
+  function buildBrickMeshes() {
+    const by = {};
+    for (const b of bricks) (by[b.shape] ??= []).push(b);
+    for (const [id, list] of Object.entries(by)) {
+      const sh = shape(id);
+      const im = new T.InstancedMesh(sh.geo, sh.mat || plastic, list.length);
+      im.name = id;
+      im.castShadow = !sh.glass;
+      im.receiveShadow = true;
+      im.frustumCulled = false;      // instance 會飛來飛去，不用一開始算的範圍做裁切
+      if (sh.glass) im.renderOrder = 2;
+      list.forEach((b, i) => {
+        b.im = im; b.ix = i;
+        writeBrick(b);
+        im.setColorAt(i, sh.printed ? C('--dk-device') : brickColor(b.color));
+      });
+      im.instanceColor.needsUpdate = true;
+      brickRoot.add(im);
+      brickMeshes.push(im);
+    }
+    shadowsDirty();
+  }
+
+  // 托盤裡的備用積木：每種零件各放幾塊
+  {
+    tray.updateMatrixWorld(true);
+    const trayQ = tray.getWorldQuaternion(new T.Quaternion());
+    const lay = new T.Quaternion().setFromEuler(_eu.set(-Math.PI / 2, 0, 0));
+    // flatThick：門片、玻璃片是立著用的零件，放在托盤裡時躺平，給的是躺平後的厚度
+    const spare = (id, x, z, yaw, color, lift = 0, flatThick = 0) => {
+      const h = flatThick || shape(id).h;
+      const p = new T.Vector3(x, 0.8 + lift + h / 2, z).applyMatrix4(tray.matrixWorld);
+      const q = new T.Quaternion().setFromEuler(_eu.set(0, yaw, 0)).premultiply(trayQ);
+      if (flatThick) q.multiply(lay);
+      addBrick(id, p, q, color, 'spare', 'tray');
+    };
+    spare('b2x4', -10.5, -5.5, 0.12, 'red');
+    spare('b2x4', -10.2, -5.3, 0.12, 'yellow', U.H);
+    spare('b2x2', -5.6, -6.2, -0.3, 'blue');
+    spare('b1x4', -10.8, 0.4, 1.45, 'white');
+    spare('b1x2', -7.4, -1.6, 0.5, 'green');
+    spare('p2x4', -4.2, 1.2, -0.2, 'green');
+    spare('p2x2', -4.0, 1.4, -0.2, 'orange', U.P);
+    spare('t2x2', -9.4, 5.4, 0.25, 'tan');
+    spare('s2x2', 0.4, -5.6, 0.2, 'orange');
+    spare('s2x2', 3.4, -5.2, 2.9, 'white');
+    spare('r1x1', 0.6, 0.6, 0, 'yellow');
+    spare('r1x1', 2.0, 1.6, 0, 'red');
+    spare('rp1x1', 1.2, 3.2, 0, 'clear');
+    spare('r2x2', 5.6, 3.6, 0.4, 'green');
+    spare('g2x2', -1.6, 5.8, 1.57, 'clear', 0, 0.16);
+    spare('door', 9.8, -3.6, 0.1, 'navy', 0, 0.3);
+    spare('sign', 8.2, 6.4, 0.06, 'white');
+    spare('btn', 10.4, 1.6, -0.2, 'white');
+    spare('slip', 5.2, -1.4, 0.3, 'white');
+  }
+  buildBrickMeshes();
+
   /* ---------- 相機與拖曳旋轉 ---------- */
   const camera = new T.PerspectiveCamera(30, W / H, 1, 1200);
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -1383,6 +1551,15 @@ function createWorld() {
     get frames() { return frames; },
     get info() { const r = renderer.info.render; return { calls: r.calls, triangles: r.triangles }; },
     view(name) { camTween = null; spin = false; applyCam(VIEW[name]); invalidate(); },
+    look(c) { camTween = null; spin = false; applyCam({ ...VIEW.hero, ...c }); invalidate(); },
+    kit: {
+      get bricks() { return bricks.length; },
+      get meshes() { return brickMeshes.map(m => ({ shape: m.name, count: m.count })); },
+      get shapesUsed() { return [...new Set(bricks.map(b => b.shape))]; },
+      size(id) { const g = shape(id).geo; g.computeBoundingBox(); return g.boundingBox.getSize(new T.Vector3()).toArray(); },
+      finite(id) { const a = shape(id).geo.attributes; return ['position', 'normal', 'uv'].every(k => a[k] && Array.prototype.every.call(a[k].array, Number.isFinite)); },
+      where(set) { return bricks.filter(b => b.set === set).map(b => ({ shape: b.shape, p: b.p.toArray() })); },
+    },
     tier, software,
     get ratio() { return ratio; },
     three: { T, scene, camera, renderer, key, invalidate, shadowsDirty },     // 驗收與除錯用
