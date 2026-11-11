@@ -1412,6 +1412,135 @@ function createWorld() {
     spare('btn', 10.4, 1.6, -0.2, 'white');
     spare('slip', 5.2, -1.4, 0.3, 'white');
   }
+  /* ---------- 小店面模型 ----------
+     座標是 stud 格子：x 往右 0..20、z 由後往前 0..19（正面的牆在 z = 15，z 16 以後是人行道），y 以 plate 為單位（底板在 0）。
+     模組（group）對應架構的角色，之後拆解時整個模組一起移動：
+       facade 店面＝畫面、window 點餐窗口＝Controller、belt 傳送帶＝mediator、cmd／qry 工作檯＝Handler、
+       vault 金庫＝Entity、store 倉庫＝Repository 與資料庫；roof、wallL／R／B、base 是外殼。 */
+  const GROUPS = {
+    base: 'shell', roof: 'shell', wallL: 'shell', wallR: 'shell', wallB: 'shell',
+    facade: 'pres', window: 'pres', belt: 'app', cmd: 'app', qry: 'app', vault: 'dom', store: 'inf',
+  };
+  const ORIGIN = new T.Vector3(-10, 0, -8);      // 建築本體（20 × 16）的中心對到世界原點
+  const UP = new T.Vector3(0, 1, 0);
+  const QUARTER = [0, 1, 2, 3].map(k => new T.Quaternion().setFromAxisAngle(UP, k * Math.PI / 2));
+  // rot：繞 y 轉幾個 90°。轉奇數次時佔地的寬和深對調；x、z 一律是轉完之後佔地的左後角
+  function B(id, x, y, z, color, group, rot = 0) {
+    const sh = shape(id), odd = rot % 2 === 1;
+    const fw = odd ? sh.d : sh.w, fd = odd ? sh.w : sh.d;
+    const b = addBrick(id, new T.Vector3(ORIGIN.x + x + fw / 2, y * U.P + sh.h / 2, ORIGIN.z + z + fd / 2), QUARTER[rot], color, group, 'shop');
+    b.box = [x, y * U.P, z, x + fw, y * U.P + sh.h, z + (sh.glass || id === 'door' ? 1 : fd)];
+    return b;
+  }
+  // 一道牆：沿 x 或 z 方向一排一排砌，奇數排先放一塊短的，接縫才會錯開。
+  // holes：不砌的範圍 [起點, 終點, 第幾排開始, 第幾排結束（不含）]，留給門窗。color 可以是函式（依第幾排決定顏色）
+  function wall(dir, at, from, to, y0, courses, color, group, holes = []) {
+    for (let c = 0; c < courses; c++) {
+      const open = holes.filter(h => c >= h[2] && c < h[3]);
+      let pos = from, first = true;
+      while (pos < to) {
+        const inside = open.find(h => pos >= h[0] && pos < h[1]);
+        if (inside) { pos = inside[1]; first = true; continue; }
+        const limit = Math.min(to, ...open.filter(h => h[0] > pos).map(h => h[0]));
+        const len = Math.min(first && c % 2 ? 2 : 4, limit - pos);
+        const col = typeof color === 'function' ? color(c) : color;
+        if (dir === 'x') B('b1x' + len, pos, y0 + c * 3, at, col, group, 1);
+        else B('b1x' + len, at, y0 + c * 3, pos, col, group, 0);
+        pos += len;
+        first = false;
+      }
+    }
+  }
+  // 立著貼在牆面上的印刷磚：頂面朝前（+z），文字維持正的
+  const FACE_FRONT = new T.Quaternion().setFromEuler(_eu.set(Math.PI / 2, 0, 0));
+  function onWall(id, cx, cy, z, group) {
+    return addBrick(id, new T.Vector3(ORIGIN.x + cx, cy, ORIGIN.z + z + U.P / 2), FACE_FRONT, 'white', group, 'shop');
+  }
+
+  {
+    // 底板與人行道
+    for (const [x, z] of [[0, 0], [8, 0], [0, 8], [8, 8]]) B('p8x8', x, 0, z, 'tan', 'base');
+    B('p4x8', 16, 0, 0, 'tan', 'base'); B('p4x8', 16, 0, 8, 'tan', 'base');
+    B('p2x8', 0, 0, 16, 'gray', 'base', 1); B('p2x8', 8, 0, 16, 'gray', 'base', 1); B('p2x4', 16, 0, 16, 'gray', 'base', 1);
+    B('p1x8', 0, 0, 18, 'gray', 'base', 1); B('p1x8', 8, 0, 18, 'gray', 'base', 1); B('p1x4', 16, 0, 18, 'gray', 'base', 1);
+    B('t3x2', 8, 1, 16, 'tan', 'base');                                   // 門口的踏墊
+
+    // 外牆：白色，最上面一排卡其色。左右各一扇窗，後面一道後門
+    const shell = c => c === 5 ? 'tan' : 'white';
+    wall('z', 0, 0, 15, 1, 6, shell, 'wallL', [[5, 9, 2, 5]]);
+    B('g4x3', 0, 7, 5, 'clear', 'wallL', 1);
+    wall('z', 19, 0, 15, 1, 6, shell, 'wallR', [[5, 9, 2, 5]]);
+    B('g4x3', 19, 7, 5, 'clear', 'wallR', 1);
+    wall('x', 0, 1, 19, 1, 6, shell, 'wallB', [[8, 11, 0, 5]]);
+    B('door', 8, 1, 0, 'green', 'wallB', 2);
+
+    // 店面（Presentation：畫面）：左邊櫥窗、中間門、右邊點餐窗口；上面是遮雨棚和招牌
+    wall('x', 15, 0, 20, 1, 6, c => c === 0 ? 'blue' : 'white', 'facade', [[2, 7, 1, 5], [8, 11, 0, 5], [13, 18, 2, 4]]);
+    B('g5x4', 2, 4, 15, 'clear', 'facade');
+    B('door', 8, 1, 15, 'navy', 'facade');
+    for (let i = 0; i < 9; i++) B('s2x2', 1 + i * 2, 16, 16, i % 2 ? 'tan' : 'white', 'facade');
+    wall('x', 15, 0, 20, 19, 2, 'blue', 'facade');
+    for (let i = 0; i < 5; i++) B('t1x4', i * 4, 25, 15, 'tan', 'facade', 1);
+    onWall('sign', 10, 8.8, 16, 'facade');
+    onWall('btn', 15.5, 1.6, 16, 'facade');
+    // 櫥窗裡的展示台
+    B('p2x6', 1, 1, 13, 'blue', 'facade', 1); B('p2x6', 7, 1, 13, 'blue', 'facade', 1);
+    B('b1x4', 2, 2, 14, 'white', 'facade', 1);
+    B('r1x1', 2, 5, 14, 'red', 'facade'); B('rp1x1', 3, 5, 14, 'yellow', 'facade'); B('r1x1', 4, 5, 14, 'blue', 'facade'); B('rp1x1', 5, 5, 14, 'green', 'facade');
+
+    // 點餐窗口（Presentation：Controller）：窗口後面的櫃台
+    B('p2x6', 13, 1, 13, 'navy', 'window', 1);
+    for (const y of [2, 5]) { B('b2x4', 13, y, 13, 'navy', 'window', 1); B('b2x2', 17, y, 13, 'navy', 'window'); }
+    B('t2x4', 13, 8, 13, 'tan', 'window', 1); B('t2x2', 17, 8, 13, 'tan', 'window');
+    B('r1x1', 18, 9, 14, 'yellow', 'window');
+
+    // 傳送帶（Application：mediator）：把單子送到對應的工作檯
+    for (const x of [1, 7, 13]) B('p2x6', x, 1, 11, 'dark', 'belt', 1);
+    for (let i = 0; i < 9; i++) B('t2x2', 1 + i * 2, 2, 11, 'gray', 'belt');
+    B('slip', 8, 3, 11, 'white', 'belt', 1);
+
+    // 寫入區的工作檯（Application：Command 的 Handler），三張
+    B('p6x6', 1, 1, 5, 'red', 'cmd');
+    for (const z of [6, 8, 10]) {
+      B('b1x4', 2, 2, z, 'red', 'cmd', 1); B('b1x4', 2, 5, z, 'red', 'cmd', 1); B('t1x4', 2, 8, z, 'tan', 'cmd', 1);
+      B('rp1x1', 3, 9, z, 'white', 'cmd'); B('rp1x1', 5, 9, z, 'dark', 'cmd');
+    }
+    // 查詢區的工作檯（Application：Query 的 Handler），兩張
+    B('p6x6', 13, 1, 5, 'orange', 'qry');
+    for (const z of [6, 9]) {
+      B('b1x4', 14, 2, z, 'orange', 'qry', 1); B('b1x4', 14, 5, z, 'orange', 'qry', 1); B('t1x4', 14, 8, z, 'tan', 'qry', 1);
+      B('rp1x1', 15, 9, z, 'white', 'qry'); B('rp1x1', 17, 9, z, 'clear', 'qry');
+    }
+
+    // 金庫（Domain：Entity）：在正中央
+    B('p6x6', 7, 1, 5, 'yellow', 'vault');
+    B('b2x4', 8, 2, 6, 'yellow', 'vault'); B('b2x4', 10, 2, 6, 'yellow', 'vault');
+    B('b2x4', 8, 5, 6, 'yellow', 'vault', 1); B('b2x4', 8, 5, 8, 'yellow', 'vault', 1);
+    B('b2x4', 8, 8, 6, 'yellow', 'vault'); B('b2x4', 10, 8, 6, 'yellow', 'vault');
+    B('p4x4', 8, 11, 6, 'yellow', 'vault');
+    B('r2x2', 9, 12, 7, 'dark', 'vault'); B('rp1x1', 9, 15, 7, 'yellow', 'vault');
+
+    // 倉庫（Infrastructure：Repository 與資料庫）：貨架、資料桶
+    for (const x of [1, 7, 13]) B('p6x4', x, 1, 1, 'green', 'store');
+    B('b1x4', 2, 2, 1, 'green', 'store', 1); B('p2x4', 2, 5, 1, 'tan', 'store', 1);
+    B('b1x2', 2, 6, 1, 'white', 'store', 1); B('b1x2', 4, 6, 1, 'sand', 'store', 1);
+    B('p2x4', 2, 9, 1, 'tan', 'store', 1);
+    B('b1x1', 2, 10, 1, 'gray', 'store'); B('b1x2', 3, 10, 1, 'white', 'store', 1); B('b1x1', 5, 10, 1, 'sand', 'store');
+    B('b2x2', 3, 2, 3, 'sand', 'store');
+    for (const [y, c] of [[2, 'green'], [5, 'white'], [8, 'green']]) B('r2x2', 13, y, 2, c, 'store');
+    for (const [y, c] of [[2, 'white'], [5, 'green']]) B('r2x2', 16, y, 2, c, 'store');
+
+    // 屋頂：平屋頂加一圈矮牆，上面有冷氣機、通風管、檢修口
+    B('p8x8', 0, 19, 0, 'sand', 'roof'); B('p8x8', 8, 19, 0, 'sand', 'roof'); B('p4x8', 16, 19, 0, 'sand', 'roof');
+    B('p8x6', 0, 19, 8, 'sand', 'roof'); B('p8x6', 8, 19, 8, 'sand', 'roof'); B('p4x6', 16, 19, 8, 'sand', 'roof');
+    B('p1x8', 0, 19, 14, 'sand', 'roof', 1); B('p1x8', 8, 19, 14, 'sand', 'roof', 1); B('p1x4', 16, 19, 14, 'sand', 'roof', 1);
+    wall('z', 0, 0, 15, 20, 1, 'white', 'roof'); wall('z', 19, 0, 15, 20, 1, 'white', 'roof'); wall('x', 0, 1, 19, 20, 1, 'white', 'roof');
+    B('b2x4', 3, 20, 3, 'gray', 'roof'); B('r2x2', 3, 23, 4, 'dark', 'roof');
+    B('r1x1', 15, 20, 3, 'gray', 'roof'); B('r1x1', 15, 23, 3, 'gray', 'roof');
+    B('r1x1', 17, 20, 5, 'gray', 'roof'); B('r1x1', 17, 23, 5, 'gray', 'roof'); B('r1x1', 17, 26, 5, 'gray', 'roof');
+    B('t2x2', 9, 20, 9, 'tan', 'roof');
+  }
+
   buildBrickMeshes();
 
   /* ---------- 相機與拖曳旋轉 ---------- */
@@ -1559,6 +1688,28 @@ function createWorld() {
       size(id) { const g = shape(id).geo; g.computeBoundingBox(); return g.boundingBox.getSize(new T.Vector3()).toArray(); },
       finite(id) { const a = shape(id).geo.attributes; return ['position', 'normal', 'uv'].every(k => a[k] && Array.prototype.every.call(a[k].array, Number.isFinite)); },
       where(set) { return bricks.filter(b => b.set === set).map(b => ({ shape: b.shape, p: b.p.toArray() })); },
+      count(set) { return bricks.filter(b => b.set === set).length; },
+      // 每個模組幾塊、屬於哪一層；沒有登記在 GROUPS 的模組會列在 unknown
+      groups(set) {
+        const out = {}, unknown = [];
+        for (const b of bricks) {
+          if (b.set !== set) continue;
+          if (!GROUPS[b.group]) { unknown.push(b.group); continue; }
+          (out[b.group] ??= { layer: GROUPS[b.group], count: 0 }).count++;
+        }
+        return { groups: out, unknown: [...new Set(unknown)] };
+      },
+      // 找出互相穿透的積木：用組裝位置的外框盒兩兩比對（只比本體，stud 本來就會插進上面那塊）
+      overlaps(set) {
+        const list = bricks.filter(b => b.set === set && b.box), hit = [], e = 0.05;
+        for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+          const a = list[i].box, c = list[j].box;
+          if (a[0] < c[3] - e && c[0] < a[3] - e && a[1] < c[4] - e && c[1] < a[4] - e && a[2] < c[5] - e && c[2] < a[5] - e) {
+            hit.push(`${list[i].group}:${list[i].shape}@${a.slice(0, 3).map(n => +n.toFixed(1))} × ${list[j].group}:${list[j].shape}@${c.slice(0, 3).map(n => +n.toFixed(1))}`);
+          }
+        }
+        return hit;
+      },
     },
     tier, software,
     get ratio() { return ratio; },

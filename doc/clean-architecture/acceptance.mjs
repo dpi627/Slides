@@ -210,6 +210,24 @@ await test('每種零件的 geometry 沒有壞掉的數值', async () => {
   expect(bad.length === 0, '有 NaN 或缺少屬性：' + bad.join(', '));
 });
 
+await test('小店面：積木數在 250～400 之間', async () => {
+  const n = await page.evaluate(() => shopWorld.kit.count('shop'));
+  expect(n >= 250 && n <= 400, `小店面有 ${n} 塊`);
+});
+
+await test('小店面：每塊積木都有模組，模組都對應到一層', async () => {
+  const g = await page.evaluate(() => shopWorld.kit.groups('shop'));
+  expect(g.unknown.length === 0, '沒有登記的模組：' + g.unknown.join(', '));
+  const layers = new Set(Object.values(g.groups).map(x => x.layer));
+  for (const want of ['shell', 'pres', 'app', 'dom', 'inf']) expect(layers.has(want), `沒有任何模組屬於 ${want} 這一層`);
+  for (const name of ['facade', 'window', 'belt', 'cmd', 'qry', 'vault', 'store', 'roof', 'base']) expect(g.groups[name]?.count > 0, `模組 ${name} 沒有積木`);
+});
+
+await test('小店面：積木沒有互相穿透', async () => {
+  const hit = await page.evaluate(() => shopWorld.kit.overlaps('shop'));
+  expect(hit.length === 0, `${hit.length} 處穿透，例如：${hit.slice(0, 3).join(' ｜ ')}`);
+});
+
 // 給人看的截圖：另開一頁，強制用完整品質（反鋸齒、4096 陰影）
 if (outDir) {
   await mkdir(outDir, { recursive: true });
@@ -232,6 +250,15 @@ if (outDir) {
     await hi.evaluate(n => shopWorld.view(n), name);
     await still();
     await hi.locator('#stage').screenshot({ path: path.join(outDir, `view-${name}.png`) });
+  }
+  // 小店面：四個方向加俯視
+  for (const [name, c] of Object.entries({
+    'shop-front': { az: 0.35, pol: 1.22, dist: 62 }, 'shop-right': { az: 1.75, pol: 1.15, dist: 62 },
+    'shop-back': { az: 3.5, pol: 1.1, dist: 62 }, 'shop-left': { az: 5.0, pol: 1.15, dist: 62 }, 'shop-top': { az: 0, pol: 0.2, dist: 70 },
+  })) {
+    await hi.evaluate(c => shopWorld.look(c), { ...c, tx: 0, ty: 5, tz: 1, shift: 0 });
+    await still();
+    await hi.locator('#stage').screenshot({ path: path.join(outDir, name + '.png') });
   }
   // 托盤裡每種零件各有幾塊：從四個方向拍特寫
   const spare = await hi.evaluate(() => shopWorld.kit.where('tray'));
