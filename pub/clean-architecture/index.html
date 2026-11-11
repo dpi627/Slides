@@ -180,7 +180,7 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
   --dk-device-2:#E4E6E8;
   --dk-screen:#22262A;
   --dk-oak:#D9C3A0;
-  --dk-leather:#BF8F62;
+  --dk-leather:#A07D5C;
   --dk-khaki:#C9B892;
   --ly-pres:var(--bk-blue);
   --ly-app:var(--bk-red);
@@ -939,12 +939,461 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 </script>
 
 <script type="module">
-/* ==================== 本主題的 3D 世界（three.js r186，WebGLRenderer） ==================== */
-let THREE = null;
+/* ==================== 本主題的 3D 世界（three.js r186，WebGLRenderer） ====================
+   整份簡報只建立一次：桌面、配件、積木都在同一個 Scene，換段時只改相機與積木的位置。
+   單位：1 = 一個 stud 的間距（實體 8 mm）。桌面在 y = 0，小店正面朝 +z。
+   只在需要時 render：補間、拖曳、自轉時才畫，靜止時不重畫。 */
+let T = null, OrbitControls, RoomEnvironment, RoundedBoxGeometry, mergeGeometries;
 try {
-  THREE = await import('three');
+  T = await import('three');
+  [{ OrbitControls }, { RoomEnvironment }, { RoundedBoxGeometry }, { mergeGeometries }] = await Promise.all([
+    import('three/addons/controls/OrbitControls.js'),
+    import('three/addons/environments/RoomEnvironment.js'),
+    import('three/addons/geometries/RoundedBoxGeometry.js'),
+    import('three/addons/utils/BufferGeometryUtils.js'),
+  ]);
 } catch (e) {
+  T = null;
   shop.fail('無法從 CDN 載入 three.js（cdn.jsdelivr.net），3D 模型無法顯示。左側的說明不受影響，可以照常播放。');
 }
-if (THREE) shop.attach({ goto() {} });
+if (T) {
+  // 貼圖上的文字要用主題字型：先等用得到的字載入，最多等 1.5 秒
+  try {
+    await Promise.race([
+      Promise.all([
+        document.fonts.load(`700 40px ${deck.css('--f-body')}`, 'ACME 訂單送出品項數量'),
+        document.fonts.load(`700 40px ${deck.css('--f-display')}`, 'ACME'),
+      ]),
+      new Promise(r => setTimeout(r, 1500)),
+    ]);
+  } catch (e) {}
+  try {
+    shop.attach(createWorld());
+  } catch (e) {
+    console.warn('[shop] 3D 世界建立失敗', e);
+    shop.fail('這個瀏覽器無法建立 WebGL 2，3D 模型無法顯示。左側的說明不受影響，可以照常播放。');
+  }
+}
+
+function createWorld() {
+  const el = document.getElementById('world');
+  const stage = document.getElementById('stage');
+  const W = 1600, H = 900;
+  const C = name => new T.Color(deck.css(name));
+  const css = color => '#' + color.getHexString();
+  const shade = (name, k) => C(name).multiplyScalar(k);
+
+  /* ---------- 繪圖等級：沒有 GPU 加速（軟體繪圖、部分遠端桌面）時每格很慢，降低品質換取能操作 ---------- */
+  function detectTier() {
+    try {
+      const gl = document.createElement('canvas').getContext('webgl2');
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const name = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '';
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      return /swiftshader|llvmpipe|software|basic render/i.test(name) ? 'soft' : 'gpu';
+    } catch (e) { return 'gpu'; }
+  }
+  const software = detectTier() === 'soft';
+  const tier = window.SHOP_QUALITY || (software ? 'soft' : 'gpu');     // 驗收腳本可以用 window.SHOP_QUALITY 指定
+  // stillRatio／moveRatio：靜止與移動時的解析度上限。軟體繪圖在移動時先降解析度，停下來再補一格清楚的
+  const Q = {
+    gpu:  { antialias: true,  stillRatio: 2, moveRatio: 2,   shadow: 4096, damping: true,  spin: true,  idleFrames: 2 },
+    soft: { antialias: false, stillRatio: 1, moveRatio: 0.5, shadow: 1024, damping: false, spin: false, idleFrames: 1 },
+  }[tier];
+
+  /* ---------- renderer、場景、燈光 ---------- */
+  const renderer = new T.WebGLRenderer({ antialias: Q.antialias, powerPreference: 'high-performance' });
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false;     // 陰影和相機無關：只有積木移動時才重畫（見 shadowsDirty）
+  renderer.toneMapping = T.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.02;
+  el.prepend(renderer.domElement);
+
+  const scene = new T.Scene();
+  scene.background = C('--ink');
+  {
+    const pm = new T.PMREMGenerator(renderer), room = new RoomEnvironment();
+    scene.environment = pm.fromScene(room, 0.04).texture;
+    room.dispose();
+    pm.dispose();
+  }
+  scene.environmentIntensity = 0.4;
+
+  // 亮度配比（實測像素值調出來的）：環境光決定陰影有多深，主光補到桌面剛好等於舞台底色。
+  // 環境光太強的話，白底上的陰影會淡到看不見。目前桌面約 246、陰影約 219（舞台底色 244）
+  scene.add(new T.HemisphereLight(C('--dk-device'), C('--bk-sand'), 0.55));
+  const key = new T.DirectionalLight(C('--dk-device'), 2.2);
+  key.position.set(-70, 120, 80);
+  key.castShadow = true;
+  key.shadow.mapSize.set(Q.shadow, Q.shadow);
+  Object.assign(key.shadow.camera, { left: -115, right: 115, top: 115, bottom: -115, near: 20, far: 360 });
+  key.shadow.camera.updateProjectionMatrix();     // 平行光的陰影相機改了範圍要自己更新，否則只涵蓋預設的 ±5
+  key.shadow.bias = -0.0005;
+  key.shadow.normalBias = 0.35;
+  key.shadow.radius = 4;
+  scene.add(key, key.target);
+  const fill = new T.DirectionalLight(C('--dk-device'), 0.1);
+  fill.position.set(90, 50, -60);
+  scene.add(fill);
+
+  /* ---------- 小工具 ---------- */
+  function canvasTex(w, h, draw) {
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    draw(cv.getContext('2d'), w, h);
+    const tex = new T.CanvasTexture(cv);
+    tex.colorSpace = T.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+  function rng(seed) {
+    return () => {
+      seed = seed + 0x6D2B79F5 | 0;
+      let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  const rbox = (w, h, d, r = 0.4) => new RoundedBoxGeometry(w, h, d, 2, r);
+  const shadowsDirty = () => { renderer.shadowMap.needsUpdate = true; };
+  // 讀回一個像素，等 GPU 真的畫完。瀏覽器送出繪圖指令後不會等，軟體繪圖時指令會越積越多
+  const px = new Uint8Array(4);
+  const sync = () => { const gl = renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
+  // 配件排成一圈：a 是從正前方繞 y 軸的角度、r 是離模型中心的距離，面向中心
+  const ring = (g, a, r, turn = 0) => { g.position.set(Math.sin(a) * r, 0, Math.cos(a) * r); g.rotation.y = a + Math.PI + turn; return g; };
+  function mesh(geo, mat, x = 0, y = 0, z = 0) {
+    const m = new T.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    m.castShadow = m.receiveShadow = true;
+    return m;
+  }
+  const std = (color, roughness = 0.6, extra = {}) => new T.MeshStandardMaterial({ color, roughness, metalness: 0, ...extra });
+
+  /* ---------- 材質：白色設備、白橡木、淺棕皮革、卡其布 ---------- */
+  const M = {
+    device: new T.MeshPhysicalMaterial({ color: C('--dk-device'), roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4 }),
+    device2: std(C('--dk-device-2'), 0.6),
+    ceramic: new T.MeshPhysicalMaterial({ color: C('--dk-device'), roughness: 0.2, clearcoat: 0.8, clearcoatRoughness: 0.15 }),
+    leather: std(C('--dk-leather'), 0.78),
+    khaki: std(C('--dk-khaki'), 0.95),
+    paper: std(C('--dk-top'), 0.9),
+    oak: std(C('--dk-device'), 0.62, {
+      map: (() => {
+        // 木紋：底色上疊細長的深淺紋路，程序化產生
+        const base = C('--dk-oak'), rnd = rng(7);
+        const tex = canvasTex(512, 512, (g, w, h) => {
+          g.fillStyle = css(base);
+          g.fillRect(0, 0, w, h);
+          for (let i = 0; i < 150; i++) {
+            const y = rnd() * h, amp = 2 + rnd() * 5, k = rnd() < 0.7 ? 0.82 : 1.1;
+            g.strokeStyle = css(base.clone().multiplyScalar(k));
+            g.globalAlpha = 0.1 + rnd() * 0.22;
+            g.lineWidth = 0.6 + rnd() * 2.2;
+            g.beginPath();
+            for (let x = 0; x <= w; x += 16) g.lineTo(x, y + Math.sin(x / 70 + i) * amp);
+            g.stroke();
+          }
+        });
+        tex.wrapS = tex.wrapT = T.RepeatWrapping;
+        return tex;
+      })(),
+    }),
+  };
+
+  /* ---------- 桌面：大圓盤，邊緣漸漸透明，溶進舞台底色（背景色不經過 tone mapping，不這樣做會有接縫） ---------- */
+  {
+    const fade = canvasTex(512, 512, (g, w, h) => {
+      const grad = g.createRadialGradient(w / 2, h / 2, w * 0.2, w / 2, h / 2, w * 0.5);
+      grad.addColorStop(0, css(new T.Color(1, 1, 1)));
+      grad.addColorStop(1, css(new T.Color(0, 0, 0)));
+      g.fillStyle = grad;
+      g.fillRect(0, 0, w, h);
+    });
+    fade.colorSpace = T.NoColorSpace;
+    // 霧面桌面佔畫面最多像素：用 Lambert，不算反射，每個像素便宜很多
+    const desk = new T.Mesh(new T.CircleGeometry(430, 96), new T.MeshLambertMaterial({ color: C('--dk-top'), alphaMap: fade, transparent: true }));
+    desk.rotation.x = -Math.PI / 2;
+    desk.receiveShadow = true;
+    desk.renderOrder = -1;
+    scene.add(desk);
+  }
+
+  /* ---------- 桌上的配件（全部程序化建模；白色系，配白橡木、淺棕皮革、卡其） ---------- */
+  const props = new T.Group();
+  scene.add(props);
+
+  // 螢幕：畫面是一張訂單頁的示意圖，和小店的「畫面」呼應
+  {
+    const g = new T.Group();
+    ring(g, 2.84, 106);
+    g.add(mesh(rbox(66, 39, 1.6, 0.7), M.device, 0, 34, 0));
+    const ui = canvasTex(1280, 720, (c, w, h) => {
+      const fg = deck.css('--fg'), faint = deck.css('--faint'), line = deck.css('--raise'), font = deck.css('--f-body');
+      c.fillStyle = deck.css('--panel'); c.fillRect(0, 0, w, h);
+      c.fillStyle = line; c.fillRect(0, 0, w, 84);
+      c.fillStyle = fg; c.font = `700 34px ${font}`; c.textBaseline = 'middle';
+      c.fillText('ACME 訂單', 48, 44);
+      c.fillStyle = faint; c.font = `500 26px ${font}`;
+      ['品項', '數量'].forEach((t, i) => {
+        c.fillStyle = faint; c.fillText(t, 48, 170 + i * 130);
+        c.strokeStyle = deck.css('--faint'); c.lineWidth = 2; c.globalAlpha = 0.5;
+        c.strokeRect(48, 196 + i * 130, 460, 60); c.globalAlpha = 1;
+      });
+      c.fillStyle = deck.css('--bk-blue');
+      c.beginPath(); c.roundRect(48, 470, 260, 76, 12); c.fill();
+      c.fillStyle = deck.css('--on-accent'); c.font = `700 30px ${font}`; c.textAlign = 'center';
+      c.fillText('送出訂單', 178, 510); c.textAlign = 'left';
+      c.fillStyle = line;
+      for (let i = 0; i < 6; i++) { c.fillRect(640, 150 + i * 78, 560, 46); }
+      c.fillStyle = faint; c.globalAlpha = 0.5;
+      for (let i = 0; i < 6; i++) { c.fillRect(660, 166 + i * 78, 150 + (i * 53) % 190, 14); }
+      c.globalAlpha = 1;
+    });
+    const screen = new T.Mesh(new T.PlaneGeometry(62.4, 35.1), new T.MeshBasicMaterial({ map: ui, toneMapped: false }));
+    screen.position.set(0, 34, 0.82);
+    g.add(screen);
+    g.add(mesh(rbox(5.5, 17, 1.2, 0.5), M.device, 0, 8.6, -1.6));
+    g.add(mesh(rbox(24, 0.9, 17, 0.42), M.device, 0, 0.45, -1.5));
+    props.add(g);
+  }
+
+  // 皮革桌墊、鍵盤、滑鼠
+  {
+    const g = new T.Group();
+    ring(g, 2.84, 72, 0.04);
+    g.add(mesh(rbox(70, 0.3, 30, 0.14), M.leather, 0, 0.15, 0));
+    g.add(mesh(rbox(37, 1.0, 12.6, 0.45), M.device, -8, 0.8, 0));
+    const cols = 14, rows = 5;
+    const keys = new T.InstancedMesh(rbox(2.05, 0.5, 2.0, 0.22), M.device2, cols * rows);
+    const m4 = new T.Matrix4();
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      m4.makeTranslation(-8 + (c - (cols - 1) / 2) * 2.5, 1.45, (r - (rows - 1) / 2) * 2.32);
+      keys.setMatrixAt(r * cols + c, m4);
+    }
+    keys.castShadow = keys.receiveShadow = true;
+    g.add(keys);
+    const mouse = mesh(new T.SphereGeometry(1, 32, 20), M.device, 22, 0.3, 1);
+    mouse.scale.set(3.3, 1.9, 5.4);
+    g.add(mouse);
+    props.add(g);
+  }
+
+  // 檯燈：圓頂燈罩
+  {
+    const g = new T.Group();
+    ring(g, -2.18, 104);
+    const P = (x, y) => new T.Vector2(x, y);
+    g.add(mesh(new T.LatheGeometry([P(0, 0), P(8, 0), P(8.2, 0.5), P(7.2, 1.3), P(2.2, 2.4), P(1.0, 4.5), P(0.9, 19)], 48), M.device));
+    g.add(mesh(new T.LatheGeometry([P(10.5, 18.2), P(10.6, 18.8), P(9.6, 22.5), P(6.8, 25.6), P(3.2, 27.3), P(0, 27.8)], 48), M.ceramic));
+    g.add(mesh(new T.CylinderGeometry(1.6, 1.6, 1.4, 32), M.oak, 0, 18.6, 0));
+    props.add(g);
+  }
+
+  // 馬克杯與白橡木杯墊
+  {
+    const g = new T.Group();
+    ring(g, 1.9, 64, 2.2);
+    const P = (x, y) => new T.Vector2(x, y);
+    g.add(mesh(new T.CylinderGeometry(5.8, 5.8, 0.6, 48), M.oak, 0, 0.3, 0));
+    const cup = mesh(new T.LatheGeometry([P(0, 0.6), P(3.9, 0.6), P(4.4, 1.2), P(4.5, 10.2), P(4.35, 10.5), P(4.1, 10.2), P(4.0, 1.9), P(0, 1.6)], 48), M.ceramic);
+    g.add(cup);
+    const handle = mesh(new T.TorusGeometry(2.5, 0.55, 16, 32, Math.PI), M.ceramic, 4.4, 5.6, 0);
+    handle.rotation.z = -Math.PI / 2;
+    g.add(handle);
+    const latte = new T.Mesh(new T.CircleGeometry(4.05, 48), std(C('--dk-leather'), 0.35));
+    latte.rotation.x = -Math.PI / 2;
+    latte.position.y = 9.2;
+    g.add(latte);
+    props.add(g);
+  }
+
+  // 卡其筆記本與筆
+  {
+    const g = new T.Group();
+    ring(g, 1.17, 72, -1.42);
+    g.add(mesh(rbox(23, 1.1, 31, 0.3), M.paper, 0, 0.75, 0));
+    g.add(mesh(rbox(24, 0.35, 32, 0.16), M.khaki, 0, 1.45, 0));
+    g.add(mesh(rbox(24, 0.3, 32, 0.14), M.khaki, 0, 0.15, 0));
+    g.add(mesh(rbox(1.1, 0.14, 32.2, 0.06), M.leather, 7.5, 1.66, 0));
+    const pen = mesh(new T.CylinderGeometry(0.5, 0.5, 17, 20), M.device, -16, 0.5, 2);
+    pen.rotation.set(Math.PI / 2, 0, 0.12);
+    g.add(pen);
+    const cap = mesh(new T.CylinderGeometry(0.52, 0.52, 3.4, 20), M.oak, -16, 0.5, -6.6);
+    cap.rotation.copy(pen.rotation);
+    g.add(cap);
+    props.add(g);
+  }
+
+  // 白橡木托盤（之後放幾塊備用積木）
+  const tray = new T.Group();
+  {
+    ring(tray, -2.62, 60, 0.1);
+    tray.add(mesh(rbox(30, 0.8, 20, 0.3), M.oak, 0, 0.4, 0));
+    for (const [w, d, x, z] of [[30, 1, 0, -9.5], [30, 1, 0, 9.5], [1, 18, -14.5, 0], [1, 18, 14.5, 0]]) {
+      tray.add(mesh(rbox(w, 2.2, d, 0.3), M.oak, x, 1.5, z));
+    }
+    props.add(tray);
+  }
+
+  // 手機：平放在左前方，從背面看過來時當背景
+  {
+    const g = ring(new T.Group(), -0.92, 60, 1.25);
+    g.add(mesh(rbox(9, 0.9, 18.5, 0.42), M.device, 0, 0.45, 0));
+    const glass = new T.Mesh(new T.PlaneGeometry(8.1, 17.6), new T.MeshPhysicalMaterial({ color: C('--dk-screen'), roughness: 0.12, clearcoat: 1 }));
+    glass.rotation.x = -Math.PI / 2;
+    glass.position.y = 0.91;
+    g.add(glass);
+    props.add(g);
+  }
+
+  /* ---------- 相機與拖曳旋轉 ---------- */
+  const camera = new T.PerspectiveCamera(30, W / H, 1, 1200);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  Object.assign(controls, {
+    enablePan: false, enableDamping: Q.damping && !deck.reduced, dampingFactor: 0.09, rotateSpeed: 0.7, zoomSpeed: 0.6,
+    minDistance: 36, maxDistance: 190, minPolarAngle: 0.03, maxPolarAngle: 1.47,
+  });
+  // userActive：滑鼠按住中；moved：上一格之後相機被拖曳或滾輪改過。兩者都算「移動中」，用低解析度畫
+  let userActive = false, moved = false;
+  controls.addEventListener('start', () => { camTween = null; userActive = true; });
+  controls.addEventListener('end', () => { userActive = false; invalidate(); });
+  controls.addEventListener('change', () => { moved = true; invalidate(); });
+
+  // 視角：az 是繞 y 軸的角度（0 = 正前方），pol 是從正上方往下的角度，shift 把畫面往右移幾個舞台像素（讓出左側文字欄）
+  const VIEW = {
+    hero:  { az: 0.62, pol: 1.13, dist: 88, tx: 0, ty: 6, tz: 0, shift: 280 },
+    front: { az: 0.12, pol: 1.30, dist: 72, tx: 0, ty: 7, tz: 0, shift: 300 },
+    back:  { az: 2.50, pol: 1.08, dist: 90, tx: 0, ty: 6, tz: 0, shift: 280 },
+    wide:  { az: 0.46, pol: 0.98, dist: 112, tx: 0, ty: 4, tz: 0, shift: 270 },
+    top:   { az: 0.00, pol: 0.34, dist: 100, tx: 0, ty: 2, tz: 0, shift: 280 },
+    flat:  { az: 0.00, pol: 0.16, dist: 158, tx: 4, ty: 0, tz: 4, shift: 240 },
+  };
+  // 每段每一步的姿態。目前只有視角；積木的位置之後加在這裡
+  const POSES = {
+    cover: [{ view: 'hero', spin: true }],
+    front: [{ view: 'front' }, { view: 'front' }],
+    behind: [{ view: 'back' }, { view: 'back' }],
+    mud: [{ view: 'wide' }, { view: 'wide' }, { view: 'wide' }],
+    mudchange: [{ view: 'wide' }, { view: 'wide' }, { view: 'wide' }],
+    zones: [{ view: 'hero' }, { view: 'top' }],
+    facade: [{ view: 'hero' }, { view: 'hero' }, { view: 'hero' }],
+    slip: [{ view: 'hero' }, { view: 'hero' }, { view: 'hero' }],
+    bench: [{ view: 'wide' }, { view: 'wide' }, { view: 'wide' }],
+    vault: [{ view: 'hero' }, { view: 'hero' }],
+    store: [{ view: 'back' }, { view: 'back' }, { view: 'back' }],
+    cmd: [{ view: 'top' }, { view: 'top' }, { view: 'top' }, { view: 'top' }, { view: 'top' }],
+    qry: [{ view: 'top' }, { view: 'top' }, { view: 'top' }, { view: 'top' }],
+    deps: [{ view: 'wide' }, { view: 'wide' }],
+    swap: [{ view: 'wide' }, { view: 'wide' }, { view: 'wide' }],
+    flat: [{ view: 'wide' }, { view: 'flat' }, { view: 'flat' }],
+    takeaway: [{ view: 'flat' }, { view: 'flat' }],
+  };
+
+  const sph = new T.Spherical(), v3 = new T.Vector3(), Y = new T.Vector3(0, 1, 0);
+  const ease = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  const lerp = (a, b, k) => a + (b - a) * k;
+  let shift = 0, camTween = null, spin = false;
+  function readCam() {
+    sph.setFromVector3(v3.copy(camera.position).sub(controls.target));
+    const t = controls.target;
+    return { az: sph.theta, pol: sph.phi, dist: sph.radius, tx: t.x, ty: t.y, tz: t.z, shift };
+  }
+  function applyCam(c) {
+    controls.target.set(c.tx, c.ty, c.tz);
+    camera.position.setFromSpherical(sph.set(c.dist, c.pol, c.az)).add(controls.target);
+    camera.lookAt(controls.target);
+    shift = c.shift;
+    camera.setViewOffset(W, H, -shift, 0, W, H);
+  }
+  function camTo(c, animate) {
+    if (!animate) { camTween = null; applyCam(c); return; }
+    const from = readCam();
+    const turn = ((c.az - from.az + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;   // 走比較短的那一邊
+    camTween = { from, to: { ...c, az: from.az + turn }, t0: performance.now(), dur: 1500 };
+  }
+  function stepCam(now) {
+    const { from, to, t0, dur } = camTween;
+    const k = Math.min((now - t0) / dur, 1), e = ease(k), c = {};
+    for (const p in to) c[p] = lerp(from[p], to[p], e);
+    applyCam(c);
+    if (k >= 1) camTween = null;
+  }
+
+  /* ---------- 只在需要時 render ---------- */
+  let raf = 0, last = 0, idle = 0, frames = 0;
+  function invalidate() {
+    idle = 0;
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+  }
+  function frame(now) {
+    raf = 0;
+    const dt = Math.min(Math.max((now - last) / 1000, 0), 0.05);
+    last = now;
+    let busy = false;
+    if (camTween) { stepCam(now); busy = true; }
+    else if (spin && Q.spin && !userActive && !deck.reduced) {
+      camera.position.sub(controls.target).applyAxisAngle(Y, dt * 0.1).add(controls.target);
+      busy = true;
+    }
+    if (controls.update() || moved) busy = true;
+    moved = false;
+    setRatio(busy || userActive ? Q.moveRatio : Q.stillRatio);
+    renderer.render(scene, camera);
+    if (software) sync();
+    frames++;
+    idle = busy ? 0 : idle + 1;
+    if (idle < Q.idleFrames) raf = requestAnimationFrame(frame);
+  }
+
+  // 解析度跟著舞台的縮放：舞台是固定 1600×900 再用 CSS 縮放
+  let scale = 1, ratio = 0;
+  function setRatio(cap) {
+    const r = Math.min(Math.max((window.devicePixelRatio || 1) * scale, 0.5), cap);
+    if (r === ratio) return;
+    ratio = r;
+    renderer.setPixelRatio(r);
+    renderer.setSize(W, H, false);
+  }
+  function size() {
+    scale = stage.getBoundingClientRect().width / W || 1;
+    invalidate();
+  }
+  new ResizeObserver(size).observe(document.getElementById('viewport'));
+  applyCam(VIEW.hero);
+  shadowsDirty();      // 場景建好後才標記：前面產生環境光照時 render 過，會把旗標用掉
+  size();
+
+  /* ---------- 對外介面：給小店控制器與驗收腳本 ---------- */
+  let poseKey = '', poseBeat = 0;
+  const world = {
+    goto(k, b, animate) {
+      const list = POSES[k];
+      if (!list) return;
+      const pose = list[Math.min(b, list.length - 1)];
+      poseKey = k; poseBeat = b;
+      spin = !!pose.spin;
+      camTo(VIEW[pose.view], animate && !deck.reduced);
+      invalidate();
+    },
+  };
+  window.shopWorld = {
+    cam: readCam,
+    get pose() { return { key: poseKey, beat: poseBeat }; },
+    get busy() { return !!camTween; },
+    get frames() { return frames; },
+    get info() { const r = renderer.info.render; return { calls: r.calls, triangles: r.triangles }; },
+    view(name) { camTween = null; spin = false; applyCam(VIEW[name]); invalidate(); },
+    tier, software,
+    get ratio() { return ratio; },
+    three: { T, scene, camera, renderer, key, invalidate, shadowsDirty },     // 驗收與除錯用
+    // 連續畫 n 格，回傳平均每格毫秒數（含陰影貼圖）
+    bench(n = 5, shadows = true) {
+      const t0 = performance.now();
+      for (let i = 0; i < n; i++) { if (shadows) shadowsDirty(); renderer.render(scene, camera); sync(); }
+      return (performance.now() - t0) / n;
+    },
+    views: Object.keys(VIEW),
+  };
+  return world;
+}
 </script>

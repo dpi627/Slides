@@ -1,0 +1,223 @@
+#!/usr/bin/env node
+// clean-architecture 的驗收腳本：check-deck 檢查版面與錯誤，這支檢查 3D 世界的行為（互動、姿態）。
+//
+//   node doc/clean-architecture/acceptance.mjs [--out <dir>] [--only <名稱片段>]
+//
+// 需要 Playwright：用 PLAYWRIGHT_DIR 指向含有 node_modules/playwright 的資料夾（和 tools/check-deck.mjs 相同）。
+// --out 會另外存各視角的截圖，給人看。結束代碼：0 全部通過、1 有失敗、2 執行失敗。
+import { createRequire } from 'node:module';
+import { mkdir } from 'node:fs/promises';
+import path from 'node:path';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+
+const args = process.argv.slice(2);
+const opt = (name, def) => { const i = args.indexOf(name); return i < 0 ? def : args[i + 1]; };
+const outDir = opt('--out') && path.resolve(opt('--out'));
+const only = opt('--only');
+const deckPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../pub/clean-architecture/index.html');
+
+function loadPlaywright() {
+  for (const base of [process.cwd(), process.env.PLAYWRIGHT_DIR].filter(Boolean)) {
+    try { return createRequire(path.join(path.resolve(base), 'noop.js'))('playwright'); } catch {}
+  }
+  console.error('找不到 playwright：設定 PLAYWRIGHT_DIR 指向含有 node_modules/playwright 的資料夾。');
+  process.exit(2);
+}
+
+const { chromium } = loadPlaywright();
+const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+// 舞台 1600×900 剛好 1:1（見 tools/check-deck.mjs）：舞台左上角在 (16, 14)
+const page = await browser.newPage({ viewport: { width: 1632, height: 978 } });
+const errors = [];
+page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+
+const results = [];
+async function test(name, fn) {
+  if (only && !name.includes(only)) return;
+  try {
+    await fn();
+    results.push({ name, ok: true });
+    console.log('PASS  ' + name);
+  } catch (e) {
+    results.push({ name, ok: false });
+    console.log('FAIL  ' + name + '\n      ' + String(e.message).split('\n')[0]);
+  }
+}
+function expect(cond, msg) { if (!cond) throw new Error(msg); }
+const near = (a, b, eps) => Math.abs(a - b) <= eps;
+
+const ST = { x: 16, y: 14 };                       // 舞台左上角
+const RIGHT = { x: ST.x + 1150, y: ST.y + 460 };   // 模型所在的右側空白處
+const TEXT = { x: ST.x + 200, y: ST.y + 215 };     // 左側文字欄
+const idx = () => page.evaluate(() => deck.index);
+const cam = () => page.evaluate(() => shopWorld.cam());
+const go = (s, b = 0) => page.evaluate(([s, b]) => deck.go(s, b), [s, b]);
+// 等 3D 世界停下來（補間結束、沒有新的 frame）
+async function settle(ms = 250) {
+  await page.waitForFunction(() => !shopWorld.busy, null, { timeout: 15000 });
+  let prev = -1;
+  for (let i = 0; i < 40; i++) {
+    const f = await page.evaluate(() => shopWorld.frames);
+    if (f === prev) return;
+    prev = f;
+    await page.waitForTimeout(ms);
+  }
+}
+async function drag(from, dx, dy) {
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x + dx, from.y + dy, { steps: 10 });
+  await page.mouse.up();
+}
+
+await page.goto(pathToFileURL(deckPath).href, { waitUntil: 'load' });
+await page.evaluate(() => document.fonts.ready);
+// 所有測試都需要 3D 世界：先等它載入（等不到就讓第一項測試回報）
+const loaded = await page.waitForFunction(() => window.shopWorld && document.getElementById('stage').classList.contains('has3d'), null, { timeout: 30000 }).then(() => true, () => false);
+if (!loaded) {
+  console.log('FAIL  3D 世界沒有載入：' + await page.evaluate(() => document.getElementById('worldMsg').textContent));
+  await browser.close();
+  process.exit(1);
+}
+
+await test('3D 世界載入並接上控制器', async () => {
+  expect(await page.evaluate(() => !!document.querySelector('#world canvas')), '世界層裡沒有 canvas');
+  expect(await page.evaluate(() => getComputedStyle(document.getElementById('worldMsg')).display === 'none'), '載入成功後說明文字應該隱藏');
+});
+
+await test('靜止時不重畫（只在需要時 render）', async () => {
+  await go(1, 0);
+  await settle();
+  const a = await page.evaluate(() => shopWorld.frames);
+  await page.waitForTimeout(700);
+  const b = await page.evaluate(() => shopWorld.frames);
+  expect(a === b, `靜止 0.7 秒內又畫了 ${b - a} 格`);
+});
+
+await test('拖曳右側會旋轉模型，不會換頁', async () => {
+  await go(1, 0);
+  await settle();
+  const before = await cam(), at = await idx();
+  await drag(RIGHT, 220, 0);
+  await settle();
+  const after = await cam(), now = await idx();
+  expect(!near(after.az, before.az, 0.05), `水平角沒有改變（${before.az.toFixed(3)} → ${after.az.toFixed(3)}）`);
+  expect(now.s === at.s && now.b === at.b, `拖曳後換頁了（${at.s}.${at.b} → ${now.s}.${now.b}）`);
+});
+
+await test('點一下右側（不拖曳）是下一步', async () => {
+  await go(1, 0);
+  await settle();
+  await page.mouse.click(RIGHT.x, RIGHT.y);
+  const now = await idx();
+  expect(now.s === 1 && now.b === 1, `應該到 1.1，實際是 ${now.s}.${now.b}`);
+});
+
+await test('點一下左側文字欄是下一步', async () => {
+  await go(1, 0);
+  await settle();
+  await page.mouse.click(TEXT.x, TEXT.y);
+  const now = await idx();
+  expect(now.s === 1 && now.b === 1, `應該到 1.1，實際是 ${now.s}.${now.b}`);
+});
+
+await test('滾輪縮放有上下限', async () => {
+  await go(1, 0);
+  await settle();
+  const before = await cam();
+  await page.mouse.move(RIGHT.x, RIGHT.y);
+  // headless 用軟體繪圖，每格很慢：用少數幾次大幅度的滾動，不要連續滾幾百次
+  for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 6000);
+  await settle();
+  const far = await cam();
+  for (let i = 0; i < 10; i++) await page.mouse.wheel(0, -6000);
+  await settle();
+  const close = await cam();
+  expect(far.dist > before.dist, '往後滾沒有拉遠');
+  expect(far.dist <= 190.5, `最遠超過上限：${far.dist.toFixed(1)}`);
+  expect(close.dist >= 35.5, `最近低於下限：${close.dist.toFixed(1)}`);
+});
+
+await test('相機不會轉到桌面下方', async () => {
+  await go(1, 0);
+  await settle();
+  await drag(RIGHT, 0, -420);
+  await drag(RIGHT, 0, -420);
+  await settle();
+  const c = await cam();
+  expect(c.pol <= 1.48, `仰角超過上限：${c.pol.toFixed(3)}`);
+  expect(c.dist * Math.cos(c.pol) + c.ty > 0, '相機到了桌面下方');
+});
+
+await test('換步後相機回到該步的視角', async () => {
+  await go(1, 0);
+  await settle();
+  await drag(RIGHT, 300, 60);
+  await settle();
+  await go(2, 0);
+  await settle();
+  const a = await cam();
+  await go(1, 0); await go(2, 0);
+  await settle();
+  const b = await cam();
+  expect(near(a.az, b.az, 1e-3) && near(a.pol, b.pol, 1e-3) && near(a.dist, b.dist, 1e-2), '同一步兩次到達的視角不同');
+  const pose = await page.evaluate(() => shopWorld.pose);
+  expect(pose.key === 'behind' && pose.beat === 0, `姿態應該是 behind.0，實際是 ${pose.key}.${pose.beat}`);
+});
+
+await test('軟體繪圖時：移動用低解析度，停下來補一格清楚的', async () => {
+  const info = await page.evaluate(() => ({ software: shopWorld.software, tier: shopWorld.tier }));
+  if (!info.software) return;     // 有 GPU 的環境不適用
+  expect(info.tier === 'soft', `偵測到軟體繪圖，等級應該是 soft，實際是 ${info.tier}`);
+  await go(1, 0);
+  await settle();
+  // 上限是 1，實際值還要乘上舞台的縮放比例（視窗剛好 1:1 時接近 1）
+  const still = await page.evaluate(() => shopWorld.ratio);
+  expect(still > 0.9 && still <= 1, `靜止時解析度應該接近 1，實際是 ${still}`);
+  await page.mouse.move(RIGHT.x, RIGHT.y);
+  await page.mouse.down();
+  await page.mouse.move(RIGHT.x + 120, RIGHT.y, { steps: 4 });
+  const moving = await page.evaluate(() => shopWorld.ratio);
+  await page.mouse.up();
+  await settle();
+  const after = await page.evaluate(() => shopWorld.ratio);
+  expect(moving <= 0.5, `拖曳中解析度應該降到 0.5，實際是 ${moving}`);
+  expect(after > 0.9, `放開後解析度應該回復，實際是 ${after}`);
+});
+
+// 給人看的截圖：另開一頁，強制用完整品質（反鋸齒、4096 陰影）
+if (outDir) {
+  await mkdir(outDir, { recursive: true });
+  const hi = await browser.newPage({ viewport: { width: 1632, height: 978 } });
+  await hi.addInitScript(() => { window.SHOP_QUALITY = 'gpu'; });
+  await hi.goto(pathToFileURL(deckPath).href, { waitUntil: 'load' });
+  await hi.evaluate(() => document.fonts.ready);
+  await hi.waitForFunction(() => window.shopWorld, null, { timeout: 30000 });
+  await hi.evaluate(() => deck.go(1, 0));
+  const still = async () => {
+    let prev = -1;
+    for (let i = 0; i < 40; i++) {
+      const f = await hi.evaluate(() => shopWorld.busy ? -2 : shopWorld.frames);
+      if (f >= 0 && f === prev) return;
+      prev = f;
+      await hi.waitForTimeout(400);
+    }
+  };
+  for (const name of await hi.evaluate(() => shopWorld.views)) {
+    await hi.evaluate(n => shopWorld.view(n), name);
+    await still();
+    await hi.locator('#stage').screenshot({ path: path.join(outDir, `view-${name}.png`) });
+  }
+  await hi.close();
+  console.log('截圖：' + outDir);
+}
+
+await test('全程沒有 console 錯誤', async () => {
+  expect(errors.length === 0, errors.slice(0, 3).join(' | '));
+});
+
+await browser.close();
+const failed = results.filter(r => !r.ok).length;
+console.log(`\n${results.length - failed} / ${results.length} 通過`);
+process.exit(failed ? 1 : 0);
