@@ -1,0 +1,2528 @@
+<meta charset="utf-8">
+<title>mattpocock/skills 導覽</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* THEME:BEGIN skill-band
+   主題區塊：只放字型與 tokens。換公司 CIS 時整塊替換，見 doc/_theme/README.md。
+   這個區塊以外的 CSS 一律用這裡的 token 或由它衍生的顏色，不寫死色碼。 */
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap");
+:root{
+  color-scheme:dark;
+  --void:#0A0B0E;
+  --ink:#121318;
+  --panel:#1A1C23;
+  --raise:#252832;
+  --line:rgba(243,239,230,.12);
+  --line-2:rgba(243,239,230,.24);
+  --grid:rgba(243,239,230,.035);
+  --fg:#F3EFE6;
+  --dim:#BDB8AD;
+  --faint:#85817A;
+  --accent:#F7A8C4;
+  --on-accent:#121318;
+  --ok:#5BCB7E;
+  --fail:#FF5440;
+  --run:#7D98FF;
+  --code:#0C0D11;
+  --code-fg:#E9E5DC;
+  --syn-c:#8A8F9E;
+  --syn-k:#F7A8C4;
+  --syn-s:#FFC527;
+  --syn-e:#FF8A5B;
+  --syn-v:#7DDBA0;
+  --syn-p:#9FB3FF;
+  --syn-x:#6FD6E8;
+  --ps:#012456;
+  --f-display:"Geist","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"Geist Mono","Cascadia Mono",Consolas,"Noto Sans TC",monospace;
+  --radius:14px;
+  --radius-sm:9px;
+  --brand-logo:none;
+  --brand-w:0px;
+}
+/* THEME:END */
+
+/* ---------- 衍生 token：由主題計算，換主題時自動跟著變 ---------- */
+:root{
+  --accent-soft:color-mix(in srgb,var(--accent) 12%,transparent);
+  --accent-line:color-mix(in srgb,var(--accent) 50%,transparent);
+  --ok-soft:color-mix(in srgb,var(--ok) 12%,transparent);
+  --fail-soft:color-mix(in srgb,var(--fail) 12%,transparent);
+  --run-soft:color-mix(in srgb,var(--run) 12%,transparent);
+  /* 程式碼視窗內的次要文字與分隔線：由視窗自己的顏色算出，淺色主題下深色視窗也看得清楚 */
+  --code-dim:color-mix(in srgb,var(--code-fg) 66%,var(--code));
+  --code-faint:color-mix(in srgb,var(--code-fg) 46%,var(--code));
+  --code-line:color-mix(in srgb,var(--code-fg) 13%,transparent);
+  --ease:cubic-bezier(.2,.75,.2,1);
+}
+/* Layout：1600×900 固定舞台，依視窗等比縮放置中；下方為播放控制列與可收合講稿 */
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--void);color:var(--fg);font-family:var(--f-body);-webkit-font-smoothing:antialiased;overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+p{margin:0}
+code{font-family:var(--f-mono)}
+
+/* ---------- 外框：舞台 + 控制列 + 講稿 ---------- */
+.app{height:100%;box-sizing:border-box;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:10px;padding-block:14px;background:var(--void)}
+.app:fullscreen{padding:14px 16px}
+.viewport{position:relative;min-height:0;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,.5));border-radius:20px;overflow:hidden;
+  background:radial-gradient(1100px 520px at 88% -8%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 62%),radial-gradient(900px 600px at -8% 108%,color-mix(in srgb,var(--run) 8%,transparent),transparent 60%),var(--ink);
+  box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px var(--line)}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%)}
+.sfoot{position:absolute;z-index:5;left:84px;right:84px;bottom:22px;display:flex;justify-content:space-between;align-items:center;font:500 15px var(--f-mono);color:var(--faint);pointer-events:none;transition:opacity .4s}
+.brand{width:var(--brand-w);height:22px;background:var(--brand-logo) center/contain no-repeat}
+.stage[data-s="0"] .sfoot{opacity:0}
+
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}
+.btns{display:flex;gap:8px}
+.btn{appearance:none;background:var(--panel);color:var(--fg);border:1px solid var(--line-2);border-radius:var(--radius-sm);height:40px;min-width:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 14px var(--f-body);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn .i-pause{display:none}
+.btn[aria-pressed="true"] .i-play{display:none}
+.btn[aria-pressed="true"] .i-pause{display:inline}
+.where{display:flex;gap:12px;align-items:baseline;min-width:0;max-width:280px;font-size:14px;color:var(--dim)}
+#wIdx{font:600 14px var(--f-mono);color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+#wTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.segs{flex:1;display:flex;gap:4px;min-width:180px}
+.seg{flex:1;height:24px;padding:0;background:none;border:0;cursor:pointer;position:relative;border-radius:3px}
+.seg::before,.seg::after{content:"";position:absolute;left:0;top:10px;height:4px;border-radius:2px}
+.seg::before{right:0;background:var(--line-2)}
+.seg::after{width:calc(var(--p,0)*100%);background:var(--accent);transition:width .35s var(--ease)}
+.seg:hover::before{background:var(--faint)}
+.notes{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 20px;max-height:26vh;overflow:auto;font-size:15px;line-height:1.75;color:var(--dim)}
+.notes h3{margin:0 0 6px;font:600 13px var(--f-mono);letter-spacing:.1em;color:var(--accent)}
+.notes ul{margin:0;padding-left:1.2em}
+.notes code{color:var(--fg);font-size:.92em}
+@media (max-width:760px){
+  .segs{order:5;flex-basis:100%}
+  #wTitle{display:none}
+  .btn .lbl{display:none}
+}
+
+/* ---------- 場景與進場 ---------- */
+.scene{position:absolute;inset:0;padding:60px 84px 64px;display:flex;flex-direction:column;gap:30px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.scene.active{opacity:1;visibility:visible;transition:opacity .45s ease}
+/* 不在畫面上的場景暫停 CSS 動畫，避免同時跑幾十個循環 */
+.scene:not(.active),.scene:not(.active) *{animation-play-state:paused!important}
+.sh{display:flex;flex-direction:column;gap:12px}
+.eyebrow{font:600 17px/1 var(--f-mono);letter-spacing:.14em;color:var(--accent)}
+.sh h2{margin:0;font:800 52px/1.15 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
+.fx{opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease) var(--d,0ms),transform .6s var(--ease) var(--d,0ms)}
+.fx.fade{transform:none}
+.fx.on{opacity:1;transform:none}
+.scene.instant .fx,.scene.instant .ln,.scene.instant .seg::after{transition:none!important}
+.typed{--w:calc(var(--n)*1ch);display:inline-block;vertical-align:bottom;white-space:nowrap;overflow:hidden;width:0;max-width:100%}
+.typed.em{--w:calc(var(--n)*1em)}
+.fx.on .typed:not(.done){animation:typing calc(var(--n)*26ms + 120ms) steps(var(--n),end) calc(var(--d,0ms) + 250ms) both}
+.typed.done{width:var(--w)}
+@keyframes typing{from{width:0}to{width:var(--w)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.chip{font:500 15px var(--f-body);color:var(--dim);border:1px solid var(--line-2);border-radius:7px;padding:3px 10px;white-space:nowrap}
+.punch{font:700 28px/1.45 var(--f-display);color:var(--fg)}
+.punch em{font-style:normal;color:var(--accent)}
+
+/* ---------- 程式碼視窗 ---------- */
+.win{background:var(--code);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.win-bar{flex:none;height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border-bottom:1px solid var(--code-line);font:500 14px var(--f-mono);color:var(--code-dim)}
+.win-bar span:last-child{color:var(--code-faint)}
+.win.ps{background:var(--ps)}
+.win.ps .win-bar{border-color:rgba(255,255,255,.12);color:#C9D6F2}
+pre.code{margin:0;padding:14px 0;font:400 var(--cfs,16px)/1.55 var(--f-mono);color:var(--code-fg);white-space:pre;overflow:hidden;counter-reset:ln var(--ln0,0);tab-size:2}
+.ln{display:block;padding-right:18px;transition:opacity .35s,background-color .35s,box-shadow .35s}
+.ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2ch;margin-right:2ch;text-align:right;color:var(--code-faint);opacity:.8}
+pre.code.focused .ln{opacity:.3}
+pre.code.focused .ln.hot{opacity:1;background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:inset 3px 0 var(--accent)}
+.t-c{color:var(--syn-c)}
+.t-k{color:var(--syn-k)}
+.t-s{color:var(--syn-s)}
+.t-e{color:var(--syn-e)}
+.t-v{color:var(--syn-v)}
+.t-p{color:var(--syn-p)}
+.t-x{color:var(--syn-x)}
+.win.ps .t-k,.t-k-ps{color:#FFFFFF;font-weight:600}
+
+/* ---------- 封面 ---------- */
+.s-title{justify-content:center;gap:34px;padding-left:110px}
+.s-title .eyebrow{font-size:20px}
+.title{margin:0;font:800 124px/1.04 var(--f-display);letter-spacing:-.02em}
+.title em{font-style:normal;color:var(--accent)}
+.title-sub{font-size:27px;line-height:1.65;color:var(--dim);max-width:31em}
+.keys{display:flex;flex-wrap:wrap;gap:26px;color:var(--faint);font-size:17px}
+kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:6px;padding:2px 8px;margin-right:6px;color:var(--dim)}
+
+/* ===================== TOPIC tokens：參考圖的色帶，每個顏色都有固定用途，換 CIS 時不會被替換 ===================== */
+:root{
+  --band-blue:#3156F3;
+  --band-orange:#FF6B23;
+  --band-pink:#F6B4C9;
+  --band-red:#F23B24;
+  --band-yellow:#FFC527;
+  --band-green:#5BCB7E;
+  --band-cream:#F3EADB;
+  /* 風險層級：綠 → 黃 → 橘 → 紅（不用 --ok／--fail，那兩個是狀態色） */
+  --risk-0:var(--band-green);
+  --risk-1:var(--band-yellow);
+  --risk-2:var(--band-orange);
+  --risk-3:#FF5440;
+  /* model-invoked（agent 會自己觸發）用寶藍；當文字時用淡一點的版本 */
+  --auto:var(--band-blue);
+  --auto-fg:color-mix(in srgb,var(--band-blue) 50%,var(--band-cream));
+  /* artifact 做成米白的紙 */
+  --paper:var(--band-cream);
+  --paper-ink:#1B1A17;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ===================== 本主題的場景 CSS ===================== */
+.scene code{font-size:.92em}
+.mono{font-family:var(--f-mono)}
+.dimt{color:var(--dim)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 24px;transition:border-color .4s,opacity .4s}
+.box h3{margin:0 0 10px;font:600 14px/1.2 var(--f-mono);letter-spacing:.14em;color:var(--faint)}
+.box.cur{border-color:var(--accent-line)}
+.box ul,.plain{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+.grain{position:absolute;inset:0;background:var(--grain);mix-blend-mode:multiply;opacity:.55;pointer-events:none}
+
+/* 標籤：觸發方式、層級 */
+.tag{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 13px;border-radius:999px;font:600 14px var(--f-mono);white-space:nowrap}
+.tag svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tag.user{border:1px solid var(--line-2);color:var(--dim)}
+.tag.auto{background:var(--auto);color:var(--paper)}
+.lvl{flex:none;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:26px;padding:0 8px;border-radius:7px;font:700 14px var(--f-mono);color:var(--paper-ink);background:var(--c,var(--faint))}
+.lvl[data-l="0"]{--c:var(--risk-0)}
+.lvl[data-l="1"]{--c:var(--risk-1)}
+.lvl[data-l="2"]{--c:var(--risk-2)}
+.lvl[data-l="3"]{--c:var(--risk-3)}
+.lvl[data-l="13"]{background:linear-gradient(90deg,var(--risk-1) 50%,var(--risk-3) 50%)}
+
+/* ---------- 封面：重新構圖的色帶 ---------- */
+.s-title{padding-bottom:250px}
+.s-title .title{font-size:112px}
+.s-title .title .slash{color:var(--faint);font-weight:500}
+.cover-meta{font:500 16px var(--f-mono);color:var(--faint);letter-spacing:.02em}
+.cover-band{position:absolute;left:0;right:0;bottom:0;height:220px;overflow:hidden;background:var(--band-cream)}
+.cover-band i{position:absolute;top:0;bottom:0;display:block}
+.cover-band .chev{clip-path:polygon(0 0,72% 0,100% 50%,72% 100%,0 100%,28% 50%)}
+.cover-band .dot{top:auto;border-radius:50%}
+.cover-band .tri{clip-path:polygon(0 0,100% 50%,0 100%)}
+.c-blue{background:var(--band-blue)}
+.c-orange{background:var(--band-orange)}
+.c-pink{background:var(--band-pink)}
+.c-red{background:var(--band-red)}
+.c-yellow{background:var(--band-yellow)}
+.c-cream{background:var(--band-cream)}
+.c-green{background:linear-gradient(90deg,var(--band-green),var(--band-yellow))}
+
+/* ---------- 01 Skill 是什麼 ---------- */
+.anat{display:grid;grid-template-columns:820px minmax(0,1fr);gap:40px;align-items:start}
+.anat pre.code{--cfs:21px;padding:22px 0}
+.anat-pts{display:grid;gap:18px}
+.anat-pts .box p{font-size:20px;line-height:1.6;color:var(--dim)}
+.anat-pts .box b{color:var(--fg)}
+.callflow{display:flex;align-items:center;gap:14px;margin-top:12px;font:600 18px var(--f-mono)}
+.callflow{flex:none}
+.callflow span{white-space:nowrap;padding:8px 14px;border-radius:9px;border:1px solid var(--line-2)}
+.callflow span.u{border-color:var(--accent-line);color:var(--accent)}
+.callflow span.m{background:var(--auto);border-color:var(--auto);color:var(--paper)}
+.callflow em{font-style:normal;color:var(--faint)}
+
+/* ---------- 02 四個失敗 ---------- */
+.fails{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;flex:1;min-height:0}
+.fail{display:grid;grid-template-columns:70px minmax(0,1fr);gap:4px 18px;align-content:start}
+.fail .no{grid-row:span 3;font:800 54px/1 var(--f-display);color:var(--c)}
+.fail b{font:700 27px/1.3 var(--f-display)}
+.fail p{font-size:19px;line-height:1.55;color:var(--dim)}
+.fail .sks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.fail .sks code{font:600 16px var(--f-mono);padding:4px 10px;border-radius:7px;background:var(--raise);color:var(--fg)}
+
+/* ---------- 03 兩種觸發 ---------- */
+.inv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.inv .box{display:grid;gap:12px;align-content:start}
+.inv .hd{display:flex;align-items:center;gap:14px}
+.inv .hd b{font:700 28px var(--f-display)}
+.inv .hd .sub{font:500 17px var(--f-body);color:var(--faint)}
+.inv p{font-size:20px;line-height:1.55;color:var(--dim)}
+.inv .names{display:flex;flex-wrap:wrap;gap:6px 8px}
+.inv .names code{font:500 15px var(--f-mono);padding:3px 9px;border-radius:6px;border:1px solid var(--line-2);color:var(--dim)}
+.inv .auto-box .names code{border-color:color-mix(in srgb,var(--auto) 70%,transparent);color:var(--auto-fg)}
+.inv .fm{font:500 17px var(--f-mono);background:var(--code);border-radius:9px;padding:10px 14px;color:var(--code-fg)}
+.rule{display:flex;align-items:center;gap:22px;padding:18px 26px}
+.rule p{font-size:21px;line-height:1.5}
+
+/* ---------- 04 安裝 ---------- */
+.inst{display:grid;grid-template-columns:840px minmax(0,1fr);gap:36px;align-items:start}
+.inst pre.code{--cfs:19px}
+.chk{display:grid;gap:14px}
+.chk .box{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 12px;padding:16px 20px}
+.chk .box i{grid-row:span 2;font:700 22px var(--f-mono);color:var(--accent);font-style:normal}
+.chk .box b{font:700 21px/1.35 var(--f-display)}
+.chk .box p{font-size:17px;line-height:1.5;color:var(--dim)}
+
+/* ---------- 05 風險層級 ---------- */
+.scale{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.lvbox{position:relative;overflow:hidden;padding:20px 22px 18px;display:grid;gap:8px;align-content:start;border-top:6px solid var(--c)}
+.lvbox[data-l="0"]{--c:var(--risk-0)}
+.lvbox[data-l="1"]{--c:var(--risk-1)}
+.lvbox[data-l="2"]{--c:var(--risk-2)}
+.lvbox[data-l="3"]{--c:var(--risk-3)}
+.lvbox .k{font:800 40px/1 var(--f-mono);color:var(--c)}
+.lvbox b{font:700 24px var(--f-display)}
+.lvbox p{font-size:17px;line-height:1.5;color:var(--dim)}
+.lvbox .ex{font:500 15px/1.6 var(--f-mono);color:var(--fg)}
+.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 1.25fr;gap:16px}
+.legend .box{padding:14px 18px;display:grid;gap:8px;align-content:start;justify-items:start}
+.legend .box p{font-size:16px;line-height:1.5;color:var(--dim)}
+.legend .note{border-color:var(--accent-line)}
+.legend .note p{color:var(--fg)}
+
+/* 標記（⚡ ⧉ 🔑）都用 SVG */
+.flag{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);font:500 15px var(--f-body);color:var(--faint);white-space:nowrap}
+.flag svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.flag.hit{color:var(--fg);border-color:var(--line-2);background:var(--raise)}
+.flag.hit.f-auto{background:var(--auto);border-color:var(--auto);color:var(--paper)}
+.flag:not(.hit){opacity:.45}
+.flag:not(.hit) span{text-decoration:line-through}
+
+/* ---------- 06 地圖 ---------- */
+.map{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;flex:1;min-height:0}
+.map-col{display:flex;flex-direction:column;gap:9px;min-width:0}
+.map-col h4{margin:0 0 2px;font:600 15px var(--f-mono);letter-spacing:.06em;color:var(--faint);white-space:nowrap}
+.tile{appearance:none;text-align:left;cursor:pointer;display:grid;gap:6px;padding:10px 12px;min-height:74px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel);color:var(--fg);font:inherit;transition:background .4s,border-color .4s,opacity .4s,box-shadow .2s}
+.tile:hover{box-shadow:0 0 0 2px var(--accent-line)}
+.tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tile .nm{font:600 15px/1.25 var(--f-mono);overflow-wrap:anywhere}
+.tile .meta{display:flex;align-items:center;gap:6px;min-height:22px}
+.tile .meta .lvl{height:22px;min-width:38px;font-size:12px;opacity:0;transition:opacity .4s}
+.tile .meta .zap{width:22px;height:22px;display:none;place-items:center;border-radius:6px;background:var(--auto);color:var(--paper)}
+.tile .meta .zap svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round}
+.scene[data-beat="1"] .tile.auto{background:color-mix(in srgb,var(--auto) 28%,var(--panel));border-color:var(--auto)}
+.scene[data-beat="1"] .tile:not(.auto){opacity:.42}
+.scene[data-beat="1"] .tile.auto .zap,.scene[data-beat="2"] .tile.auto .zap{display:grid}
+.scene[data-beat="2"] .tile{border-left:6px solid var(--c,var(--faint))}
+.scene[data-beat="2"] .tile .meta .lvl{opacity:1}
+.tile[data-l="0"]{--c:var(--risk-0)}
+.tile[data-l="1"]{--c:var(--risk-1)}
+.tile[data-l="2"]{--c:var(--risk-2)}
+.tile[data-l="3"]{--c:var(--risk-3)}
+.tile[data-l="13"]{--c:var(--risk-1)}
+.map-foot{display:flex;justify-content:space-between;gap:20px;font-size:17px;color:var(--faint)}
+.swap{display:grid}
+.swap>*{grid-area:1/1}
+.map-foot b{color:var(--dim);font-weight:500}
+
+/* ---------- skill 段：共用版型（固定 4 步：介紹 → 範例 → 注意 → 風險） ---------- */
+.sk{gap:20px}
+.sk-head{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:24px}
+.sk-head .lt{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sk-head h2{display:flex;align-items:baseline;gap:22px;flex-wrap:wrap;font-size:48px}
+.sk-head h2 .nm{font:700 48px/1.1 var(--f-mono);letter-spacing:-.02em}
+.sk-head h2 .say{font:700 30px/1.2 var(--f-body);color:var(--dim)}
+.sk-head.long h2 .nm{font-size:38px}
+.sk-head .rt{display:flex;align-items:center;gap:10px;flex:none;padding-bottom:6px}
+.tomap{appearance:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:none;color:var(--dim);font:500 14px var(--f-body)}
+.tomap:hover{border-color:var(--accent);color:var(--accent)}
+.tomap svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+.sk-body{flex:1;min-height:0;display:grid;grid-template-columns:600px minmax(0,1fr);gap:24px}
+.sk-left{display:flex;flex-direction:column;gap:14px;min-height:0}
+.sk .box.on:not(.cur),.sk .win.on:not(.cur),.sk .risk-strip.on:not(.cur){opacity:.8}
+.sk-what .lede{font-size:20px;line-height:1.5;margin-bottom:10px}
+.sk-what li,.sk-warn li{position:relative;padding-left:1.5em;font-size:18px;line-height:1.45;color:var(--dim)}
+.sk-what li::before,.sk-warn li::before{position:absolute;left:0;top:0;font:700 17px/1.45 var(--f-mono)}
+.sk-what li.yes::before{content:"✓";color:var(--risk-0)}
+.sk-what li.no::before{content:"✗";color:var(--risk-3)}
+.sk-warn{flex:1}
+.sk-warn li::before{content:"!";color:var(--risk-2);left:.25em}
+.sk-what li code,.sk-warn li code{color:var(--fg)}
+.sk-demo{min-height:0}
+.sk-demo .win-bar b{color:var(--accent);font-weight:600}
+
+/* 示意對話：使用者輸入、agent 回覆、工具動作、產出的檔案（米白的紙） */
+.chat{flex:1;min-height:0;padding:16px 22px;display:flex;flex-direction:column;gap:9px;font:400 17px/1.5 var(--f-body);color:var(--code-fg);overflow:hidden}
+.chat p{margin:0}
+.chat .u{font:500 17px/1.5 var(--f-mono);color:var(--accent)}
+.chat .u::before{content:"› ";color:var(--code-faint)}
+.chat .a{color:var(--code-fg)}
+.chat .a b{color:var(--fg)}
+.chat .rec{padding-left:1.7em;color:var(--code-dim)}
+.chat .sys{font:400 15px/1.5 var(--f-mono);color:var(--code-dim)}
+.chat .sys::before{content:"$ ";color:var(--code-faint)}
+.chat .ok{color:var(--risk-0)}
+.chat .bad{color:var(--risk-3)}
+.chat .hr{height:1px;background:var(--code-line);margin:2px 0}
+.chat .note{font-size:15px;color:var(--code-faint)}
+.chat code{font-family:var(--f-mono);color:var(--fg)}
+.paper{position:relative;background:var(--paper);color:var(--paper-ink);border-radius:8px;padding:10px 14px 11px;font:500 15px/1.55 var(--f-mono);white-space:pre-wrap;overflow:hidden}
+.paper .fn{display:block;font:700 13px/1.4 var(--f-mono);opacity:.55;margin-bottom:3px;white-space:nowrap}
+.paper b{font-weight:700}
+.paper .del{opacity:.5;text-decoration:line-through}
+
+/* 風險條 */
+.risk-strip{flex:none;display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:24px;padding:13px 20px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);transition:border-color .4s,opacity .4s}
+.risk-strip.cur{border-color:var(--accent-line)}
+.meter{display:flex;gap:6px}
+.meter .lv{width:92px;padding:6px 10px;border-radius:8px;border:1px solid var(--line-2);color:var(--faint);display:grid;gap:1px}
+.meter .lv b{font:700 18px/1.2 var(--f-mono)}
+.meter .lv span{font-size:13px;line-height:1.3;white-space:nowrap}
+.meter .lv.hit{background:var(--c);border-color:var(--c);color:var(--paper-ink)}
+.meter .lv[data-l="0"]{--c:var(--risk-0)}
+.meter .lv[data-l="1"]{--c:var(--risk-1)}
+.meter .lv[data-l="2"]{--c:var(--risk-2)}
+.meter .lv[data-l="3"]{--c:var(--risk-3)}
+.flags{display:flex;gap:8px}
+.evid{font-size:16px;line-height:1.5;color:var(--dim)}
+.evid code{color:var(--fg)}
+.evid b{color:var(--fg);font-weight:500}
+
+/* ---------- 工作流：箭頭節點 + 三條泳道 ---------- */
+.lanes{display:grid;grid-template-columns:96px repeat(var(--cols),minmax(0,1fr));gap:14px 10px;flex:1;min-height:0;align-content:start}
+.lanes .lh{font:600 16px/1.35 var(--f-mono);color:var(--faint);align-self:start;padding-top:10px}
+.node{position:relative;height:78px;display:flex;flex-direction:column;justify-content:center;padding:0 26px 0 30px;background:var(--auto);color:var(--paper);clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%,22px 50%);cursor:pointer}
+.node.first{clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%)}
+.node b{font:700 17px/1.2 var(--f-mono);overflow-wrap:anywhere}
+.node small{font:500 15px/1.35 var(--f-body);opacity:.88}
+.node.opt{background:color-mix(in srgb,var(--auto) 38%,var(--panel));color:var(--fg)}
+.node.opt::after{content:"選用";position:absolute;top:7px;right:28px;font:600 11px var(--f-body);opacity:.8}
+.node.cur{box-shadow:inset 0 -5px 0 var(--accent)}
+.node.step{background:var(--raise);color:var(--fg)}
+.node:not([data-go]){cursor:default}
+.lanes .node{height:100px}
+.lanes .node b{font-size:18px}
+.wfn.cur .cell{border-color:var(--accent-line)}
+.fx:not(.on) [data-go],[data-go].fx:not(.on){pointer-events:none}
+.cell{font-size:18px;line-height:1.5;color:var(--dim);padding:10px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.cell b{color:var(--fg);font-weight:500}
+.cell code{color:var(--fg)}
+.cell.art{background:var(--paper);color:var(--paper-ink);border-color:transparent;font:500 16px/1.55 var(--f-mono)}
+.cell.art b{color:var(--paper-ink);font-weight:700}
+.cell.cur{border-color:var(--accent-line)}
+.nest{display:inline-flex;gap:4px;margin-top:3px}
+.nest i{font:600 11px var(--f-mono);font-style:normal;padding:1px 6px;border-radius:5px;background:color-mix(in srgb,var(--paper) 22%,transparent)}
+
+/* 修 bug：兩個入口 */
+.tracks{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;flex:1;min-height:0}
+.track-col{display:grid;gap:30px;align-content:start}
+.track{display:grid;grid-template-columns:150px repeat(var(--n),minmax(0,1fr));gap:10px;align-items:stretch}
+.track .tk{display:grid;align-content:center;gap:4px;padding:10px 14px;border-radius:10px;border:1px dashed var(--line-2)}
+.track .tk b{font:700 24px var(--f-display)}
+.track .tk span{font-size:16px;color:var(--faint)}
+.wfn{display:grid;grid-template-rows:auto 1fr;gap:8px}
+.wfn .node{height:88px}
+.wfn .node b{font-size:19px}
+.merge{display:grid;gap:16px;align-content:start}
+.merge .box{padding:16px 18px}
+.merge .box b{font:700 22px var(--f-display)}
+.merge .box p{font-size:18px;line-height:1.55;color:var(--dim);margin-top:4px}
+
+/* 產出與注意 */
+.wrap2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;flex:1;min-height:0}
+.arts{display:grid;gap:22px;align-content:start}
+.arts h3,.cav h3{margin:0 0 4px;font:600 15px var(--f-mono);letter-spacing:.14em;color:var(--faint)}
+.art-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:start}
+.art-row .at{font:600 17px/1.4 var(--f-mono);color:var(--dim);padding-top:8px}
+.art-row .papers{display:flex;flex-wrap:wrap;gap:10px}
+.art-row .paper{padding:8px 13px;font-size:17px}
+.cav{display:grid;gap:16px;align-content:start}
+.cav .box{padding:18px 22px;display:grid;grid-template-columns:32px minmax(0,1fr);gap:4px 10px}
+.cav .box i{grid-row:span 2;font:800 24px var(--f-mono);font-style:normal;color:var(--risk-2)}
+.cav .box b{font:700 23px/1.4 var(--f-display)}
+.cav .box p{font-size:18px;line-height:1.55;color:var(--dim)}
+
+/* 非程式：三條短流程 */
+.mini{display:grid;gap:34px;flex:1;min-height:0;align-content:start}
+.mini-row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;align-items:center}
+.mini-row .tk{display:grid;gap:3px}
+.mini-row .tk b{font:700 30px var(--f-display)}
+.mini-row .tk span{font-size:17px;line-height:1.45;color:var(--faint)}
+.chain{display:flex;align-items:stretch;gap:0}
+.chain .node{flex:1;height:auto;min-height:118px;padding-top:12px;padding-bottom:12px;gap:4px}
+.chain .node b{font-size:22px}
+.chain .node small{font-size:16px}
+.chain .end{flex:1.25;margin-left:12px;align-self:center}
+
+/* ---------- 42 速查表 ---------- */
+.cheat{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;flex:1;min-height:0}
+.cheat-col{display:flex;flex-direction:column;gap:7px;padding:14px 14px 16px;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line);border-top:6px solid var(--c);transition:opacity .4s}
+.cheat-col[data-l="0"]{--c:var(--risk-0)}
+.cheat-col[data-l="1"]{--c:var(--risk-1)}
+.cheat-col[data-l="13"]{--c:var(--risk-1);border-top-style:dashed}
+.cheat-col[data-l="2"]{--c:var(--risk-2)}
+.cheat-col[data-l="3"]{--c:var(--risk-3)}
+.cheat-col h4{margin:0 0 4px;display:flex;align-items:baseline;gap:10px;font:700 22px var(--f-mono);color:var(--c)}
+.cheat-col h4 span{font:500 15px var(--f-body);color:var(--dim)}
+.cs{appearance:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:none;color:var(--fg);font:500 15px var(--f-mono);text-align:left;transition:opacity .4s,background .4s}
+.cs:hover{border-color:var(--accent-line)}
+.cs .ic{display:flex;gap:4px;flex:none}
+.cs .ic svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cs .ic .z{color:var(--auto-fg)}
+.scene[data-beat="1"] .cs:not(.watch){opacity:.3}
+.scene[data-beat="1"] .cs.watch{background:color-mix(in srgb,var(--auto) 30%,transparent);border-color:var(--auto)}
+.cheat-note{font-size:18px;line-height:1.5;color:var(--dim)}
+.cheat-note b{color:var(--fg)}
+
+/* ---------- 43 從哪裡開始 ---------- */
+.start{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.start .box{display:grid;gap:14px;align-content:start;padding:28px 28px 30px}
+.start .box .k{font:800 42px/1 var(--f-mono);color:var(--accent)}
+.start .box b{font:700 28px/1.35 var(--f-display)}
+.start .box p{font-size:21px;line-height:1.6;color:var(--dim)}
+.start .box code{color:var(--fg)}
+.ver{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;padding:18px 24px}
+.ver p{font-size:19px;line-height:1.65;color:var(--dim)}
+.ver p b{color:var(--fg);font-weight:500}
+.mini-band{position:relative;width:360px;height:70px;border-radius:10px;overflow:hidden;background:var(--band-cream)}
+.mini-band i{position:absolute;top:0;bottom:0;display:block}
+.mini-band .chev{clip-path:polygon(0 0,72% 0,100% 50%,72% 100%,0 100%,28% 50%)}
+
+@media (prefers-reduced-motion:reduce){
+  .scene,.fx,.ln,.seg::after{transition:none!important}
+  .typed{width:var(--w)!important;animation:none!important}
+}
+</style>
+
+<div class="app" id="app">
+  <main class="viewport" id="viewport">
+    <div class="stage" id="stage" data-s="0">
+
+      <!-- 圖示（SVG sprite）：⚡ 自動觸發、⧉ 分身 agent、🔑 憑證、地圖 -->
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-auto" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+        <symbol id="i-subagent" viewBox="0 0 24 24"><rect x="3" y="8" width="12" height="12" rx="2"/><path d="M9 4h9a2 2 0 0 1 2 2v9"/></symbol>
+        <symbol id="i-cred" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3M14 9l2 2"/></symbol>
+        <symbol id="i-map" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+      </svg>
+
+      <!-- 00 封面：不放 .fx，靜止時內容完整 -->
+      <section class="scene s-title active" data-title="封面" data-part="" data-dur="6500">
+        <p class="eyebrow">非官方導覽 · github.com/mattpocock/skills</p>
+        <h1 class="title">mattpocock<span class="slash">/</span><em>skills</em></h1>
+        <p class="title-sub">27 個 agent skill：什麼時候用、會動到什麼，以及怎麼串成工作流。範例全部用 ReportTool 加上「日期區間篩選」。</p>
+        <p class="cover-meta">plugin v1.3.2 · commit 4ae2317（2026-10-31）· 查核 2026-11-12 · 原作 MIT 授權</p>
+        <div class="keys"><span><kbd>→</kbd>下一步</span><span><kbd>←</kbd>上一步</span><span><kbd>P</kbd>自動播放</span><span><kbd>R</kbd>重播</span><span><kbd>N</kbd>講稿</span><span><kbd>F</kbd>全螢幕</span></div>
+        <div class="cover-band" aria-hidden="true">
+          <i class="c-red" style="left:0;width:56px"></i>
+          <i class="dot c-blue" style="left:92px;width:190px;height:190px;bottom:-56px"></i>
+          <i class="c-orange" style="left:310px;width:64px"></i>
+          <i class="chev c-blue" style="left:350px;width:470px"></i>
+          <i class="chev c-pink" style="left:706px;width:400px"></i>
+          <i class="chev c-green" style="left:994px;width:360px"></i>
+          <i class="tri c-red" style="left:1300px;width:118px"></i>
+          <i class="c-yellow" style="left:1436px;width:96px"></i>
+          <i class="c-orange" style="left:1532px;width:68px"></i>
+          <span class="grain"></span>
+        </div>
+        <template class="say">
+          <li>這是 Matt Pocock 公開的 skill 集合（github.com/mattpocock/skills，MIT 授權）的非官方導覽。內容以 commit 4ae2317（2026-10-31，plugin v1.3.2）為準，查核日期 2026-11-12。</li>
+          <li>整份分三塊：先講 skill 是什麼、怎麼看風險；再依序介紹 plugin 收錄的 27 個 skill，每個都講介紹、範例、注意、風險；最後用四條工作流把它們串起來。</li>
+          <li>所有範例都用同一個情境：ReportTool 是一支 .NET Console 程式，把資料匯出成 CSV，現在要加上 <code>--from</code>、<code>--to</code> 日期區間篩選。範例是示意對話，格式照 SKILL.md 規定的輸出。</li>
+          <li>操作：→ 或空白鍵下一步、← 上一步、P 自動播放、R 重播這一步、N 開關講稿、F 全螢幕。第 06 段的地圖可以點，跳到任一個 skill。</li>
+        </template>
+      </section>
+
+      <!-- 01 Skill 是什麼 -->
+      <section class="scene" data-title="Skill 是什麼" data-part="一 · 開場" data-dur="6000,8000,8000">
+        <header class="sh"><p class="eyebrow">一 · 開場</p><h2>一個 skill，就是一份寫給 agent 的 SKILL.md</h2></header>
+        <div class="anat">
+          <div class="win fx" data-in="0"><div class="win-bar"><span>skills/productivity/grill-me/SKILL.md</span><span>整個檔案</span></div>
+<pre class="code" data-lang="md" data-focus="|1-5|7" style="--cfs:18px">---
+name: grill-me
+description: A relentless interview to sharpen a plan or design.
+disable-model-invocation: true
+---
+
+Call the Skill tool with "grilling".</pre>
+          </div>
+          <div class="anat-pts">
+            <div class="box fx" data-in="0" data-cur="0"><h3>一個資料夾</h3><p>放在 <code>skills/&lt;名稱&gt;/SKILL.md</code>，可以附其他說明檔或腳本。<b>skill 不是程式</b>，是 agent 照著做的指示。</p></div>
+            <div class="box fx" data-in="1" data-cur="1"><h3>用到才載入</h3><p>平常 agent 只看得到 <b>name 和 description</b>，要用時才讀全文，所以裝很多也不佔 context。<code>disable-model-invocation: true</code> 表示<b>只有你打 /grill-me 才會執行</b>。</p></div>
+            <div class="box fx" data-in="2" data-cur="2"><h3>skill 會叫 skill</h3><p>grill-me 的正文只有一行：交給 grilling 去做。</p>
+              <div class="callflow"><span class="u">/grill-me</span><em>→</em><span class="m">grilling</span></div>
+            </div>
+          </div>
+        </div>
+        <template class="say">
+          <li>這是 grill-me 的完整 SKILL.md，七行而已。上半部 <code>---</code> 之間是 frontmatter，下面是給 agent 的指示。</li>
+          <li>Claude Code 平常只把每個 skill 的 description 放進 context，用到時才載入全文（官方文件 skills 頁）。所以 skill 可以寫得很長，不會拖慢平常的對話。</li>
+          <li><code>disable-model-invocation: true</code>：Claude 不會自己載入這個 skill，只有使用者打 <code>/grill-me</code> 才會執行。下一段會看到，這是這個 repo 分類 skill 的主軸。</li>
+          <li>正文「Call the Skill tool with "grilling"」：grill-me 只是一個入口，真正的訪談規則在 grilling。這個 repo 刻意把 skill 拆小，再互相呼叫。</li>
+        </template>
+      </section>
+
+      <!-- 02 為什麼有這套 skill -->
+      <section class="scene" data-title="為什麼有這套 skill" data-part="一 · 開場" data-dur="6500,6500,6500,7000">
+        <header class="sh"><p class="eyebrow">一 · 開場</p><h2>作者想解決的四個常見失敗</h2></header>
+        <div class="fails">
+          <div class="box fail fx" data-in="0" data-cur="0" style="--c:var(--accent)"><span class="no">01</span><b>做出來的不是我要的</b><p>你以為 agent 懂了，其實沒有。先讓 agent 反過來問你，把需求問清楚。</p><div class="sks"><code>/grill-me</code><code>/grill-with-docs</code></div></div>
+          <div class="box fail fx" data-in="1" data-cur="1" style="--c:var(--band-yellow)"><span class="no">02</span><b>agent 太囉嗦</b><p>每次都要重新猜專案的術語，一句話講成一段。建一份共同的詞彙表。</p><div class="sks"><code>GLOSSARY.md</code><code>/grill-with-docs</code><code>domain-modeling</code></div></div>
+          <div class="box fail fx" data-in="2" data-cur="2" style="--c:var(--band-green)"><span class="no">03</span><b>程式跑不動</b><p>沒有回饋，agent 等於閉著眼睛寫。先寫會失敗的測試，除錯先做出會變紅的指令。</p><div class="sks"><code>tdd</code><code>diagnosing-bugs</code></div></div>
+          <div class="box fail fx" data-in="3" data-cur="3" style="--c:var(--band-orange)"><span class="no">04</span><b>越寫越像一團泥球</b><p>agent 寫得快，程式變複雜的速度也一樣快。每天都要顧設計。</p><div class="sks"><code>/to-spec</code><code>/improve-codebase-architecture</code><code>codebase-design</code></div></div>
+        </div>
+        <template class="say">
+          <li>這四點出自 repo README 的「Why These Skills Exist」，每一點都引用一本經典：Pragmatic Programmer、Domain-Driven Design、Extreme Programming Explained、A Philosophy of Software Design。</li>
+          <li>作者的立場：GSD、BMAD、Spec-Kit 這類方法「接管整個流程」，出問題時很難修。這套 skill 刻意做得小、可以組合、可以自己改。</li>
+          <li>02 的例子（README）：BEFORE「有一個問題，當課程的某一節裡的課被變成真的（在檔案系統裡有位置）」；AFTER「materialization cascade 有問題」。有了共同詞彙，一個詞就講完。</li>
+          <li>04：作者建議每隔幾天跑一次 <code>/improve-codebase-architecture</code>，但也說明它是「調查，不是救援」。</li>
+        </template>
+      </section>
+
+      <!-- 03 兩種觸發方式 -->
+      <section class="scene" data-title="兩種觸發方式" data-part="一 · 開場" data-dur="7000,7000,8000">
+        <header class="sh"><p class="eyebrow">一 · 開場</p><h2>誰能叫它：只有你，還是 agent 也可以</h2></header>
+        <div class="inv">
+          <div class="box fx" data-in="0" data-cur="0">
+            <div class="hd"><span class="tag user">user-invoked</span><b>16 個</b><span class="sub">你打 /名稱 才會執行</span></div>
+            <p>agent 不會自己用。負責<b>安排流程</b>：問清楚、寫 spec、切工單、實作。</p>
+            <div class="fm">disable-model-invocation: true</div>
+            <div class="names"><code>ask-matt</code><code>grill-me</code><code>grill-with-docs</code><code>wait-what</code><code>to-questionnaire</code><code>setup-matt-pocock-skills</code><code>to-spec</code><code>to-tickets</code><code>wayfinder</code><code>implement</code><code>implement-spec</code><code>retro</code><code>triage</code><code>improve-codebase-architecture</code><code>handoff</code><code>teach</code></div>
+          </div>
+          <div class="box auto-box fx" data-in="1" data-cur="1">
+            <div class="hd"><span class="tag auto"><svg><use href="#i-auto"/></svg>model-invoked</span><b>11 個</b><span class="sub">agent 會自己判斷</span></div>
+            <p>agent 看 description 決定什麼時候該用，你也可以自己打。負責<b>可以重複用的做法</b>：訪談、測試、除錯、審查。</p>
+            <div class="fm">（frontmatter 沒有 disable-model-invocation）</div>
+            <div class="names"><code>grilling</code><code>domain-modeling</code><code>research</code><code>prototype</code><code>tdd</code><code>wizard</code><code>code-review</code><code>pr</code><code>diagnosing-bugs</code><code>codebase-design</code><code>writing-for-agents</code></div>
+          </div>
+        </div>
+        <div class="box rule fx" data-in="2" data-cur="2">
+          <div class="callflow"><span class="u">/grill-with-docs</span><em>→</em><span class="m">grilling</span><em>＋</em><span class="m">domain-modeling</span></div>
+          <p>user-invoked 可以叫 model-invoked，<b>但不會叫另一個 user-invoked</b>。所以流程的每一步，都由你決定要不要往下走。</p>
+        </div>
+        <template class="say">
+          <li>分類依據是 frontmatter 的 <code>disable-model-invocation: true</code>：有這行的 16 個只能由人觸發；沒有的 11 個，agent 看 description 覺得適合就會自己載入。</li>
+          <li>這也影響風險：model-invoked 的 skill 你沒打指令也可能啟動。後面每個 skill 的風險條都會標「自動觸發」。</li>
+          <li>規則出自 README 與 <code>.agents/invocation.md</code>：「A user-invoked skill may invoke model-invoked skills, but never another user-invoked one.」</li>
+          <li>Codex 用 <code>agents/openai.yaml</code> 的 <code>policy.allow_implicit_invocation: false</code> 做同樣的事，每個 skill 都附了這個檔。</li>
+        </template>
+      </section>
+
+      <!-- 04 安裝與前置 -->
+      <section class="scene" data-title="安裝與前置" data-part="一 · 開場" data-dur="7000,7000,9000">
+        <header class="sh"><p class="eyebrow">一 · 開場</p><h2>安裝：兩種裝法擇一，每個 repo 再設定一次</h2></header>
+        <div class="inst">
+          <div class="win fx" data-in="0"><div class="win-bar"><span>終端機 · Claude Code</span><span>sh</span></div>
+<pre class="code" data-lang="sh" data-focus="1-2|4-5|7-8">
+# Claude Code：官方 marketplace，會自動更新
+claude plugin install mattpocock-skills@claude-plugins-official
+
+# 其他 agent，或想要可以自己改的檔案（兩種擇一）
+npx skills@latest add mattpocock/skills
+
+# 每個 repo 跑一次（在 Claude Code 裡輸入）
+/setup-matt-pocock-skills</pre>
+          </div>
+          <div class="chk">
+            <div class="box fx" data-in="1" data-cur="1"><i>1</i><b>兩種裝法擇一</b><p>兩個都裝，每個 skill 會出現兩次。plugin 自動更新；skills.sh 複製可以改的檔案，要手動更新。</p></div>
+            <div class="box fx" data-in="2"><i>2</i><b>先裝好並登入 gh</b><p>用 GitHub 當 issue tracker 的 skill 都靠 <code>gh</code>。不想動到 GitHub，setup 時選本機檔案。</p></div>
+            <div class="box fx" data-in="2"><i>3</i><b>Windows 要有 Git Bash</b><p><code>wizard</code> 產生的是 bash 腳本，skill 裡的指令範例也多半是 bash。</p></div>
+            <div class="box fx" data-in="2"><i>4</i><b>撞名時加前綴</b><p>Claude Code 內建也有 <code>/code-review</code>，打 <code>/mattpocock-skills:code-review</code> 最保險。</p></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>指令出自 repo README 的 Installation。<code>claude plugin install &lt;plugin&gt;@&lt;marketplace&gt;</code> 是 Claude Code 的語法；<code>claude-plugins-official</code> 是官方 marketplace 的名稱，預設自動更新，更新在下一個 session 生效。</li>
+          <li>注意版本：官方 marketplace 目前把這個 plugin 釘在 commit 49dd158（2026-10-09，plugin.json 寫 1.3.1）。和本簡報依據的 4ae2317 只差 8 個 commit，差異是 subagent 改用 fresh context 的措辭、setup 會先接好 git remote，內容對兩個版本都成立。</li>
+          <li><code>/setup-matt-pocock-skills</code> 會問你用哪種 issue tracker（GitHub、GitLab、本機檔案或其他），寫進 <code>docs/agents/</code> 和 CLAUDE.md。第 13 段會細講。</li>
+          <li>plugin 的 skill 以 <code>/plugin名稱:skill名稱</code> 呼叫（官方文件 skills 頁）。裸名稱撞到內建指令時的行為，文件沒有明講，所以建議用帶前綴的寫法。作者也不打算改名（<code>.out-of-scope/harness-name-collisions.md</code>）。</li>
+        </template>
+      </section>
+
+      <!-- 05 風險層級怎麼看 -->
+      <section class="scene" data-title="風險層級怎麼看" data-part="一 · 開場" data-dur="8000,7000,9000">
+        <header class="sh"><p class="eyebrow">一 · 開場</p><h2>風險層級：看「最壞會動到哪裡」</h2></header>
+        <div class="scale fx" data-in="0">
+          <div class="box lvbox" data-l="0"><span class="k">L0</span><b>只對話</b><p>只讀檔、只回答，結果留在對話裡。</p><span class="ex">grill-me · code-review · pr</span></div>
+          <div class="box lvbox" data-l="1"><span class="k">L1</span><b>寫文件</b><p>新增或修改 GLOSSARY、ADR、筆記、報告。不動程式碼，git 可以還原。</p><span class="ex">grill-with-docs · research · handoff</span></div>
+          <div class="box lvbox" data-l="2"><span class="k">L2</span><b>改程式、跑指令</b><p>改原始碼或測試、執行建置和測試、在本機 commit 或開分支。</p><span class="ex">tdd · implement · diagnosing-bugs</span></div>
+          <div class="box lvbox" data-l="3"><span class="k">L3</span><b>對外或難還原</b><p>寫進共用的 issue tracker、push、合併多個分支、設定 secrets、執行外部的程式碼。</p><span class="ex">triage · implement-spec · wizard</span></div>
+        </div>
+        <div class="box rule fx" data-in="1" data-cur="1"><span class="lvl" data-l="13">L1／L3</span><p><b>看 tracker 而定：</b>to-spec、to-tickets、setup 在 setup 時選本機 <code>.scratch/</code> 檔案就是 L1，選 GitHub／GitLab 就是 L3（建 issue、貼標籤）。</p></div>
+        <div class="legend fx" data-in="2">
+          <div class="box"><span class="flag hit f-auto"><svg><use href="#i-auto"/></svg><span>自動觸發</span></span><p>model-invoked：agent 自己決定要不要用。例如 diagnosing-bugs 修好之前不會先問你。</p></div>
+          <div class="box"><span class="flag hit"><svg><use href="#i-subagent"/></svg><span>分身 agent</span></span><p>會開 subagent 或背景 agent：比較耗 token，偶爾會一層叫一層。</p></div>
+          <div class="box"><span class="flag hit"><svg><use href="#i-cred"/></svg><span>需要憑證</span></span><p>要先 <code>gh auth login</code>，或會寫入 secrets。</p></div>
+          <div class="box note"><p><b>層級不等於成本。</b>code-review 只讀 diff，是 L0，卻會同時開兩個 subagent。</p></div>
+        </div>
+        <template class="say">
+          <li>這套分級是本簡報自己訂的，不是上游的分類。判準是「最壞情況會動到哪裡」，每個 skill 的證據（指令、檔案、對外寫入）記在 research.md 3.2。</li>
+          <li>L1 和 L2 的分界是「有沒有改到會被編譯、執行的東西」；L2 和 L3 的分界是「別人看不看得到、能不能自己還原」。</li>
+          <li>三個標記和層級分開看：自動觸發代表你沒打指令也可能啟動；分身 agent 代表成本；需要憑證代表要先登入，或會碰到 secrets。</li>
+          <li>想降低風險的第一步：setup 時選本機檔案當 tracker，to-spec、to-tickets 就都只寫進 repo 裡的 <code>.scratch/</code>。</li>
+        </template>
+      </section>
+
+      <!-- 06 27 個 skill 地圖（磚塊由下方 script 依 SKILLS 產生） -->
+      <section class="scene" data-map data-title="27 個 skill 地圖" data-part="一 · 開場" data-dur="7000,7000,8000">
+        <header class="sh"><p class="eyebrow">一 · 開場</p><h2>27 個 skill 地圖：點一下就跳過去</h2></header>
+        <div class="map"></div>
+        <div class="map-foot">
+          <span class="swap"><span class="fx fade" data-in="0" data-out="1">依接下來介紹的順序排列。每一段標題列右上角的「地圖」可以跳回來。</span><span class="fx fade" data-in="1" data-out="2"><b>藍色</b>：model-invoked，agent 會自己觸發，共 11 個。</span><span class="fx fade" data-in="2"><b>左邊色條</b>：風險層級，綠 L0、黃 L1、橘 L2、紅 L3。</span></span>
+          <span>另有 misc 4 個（凍結）、in-progress 8 個（beta），不在 plugin，本簡報不介紹</span>
+        </div>
+        <template class="say">
+          <li>27 個 skill 依「部分」分欄，順序參考作者的路由 skill <code>ask-matt</code>：先對齊、再規劃、實作、交付，最後是維護和通用工具。ask-matt 本身放在最後，當作工作流的入口。</li>
+          <li>第二步：藍色的 11 個是 model-invoked，你沒打指令 agent 也可能用。第三步：左邊色條是風險層級。</li>
+          <li>不在 plugin 的：misc 4 個（git-guardrails-claude-code、migrate-to-shoehorn、scaffold-exercises、setup-pre-commit）已凍結不維護；in-progress 8 個是 beta，隨時可能改名或消失。兩者都要用 skills.sh 另外安裝，發現記在 research.md 4.4、4.5。</li>
+        </template>
+      </section>
+
+      <!-- 07 grill-me -->
+      <section class="scene sk" data-skill="grill-me" data-title="grill-me" data-part="二 · 對齊" data-dur="6500,10000,7000,6500">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">二 · 對齊</p><h2><span class="nm">/grill-me</span><span class="say">先被問到底，再動手</span></h2></div>
+          <div class="rt"><span class="tag user">user-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">讓 agent 反過來訪談你，把計畫的每個分支都問清楚。不寫任何檔案，也不需要 repo。</p>
+              <ul><li class="yes">需求還模糊，想先想清楚再交給 agent</li><li class="yes">不是程式的事也可以：定價、流程、文章大綱</li><li class="no">在 repo 裡、想留下文件 → <code>/grill-with-docs</code></li><li class="no">大到一個 session 裝不下 → <code>/wayfinder</code></li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>一輪問多題，算輪數不算題數：四輪四十多題很正常</li><li>一路回「同意」等於沒用，每個決定都要說得出理由</li><li>結論只留在對話裡，接著用 <code>/to-spec</code> 或 <code>/implement</code></li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">/grill-me 報表要能選日期區間</p>
+              <p class="a">❓ <b>Q1</b> - <b>結束日</b>：<code>--to 2026-10-31</code> 要包含 31 日當天的資料嗎？</p>
+              <p class="rec">➡️ 要。區間包含頭尾兩天。</p>
+              <div class="hr"></div>
+              <p class="a">❓ <b>Q2</b> - <b>沒給日期</b>：沒有 <code>--from</code>、<code>--to</code> 時，照舊匯出全部嗎？</p>
+              <p class="rec">➡️ 是，維持現在的行為。</p>
+              <p class="note">第 1 輪問完，等你回答</p>
+              <p class="u">yes, yes</p>
+              <p class="a">❓ <b>Q3</b> - <b>只給一邊</b>：只有 <code>--from</code> 時，就匯出到今天嗎？</p>
+              <p class="rec">➡️ 是，結束日預設為今天。</p>
+              <p class="note">每題都附建議答案，回 yes 就是採用；問到沒有分支為止</p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="grill-me"><p class="evid">正文只有一行 <code>Call the Skill tool with "grilling".</code>，不寫任何檔案。grilling 會開 subagent 查事實。</p></div>
+        <template class="say">
+          <li>grill-me 是 user-invoked 的入口，訪談規則都在 grilling（下一段）。作者說這是他最受歡迎的 skill，建議每次要改東西前都用。</li>
+          <li>範例的重點：問題都寫成「回 yes 就是採用建議」（1.3.2 起），所以一輪可以很快答完；第 2 輪會依你的答案重新計算還有哪些問題。</li>
+          <li>docs 的建議：開新的對話、不要開 plan mode、用最好的模型；四輪四十多題很正常，上百題代表範圍太大。</li>
+          <li>想一次只問一題：在全域 CLAUDE.md 寫「When grilling, ask one question at a time.」</li>
+        </template>
+      </section>
+
+      <!-- 08 grilling -->
+      <section class="scene sk" data-skill="grilling" data-title="grilling" data-part="二 · 對齊" data-dur="6500,10000,7000,6500">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">二 · 對齊</p><h2><span class="nm">grilling</span><span class="say">所有訪談背後的那套規則</span></h2></div>
+          <div class="rt"><span class="tag auto"><svg><use href="#i-auto"/></svg>model-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">把決定畫成一棵樹，每輪把「現在就能問」的問題一次問完。grill-me、grill-with-docs、triage、wayfinder 都靠它。</p>
+              <ul><li class="yes">你說「幫我挑毛病」「grill me」，agent 就會自己用</li><li class="yes">要查的事實，agent 派 subagent 去查，不來問你</li><li class="no">要看到畫面才答得出來 → <code>prototype</code></li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>沒有題數上限，嫌多就直說「先問最重要的三題」</li><li>較弱的模型可能問完就開工，要它停在確認那一步</li><li>它替你回答了自己的問題，是執行出錯，不是設計如此</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">幫我挑一下日期篩選這個設計的毛病</p>
+              <p class="note">agent 自動載入 grilling</p>
+              <p class="sys">subagent：讀 ReportTool 的資料表欄位與日期型別</p>
+              <p class="a">❓ <b>Q1</b> - <b>時區</b>：資料庫存 UTC，使用者輸入的日期都當台北時間嗎？</p>
+              <p class="rec">➡️ 是。</p>
+              <p class="a">❓ <b>Q2</b> - <b>格式</b>：只接受 <code>yyyy-MM-dd</code>，其他格式直接報錯嗎？</p>
+              <p class="rec">➡️ 是。</p>
+              <p class="note">要等欄位查完才能問的題目，留到下一輪</p>
+              <p class="u">都同意</p>
+              <p class="a">問題都問完了。我們對這個設計的理解一致了嗎？你確認之後我才動手。</p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="grilling"><p class="evid">派 subagent（fresh context）查事實；不寫檔；規定「Do not act on it until the user confirms」。</p></div>
+        <template class="say">
+          <li>名詞：design tree 是「每個決定會長出哪些後續決定」；frontier 是「前提都已決定、現在就能問」的那些問題。一輪問完整個 frontier，答案出來後重新計算。</li>
+          <li>「Finding facts is your job, never the user's」：檔案、工具查得到的事，agent 自己派 subagent 查；只有決定才問你。subagent 還沒查完時，只有依賴它的問題要等。</li>
+          <li>結束條件：frontier 空了、沒有分支是默默假設的。之後還要等你確認有共識才動手。</li>
+          <li>作者刻意不用 harness 的提問工具（例如 AskUserQuestion），讓它在每種 agent 都能用；也不設題數上限（<code>.out-of-scope/</code> 的兩份紀錄）。</li>
+        </template>
+      </section>
+
+      <!-- 09 grill-with-docs -->
+      <section class="scene sk" data-skill="grill-with-docs" data-title="grill-with-docs" data-part="二 · 對齊" data-dur="6500,10000,7000,6500">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">二 · 對齊</p><h2><span class="nm">/grill-with-docs</span><span class="say">訪談，順便寫下專案詞彙</span></h2></div>
+          <div class="rt"><span class="tag user">user-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">grilling 加上 domain-modeling：邊問邊把定好的名詞寫進 GLOSSARY.md，難回頭的決定寫成 ADR。</p>
+              <ul><li class="yes">在 repo 裡開始一個新改動，名詞還沒統一</li><li class="yes">老專案沒有文件：「help me document my repo」</li><li class="no">沒有 repo，只是想法 → <code>/grill-me</code></li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>grilling 和 domain-modeling 都要在，只裝它會一次丟出所有問題</li><li>GLOSSARY、ADR 以外的結論只在對話裡，同一個 context 接 <code>/to-spec</code></li><li>ADR 應該很少；GLOSSARY 每次都有變動才算有效</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">/grill-with-docs 報表要能選日期區間</p>
+              <p class="a">❓ <b>Q1</b> - <b>用詞</b>：程式裡有 Period、Range、區間三種說法，統一叫「報表期間」嗎？</p>
+              <p class="rec">➡️ 是。其他說法列進 _Avoid_。</p>
+              <p class="u">yes</p>
+              <div class="paper"><span class="fn">GLOSSARY.md</span><b>**報表期間**</b>：匯出報表時篩選的日期範圍，包含開始日與結束日。
+_Avoid_：區間、範圍、Range</div>
+              <p class="a">❓ <b>Q2</b> - <b>ADR</b>：「日期一律當台北時間」之後很難改，寫成 ADR 嗎？</p>
+              <p class="rec">➡️ 是：<code>docs/adr/0001-report-dates-in-taipei-time.md</code></p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="grill-with-docs"><p class="evid">正文：<code>Call the Skill tool twice, for "grilling" and "domain-modeling".</code> 改 <code>GLOSSARY.md</code>、提議 <code>docs/adr/</code>；不改程式、不 commit。</p></div>
+        <template class="say">
+          <li>這是作者認為「這個 repo 最酷的技巧」：在訪談中順便建立共同語言。詞彙一致後，變數、函式、檔名也會跟著一致，agent 想事情也比較省 token。</li>
+          <li>GLOSSARY.md 是一個詞一個詞慢慢寫的；ADR 只在三個條件都成立時才提議：很難回頭、沒有背景會覺得奇怪、真的有取捨。</li>
+          <li>它是 ask-matt 主流程的第一步。在同一個 context 裡接 <code>/to-spec</code>，因為大部分的決定只存在對話中。</li>
+          <li>1.3.0 起檔名從 CONTEXT.md 改成 GLOSSARY.md，setup 會提議幫你 <code>git mv</code>。</li>
+        </template>
+      </section>
+
+      <!-- 10 domain-modeling -->
+      <section class="scene sk" data-skill="domain-modeling" data-title="domain-modeling" data-part="二 · 對齊" data-dur="6500,10000,7000,6500">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">二 · 對齊</p><h2><span class="nm">domain-modeling</span><span class="say">把名詞講清楚</span></h2></div>
+          <div class="rt"><span class="tag auto"><svg><use href="#i-auto"/></svg>model-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">主動挑戰你用的詞：對照詞彙表、用邊界情境測試、跟程式碼比對，定下來就立刻寫進 GLOSSARY.md。</p>
+              <ul><li class="yes">討論時出現模糊的詞，例如「帳戶」「期間」</li><li class="yes">要新增或修改 GLOSSARY.md、記錄 ADR</li><li class="no">只是查一個詞 → 直接打開 GLOSSARY.md</li><li class="no">模組的介面怎麼切 → <code>codebase-design</code></li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>GLOSSARY 會越長越大，定期請它刪掉實作細節</li><li>ADR 三個條件都成立才寫：難回頭、沒背景會意外、有取捨</li><li>agent 寫的詞彙表沒人審過，比沒有更糟</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">篩選時要排除停用的帳戶</p>
+              <p class="a">你說的「帳戶」是<b>客戶</b>（下訂單的公司），還是<b>使用者</b>（登入系統的人）？</p>
+              <p class="u">客戶</p>
+              <p class="a">GLOSSARY 的「客戶」沒有「停用」，程式用的是 <code>Customer.IsArchived</code>。要統一叫「封存」嗎？</p>
+              <p class="u">好</p>
+              <div class="paper"><span class="fn">GLOSSARY.md</span><b>**客戶**</b>：下訂單的公司。可以被封存；封存的客戶不出現在報表。
+_Avoid_：帳戶、client</div>
+              <p class="note">名詞一定案就寫進檔案，不等討論結束</p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="domain-modeling"><p class="evid">寫 <code>GLOSSARY.md</code>（多個 context 時依 <code>GLOSSARY-MAP.md</code>）與 <code>docs/adr/NNNN-slug.md</code>；不執行指令。</p></div>
+        <template class="say">
+          <li>它是 grill-with-docs、triage、wayfinder、improve-codebase-architecture 共用的「詞彙層」。也可以單獨觸發：討論術語、編輯 GLOSSARY.md、寫 ADR 時。</li>
+          <li>詞彙表的規則：要有主見、定義一兩句、列出要避免的說法（_Avoid_），不放實作細節，也不放一般的程式概念。</li>
+          <li>docs 回報最多的問題是詞彙表膨脹到幾千行。建議的修法：<code>/grill-with-docs make my GLOSSARY.md more concise and remove any implementation details from it</code>。</li>
+          <li>docs 也說自動觸發的效果偏弱：模型常常只載入 grilling 而略過它，需要時可以直接點名。</li>
+        </template>
+      </section>
+
+      <!-- 11 wait-what -->
+      <section class="scene sk" data-skill="wait-what" data-title="wait-what" data-part="二 · 對齊" data-dur="6500,10000,7000,6500">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">二 · 對齊</p><h2><span class="nm">/wait-what</span><span class="say">這段沒聽懂，重講一次</span></h2></div>
+          <div class="rt"><span class="tag user">user-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">agent 的回覆看不懂時馬上打。它會補上你缺的前提，改用簡單的句子和專案詞彙重講。</p>
+              <ul><li class="yes">發現自己開始跳著讀的那一刻</li><li class="yes">任何 skill 進行到一半都能用</li><li class="no">想從一開始就少一點術語 → 先用 <code>/grill-with-docs</code> 建好詞彙</li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>只有你知道自己沒聽懂，agent 不會主動放慢</li><li>沒有 GLOSSARY 也能用，只是少了專案詞彙</li><li>指示要求「簡化技術英文」，可能改用英文回覆，再要求中文即可</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="a">materialization 之後 boundary 要在 adapter 層正規化，否則 ReportPeriod 的 upper bound 會因 offset 漂移……</p>
+              <p class="u">/wait-what</p>
+              <p class="a">先補背景：使用者輸入的是<b>日期</b>，資料庫存的是<b>時間</b>。</p>
+              <p class="a">所以結束日要換成「隔天 00:00 之前」再拿去比，不然 31 日下午的資料會被漏掉。</p>
+              <p class="a">這一步放在讀參數的地方做，篩選邏輯就不用管時區。</p>
+              <p class="note">補上缺的前提、改用短句、用 GLOSSARY 裡的「報表期間」</p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="wait-what"><p class="evid">正文只有一段要求重講的話；只讀 <code>GLOSSARY.md</code>／<code>GLOSSARY-MAP.md</code>。</p></div>
+        <template class="say">
+          <li>整個 skill 就一段話：「Wait, I don't understand where you've got to here. Re-pitch that…」，要求補一點背景、用 ASD-STE100 簡化技術英文、用 GLOSSARY.md 的詞彙。</li>
+          <li>作者說「名字就是機制」：wait 描述的是聽的人的狀態，所以 agent 會補背景，而不是只把句子縮短（那是 tldr 類 skill 常見的副作用）。</li>
+          <li>在中文對話裡，「簡化技術英文」這個要求可能讓 agent 改用英文；這是本簡報的推測，遇到時說一句「用中文」即可。</li>
+        </template>
+      </section>
+
+      <!-- 12 to-questionnaire -->
+      <section class="scene sk" data-skill="to-questionnaire" data-title="to-questionnaire" data-part="二 · 對齊" data-dur="6500,10000,7000,6500">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">二 · 對齊</p><h2><span class="nm">/to-questionnaire</span><span class="say">只有別人能答，就寫成問卷</span></h2></div>
+          <div class="rt"><span class="tag user">user-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">你答不出來、只有某個人知道的決定，整理成一份 Markdown 問卷，讓對方自己填，或開會時一起填。</p>
+              <ul><li class="yes">訪談卡在「這要問財務才知道」</li><li class="yes">對方很忙，要一眼看懂、照著填</li><li class="no">答案在你腦中 → <code>/grill-me</code>；在程式碼裡 → <code>/grill-with-docs</code></li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>只問兩件事：給誰、要拿回什麼，不跟你討論主題本身</li><li>一次一個收件人；寫好不會幫你寄出</li><li>填好的問卷，貼回 <code>/grill-with-docs</code> 或 <code>/to-spec</code></li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">/to-questionnaire</p>
+              <p class="a">這份問卷要給誰填？</p>
+              <p class="u">財務的王經理</p>
+              <p class="a">你需要拿回什麼？</p>
+              <p class="u">月報該用哪一種月份</p>
+              <div class="paper"><span class="fn">to-questionnaire-report-period.md</span>## 月報的期間
+### 月報用會計月，還是自然月（1 日到月底）？
+&gt;
+_Why this matters_：決定 --from、--to 的預設值。
+### 跨月的退貨算在哪個月？
+&gt;</div>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="to-questionnaire"><p class="evid">在目前目錄寫一個 <code>to-questionnaire-&lt;slug&gt;.md</code>；不寄送、不連外。</p></div>
+        <template class="say">
+          <li>作者形容它是「grill-me 的反面」：grill-me 問你，to-questionnaire 幫你問別人。它「grill the send, not the subject」，只問收件人和你要拿回什麼。</li>
+          <li>問卷格式：目的、From／To、背景、怎麼回答（「不知道」也歡迎）、依主題分段的問題，每題附一個 <code>&gt;</code> 作答處，可以加 _Why this matters_，最後一題「還有什麼要補充的嗎？」。</li>
+          <li>常見用法是在 grilling 途中發現某個決定要問別人，就在同一個對話裡叫它。1.2.0 從 in-progress 升格。</li>
+        </template>
+      </section>
+
+      <!-- 13 setup-matt-pocock-skills -->
+      <section class="scene sk" data-skill="setup-matt-pocock-skills" data-title="setup-matt-pocock-skills" data-part="三 · 規劃" data-dur="6500,10000,7000,7000">
+        <header class="sh sk-head long">
+          <div class="lt"><p class="eyebrow">三 · 規劃</p><h2><span class="nm">/setup-matt-pocock-skills</span><span class="say">每個 repo 設定一次</span></h2></div>
+          <div class="rt"><span class="tag user">user-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">接下來的 skill 要把 spec 和工單寫進 issue tracker。setup 先問清楚 tracker 和標籤，寫成設定檔給它們讀。</p>
+              <ul><li class="yes">第一次在這個 repo 用 engineering 類的 skill 之前</li><li class="yes">要換 tracker，或上游範本更新了（重跑很便宜）</li><li class="no">個人偏好（例如一次問一題）→ 寫進自己的 CLAUDE.md</li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>它不 commit，寫好的檔案要自己檢查再 commit</li><li>選 GitHub／GitLab 之前，先裝好並登入 <code>gh</code> 或 <code>glab</code></li><li>只建 5 個狀態標籤；<code>bug</code>、<code>wayfinder:*</code> 要自己建</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">/setup-matt-pocock-skills</p>
+              <p class="sys">git remote -v　→ github.com/acme/ReportTool</p>
+              <p class="a"><b>A. Issue tracker</b>：偵測到 GitHub remote，用 GitHub Issues 嗎？（建議：是）</p>
+              <p class="u">是</p>
+              <p class="a"><b>B. Triage 標籤</b>：保留預設的標籤嗎？（建議：yes）</p>
+              <p class="u">yes</p>
+              <p class="a">以下是要寫入的內容，你可以先改：</p>
+              <div class="paper"><span class="fn">CLAUDE.md（另寫 docs/agents/*.md）</span>## Agent skills
+### Issue tracker
+GitHub Issues。See `docs/agents/issue-tracker.md`.
+### Triage labels · ### Domain docs（single-context）</div>
+              <p class="sys">gh label create ready-for-agent …（缺的才建）</p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="setup-matt-pocock-skills"><p class="evid"><b>看 tracker：本機 L1、GitHub L3。</b>寫 <code>docs/agents/*.md</code> 與 CLAUDE.md；可能 <code>git remote add</code>；GitHub 時 <code>gh label create</code>。</p></div>
+        <template class="say">
+          <li>為什麼現在才介紹它：前面的 skill 只需要對話；從這一段開始，spec、工單要寫進 issue tracker，所以要先設定。</li>
+          <li>流程是「探索 → 報告 → 確認 → 寫入」：看 git remote、CLAUDE.md、GLOSSARY.md、docs/adr、.scratch/，再一段一段問。A 問 tracker（GitHub、GitLab、本機 markdown、其他）；B 只在有裝 triage 時問「保留預設標籤嗎」；C 文件版面，除非偵測到 monorepo，否則直接用單一 context，不問。</li>
+          <li>寫入 <code>docs/agents/issue-tracker.md</code>、<code>domain.md</code>、<code>triage-labels.md</code>，並在 CLAUDE.md（沒有的話 AGENTS.md）加上 <code>## Agent skills</code> 區塊。GitHub 範本已經內建 <code>gh issue create --parent</code>、<code>--blocked-by</code>（gh 2.94 以上）等指令。</li>
+          <li>README 說它會問「文件要存哪裡」，實際上不會問；以 SKILL.md 為準。想降低風險，A 選本機 markdown，之後的 spec、工單都只寫進 <code>.scratch/</code>。</li>
+        </template>
+      </section>
+
+      <!-- 14 research -->
+      <section class="scene sk" data-skill="research" data-title="research" data-part="三 · 規劃" data-dur="6500,10000,7000,6500">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">三 · 規劃</p><h2><span class="nm">research</span><span class="say">派背景 agent 去查一手資料</span></h2></div>
+          <div class="rt"><span class="tag auto"><svg><use href="#i-auto"/></svg>model-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">開一個背景 agent 讀官方文件、原始碼、規格，寫成每句都附出處的 Markdown，你同時繼續工作。</p>
+              <ul><li class="yes">某個決定在等一個外部事實：API 行為、版本差異</li><li class="yes">想把讀文件的苦工交出去</li><li class="no">要做決定 → <code>/grill-with-docs</code></li><li class="no">要試在這個專案行不行 → <code>prototype</code></li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>背景 agent 可能再開背景 agent，重複查而燒 token</li><li>研究檔會過時，用完就歸檔，以免誤導之後的 session</li><li>「可信來源」由模型自己判斷，抽查兩個出處</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">查一下 DateOnly.ParseExact 在不同文化設定下的行為</p>
+              <p class="a">已經開背景 agent 去查，你可以繼續做別的。</p>
+              <p class="sys">背景 agent：讀 learn.microsoft.com、dotnet/runtime 原始碼</p>
+              <p class="note">……幾分鐘後</p>
+              <p class="a">查好了，寫在 <code>docs/research/dateonly-parseexact.md</code>：</p>
+              <div class="paper"><span class="fn">docs/research/dateonly-parseexact.md</span>- 格式不完全符合就丟 FormatException [1]
+- provider 給 null 時，依目前的文化設定解析 [2]
+- 建議：固定用 CultureInfo.InvariantCulture
+
+[1] learn.microsoft.com/dotnet/api/system.dateonly.parseexact
+[2] learn.microsoft.com/dotnet/standard/base-types/parsing-datetime</div>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="research"><p class="evid">開一個背景 agent（fresh context）；在 repo 裡依既有慣例寫一份附出處的 Markdown；不 commit。</p></div>
+        <template class="say">
+          <li>SKILL.md 只有幾行：開背景 agent、只看一手來源（官方文件、原始碼、規格、第一方 API）、每個說法追到源頭、寫成一個 Markdown 檔、放在 repo 平常放筆記的地方。</li>
+          <li>它沒有提問、沒有關卡，也沒有「查到什麼程度就停」的條件，所以問題要問得窄。</li>
+          <li>已知狀況（2026-11 查核）：背景 agent 可能再委派另一個，曾經疊成約 450k tokens；如果你的全域設定禁止再委派，則可能什麼都沒做也不通知。</li>
+          <li>docs 的觀點：ADR 記長期的決定，研究檔是會過期的事實，用完歸檔或刪除。wayfinder 的 research 票就是交給它做。</li>
+        </template>
+      </section>
+
+      <!-- 15 prototype -->
+      <section class="scene sk" data-skill="prototype" data-title="prototype" data-part="三 · 規劃" data-dur="6500,10000,7000,6500">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">三 · 規劃</p><h2><span class="nm">prototype</span><span class="say">做一個用完就丟的原型</span></h2></div>
+          <div class="rt"><span class="tag auto"><svg><use href="#i-auto"/></svg>model-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">有些問題要摸得到才答得出來：邏輯就做一個可以點的 HTML；畫面就做 3 個完全不同的版本切換比較。</p>
+              <ul><li class="yes">狀態、規則的邊界情況，光用講的想不清楚</li><li class="yes">畫面長什麼樣子，要看到才能決定</li><li class="no">已經做好的功能壞了 → <code>diagnosing-bugs</code></li><li class="no">設計已經定了 → <code>/implement</code></li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>原型存在 <code>prototype/&lt;名稱&gt;</code> 分支，正式程式只留結論</li><li>一次只回答一個問題，範圍太大會很燒 token</li><li>agent 常在該 <code>/implement</code> 時建議它，名稱容易誤導</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">跨月、閏年 2/29 這些區間怎麼算，我想點點看</p>
+              <p class="a">這是邏輯問題，做一個雙擊就能開的 HTML。問題寫在最上面。</p>
+              <p class="sys">寫入 ReportTool/Prototypes/report-period.html</p>
+              <div class="paper"><span class="fn">report-period.html（瀏覽器）</span>問題：哪些日期會算進報表期間？
+[ 2/28 → 3/1 ]  [ 2024-02-29 ]  [ 只給 --from ]
+期間：2024-02-28 ～ 2024-03-01，共 3 天
+狀態：from=2024-02-28　to=2024-03-01</div>
+              <p class="u">閏年那個對了，就這樣做</p>
+              <p class="a">結論寫進 issue；原型 commit 到 <code>prototype/report-period</code> 分支，不併進 main。</p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="prototype"><p class="evid">寫原型檔（單一 HTML，或 UI 變體加 <code>?variant=</code> 切換器）；commit 到不合併的 <code>prototype/&lt;name&gt;</code> 分支。</p></div>
+        <template class="say">
+          <li>「Throwaway code that answers a question. The question decides the shape.」邏輯類：一個 HTML，裡面是純邏輯（不碰 DOM）、狀態面板、可以自由按的按鈕和引導情境。畫面類：預設 3 個、最多 5 個結構完全不同的版本，用 <code>?variant=</code> 切換。</li>
+          <li>結束時：驗證過的決定放進正式程式，原型本身當作「第一手資料」commit 到不合併的分支，並在 issue 留指向它的連結。</li>
+          <li>ask-matt 的建議：在主流程中途需要原型時，先 <code>/handoff</code> 到新的 session 做原型，做完再帶結論回來，避免原型佔掉主 context。</li>
+        </template>
+      </section>
+
+      <!-- 16 to-spec -->
+      <section class="scene sk" data-skill="to-spec" data-title="to-spec" data-part="三 · 規劃" data-dur="6500,10000,7000,7000">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">三 · 規劃</p><h2><span class="nm">/to-spec</span><span class="say">把對話整理成一份 spec</span></h2></div>
+          <div class="rt"><span class="tag user">user-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">不再訪談，把已經討論好的內容寫成 spec，發佈到 issue tracker，並貼上 <code>ready-for-agent</code>。</p>
+              <ul><li class="yes">決定都做完了，而且要好幾個 session 才做得完</li><li class="yes">wayfinder 的地圖清楚了：<code>/to-spec #地圖</code></li><li class="no">還沒決定 → 先 <code>/grill-with-docs</code></li><li class="no">一個 session 做得完 → <code>/implement</code></li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>唯一的確認是 test seam，spec 寫完直接發佈</li><li>會貼 <code>ready-for-agent</code>，自動化 runner 可能直接拿去做</li><li>和 <code>/to-tickets</code> 之間不要 clear，長 spec 可能被截斷</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">/to-spec</p>
+              <p class="a">測試打算放在這個 seam，符合你的預期嗎？</p>
+              <p class="rec">• <code>ReportExporter.Export(options)</code>：從參數到 CSV 一次測</p>
+              <p class="u">符合</p>
+              <p class="sys">gh issue create --title "匯出報表支援日期區間" --label ready-for-agent</p>
+              <div class="paper"><span class="fn">#12 匯出報表支援日期區間</span>## Problem Statement
+## Solution
+## User Stories
+1. As a 會計, I want 匯出指定期間的報表, so that 月結不用再手動篩選
+## Implementation Decisions · ## Testing Decisions · ## Out of Scope</div>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="to-spec"><p class="evid"><b>看 tracker：本機 L1、GitHub L3。</b><code>gh issue create</code> 或寫 <code>.scratch/&lt;slug&gt;/spec.md</code>；貼 <code>ready-for-agent</code>；不改程式。</p></div>
+        <template class="say">
+          <li>SKILL.md 開頭就寫「Do NOT interview the user」：它只整理已經在 context 裡的內容。README 說它會問你要動哪些模組，和 SKILL.md 不符。</li>
+          <li>唯一的互動是 test seam：優先用既有的 seam，越高越好，最理想只有一個。</li>
+          <li>spec 範本：Problem Statement、Solution、很長的 User Stories、Implementation Decisions（不放檔案路徑和程式碼，原型產出的關鍵片段除外）、Testing Decisions、Out of Scope、Further Notes。</li>
+          <li>沒有跑過 setup 時，它會請你先跑 <code>/setup-matt-pocock-skills</code>。</li>
+        </template>
+      </section>
+
+      <!-- 17 to-tickets -->
+      <section class="scene sk" data-skill="to-tickets" data-title="to-tickets" data-part="三 · 規劃" data-dur="6500,11000,7000,7000">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">三 · 規劃</p><h2><span class="nm">/to-tickets</span><span class="say">切成一張張能獨立完成的工單</span></h2></div>
+          <div class="rt"><span class="tag user">user-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">把 spec 或計畫切成 tracer bullet：每張票都是一條從頭到尾能動的窄路徑，並標明被哪些票擋住。</p>
+              <ul><li class="yes">手上有 spec，或對話裡已經有計畫</li><li class="yes">想讓每張票都能在一個乾淨的 session 做完</li><li class="no">一個 session 做得完 → 直接 <code>/implement</code></li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>容易切太細，問每張票「做完能展示什麼」</li><li>本機 tracker 是一張票一個檔，不是一個總表</li><li><code>/implement</code> 不會幫你關票，進度要自己更新</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">/to-tickets #12</p>
+              <p class="a">1. <b>Title</b>：解析 --from、--to · <b>Blocked by</b>：無</p>
+              <p class="rec"><b>What it delivers</b>：日期打錯時，顯示清楚的錯誤訊息</p>
+              <p class="a">2. <b>Title</b>：依報表期間篩選 · <b>Blocked by</b>：1</p>
+              <p class="rec"><b>What it delivers</b>：匯出的 CSV 只含期間內的資料</p>
+              <p class="a">3. <b>Title</b>：檔名加上期間 · <b>Blocked by</b>：2</p>
+              <p class="rec"><b>What it delivers</b>：<code>report_2026-10-01_2026-10-31.csv</code></p>
+              <p class="a">粒度可以嗎？相依關係對嗎？要合併或拆開哪幾張？</p>
+              <p class="u">可以</p>
+              <p class="sys">gh issue create … --parent 12 --blocked-by 13　（共 3 張）</p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="to-tickets"><p class="evid"><b>看 tracker：本機 L1、GitHub L3。</b>你核准才發佈：<code>gh issue create --parent --blocked-by</code>，或寫 <code>.scratch/&lt;slug&gt;/issues/NN-*.md</code>。</p></div>
+        <template class="say">
+          <li>tracer bullet 的規則：每張票都穿過所有層（資料、邏輯、介面、測試），做完可以展示或驗證，大小要能在一個乾淨的 context 裡完成；需要先整理的程式碼排在最前面。</li>
+          <li>例外是「很寬的重構」，例如改一個到處都用的欄位名稱：用 expand → 分批 migrate → contract 的順序，每一批都保持 CI 綠燈。</li>
+          <li>發佈依 setup 選的 tracker：GitHub 用原生的 blocked-by 和 sub-issue；本機就是 <code>.scratch/&lt;slug&gt;/issues/01-*.md</code> 一張一檔。每張都貼 <code>ready-for-agent</code>。</li>
+          <li>不要對它產出的票再跑 <code>/triage</code>：它們本來就已經是可以交給 agent 的狀態。</li>
+        </template>
+      </section>
+
+      <!-- 18 wayfinder -->
+      <section class="scene sk" data-skill="wayfinder" data-title="wayfinder" data-part="三 · 規劃" data-dur="6500,11000,7000,7000">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">三 · 規劃</p><h2><span class="nm">/wayfinder</span><span class="say">看不清的大工作，先畫地圖</span></h2></div>
+          <div class="rt"><span class="tag user">user-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">工作大到一個 session 裝不下、路線也不清楚時，在 tracker 上建一張地圖和一串「待決定」的票，一次解一張。</p>
+              <ul><li class="yes">大型改版：ReportTool 改成排程服務加網頁下載</li><li class="yes">老系統，不知道從哪裡下手</li><li class="no">範圍清楚的功能 → <code>/grill-with-docs</code></li><li class="no">決定都做完了 → <code>/to-spec</code></li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>一個 session 只解一張票（research 例外）</li><li>GitHub 上的 <code>wayfinder:*</code> 標籤要自己先建</li><li>agent 可能地圖畫到一半就開始寫正式程式碼</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">/wayfinder ReportTool 改成排程服務，加網頁下載</p>
+              <p class="note">先訪談，定下目的地，再列出還看不清楚的地方</p>
+              <div class="paper"><span class="fn">#30 地圖（wayfinder:map）</span><b>Destination</b>：每天 06:00 產生報表，同仁從網頁下載
+<b>Not yet specified</b>：權限、保存幾天
+子票：research　IIS 上排程的做法（AFK）
+　　　prototype　下載頁的樣子（要你在場）
+　　　grilling　報表要保存幾天</div>
+              <p class="sys">research subagent → push research/iis-scheduling（不開 PR）</p>
+              <p class="a">地圖建好了，我先停在這裡。下次用 <code>/wayfinder #30</code>，一次解一張。</p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="wayfinder"><p class="evid">建地圖 issue 與子票、指派、留言、關票；research subagent 會 push <code>research/&lt;name&gt;</code> 分支（不開 PR）；沒有 tracker 時用本機 markdown。</p></div>
+        <template class="say">
+          <li>原則是「Plan, don't do」：只規劃，不實作。地圖有五段：Destination、Notes、Decisions so far、Not yet specified（還在霧裡的）、Out of scope。</li>
+          <li>子票分四種：research（AFK，交給 subagent 用 research skill 處理）、prototype（要你在場）、grilling（要你在場，最常見）、task。要你在場的票，agent 不能自己回答。</li>
+          <li>兩種模式：第一次是 chart（畫地圖、建票、派出 research、停下來）；之後是 work（認領一張票、解決、留言、關票、把新看清楚的部分變成新票）。地圖清楚之後交給 <code>/to-spec #地圖</code>，它自己不實作。</li>
+          <li>docs 提醒：地圖太大會過時（曾經 27 張票），目的地要定得有邊界。ask-matt 說這是「最耗腦力的流程」。</li>
+        </template>
+      </section>
+
+      <!-- 19 tdd -->
+      <section class="scene sk" data-skill="tdd" data-title="tdd" data-part="四 · 實作" data-dur="6500,11000,7000,6500">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">四 · 實作</p><h2><span class="nm">tdd</span><span class="say">先寫會失敗的測試，再寫剛好夠的程式</span></h2></div>
+          <div class="rt"><span class="tag auto"><svg><use href="#i-auto"/></svg>model-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">紅 → 綠的迴圈：先和你講好在哪個 seam 測，一次只寫一個測試、一段最少的程式。</p>
+              <ul><li class="yes">輸入、輸出很明確的行為，例如日期篩選</li><li class="yes">修 bug 時，先寫一個會重現它的測試</li><li class="no">行為還沒定 → <code>/to-spec</code></li><li class="no">介面該長怎樣 → <code>codebase-design</code></li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>已經沒有 refactor 步驟，重構交給 code-review</li><li>先講好 seam 才寫測試；agent 有時還是會先寫實作</li><li>只在系統邊界 mock（時間、外部 API），不 mock 自己的類別</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="a">要測的 seam，請確認：</p>
+              <p class="rec">• <code>ReportFilter.Apply(rows, from, to)</code>：抓得到邊界日期，抓不到 CSV 格式</p>
+              <p class="u">好</p>
+              <div class="paper"><span class="fn">ReportTool.Tests/ReportFilterTests.cs</span>[Fact]
+public void IncludesRowsOnEndDate()
+{
+    var rows = new[] { Row(2026, 10, 31, hour: 15) };
+    var result = ReportFilter.Apply(rows, new(2026, 10, 1), new(2026, 10, 31));
+    Assert.Single(result);
+}</div>
+              <p class="sys">dotnet test --filter ReportFilter　<span class="bad">✗ 1 failed</span>（紅）</p>
+              <p class="sys">dotnet test --filter ReportFilter　<span class="ok">✓ 1 passed</span>（寫了最少的程式，綠）</p>
+              <p class="a">下一個測試：只給 <code>--from</code> 時，結束日是今天。</p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="tdd"><p class="evid">改測試與程式碼、反覆執行測試；規定「No test is written at an unconfirmed seam」；本身不 commit。</p></div>
+        <template class="say">
+          <li>1.3.2 起，每個提議的 seam 都附一行「抓得到什麼、抓不到什麼」，讓你選得出來。沒有確認過的 seam，不寫測試。</li>
+          <li>迴圈規則：先紅後綠、一次一個 seam 一個測試、不預先寫未來的功能。refactor 已經從迴圈拿掉，交給 code-review；但 description 和 README 還寫 red-green-refactor。</li>
+          <li>三個反模式：跟實作綁死的測試、自己證明自己的測試（期望值用同樣的算法算出來）、水平切（先寫完所有測試再寫所有程式）。</li>
+          <li><code>dotnet test --filter ReportFilter</code> 等於 <code>FullyQualifiedName~ReportFilter</code>，只跑名稱包含 ReportFilter 的測試（Microsoft Learn）。</li>
+        </template>
+      </section>
+
+      <!-- 20 implement -->
+      <section class="scene sk" data-skill="implement" data-title="implement" data-part="四 · 實作" data-dur="6500,11000,7000,6500">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">四 · 實作</p><h2><span class="nm">/implement</span><span class="say">照 spec 或工單把它做出來</span></h2></div>
+          <div class="rt"><span class="tag user">user-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">讀工單、在講好的 seam 用 tdd、跑型別檢查和測試、用 code-review 審一次，再 commit。</p>
+              <ul><li class="yes">一張票開一個乾淨的 session</li><li class="yes">小工作：同一個對話裡討論完就直接做</li><li class="no">整份 spec 想平行做 → <code>/implement-spec</code></li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>commit 到目前的分支，包括 main：先切到功能分支</li><li>不開分支、不 push、不關票，也不會自己修審查發現的問題</li><li>code-review 在 commit 前跑，可能看到空的 diff</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">/implement #13</p>
+              <p class="a">#13「解析 --from、--to」，開始。</p>
+              <p class="note">tdd：seam <code>ReportOptions.Parse(args)</code>，請確認 → 你回「好」</p>
+              <p class="sys">dotnet test --filter ReportOptions　<span class="bad">✗</span> → <span class="ok">✓</span></p>
+              <p class="sys">dotnet build　·　dotnet test（全部）<span class="ok">✓</span></p>
+              <p class="note">code-review：兩個 subagent 分別審</p>
+              <div class="paper"><span class="fn">審查結果</span>## Standards　0 項
+## Spec　1 項：缺「--from 晚於 --to」時的錯誤訊息</div>
+              <p class="sys">git commit -m "Parse --from and --to (#13)"　→ 目前分支 feat/report-period</p>
+              <p class="note">要不要修審查發現的問題，由你決定</p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="implement"><p class="evid">改程式與測試、執行型別檢查與測試；呼叫 tdd 與 code-review（2 個 subagent）；「Commit your work to the current branch」。</p></div>
+        <template class="say">
+          <li>SKILL.md 只有六行：拿到票號就先抓票、說出標題；能用 tdd 就在講好的 seam 用；常跑型別檢查和單一測試檔，最後跑一次全部；做完叫 code-review；commit 到目前的分支。</li>
+          <li>.NET 沒有獨立的型別檢查指令，<code>dotnet build</code> 編譯就是型別檢查。</li>
+          <li>ask-matt 建議：多 session 的工作，每張票開一個乾淨的 session 跑一次 <code>/implement</code>，中間 <code>/clear</code>；每張票用掉 100k tokens 以上是正常的。</li>
+          <li>同一個 checkout 不要同時開兩個 session 跑 implement：amend 可能蓋到別人的 commit、commit 跑到錯的分支。需要平行就用 implement-spec（各自一個 worktree）。</li>
+        </template>
+      </section>
+
+      <!-- 21 implement-spec -->
+      <section class="scene sk" data-skill="implement-spec" data-title="implement-spec" data-part="四 · 實作" data-dur="6500,11000,7000,7000">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">四 · 實作</p><h2><span class="nm">/implement-spec</span><span class="say">整份 spec 平行做完</span></h2></div>
+          <div class="rt"><span class="tag user">user-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">把工單當成相依圖：每張可以開始的票各派一個 subagent，在自己的 worktree 實作，再合併到一條整合分支。</p>
+              <ul><li class="yes">spec 已經用 <code>/to-tickets</code> 切好，相依關係正確</li><li class="yes">harness 支援背景 subagent 和 git worktree</li><li class="no">一次做一張，或工作很小 → <code>/implement</code></li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>非常耗 token，審查加修正可能跑好幾個小時</li><li>平行的票可能改到同一個檔案，或把同一件事取不同名字</li><li>中途沒有核准關卡，seam 要先寫在 spec 裡</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">/implement-spec #12</p>
+              <p class="sys">git switch -c integrate/report-period</p>
+              <p class="a">現在可以開始的票：#13。#14 等 #13，#15 等 #14。</p>
+              <p class="sys">git worktree add ../rt-13　→ implementer subagent（用 tdd）</p>
+              <p class="sys">merger subagent：把 #13 的分支合併進 integrate/report-period</p>
+              <p class="sys">git push　·　gh pr create --draft</p>
+              <p class="a">#14 解除封鎖，派新的 implementer……（#15 同樣）</p>
+              <p class="note">全部完成後：code-review 審整合分支 → 派一個新的 subagent 修所有發現</p>
+              <p class="sys">gh pr ready　·　git worktree remove ../rt-13 …</p>
+              <p class="a">PR 已經可以審了。工單依 tracker 的方式關閉；不會合併到 main。</p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="implement-spec"><p class="evid">開整合分支與 worktree、合併、在 worktree 裡 reset；push 並開 draft PR；關工單；多個背景 subagent。</p></div>
+        <template class="say">
+          <li>它把 to-tickets 的 blocked-by 當成相依圖，同時處理所有「前置都完成」的票。給 subagent 的是指向 spec 和票的連結，不是摘要。</li>
+          <li>每個 implementer 在自己的 worktree 和分支工作：先確認基底，不對就 reset 過去；用 tdd 實作；把整合分支最新的內容合併進來。再由 merger subagent 合進整合分支。</li>
+          <li>draft PR：tracker 是靠 PR 關票，或你有要求時，第一次合併後開。最後 PR 標為 ready，或依 tracker 的方式關票，再移除 worktree。</li>
+          <li>docs 的實例：五張票的審查加修正跑了約四小時；第二輪全面審查開始時可以喊停。平行的票曾經各自取了 <code>blockedSince</code> 和 <code>blockedOn</code> 兩種名字。</li>
+        </template>
+      </section>
+
+      <!-- 22 wizard -->
+      <section class="scene sk" data-skill="wizard" data-title="wizard" data-part="四 · 實作" data-dur="6500,11000,7000,7000">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">四 · 實作</p><h2><span class="nm">wizard</span><span class="say">只有人能做的步驟，做成互動精靈</span></h2></div>
+          <div class="rt"><span class="tag auto"><svg><use href="#i-auto"/></svg>model-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">要到第三方後台點選、複製金鑰、設定 CI secret 時，agent 寫一支 bash 精靈，一步一步帶你做完。</p>
+              <ul><li class="yes">設定第三方服務、憑證、CI secrets</li><li class="yes">一次性的遷移或切換，步驟多又容易漏</li><li class="no">agent 自己就能做的步驟 → 直接讓它做</li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>產生的是 bash，Windows 要在 Git Bash 或 WSL 執行</li><li>覆寫 <code>.env</code>、GitHub secret 的既有值時不會再問</li><li>遷移類的步驟是 agent 寫的 bash，執行前先讀過</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">幫我設定寄報表用的 SMTP 帳密和 CI secret</p>
+              <p class="a">步驟如下，你可以增刪或調整順序：</p>
+              <p class="rec">1. 郵件服務後台建立 SMTP 帳號 → <code>SMTP_USER</code><br>2. 產生應用程式密碼 → <code>SMTP_PASSWORD</code>（隱藏輸入）<br>3. 寫進 <code>.env</code>，密碼另設為 GitHub secret</p>
+              <p class="u">好</p>
+              <p class="sys">cp template.sh scripts/setup-smtp.sh · bash -n · shellcheck · chmod +x</p>
+              <p class="a">請在 Git Bash 執行 <code>./scripts/setup-smtp.sh</code>。</p>
+              <div class="paper"><span class="fn">Git Bash</span>Stage 2/3　產生應用程式密碼
+→ 開啟 https://mail.example.com/settings/app-passwords
+SMTP_PASSWORD: ••••••••••
+✓ 寫入 .env　✓ gh secret set SMTP_PASSWORD</div>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="wizard"><p class="evid">agent 寫腳本後只做 <code>bash -n</code>、<code>chmod +x</code>，不執行；你執行時會寫 <code>.env</code>、<code>gh secret set</code>、<code>gh variable set</code>。</p></div>
+        <template class="say">
+          <li>agent 只負責「列出步驟、寫 stages」：先讀 <code>.env.example</code>、README、<code>.github/workflows</code> 裡的 <code>secrets.*</code>，把步驟和每步產生的值列給你確認，再照 <code>template.sh</code> 寫。不知道後台現在長怎樣就問你或查文件，「never invent steps」。</li>
+          <li>template 已經處理好互動：每個 stage 清畫面、開瀏覽器（含 WSL）、隱藏輸入、<code>.env</code> 用 upsert 寫入（權限 0600）、<code>gh secret set</code>／<code>gh variable set</code>、結尾列出做了什麼和跳過什麼。</li>
+          <li>密碼是你在終端機裡輸入的，不會經過模型；但 <code>gh</code> 要先登入，而且有權限設定這個 repo 的 Actions secrets。</li>
+          <li>它是 model-invoked：你說「幫我設定 secrets」它就可能啟動。1.2 以前它在 in-progress、而且是 user-invoked。</li>
+        </template>
+      </section>
+
+      <!-- 23 code-review -->
+      <section class="scene sk" data-skill="code-review" data-title="code-review" data-part="五 · 交付" data-dur="6500,11000,7000,7000">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">五 · 交付</p><h2><span class="nm">code-review</span><span class="say">兩個角度分開審：規範、需求</span></h2></div>
+          <div class="rt"><span class="tag auto"><svg><use href="#i-auto"/></svg>model-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">審某個固定點之後的 diff：Standards 看有沒有照 repo 的規範，Spec 看有沒有照需求做，兩個 subagent 分開審。</p>
+              <ul><li class="yes">審一條分支、一個 PR，或「從 main 之後的改動」</li><li class="yes"><code>/implement</code> 做完時會自動接著跑</li><li class="no">專門找 bug → Claude Code 內建的審查</li><li class="no">東西壞了 → <code>diagnosing-bugs</code></li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>和內建 <code>/code-review</code> 撞名，打 <code>/mattpocock-skills:code-review</code></li><li>三點 diff 看不到還沒 commit 的變更</li><li>在寫程式的同一個 session 審，等於自己審自己</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">review since main</p>
+              <p class="sys">git rev-parse main · git diff main...HEAD · git log main..HEAD --oneline</p>
+              <p class="a">spec：commit 訊息提到 #13，從 issue tracker 抓。同時派出兩個 subagent。</p>
+              <div class="paper"><span class="fn">審查報告</span>## Standards
+- possible Data Clumps：from、to 總是一起傳
+  → 包成一個 ReportPeriod 型別
+## Spec
+- 缺：「--from 晚於 --to」時的錯誤訊息
+  （#13：「日期打錯時，顯示清楚的錯誤訊息」）</div>
+              <p class="a">Standards 1 項（最嚴重：Data Clumps）· Spec 1 項（最嚴重：缺錯誤訊息）</p>
+              <p class="note">兩段不合併、不重新排名次</p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="code-review"><p class="evid">只讀：<code>git rev-parse</code>、<code>git diff &lt;fp&gt;...HEAD</code>、<code>git log</code>；同時開兩個 subagent；不改檔。L0 不代表便宜。</p></div>
+        <template class="say">
+          <li>為什麼分兩軸：照規範但做錯需求，是 Standards 過、Spec 不過；需求做對但違反慣例，是反過來。分開報告，才不會一邊蓋過另一邊。</li>
+          <li>Standards 除了 repo 的 <code>CODING_STANDARDS.md</code>、<code>CONTRIBUTING.md</code> 等文件，還固定帶 12 個 Fowler code smell 當基準。repo 的規範優先，smell 永遠只是「可能」，例如「possible Data Clumps」。</li>
+          <li>spec 的來源依序找：commit 裡的 issue 編號、你給的路徑、<code>docs/</code>、<code>specs/</code>、<code>.scratch/</code>，再問你；真的沒有就跳過 Spec 軸。</li>
+          <li>已知狀況：subagent 的指示沒有禁止再叫 code-review，曾經衍生出 50 個以上的 agent；每跑一次都會找到新東西，不會收斂。</li>
+        </template>
+      </section>
+
+      <!-- 24 pr -->
+      <section class="scene sk" data-skill="pr" data-title="pr" data-part="五 · 交付" data-dur="6500,11000,7000,6500">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">五 · 交付</p><h2><span class="nm">pr</span><span class="say">PR 本文該長什麼樣子</span></h2></div>
+          <div class="rt"><span class="tag auto"><svg><use href="#i-auto"/></svg>model-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">寫 PR 本文時套用的格式：用最小的圖說明改了什麼、改前改後的證據、合併的危險程度。</p>
+              <ul><li class="yes">agent 要幫你寫 PR 描述時，會自動套用</li><li class="yes">讓審查的人三十秒看懂這個 PR</li><li class="no">開 PR、處理審查留言 → 不是它負責的</li><li class="no">還沒審過的改動 → 先 <code>code-review</code></li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>只負責格式，不會幫你開 PR 或 push</li><li>door、blast radius 是 agent 自評，「two-way、small」要特別懷疑</li><li>不會讀 repo 自己的 PR 範本</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">幫我寫這個 PR 的描述</p>
+              <div class="paper"><span class="fn">PR 本文</span>## Summary
+ ReportExporter.Export(options)
++  ReportPeriod.FromArgs(args)
++  ReportFilter.Apply(rows, period)
+   CsvWriter.Write(rows)
+## Evidence
+- <b>Before:</b> 匯出整年 12,480 筆
+  <b>After:</b> --from 2026-10-01 --to 2026-10-31 → 1,032 筆
+## Merge Danger
+<b>Door:</b> two-way　<b>Blast Radius:</b> small</div>
+              <p class="note">沒有前言、文字很短、用 GLOSSARY 的「報表期間」</p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="pr"><p class="evid">只是 PR 本文的格式；不 push、不執行 <code>gh pr create</code>。誰開 PR，誰才寫入 GitHub。</p></div>
+        <template class="say">
+          <li>Summary 挑「最小能說清楚的圖」：虛擬碼、呼叫樹、元件樹、檔案樹、Mermaid、diff 形式的呼叫樹（範例這種），或整段程式碼。</li>
+          <li>Evidence 一定要有改前改後：截圖最好（S 級），測試結果或 console 輸出次之（A 級）。</li>
+          <li>Merge Danger：two-way door 是可以退回的改動，one-way door 是刪資料、難以回頭的決定；blast radius 用一個詞描述影響範圍。</li>
+          <li>Summary 的圖表清單幾乎照抄 Dex Horthy（HumanLayer）的 show-me skill，CREDITS.md 有註明出處。</li>
+        </template>
+      </section>
+
+      <!-- 25 retro -->
+      <section class="scene sk" data-skill="retro" data-title="retro" data-part="五 · 交付" data-dur="6500,11000,7000,6500">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">五 · 交付</p><h2><span class="nm">/retro</span><span class="say">session 結束後，改善 agent 的環境</span></h2></div>
+          <div class="rt"><span class="tag user">user-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">回顧剛結束的 session，找出讓下一次更順的環境改善：導覽、自動檢查、規範、CLAUDE.md、工具，嚴重的排前面。</p>
+              <ul><li class="yes">session 卡關、繞了很多路之後</li><li class="yes"><code>diagnosing-bugs</code> 修完 bug，同一個 session 接著跑</li><li class="no">想評論程式碼本身 → <code>code-review</code></li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>會讀本機的 session log，留意裡面有沒有敏感資料</li><li>追不到 session 裡具體時刻的籠統建議，就丟掉</li><li>只看一個 session，容易把偶發的問題看得太重</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">/retro</p>
+              <p class="a">讀了這個 session 和 CI 設定，建議如下（嚴重的在前）：</p>
+              <p class="rec">1. <b>自動檢查</b>：日期格式錯了三次才發現 → CI 加上 ReportOptions 的測試</p>
+              <p class="rec">2. <b>導覽</b>：找測試指令花了 4 次工具呼叫 → CLAUDE.md 寫上 <code>dotnet test ReportTool.sln</code></p>
+              <p class="rec">3. <b>規範</b>：時區怎麼處理是判斷題，寫進 <code>CODING_STANDARDS.md</code></p>
+              <p class="a">你挑了哪一項，我才動手。</p>
+              <p class="u">1 和 2</p>
+              <p class="note">機械性的錯誤變成自動檢查；需要判斷的才寫成規範</p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="retro"><p class="evid">先載入 writing-for-agents；讀 session（可能搜尋本機的 session log）與 lint、CI 設定；只列建議，「Nothing changes until you pick」。</p></div>
+        <template class="say">
+          <li>它改善的是「環境」，不是程式碼。七個方向：導覽、自動檢查、coding standards、全域 AGENTS.md、工具呼叫的成本、沒作用的指示、資訊取得（例如讓 agent 看得到 dev server 的 log）。</li>
+          <li>作者的原則：機械性的錯誤要變成 lint、pre-commit、CI 這類確定會執行的檢查；只有需要判斷的才寫進 <code>CODING_STANDARDS.md</code>。repo 完全沒有自動檢查，本身就是一個發現。</li>
+          <li>ask-matt 建議在 clear 之前跑，或讓它去讀 session log。很長的 session 可以先 clear，再開一個新的 retro 指向 log。</li>
+        </template>
+      </section>
+
+      <!-- 26 triage -->
+      <section class="scene sk" data-skill="triage" data-title="triage" data-part="六 · 維護" data-dur="6500,11000,7000,7000">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">六 · 維護</p><h2><span class="nm">/triage</span><span class="say">把別人回報的 issue 整理到能交給 agent</span></h2></div>
+          <div class="rt"><span class="tag user">user-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">把 issue 和外部 PR 推過一個小狀態機：分類、驗證、必要時訪談，最後寫成 agent 看得懂的 brief。</p>
+              <ul><li class="yes">bug 回報和需求越積越多，而且不是你自己開的</li><li class="yes">想知道「現在有哪些需要我處理」</li><li class="no"><code>/to-tickets</code> 產出的票 → 本來就能交給 agent，不用 triage</li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>驗證 PR 時會 checkout 並執行對方的測試，等於執行外部程式碼</li><li>每則留言開頭都會標示是 AI 產生的</li><li>整批列出時看不到留言，要它逐一讀每個 issue</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">有什麼需要我處理的？</p>
+              <p class="a">未分類 1 · needs-triage 1 · needs-info 有新回覆 0</p>
+              <p class="u">看 #20</p>
+              <p class="a">#20「月報少了 10/31 的資料」。建議：<b>bug → ready-for-agent</b>，結束日當天沒有被包含。要照這樣處理嗎？</p>
+              <p class="u">好</p>
+              <p class="sys">dotnet run -- --from 2026-10-01 --to 2026-10-31　→ 重現：少了 10/31</p>
+              <div class="paper"><span class="fn">#20 留言</span>&gt; *This was generated by AI during triage.*
+<b>Category</b>：bug　<b>Summary</b>：結束日當天的資料沒有匯出
+<b>Desired behavior</b>：報表期間包含結束日
+- [ ] --to 當天的資料出現在 CSV</div>
+              <p class="sys">gh issue edit 20 --add-label bug --add-label ready-for-agent</p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="triage"><p class="evid"><code>gh issue comment</code>、<code>gh issue edit --add-label</code>、<code>gh issue close</code>；驗證 PR 時 checkout 並跑測試；寫 <code>.out-of-scope/*.md</code>。</p></div>
+        <template class="say">
+          <li>每個 issue 最後都有一個分類（bug、enhancement）和一個狀態：needs-triage、needs-info、ready-for-agent、ready-for-human、wontfix。開啟 PR 選項時，外部 PR 也照同一套處理。</li>
+          <li>每一個 issue 的步驟：讀完整內容並檢查是否重複、是否被拒絕過（<code>.out-of-scope/</code>）→ 給建議並等你指示 → 驗證（重現 bug，或 checkout PR 跑測試）→ 需要時訪談 → 套用結果並留言。</li>
+          <li>agent brief 的格式：Category、Summary、Current／Desired behavior、Key interfaces、Acceptance criteria、Out of scope；刻意不寫檔案路徑和行號，因為會過時。</li>
+          <li>你直接下指令（例如「把 #42 移到 ready-for-agent」）時，它會照做，但動手前會先說它要改什麼。</li>
+        </template>
+      </section>
+
+      <!-- 27 diagnosing-bugs -->
+      <section class="scene sk" data-skill="diagnosing-bugs" data-title="diagnosing-bugs" data-part="六 · 維護" data-dur="6500,11000,7000,7000">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">六 · 維護</p><h2><span class="nm">diagnosing-bugs</span><span class="say">先做出會變紅的指令，再猜原因</span></h2></div>
+          <div class="rt"><span class="tag auto"><svg><use href="#i-auto"/></svg>model-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">難纏的 bug 和效能退步：先有一個會在這個 bug 變紅的指令，再縮小重現、排假設、加 log、修正並留下回歸測試。</p>
+              <ul><li class="yes">說「debug this」，或回報壞了、很慢、丟例外</li><li class="yes">時好時壞，或某一版之後才出現的問題</li><li class="no">別人回報、還沒確認的 bug → 先 <code>/triage</code></li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>修正前不會停下來問，有意見要在假設清單出現時說</li><li><code>[DEBUG-…]</code> 的 log 最後要清乾淨，grep 確認是 0 筆</li><li>log 裡的密碼要遮掉；它可能在一般問題上也被觸發</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">月底那天的資料不見了，debug this</p>
+              <p class="sys">dotnet test --filter EndOfMonth　<span class="bad">✗ expected 31 rows, got 30</span></p>
+              <p class="a">有會變紅的指令了。假設（依可能性排序）：</p>
+              <p class="rec">1. 用 <code>&lt; to</code> 比較，漏了當天 → 預測：10/31 的資料全部不見</p>
+              <p class="rec">2. DateTime 帶時間，結束日只算到 00:00 → 預測：只有 10/31 白天的不見</p>
+              <p class="rec">3. UTC 轉換差 8 小時 → 預測：10/31 08:00 之後才不見</p>
+              <p class="sys">加上 [DEBUG-a4f2] log，印出比較的上下界 → 支持假設 2</p>
+              <p class="sys">修正 ＋ 回歸測試 <span class="ok">✓</span>　·　grep DEBUG-a4f2 → 0 筆</p>
+              <p class="a">commit 訊息寫明：成立的是假設 2。</p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="diagnosing-bugs"><p class="evid">執行測試、腳本、<code>git bisect run</code>；加 <code>[DEBUG-xxxx]</code> log 再清掉；寫回歸測試與修正，修正前不需要核准。</p></div>
+        <template class="say">
+          <li>六個階段：建立回饋迴圈 → 重現並縮小 → 3～5 個排序過、可證偽的假設 → 加 log 驗證（一次只改一個變數）→ 修正並加回歸測試 → 清理。核心規則：「No red-capable command, no Phase 2」，沒有會變紅的指令，不准開始猜。</li>
+          <li>做不出回饋迴圈時，它會停下來列出試過什麼，請你提供：能重現的環境、遮蔽過的 log 或 HAR 檔，或允許暫時在正式環境加 log。</li>
+          <li>假設清單會給你看，因為你常常一眼就知道答案（「我們剛改過 #3」）；但規定是「Don't block on it」，你不在就照自己的排序繼續做。</li>
+          <li>1.0.0 起從 <code>/diagnose</code> 改名。docs 提到它在一般問題上也常被觸發。</li>
+        </template>
+      </section>
+
+      <!-- 28 codebase-design -->
+      <section class="scene sk" data-skill="codebase-design" data-title="codebase-design" data-part="六 · 維護" data-dur="6500,11000,7000,6500">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">六 · 維護</p><h2><span class="nm">codebase-design</span><span class="say">設計 deep module 的共同詞彙</span></h2></div>
+          <div class="rt"><span class="tag auto"><svg><use href="#i-auto"/></svg>model-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">deep module：小介面背後有很多行為，放在乾淨的 seam，可以從介面測試。也能開多個 subagent 比較不同介面。</p>
+              <ul><li class="yes">知道要改哪段程式，要決定介面多大、seam 放哪</li><li class="yes">tdd、improve 需要這套詞彙時，會自動載入</li><li class="no">要找出該改哪個模組 → <code>/improve-codebase-architecture</code></li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>詞彙很嚴格：不說 component、service、boundary</li><li>design-it-twice 會同時開 3 個以上的 subagent</li><li>會建議刪掉淺層模組的舊單元測試，刪之前先確認</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">日期篩選的邏輯該放哪裡？</p>
+              <p class="a">現在 <code>Program</code>、<code>ReportExporter</code>、<code>CsvWriter</code> 各自處理日期，介面幾乎和實作一樣複雜（shallow）。</p>
+              <p class="a">提議一個 deep module：<b>ReportPeriod</b></p>
+              <p class="rec">介面：<code>FromArgs(args)</code>、<code>Contains(row)</code></p>
+              <p class="rec">seam：<code>ReportExporter</code> 呼叫 <code>Contains</code> 的地方</p>
+              <p class="rec">刪除測試：刪掉它，三個呼叫端又要各自處理時區 → 值得存在</p>
+              <p class="u">要不要多比較幾種介面？</p>
+              <p class="sys">design-it-twice：3 個 subagent，各用不同限制設計介面</p>
+              <p class="a">三種設計依 depth、locality、seam 位置比較，我推薦第 1 種。</p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="codebase-design"><p class="evid">本體是參考資料，不寫檔；DESIGN-IT-TWICE「Spawn 3+ sub-agents in parallel」，每個都是全新的 context。</p></div>
+        <template class="say">
+          <li>詞彙：Module、Interface（呼叫端必須知道的一切，不只是簽章）、Depth（每學一單位介面能用到多少行為）、Seam（不用改那裡就能改變行為的位置）、Adapter、Leverage、Locality。</li>
+          <li>三個原則：刪除測試（刪掉它，複雜度會不會散回 N 個呼叫端）；「The interface is the test surface」；「One adapter means a hypothetical seam. Two adapters means a real one.」</li>
+          <li>它是參考資料，不是一個流程；docs 說「叫它不應該開始一個 session」。design-it-twice 的四種限制：介面縮到 1～3 個入口、最大彈性、為最常見的呼叫端最佳化、用 ports and adapters。</li>
+          <li>注意：tdd 的 seam 是「測試的邊界」，比這裡窄，docs 說兩個定義不要混在一起。</li>
+        </template>
+      </section>
+
+      <!-- 29 improve-codebase-architecture -->
+      <section class="scene sk" data-skill="improve-codebase-architecture" data-title="improve-codebase-architecture" data-part="六 · 維護" data-dur="6500,11000,7000,6500">
+        <header class="sh sk-head long">
+          <div class="lt"><p class="eyebrow">六 · 維護</p><h2><span class="nm">/improve-codebase-architecture</span><span class="say">找出值得整理的地方</span></h2></div>
+          <div class="rt"><span class="tag user">user-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">掃描 codebase，找出可以「加深」的模組，做成視覺化的 HTML 報告；你挑一個，再進入 grilling。</p>
+              <ul><li class="yes">定期保養：作者建議每隔幾天跑一次</li><li class="yes">大改版前：「怎樣讓這次的改動變簡單？」</li><li class="no">已經選好要改的模組 → <code>codebase-design</code></li><li class="no">特定的 bug → <code>diagnosing-bugs</code></li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>報告放在暫存資料夾，從 CDN 載入樣式，需要連網</li><li>問題很多；只想看報告就說「先不要問，給我報告」</li><li>全部都是 Speculative，代表其實沒找到什麼</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">/improve-codebase-architecture</p>
+              <p class="sys">git log --oneline（找常改的地方）· subagent 走讀整個 codebase</p>
+              <p class="a">報告在 <code>%TEMP%\architecture-review-…html</code>，已經幫你打開：</p>
+              <div class="paper"><span class="fn">architecture-review.html</span><b>Strong</b>　日期處理分散在 3 個地方 → 收進 ReportPeriod
+<b>Worth exploring</b>　CsvWriter 和 ReportExporter 互相知道太多
+<b>Speculative</b>　設定讀取可以抽成一個模組
+Top recommendation：第 1 張</div>
+              <p class="a">你想深入哪一張？</p>
+              <p class="u">第 1 張</p>
+              <p class="note">進入 grilling；如果你因為長期的理由放棄某一張，它會提議寫 ADR</p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="improve-codebase-architecture"><p class="evid"><code>git log</code>、探索 subagent；HTML 報告寫到暫存資料夾並開啟；改 GLOSSARY.md、提議 ADR；不改程式。</p></div>
+        <template class="say">
+          <li>三步：探索（照你的方向，或用 <code>git log</code> 找熱點；讀 GLOSSARY 和 ADR；派 subagent 走讀；做刪除測試）→ HTML 報告，這一步「Do NOT propose interfaces yet」→ 你挑一張，進入 grilling，需要時用 codebase-design 的 design-it-twice。</li>
+          <li>每張卡片有 Files、Problem、Solution、Benefits、前後對照圖，以及 Strong／Worth exploring／Speculative 的標記。</li>
+          <li>作者說它是「調查，不是救援」：老專案上會找到真的候選，但不會幫你把泥球理開。一個 session 只處理一張。</li>
+          <li>依 ask-matt，挑中的候選會變成一個新想法，從 <code>/grill-with-docs</code> 重新走主流程。</li>
+        </template>
+      </section>
+
+      <!-- 30 handoff -->
+      <section class="scene sk" data-skill="handoff" data-title="handoff" data-part="七 · 通用" data-dur="6500,10000,7000,6500">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">七 · 通用</p><h2><span class="nm">/handoff</span><span class="say">壓縮成一份交接文件</span></h2></div>
+          <div class="rt"><span class="tag user">user-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">把目前的對話整理成交接文件，存在系統暫存資料夾，讓另一個 agent 或同事接手，並附上建議使用的 skill。</p>
+              <ul><li class="yes">換工具、換資料夾或 repo、交給同事</li><li class="yes">主流程中途要分出支線任務，例如做原型</li><li class="no">同一件事、只是 context 快滿了 → <code>/compact</code></li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>暫存資料夾可能被清掉，重要的交接另存一份</li><li>只記「做了什麼」不記「為什麼」，沒驗證過的說法要打折</li><li>不要把摘要直接當成 <code>claude "…"</code> 的參數，特殊字元會被 shell 吃掉</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">/handoff 下個 session 要做「檔名加上期間」</p>
+              <p class="sys">寫入 %TEMP%\handoff-report-period.md</p>
+              <div class="paper"><span class="fn">handoff-report-period.md</span>## 目標　#15 檔名加上報表期間
+## 已完成　#13、#14（見 commit a1b2c3d）
+## 參考　spec #12、GLOSSARY.md、docs/adr/0001
+## 建議的 skill　/implement、tdd
+（已遮蔽 SMTP 密碼）</div>
+              <p class="a">在新的 session 輸入：「讀 %TEMP%\handoff-report-period.md，然後繼續」。</p>
+              <p class="note">用路徑或網址引用 spec、ADR、commit，不重抄內容</p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="handoff"><p class="evid">寫一份文件到 <code>%TEMP%</code>（或 <code>$TMPDIR</code>、<code>/tmp</code>），不寫進 workspace；遮蔽 API key、密碼、個資。</p></div>
+        <template class="say">
+          <li>docs 說它給的是「可攜性，不是壓縮」：只在四種情況用：換 harness、換資料夾或 repo、交給同事、主流程中途分出支線任務。其他情況用 <code>/compact</code>（ask-matt 的 PHASE-BOUNDARIES）。</li>
+          <li>1.3.2 起寫明暫存資料夾的位置：<code>$TMPDIR</code>，沒有的話 <code>/tmp</code>，Windows 是 <code>%TEMP%</code>。</li>
+          <li>交接文件引用既有的 spec、ADR、issue、commit，不重抄；並附「建議使用的 skill」一節。in-progress 裡有一個 claude-handoff，會直接用 <code>claude --bg</code> 開背景 agent 接手，本簡報不介紹。</li>
+        </template>
+      </section>
+
+      <!-- 31 teach -->
+      <section class="scene sk" data-skill="teach" data-title="teach" data-part="七 · 通用" data-dur="6500,10000,7000,6500">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">七 · 通用</p><h2><span class="nm">/teach</span><span class="say">把資料夾變成可以多次上課的教室</span></h2></div>
+          <div class="rt"><span class="tag user">user-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">先問你為什麼要學，再整理資源、出課程和小考；學習紀錄存在檔案裡，下次接著上。</p>
+              <ul><li class="yes">要學一個新技術或概念，會花好幾次</li><li class="yes">想要有出處、有練習的課，不只是聊天</li><li class="no">只想查一個事實 → <code>research</code></li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>內容可能是捏造的，要看課程附的出處</li><li>小考的正確答案，常常排在同一個位置</li><li>一個資料夾只放一個學習目標</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · 新資料夾 learn-xunit</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">/teach xUnit 測試</p>
+              <p class="a">開始之前：你為什麼想學？學會之後能做到什麼？</p>
+              <p class="u">想幫 ReportTool 補測試，能自己寫 Fact 和 Theory</p>
+              <p class="sys">寫入 MISSION.md、RESOURCES.md（官方文件、社群）</p>
+              <p class="sys">寫入 lessons/0001-fact-and-theory.html，並開啟</p>
+              <p class="note">課程最後有小考；你答對的觀念會記下來</p>
+              <p class="u">下一課</p>
+              <p class="sys">寫入 learning-records/0001-fact-vs-theory.md</p>
+              <p class="a">上次你分清楚了 Fact 和 Theory，這一課講 InlineData 和 MemberData。</p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="teach"><p class="evid">在目前資料夾寫 <code>MISSION.md</code>、<code>RESOURCES.md</code>、<code>lessons/*.html</code>、<code>learning-records/*.md</code>；會上網查資料。</p></div>
+        <template class="say">
+          <li>原則：「Never trust your parametric knowledge」，先整理 RESOURCES.md 再出課；用提取練習、間隔、交錯練習，教在你「差一點就會」的範圍。需要經驗判斷的問題，會指向社群。</li>
+          <li>空資料夾時，它會先問你的目標（MISSION.md：為什麼、學會的樣子、限制、不學什麼）；改目標之前會先確認。</li>
+          <li>已知狀況：小考的正確答案曾經 33 題都在第一個（1.3.2 已加上「答案位置要變化」的指示，docs 認為光靠指示不夠）；也出現過捏造的內容。</li>
+        </template>
+      </section>
+
+      <!-- 32 writing-for-agents -->
+      <section class="scene sk" data-skill="writing-for-agents" data-title="writing-for-agents" data-part="七 · 通用" data-dur="6500,10000,7000,6500">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">七 · 通用</p><h2><span class="nm">writing-for-agents</span><span class="say">寫給 agent 讀的文件</span></h2></div>
+          <div class="rt"><span class="tag auto"><svg><use href="#i-auto"/></svg>model-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">寫 skill、CLAUDE.md、AGENTS.md 時的參考：用詞決定 agent 什麼時候找到它、資訊分層、只寫一次、刪掉沒作用的句子。</p>
+              <ul><li class="yes">新增或修改 skill、CLAUDE.md、AGENTS.md</li><li class="yes"><code>/retro</code> 每次都會先載入它</li><li class="no">想知道 codebase 裡有什麼 → 直接探索</li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>叫它「精簡」可能連有作用的規則一起刪，改完逐行看過</li><li>只根據一次經驗寫的 skill，容易只適用那一次</li><li>沒有自動評估，好壞要看之後 agent 的實際表現</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">幫我精簡 ReportTool 的 CLAUDE.md</p>
+              <p class="a">逐句做 no-op test：刪掉這句，agent 的行為會不會變？</p>
+              <div class="paper"><span class="fn">CLAUDE.md</span><span class="del">請寫出高品質、可維護的程式碼。</span>　→ 刪掉也一樣，刪
+<span class="del">本專案使用 C#。</span>　→ 看檔案就知道，刪
+測試：dotnet test ReportTool.sln　→ 猜不到，留
+日期一律當台北時間，見 docs/adr/0001　→ 留</div>
+              <p class="a">12 行剩 5 行，沒有作用的句子都拿掉了。</p>
+              <p class="note">文件變短，通常代表變好了</p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="writing-for-agents"><p class="evid">參考資料本身不寫檔；用來修改 skill、CLAUDE.md、AGENTS.md，改了會影響之後的每個 session。</p></div>
+        <template class="say">
+          <li>重點觀念：context pointer（用詞決定 agent 會不會找到它）、context load 和 cognitive load、資訊分層（檔內步驟 → 檔內參考 → 另開檔案）、漸進揭露、單一來源、no-op test。</li>
+          <li>SKILL-MECHANICS.md 也講怎麼選 user-invoked 或 model-invoked：「只有當 agent 必須自己找到它，或另一個 skill 必須呼叫它時，才選 model-invoked」。</li>
+          <li>1.2.0 從 writing-great-skills 改名，沒有保留舊名稱。</li>
+        </template>
+      </section>
+
+      <!-- 33 ask-matt -->
+      <section class="scene sk" data-skill="ask-matt" data-title="ask-matt" data-part="八 · 工作流" data-dur="6500,11000,7000,6500">
+        <header class="sh sk-head">
+          <div class="lt"><p class="eyebrow">八 · 工作流</p><h2><span class="nm">/ask-matt</span><span class="say">不知道用哪個，就問它</span></h2></div>
+          <div class="rt"><span class="tag user">user-invoked</span><button class="tomap" type="button" data-interactive><svg><use href="#i-map"/></svg>地圖</button></div>
+        </header>
+        <div class="sk-body">
+          <div class="sk-left">
+            <div class="box sk-what fx" data-in="0" data-cur="0"><h3>做什麼 · 什麼時候用</h3>
+              <p class="lede">這個 repo 的路由器：描述你的處境，它告訴你下一步該打哪個指令，然後停下來，不會自己執行。</p>
+              <ul><li class="yes">不確定現在該用哪個 skill</li><li class="yes">想知道某個流程的完整順序；接下來的四條工作流都來自它</li><li class="no">你自己寫的 skill → 它不會幫你路由</li></ul>
+            </div>
+            <div class="box sk-warn fx" data-in="2" data-cur="2"><h3>注意</h3>
+              <ul><li>只推薦、不執行，也不會幫你訪談</li><li>user-invoked 的 skill 不在 agent 的清單上，它可能說沒裝，直接打指令即可</li><li>要它「只給順序」，會得到很精簡的答案</li></ul>
+            </div>
+          </div>
+          <div class="win sk-demo fx" data-in="1" data-cur="1"><div class="win-bar"><span><b>示意</b> · ReportTool</span><span>Claude Code</span></div>
+            <div class="chat">
+              <p class="u">/ask-matt 報表的 bug 一直有人回報，該怎麼處理？</p>
+              <p class="a">這些是別人開的 issue：先用 <code>/triage</code> 整理成 agent 能做的狀態。</p>
+              <p class="a">標成 ready-for-agent 的，每張開一個乾淨的 session 跑 <code>/implement</code>。</p>
+              <p class="a">如果是你自己發現壞了，改用 diagnosing-bugs，修完在同一個 session 跑 <code>/retro</code>。</p>
+              <div class="hr"></div>
+              <p class="a">下一步請輸入：<code>/triage</code></p>
+            </div>
+          </div>
+        </div>
+        <div class="risk-strip fx" data-in="3" data-cur="3" data-skill="ask-matt"><p class="evid">回答前先讀該 skill 的 SKILL.md（1.3.2 起）；不寫檔、不執行指令。</p></div>
+        <template class="say">
+          <li>它是人工維護的路由表，作者規定：只要新增或修改了 user 能觸發的 skill，就要同步更新 ask-matt。接下來四條工作流的順序都依它和 PHASE-BOUNDARIES.md。</li>
+          <li>PHASE-BOUNDARIES：只在階段之間決定 context 怎麼處理，「第一個 yes 就選它」：下一階段需要這個 session 當第一手資料 → 繼續；context 可以丟 → <code>/clear</code>；換工具、換 repo、交給同事、分出支線 → <code>/handoff</code>；可以無人看管 → subagent；其他 → <code>/compact</code>（要附一句指示）。</li>
+          <li>它說的 smart zone 約 150k tokens：快超過時，在最近的階段邊界 compact。</li>
+          <li>README 說它只路由 user-invoked 的 skill，實際上 SKILL.md 也會推薦 tdd、code-review、prototype 這類 model-invoked 的 skill。</li>
+        </template>
+      </section>
+
+      <!-- 34 工作流 1：新功能從無到有（流程） -->
+      <section class="scene" data-title="工作流：新功能從無到有" data-part="八 · 工作流" data-dur="7000,8000,8000,8000,8000,8000">
+        <header class="sh"><p class="eyebrow">八 · 工作流 · 1／4</p><h2>新功能從無到有：日期區間篩選</h2></header>
+        <div class="lanes" style="--cols:6">
+          <span class="lh">步驟</span>
+          <div class="node first fx" data-in="0" data-cur="0" data-go="setup-matt-pocock-skills" data-interactive><b>/setup-matt-<wbr>pocock-skills</b><small>每個 repo 一次</small></div>
+          <div class="node fx" data-in="1" data-cur="1" data-go="grill-with-docs" data-interactive><b>/grill-with-docs</b><small>把需求問清楚</small></div>
+          <div class="node opt fx" data-in="2" data-cur="2" data-go="prototype" data-interactive><b>prototype</b><small>要摸得到才答得出來時</small></div>
+          <div class="node fx" data-in="3" data-cur="3" data-go="to-spec" data-interactive><b>/to-spec → /to-tickets</b><small>要好幾個 session 時</small></div>
+          <div class="node fx" data-in="4" data-cur="4" data-go="implement" data-interactive><b>/implement</b><span class="nest"><i>tdd</i><i>code-review</i></span></div>
+          <div class="node fx" data-in="5" data-cur="5" data-go="retro" data-interactive><b>pr · /retro</b><small>收尾</small></div>
+          <span class="lh">你</span>
+          <div class="cell fx" data-in="0">打指令，接受建議：<b>GitHub</b>、預設標籤</div>
+          <div class="cell fx" data-in="1">說出需求，一輪一輪回答；回 <b>yes</b> 就採用建議</div>
+          <div class="cell fx" data-in="2"><code>/handoff</code> 到新 session 做原型，再帶結論回來</div>
+          <div class="cell fx" data-in="3">確認 test seam；照編號清單調整，直到<b>核准</b></div>
+          <div class="cell fx" data-in="4">每張票開乾淨的 session：<code>/implement #13</code>，中間 <code>/clear</code></div>
+          <div class="cell fx" data-in="5">開 PR；在 <code>/retro</code> 的清單裡挑要做的</div>
+          <span class="lh">agent<br>會問／會做</span>
+          <div class="cell fx" data-in="0">看 git remote，一段只問一題；寫入前先給你看草稿</div>
+          <div class="cell fx" data-in="1">每輪 Q1…Qn 附建議答案；查得到的事實，自己派 subagent 查</div>
+          <div class="cell fx" data-in="2">做一個可以點的 HTML，試跨月、閏年 2/29</div>
+          <div class="cell fx" data-in="3">spec 不訪談、直接發佈；工單先列清單給你改</div>
+          <div class="cell fx" data-in="4">確認 seam → 紅 → 綠 → 兩軸審查 → commit</div>
+          <div class="cell fx" data-in="5">PR 本文三段；改善建議依嚴重程度排</div>
+          <span class="lh">產出</span>
+          <div class="cell art fx" data-in="0">docs/agents/*.md<br>CLAUDE.md 一段<br>GitHub 標籤</div>
+          <div class="cell art fx" data-in="1">GLOSSARY.md<br><b>報表期間</b><br>少量 ADR</div>
+          <div class="cell art fx" data-in="2">prototype/<wbr>report-period 分支<br>結論寫進 issue</div>
+          <div class="cell art fx" data-in="3">spec #12<br>工單 #13～#15<br>（blocked-by）</div>
+          <div class="cell art fx" data-in="4">測試與程式<br>每張票一個 commit</div>
+          <div class="cell art fx" data-in="5">PR 本文<br>改善清單</div>
+        </div>
+        <template class="say">
+          <li>這條是 ask-matt 的主流程。實心箭頭是必要步驟，淡色是選用；點節點可以跳到那個 skill 的段落。</li>
+          <li>第三步的原型是「繞路」：ask-matt 建議先 <code>/handoff</code> 到新的 session 做 prototype，做完再 handoff 回來，在原本的對話引用結果。</li>
+          <li>分岔點：如果一個 session 就做得完，不要 to-spec、to-tickets，直接在同一個 context 跑 <code>/implement</code>。要好幾個 session 才切票；想平行做，就把第五步換成 <code>/implement-spec</code>。</li>
+          <li>implement 裡面的 tdd 和 code-review 不用另外打，它會自己呼叫；pr 是 model-invoked，agent 寫 PR 本文時自動套用。</li>
+        </template>
+      </section>
+
+      <!-- 35 工作流 1：產出與注意 -->
+      <section class="scene" data-title="新功能：產出與注意" data-part="八 · 工作流" data-dur="9000,10000">
+        <header class="sh"><p class="eyebrow">八 · 工作流 · 1／4</p><h2>新功能：會留下什麼、要注意什麼</h2></header>
+        <div class="wrap2">
+          <div class="arts fx" data-in="0"><h3>ARTIFACTS · 依存放位置</h3>
+            <div class="art-row"><span class="at">repo 檔案</span><span class="papers"><span class="paper">GLOSSARY.md</span><span class="paper">docs/adr/0001-*.md</span><span class="paper">docs/agents/*.md</span><span class="paper">CLAUDE.md 一段</span><span class="paper">測試與程式</span></span></div>
+            <div class="art-row"><span class="at">issue tracker</span><span class="papers"><span class="paper">spec #12</span><span class="paper">工單 #13～#15</span><span class="paper">ready-for-agent 標籤</span></span></div>
+            <div class="art-row"><span class="at">git</span><span class="papers"><span class="paper">feat/report-period</span><span class="paper">每張票一個 commit</span><span class="paper">prototype/report-period</span><span class="paper">PR</span></span></div>
+            <div class="art-row"><span class="at">只在對話裡</span><span class="papers"><span class="paper">訪談的結論</span><span class="paper">審查報告</span><span class="paper">retro 建議</span></span></div>
+          </div>
+          <div class="cav fx" data-in="1"><h3>注意事項</h3>
+            <div class="box"><i>!</i><b>第 1～3 步在同一個 context</b><p>大部分決定只存在對話裡，<code>/to-tickets</code> 之前不要 clear 或 compact。</p></div>
+            <div class="box"><i>!</i><b>先切到功能分支</b><p><code>/implement</code> 會 commit 到目前的分支，包括 main。</p></div>
+            <div class="box"><i>!</i><b>ready-for-agent 會被自動化撿走</b><p>如果有 AFK runner 會輪詢這個標籤，先把 spec 排除，避免它拿整份 spec 去做。</p></div>
+            <div class="box"><i>!</i><b>一個 session 做得完，就別切票</b><p>直接 <code>/implement</code>，少走 to-spec、to-tickets 兩步。</p></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>「只在對話裡」這一列最容易被忽略：grill-with-docs 只把名詞和 ADR 寫進檔案，其他決定都在 context 裡，所以 ask-matt 要求第 1～3 步不要中斷。</li>
+          <li>implement 不會關票、也不會 push；票的狀態要自己更新，或用 implement-spec 依 tracker 的方式關票。</li>
+          <li>想降低風險：setup 時選本機檔案，spec 和工單都只寫進 <code>.scratch/</code>，整條流程最多到 L2。</li>
+        </template>
+      </section>
+
+      <!-- 36 工作流 2：修難纏的 bug（兩個入口） -->
+      <section class="scene" data-title="工作流：修難纏的 bug" data-part="八 · 工作流" data-dur="7000,7000,8000,8000,8000">
+        <header class="sh"><p class="eyebrow">八 · 工作流 · 2／4</p><h2>修難纏的 bug：「月底那天的資料不見了」</h2></header>
+        <div class="tracks">
+          <div class="track-col">
+            <div class="track" style="--n:2">
+              <div class="tk fx" data-in="0"><b>入口 A</b><span>別人回報的 issue</span></div>
+              <div class="wfn fx" data-in="0" data-cur="0"><div class="node first" data-go="triage" data-interactive><b>/triage</b><small>整理、驗證</small></div><div class="cell">給建議 → <b>等你指示</b> → 重現 → 留 agent brief、貼 <code>ready-for-agent</code></div></div>
+              <div class="wfn fx" data-in="1" data-cur="1"><div class="node" data-go="implement" data-interactive><b>/implement #20</b><span class="nest"><i>tdd</i><i>code-review</i></span></div><div class="cell">乾淨的 session；先寫一個<b>重現 bug 的測試</b>，再修</div></div>
+            </div>
+            <div class="track" style="--n:3">
+              <div class="tk fx" data-in="2"><b>入口 B</b><span>你自己發現壞了</span></div>
+              <div class="wfn fx" data-in="2" data-cur="2"><div class="node first" data-go="diagnosing-bugs" data-interactive><b>diagnosing-bugs</b><small>說 debug this 就會啟動</small></div><div class="cell">先給<b>會變紅的指令</b>和輸出；排 3～5 個假設給你看</div></div>
+              <div class="wfn fx" data-in="3" data-cur="3"><div class="node step"><b>修正 ＋ 回歸測試</b><small>不會先問你</small></div><div class="cell"><code>[DEBUG-…]</code> 清乾淨；commit 寫明哪個假設成立</div></div>
+              <div class="wfn fx" data-in="3"><div class="node" data-go="retro" data-interactive><b>/retro</b><small>同一個 session</small></div><div class="cell">把這次繞的路變成自動檢查或規範</div></div>
+            </div>
+          </div>
+          <div class="merge fx" data-in="4">
+            <div class="box"><b>會合：回歸測試 → commit</b><p>兩條路最後都留下一個會重現 bug 的測試，修好後一起 commit。</p></div>
+            <div class="box"><b>建議：code-review、pr</b><p>開 PR 前審一次；PR 本文附上改前、改後的筆數。</p></div>
+            <div class="box"><b>選用：improve-codebase-architecture</b><p>找不到好的 seam 放回歸測試，代表該整理設計了。</p></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>ask-matt 把 bug 分成兩個入口：別人開的 issue 先 <code>/triage</code>，變成 ready-for-agent 再 <code>/implement</code>；你自己發現的直接用 diagnosing-bugs，修完在同一個 session 跑 <code>/retro</code>。</li>
+          <li>triage 的「重現」和 diagnosing-bugs 的第一階段有重疊，但兩個 skill 互相沒有提到對方。issue 很難重現時，可以在 implement 的 session 裡直接說「debug this」，讓 diagnosing-bugs 接手。</li>
+          <li>diagnosing-bugs 還附一個 bash 範本 <code>hitl-loop.template.sh</code>：需要人操作才能重現時（登入、按匯出），它會產生一支一步一步帶你操作、再把結果交回給 agent 的腳本。</li>
+          <li>code-review、pr 不是 ask-matt 這兩條路的步驟，是本簡報的建議。</li>
+        </template>
+      </section>
+
+      <!-- 37 工作流 2：產出與注意 -->
+      <section class="scene" data-title="修 bug：產出與注意" data-part="八 · 工作流" data-dur="9000,10000">
+        <header class="sh"><p class="eyebrow">八 · 工作流 · 2／4</p><h2>修 bug：會留下什麼、要注意什麼</h2></header>
+        <div class="wrap2">
+          <div class="arts fx" data-in="0"><h3>ARTIFACTS · 依存放位置</h3>
+            <div class="art-row"><span class="at">issue tracker</span><span class="papers"><span class="paper">#20 的 agent brief</span><span class="paper">bug、ready-for-agent 標籤</span></span></div>
+            <div class="art-row"><span class="at">repo 檔案</span><span class="papers"><span class="paper">EndOfMonth 回歸測試</span><span class="paper">修正</span><span class="paper">CLAUDE.md 或 CI 的改善</span></span></div>
+            <div class="art-row"><span class="at">git</span><span class="papers"><span class="paper">commit（寫明成立的假設）</span><span class="paper">PR</span></span></div>
+            <div class="art-row"><span class="at">暫時的</span><span class="papers"><span class="paper">[DEBUG-a4f2] log（要清掉）</span><span class="paper">重現用的腳本、trace</span></span></div>
+          </div>
+          <div class="cav fx" data-in="1"><h3>注意事項</h3>
+            <div class="box"><i>!</i><b>修正前不會先問</b><p>diagnosing-bugs 給你看假設清單後就繼續做；有意見要在那時候說。</p></div>
+            <div class="box"><i>!</i><b>先有會變紅的指令，才准猜</b><p>它做不出來時，會停下來要你提供能重現的環境或遮蔽過的 log。</p></div>
+            <div class="box"><i>!</i><b>遮掉 log 裡的密碼和個資</b><p>貼給 agent 的輸出、trace 也一樣。</p></div>
+            <div class="box"><i>!</i><b>triage 會執行外部 PR 的程式碼</b><p>驗證 PR 時會 checkout 並跑測試，在不重要的環境做。</p></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>回歸測試的價值是「這個 bug 不會再回來」。docs 的成功標準：理論之前先看到紅色的輸出、3～5 個可證偽的假設、grep debug 標記是 0 筆、commit 寫明成立的假設。</li>
+          <li>diagnosing-bugs 是 model-invoked，你描述「壞了、很慢、丟例外」它就可能啟動；如果只是想問問題，可以直接說「先不要 debug，回答就好」。</li>
+        </template>
+      </section>
+
+      <!-- 38 工作流 3：大型改版（流程） -->
+      <section class="scene" data-title="工作流：大型改版" data-part="八 · 工作流" data-dur="8000,8000,8000,8000,8000">
+        <header class="sh"><p class="eyebrow">八 · 工作流 · 3／4</p><h2>大型改版：ReportTool 改成排程服務加網頁下載</h2></header>
+        <div class="lanes" style="--cols:5">
+          <span class="lh">步驟</span>
+          <div class="node first opt fx" data-in="0" data-cur="0" data-go="improve-codebase-architecture" data-interactive><b>/improve-codebase-<wbr>architecture</b><span class="nest"><i>grill-with-docs</i><i>codebase-design</i></span></div>
+          <div class="node fx" data-in="1" data-cur="1" data-go="wayfinder" data-interactive><b>/wayfinder</b><small>第一次：畫地圖</small></div>
+          <div class="node fx" data-in="2" data-cur="2" data-go="wayfinder" data-interactive><b>/wayfinder #30</b><small>每個 session 解一張</small></div>
+          <div class="node fx" data-in="3" data-cur="3" data-go="to-spec" data-interactive><b>/to-spec #30 → /to-tickets</b><small>地圖清楚之後</small></div>
+          <div class="node fx" data-in="4" data-cur="4" data-go="implement-spec" data-interactive><b>/implement-spec</b><span class="nest"><i>tdd</i><i>code-review</i></span></div>
+          <span class="lh">你</span>
+          <div class="cell fx" data-in="0">問「怎樣讓這次改動變簡單」；挑一張卡</div>
+          <div class="cell fx" data-in="1">說出目的地，回答訪談</div>
+          <div class="cell fx" data-in="2">grilling、prototype 票<b>要你在場</b>回答</div>
+          <div class="cell fx" data-in="3">確認 seam；核准工單的切法</div>
+          <div class="cell fx" data-in="4">確認 harness 能開 worktree；盯 token 用量</div>
+          <span class="lh">agent<br>會問／會做</span>
+          <div class="cell fx" data-in="0">HTML 報告列候選；挑中的回到 grill-with-docs，用 codebase-design 設計</div>
+          <div class="cell fx" data-in="1">建地圖和 decision ticket，派出 research，然後<b>停下來</b></div>
+          <div class="cell fx" data-in="2">認領 → 解決 → 留言、關票 → 新看清的部分開新票</div>
+          <div class="cell fx" data-in="3">整理地圖上的決定；切成有相依關係的票</div>
+          <div class="cell fx" data-in="4">平行實作、合併、審查、修正，最後 PR 標為 ready</div>
+          <span class="lh">產出</span>
+          <div class="cell art fx" data-in="0">架構報告（暫存）<br>GLOSSARY、ADR</div>
+          <div class="cell art fx" data-in="1">地圖 #30<br>decision ticket<br>research/* 分支</div>
+          <div class="cell art fx" data-in="2">Decisions so far<br>一行一行增加</div>
+          <div class="cell art fx" data-in="3">spec<br>工單（blocked-by）</div>
+          <div class="cell art fx" data-in="4">整合分支<br>draft PR → ready</div>
+        </div>
+        <template class="say">
+          <li>第一步是選用的：大改版前先問 improve-codebase-architecture「怎樣讓這次的改動變簡單」，先整理再改。挑中的候選依 ask-matt 回到 grill-with-docs，再用 codebase-design 設計。</li>
+          <li>wayfinder 的兩種模式：第一次 chart（畫地圖、建票、派出 research、停）；之後每個 session 跑一次 work，一次只解一張 decision ticket，research 票由 subagent 平行處理。</li>
+          <li>它「只規劃，不實作」。地圖上已經沒有霧之後，交給 <code>/to-spec #地圖</code>，再 <code>/to-tickets</code>；工作其實不大的話，直接 <code>/implement</code>。</li>
+          <li>最後用 implement-spec 平行做完：每張票一個 worktree，合併到整合分支，審查後一次修正。</li>
+        </template>
+      </section>
+
+      <!-- 39 工作流 3：產出與注意 -->
+      <section class="scene" data-title="大型改版：產出與注意" data-part="八 · 工作流" data-dur="9000,10000">
+        <header class="sh"><p class="eyebrow">八 · 工作流 · 3／4</p><h2>大型改版：會留下什麼、要注意什麼</h2></header>
+        <div class="wrap2">
+          <div class="arts fx" data-in="0"><h3>ARTIFACTS · 依存放位置</h3>
+            <div class="art-row"><span class="at">issue tracker</span><span class="papers"><span class="paper">地圖 #30（wayfinder:map）</span><span class="paper">decision ticket</span><span class="paper">spec</span><span class="paper">工單</span></span></div>
+            <div class="art-row"><span class="at">git</span><span class="papers"><span class="paper">research/*（不合併）</span><span class="paper">prototype/*</span><span class="paper">integrate/* 整合分支</span><span class="paper">PR</span></span></div>
+            <div class="art-row"><span class="at">repo 檔案</span><span class="papers"><span class="paper">GLOSSARY.md</span><span class="paper">ADR</span><span class="paper">程式與測試</span></span></div>
+            <div class="art-row"><span class="at">暫存</span><span class="papers"><span class="paper">架構報告 HTML</span><span class="paper">交接文件</span></span></div>
+          </div>
+          <div class="cav fx" data-in="1"><h3>注意事項</h3>
+            <div class="box"><i>!</i><b>先手動建 wayfinder:* 標籤</b><p>setup 不會建；在 GitHub 上缺標籤時，建立 issue 會失敗。</p></div>
+            <div class="box"><i>!</i><b>一個 session 只解一張票</b><p>同時開好幾個 grilling 票，會重複問你已經答過的問題。</p></div>
+            <div class="box"><i>!</i><b>盯著「只規劃，不實作」</b><p>agent 可能在地圖階段就開始寫正式程式碼。</p></div>
+            <div class="box"><i>!</i><b>implement-spec 很耗 token</b><p>需要背景 subagent 和 worktree；第二輪全面審查開始時可以喊停。</p></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>docs 提醒：地圖太大會過時（曾經長到 27 張票），目的地要定得有邊界；作者說要「prototypemaxxing，不是 planmaxxing」：多做原型，少做空想。</li>
+          <li>research 分支會 push 到遠端但不開 PR、也不合併，只是用來保存研究結果；結束後可以自己清掉。</li>
+          <li>implement-spec 的平行票可能改到同一個檔案，或把同一件事取不同名字；GitHub 的 blocked-by 計數在執行中不會即時更新，可以要求 orchestrator 自己追蹤合併狀況。</li>
+        </template>
+      </section>
+
+      <!-- 40 工作流 4：非程式 -->
+      <section class="scene" data-title="工作流：決策、學習、交接" data-part="八 · 工作流" data-dur="8000,8000,8000">
+        <header class="sh"><p class="eyebrow">八 · 工作流 · 4／4</p><h2>不寫程式也用得上：決策、學習、交接</h2></header>
+        <div class="mini">
+          <div class="mini-row fx" data-in="0">
+            <div class="tk"><b>決策</b><span>月報用會計月還是自然月？</span></div>
+            <div class="chain"><div class="node first" data-go="grill-me" data-interactive><b>/grill-me</b><small>先把自己的想法問清楚；回 yes 採用建議</small></div><div class="node" data-go="to-questionnaire" data-interactive><b>/to-questionnaire</b><small>只有財務能答的，寫成問卷給王經理</small></div><div class="cell end">填好的問卷貼回 <code>/grill-with-docs</code> 或 <code>/to-spec</code>，繼續做決定</div></div>
+          </div>
+          <div class="mini-row fx" data-in="1">
+            <div class="tk"><b>學習</b><span>幫 ReportTool 補 xUnit 測試</span></div>
+            <div class="chain"><div class="node first" data-go="teach" data-interactive><b>/teach</b><small>先問目標，多次上課，紀錄存在資料夾</small></div><div class="node" data-go="research" data-interactive><b>research</b><small>查官方文件，寫成附出處的筆記</small></div><div class="cell end">聽不懂時馬上打 <code>/wait-what</code>，要它補前提、用白話重講</div></div>
+          </div>
+          <div class="mini-row fx" data-in="2">
+            <div class="tk"><b>交接</b><span>換人、換工具、換 repo</span></div>
+            <div class="chain"><div class="node first" data-go="handoff" data-interactive><b>/handoff</b><small>壓縮成交接文件，附建議使用的 skill</small></div><div class="cell end">其他情況照 PHASE-BOUNDARIES：需要這個 session 就<b>繼續</b>；可以丟就 <code>/clear</code>；能無人看管就交給 <b>subagent</b>；其他用 <code>/compact</code></div></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>這幾個 skill 都在 productivity 類，不需要 repo、也不需要 setup：grill-me、to-questionnaire、teach、wait-what、handoff。research 雖然在 engineering 類，查任何主題都能用。</li>
+          <li>決策：to-questionnaire 是 grill-me 的反面，你答不出來的才寫成問卷。填好之後在原本的對話貼回去，訪談就能繼續。</li>
+          <li>交接：handoff 只在換工具、換 repo、交給同事、分出支線時用；只是 context 快滿了，照 PHASE-BOUNDARIES 選 <code>/compact</code>（要附一句接下來要做什麼）。</li>
+        </template>
+      </section>
+
+      <!-- 41 工作流 4：產出與注意 -->
+      <section class="scene" data-title="決策、學習、交接：產出與注意" data-part="八 · 工作流" data-dur="9000,10000">
+        <header class="sh"><p class="eyebrow">八 · 工作流 · 4／4</p><h2>決策、學習、交接：會留下什麼、要注意什麼</h2></header>
+        <div class="wrap2">
+          <div class="arts fx" data-in="0"><h3>ARTIFACTS · 依情境</h3>
+            <div class="art-row"><span class="at">決策</span><span class="papers"><span class="paper">to-questionnaire-report-period.md</span><span class="paper">更清楚的決定（grill-me 不寫檔）</span></span></div>
+            <div class="art-row"><span class="at">學習</span><span class="papers"><span class="paper">MISSION.md</span><span class="paper">RESOURCES.md</span><span class="paper">lessons/*.html</span><span class="paper">learning-records/*.md</span><span class="paper">研究筆記</span></span></div>
+            <div class="art-row"><span class="at">交接</span><span class="papers"><span class="paper">%TEMP%\handoff-*.md</span></span></div>
+          </div>
+          <div class="cav fx" data-in="1"><h3>注意事項</h3>
+            <div class="box"><i>!</i><b>grill-me 不留任何檔案</b><p>結論要自己記下來，或在 repo 裡改用 <code>/grill-with-docs</code>。</p></div>
+            <div class="box"><i>!</i><b>問卷不會自己寄出</b><p>一次一個收件人；填好再貼回對話。</p></div>
+            <div class="box"><i>!</i><b>teach 的內容要看出處</b><p>可能有捏造的內容；小考答案的位置也可能都在同一邊。</p></div>
+            <div class="box"><i>!</i><b>handoff 存在暫存資料夾</b><p>可能被清掉，重要的交接另存一份。</p></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>這一類的風險都很低：最多在目前資料夾或暫存資料夾寫幾個 Markdown、HTML 檔（L1），不改程式、不碰 issue tracker。</li>
+          <li>teach 會用資料夾保存狀態，所以每個學習主題開一個新資料夾，下次在同一個資料夾說「next lesson」就能接著上。</li>
+        </template>
+      </section>
+
+      <!-- 42 風險速查表（由 SKILLS 產生） -->
+      <section class="scene" data-title="風險速查表" data-part="九 · 收尾" data-dur="8000,9000">
+        <header class="sh"><p class="eyebrow">九 · 收尾</p><h2>風險速查表：點一下回到該段</h2></header>
+        <div class="cheat"></div>
+        <p class="cheat-note swap"><span class="fx fade" data-in="0" data-out="1">依層級排列。藍色閃電：自動觸發；疊起來的方框：分身 agent；鑰匙：需要憑證。</span><span class="fx fade" data-in="1"><b>特別留意「自動觸發又會改東西」的四個：</b>tdd、prototype、diagnosing-bugs（L2）和 wizard（L3）。你沒打指令，它們也可能動手。</span></p>
+        <template class="say">
+          <li>這張表和每一段的風險條，都是由同一份資料（簡報內的 <code>SKILLS</code> 與 <code>riskLevel()</code>）產生的，證據記在 research.md 3.2。</li>
+          <li>第二步標出的四個：model-invoked、而且會改程式或對外寫入。想控制它們，可以在 CLAUDE.md 寫明「修改程式前先問我」，或用 Claude Code 的權限設定限制指令。</li>
+          <li>L1／L3 那一欄看 setup 選的 tracker：本機 <code>.scratch/</code> 是 L1，GitHub／GitLab 是 L3。</li>
+        </template>
+      </section>
+
+      <!-- 43 從哪裡開始 -->
+      <section class="scene" data-title="從哪裡開始" data-part="九 · 收尾" data-dur="9000,9000">
+        <header class="sh"><p class="eyebrow">九 · 收尾</p><h2>從哪裡開始：這週可以試的三件事</h2></header>
+        <div class="start fx" data-in="0">
+          <div class="box"><span class="k">01</span><b>不用設定就能試</b><p>下一個需求先打 <code>/grill-me</code>，被問一輪就知道差別。L0，不寫任何檔案。</p></div>
+          <div class="box"><span class="k">02</span><b>挑一個 repo 跑 setup</b><p>tracker 先選本機檔案；<code>/grill-with-docs</code> → <code>/to-spec</code> → <code>/to-tickets</code> 都只寫進 <code>.scratch/</code>。</p></div>
+          <div class="box"><span class="k">03</span><b>下一個 bug 交給 diagnosing-bugs</b><p>先要它給出會變紅的 <code>dotnet test</code> 指令，再看假設清單；修完跑 <code>/retro</code>。</p></div>
+        </div>
+        <div class="box ver fx" data-in="1">
+          <p><b>本簡報依據</b>：mattpocock/skills commit 4ae2317（2026-10-31，plugin v1.3.2），查核 2026-11-12。Claude Code 官方 marketplace 目前釘在 49dd158（1.3.1），差異很小。<br><b>上游更新時</b>：<code>node doc/mattpocock-skills/sync-upstream.mjs</code> 會列出哪些 skill 改了、影響哪幾段。</p>
+          <div class="mini-band" aria-hidden="true"><i class="c-red" style="left:0;width:22px"></i><i class="chev c-blue" style="left:16px;width:150px"></i><i class="chev c-pink" style="left:120px;width:130px"></i><i class="chev c-green" style="left:210px;width:120px"></i><i class="c-orange" style="left:322px;width:38px"></i><span class="grain"></span></div>
+        </div>
+        <template class="say">
+          <li>建議的起點都是低風險的：grill-me 只對話；本機 tracker 讓規劃類的 skill 停在 L1；diagnosing-bugs 雖然會改程式，但只在你的本機，git 可以還原。</li>
+          <li>這個 repo 改得很快，docs 也常落後 SKILL.md。上游有新版時，照 research.md 第 5 節的步驟比對，再更新簡報。</li>
+          <li>misc 和 in-progress 的 12 個 skill 沒有在簡報裡介紹，發現記在 research.md 4.4、4.5；其中 in-progress 的 skill 升格到 plugin 時，再補上段落。</li>
+        </template>
+      </section>
+
+      <div class="sfoot" aria-hidden="true"><span id="fPart"></span><span class="brand"></span><span id="fIdx"></span></div>
+    </div>
+  </main>
+
+  <nav class="bar" id="bar" aria-label="播放控制">
+    <div class="btns">
+      <button class="btn" id="bPrev" type="button" aria-label="上一步"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="btn" id="bPlay" type="button" aria-pressed="false" aria-label="自動播放"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg><span class="lbl" id="bPlayL">自動播放</span></button>
+      <button class="btn" id="bNext" type="button" aria-label="下一步"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="where"><span id="wIdx">00 / 00</span><span id="wTitle">封面</span></div>
+    <div class="segs" id="segs"></div>
+    <div class="btns">
+      <button class="btn" id="bReplay" type="button" aria-label="重播這一步"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5"/></svg></button>
+      <button class="btn" id="bNotes" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span class="lbl">講稿</span></button>
+      <button class="btn" id="bFull" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">全螢幕</span></button>
+    </div>
+  </nav>
+
+  <aside class="notes" id="notes" hidden><h3 id="notesH"></h3><ul id="notesL"></ul></aside>
+</div>
+
+<script>
+/* ==================== 播放器引擎（複製時整段保留，不放本主題的內容） ==================== */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const app = $('#app'), vp = $('#viewport'), stage = $('#stage');
+  const scenes = $$('.scene', stage);
+  const st = { s: 0, b: 0, playing: false };
+  const pad = n => String(n).padStart(2, '0');
+  const NOTES_KEY = 'deck-notes:' + document.title;
+
+  /* ---------- 程式碼上色（逐行 tokenizer） ---------- */
+  const RULES = {
+    yaml: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['e', /\$\{\{.*?\}\}/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['v', /\$[A-Za-z_]\w*/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    ps: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['v', /\$[A-Za-z_][\w:]*/y],
+      ['k-ps', /(?<![\w-])[A-Z][a-z]+-[A-Z][A-Za-z]+/y],
+      ['x', /(?<=^\s*)(?:git|dotnet|robocopy)\b/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    sh: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['k', /^\s*(?:\$|>|PS>)(?=\s)/y],
+      ['x', /(?<=^\s*(?:(?:\$|>|PS>)\s+)?)[a-z][\w.-]*/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    ts: [
+      ['c', /\/\/.*/y],
+      ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
+      ['p', /(?<![\w$])(?:import|from|const|async|await)\b/y],
+      ['x', /(?<![\w$.])(?:test|expect)\b/y],
+    ],
+    js: [
+      ['c', /\/\/.*|\/\*.*?\*\//y],
+      ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
+      ['p', /(?<![\w$])(?:import|from|export|default|const|let|var|new|function|return|async|await|class|extends|if|else|for|of|while)\b/y],
+      ['x', /(?<![\w$.])(?:THREE|Math|document|window|requestAnimationFrame)\b/y],
+      ['v', /(?<![\w$.])\d+(?:\.\d+)?(?![\w$])/y],
+    ],
+    cs: [
+      ['c', /\/\/.*/y],
+      ['s', /\$?"(?:[^"\\]|\\.)*"/y],
+      ['p', /(?<![\w$])(?:var|new|using|class|static|void|string)\b/y],
+      ['x', /(?<![\w.])(?:Console|File|DateTime)\b/y],
+    ],
+    md: [
+      ['k', /^#{1,6} .*/y],
+      ['p', /^---\s*$/y],
+      ['e', /^[\w-]+(?=:\s)/y],
+      ['v', /^\s*(?:[-*]|\d+\.)(?=\s)/y],
+      ['s', /`[^`]*`/y],
+      ['c', /<!--.*?-->/y],
+    ],
+    css: [
+      ['c', /\/\*.*?\*\//y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['p', /@[\w-]+/y],
+      ['k', /(?<![\w.:#-])-{0,2}[a-z][\w-]*(?=\s*:(?!:))/y],
+      ['x', /(?<![\w-])[a-z][\w-]*(?=\()/y],
+      ['v', /(?<![\w#.-])-?\.?\d[\d.]*(?:ms|s|px|deg|%|turn|em|fr)?(?![\w])/y],
+    ],
+    html: [
+      ['c', /<!--.*?-->/y],
+      ['s', /"[^"]*"/y],
+      ['k', /<\/?[\w-]+|\/?>/y],
+      ['p', /(?<=\s)[\w-]+(?==)/y],
+    ],
+  };
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  function tokenize(line, lang) {
+    const rules = RULES[lang] || [];
+    let out = '', plain = '', i = 0;
+    if (lang === 'yaml') {
+      const m = /^(\s*(?:-\s+)?)([\w.-]+)(?=:(?:\s|$))/.exec(line);
+      if (m) { out = esc(m[1]) + `<span class="t-k">${esc(m[2])}</span>`; i = m[0].length; }
+    }
+    while (i < line.length) {
+      let hit = null;
+      for (const [cls, re] of rules) {
+        re.lastIndex = i;
+        const m = re.exec(line);
+        if (m && m[0].length) { hit = [cls, m[0]]; break; }
+      }
+      if (hit) { out += esc(plain) + `<span class="t-${hit[0]}">${esc(hit[1])}</span>`; plain = ''; i += hit[1].length; }
+      else plain += line[i++];
+    }
+    return out + esc(plain);
+  }
+  $$('pre.code').forEach(pre => {
+    const lines = pre.textContent.replace(/\s+$/, '').split('\n');
+    pre.innerHTML = lines.map(l => `<span class="ln">${tokenize(l, pre.dataset.lang)}</span>`).join('');
+  });
+
+  /* ---------- 進場設定：打字長度、依序延遲 ---------- */
+  $$('.typed').forEach(el => el.style.setProperty('--n', [...el.textContent].length));
+  $$('[data-stagger]').forEach(box => {
+    const step = +box.dataset.stagger, count = {};
+    $$(':scope > .fx', box).forEach(el => {
+      const k = el.dataset.in || '0';
+      count[k] = (count[k] ?? -1) + 1;
+      el.style.setProperty('--d', count[k] * step + 'ms');
+    });
+  });
+
+  /* ---------- 計時器：換步驟時 flush，換場景時 cancel ---------- */
+  let timers = [];
+  function later(ms, fn) {
+    const t = { fn };
+    t.id = setTimeout(() => { timers = timers.filter(x => x !== t); fn(); }, ms);
+    timers.push(t);
+  }
+  function flush() { const ts = timers; timers = []; ts.forEach(t => { clearTimeout(t.id); t.fn(); }); }
+  function cancel() { timers.forEach(t => clearTimeout(t.id)); timers = []; }
+
+  /* ---------- 自訂動畫（hook）
+     deck.hook(name, fn)                       fn(scene, beat, animate)：每一步重建狀態
+     deck.hook(name, { enter, leave, beat })   enter(scene)／leave(scene)：開始、停止持續動畫 ---------- */
+  const HOOKS = {};
+  let entered = null, booted = false;
+  function callHook(sc, kind, ...args) {
+    const h = sc && HOOKS[sc.dataset.hook];
+    if (!h) return;
+    try {
+      if (typeof h === 'function') { if (kind === 'beat') h(sc, ...args); }
+      else h[kind]?.(sc, ...args);
+    } catch (e) { console.error(`[hook ${sc.dataset.hook}.${kind}]`, e); }
+  }
+  function hook(name, h) {
+    HOOKS[name] = h;
+    const sc = scenes[st.s];
+    if (booted && sc.dataset.hook === name) { callHook(sc, 'enter'); callHook(sc, 'beat', st.b, false); }
+  }
+  // 進場時重播 CSS keyframes；不播動畫（倒退、減少動態）時直接跳到結束狀態
+  function restartCss(sc, animate) {
+    if (!sc.getAnimations || !window.CSSAnimation) return;
+    for (const a of sc.getAnimations({ subtree: true })) {
+      if (!(a instanceof CSSAnimation)) continue;
+      try {
+        if (animate) a.currentTime = 0;
+        else if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish();
+      } catch (e) {}
+    }
+  }
+
+  /* ---------- 步驟（beat）套用 ---------- */
+  function beatsOf(sc) {
+    if (sc.dataset.beats) return +sc.dataset.beats;
+    const ks = $$('[data-in],[data-cur]', sc).map(e => +(e.dataset.in ?? e.dataset.cur));
+    $$('pre.code[data-focus]', sc).forEach(p => ks.push(p.dataset.focus.split('|').length - 1));
+    return Math.max(0, ...ks) + 1;
+  }
+  function ranges(str) {
+    const set = new Set();
+    str.split(',').filter(Boolean).forEach(p => {
+      const [a, z] = p.split('-').map(Number);
+      for (let k = a; k <= (z || a); k++) set.add(k);
+    });
+    return set;
+  }
+  function applyBeat(sc, b, animate) {
+    if (!animate) sc.classList.add('instant');
+    $$('.fx', sc).forEach(el => {
+      const i = +(el.dataset.in || 0), o = el.dataset.out;
+      el.classList.toggle('on', b >= i && !(o !== undefined && b >= +o));
+    });
+    $$('.typed', sc).forEach(el => {
+      const on = el.closest('.fx')?.classList.contains('on');
+      if (!on) el.classList.remove('done');
+      else if (!animate) el.classList.add('done');
+    });
+    $$('[data-cur]', sc).forEach(el => el.classList.toggle('cur', +el.dataset.cur === b));
+    $$('pre.code[data-focus]', sc).forEach(pre => {
+      const list = pre.dataset.focus.split('|');
+      const set = ranges(list[Math.min(b, list.length - 1)]);
+      pre.classList.toggle('focused', set.size > 0);
+      $$('.ln', pre).forEach((ln, i) => ln.classList.toggle('hot', set.has(i + 1)));
+    });
+    sc.dataset.beat = b;
+    callHook(sc, 'beat', b, animate);
+    if (!animate) { void sc.offsetWidth; sc.classList.remove('instant'); }
+  }
+  function resetScene(sc) {
+    sc.classList.add('instant');
+    $$('.fx', sc).forEach(e => e.classList.remove('on'));
+    $$('.typed', sc).forEach(e => e.classList.remove('done'));
+    $$('.cur', sc).forEach(e => e.classList.remove('cur'));
+    void sc.offsetWidth;
+    sc.classList.remove('instant');
+  }
+
+  /* ---------- 導覽 ---------- */
+  function enter(s, b, animate) {
+    cancel();
+    const prev = scenes[st.s], sc = scenes[s];
+    animate = animate && !reduce.matches;
+    if (prev !== sc) prev.classList.remove('active');
+    if (entered !== sc) { callHook(entered, 'leave'); entered = sc; callHook(sc, 'enter'); }
+    if (animate) resetScene(sc);
+    sc.classList.add('active');
+    st.s = s; st.b = b;
+    applyBeat(sc, b, animate);
+    restartCss(sc, animate);
+    sync();
+  }
+  function step(dir) {
+    const sc = scenes[st.s];
+    if (dir > 0) {
+      if (st.b + 1 < beatsOf(sc)) { flush(); st.b++; applyBeat(sc, st.b, !reduce.matches); sync(); return true; }
+      if (st.s + 1 < scenes.length) { enter(st.s + 1, 0, true); return true; }
+      return false;
+    }
+    if (st.b > 0) { cancel(); st.b--; applyBeat(sc, st.b, false); sync(); return true; }
+    if (st.s > 0) { enter(st.s - 1, beatsOf(scenes[st.s - 1]) - 1, false); return true; }
+    return false;
+  }
+  // 重播目前這一步：前面的步驟立即完成，這一步重新播放
+  function replay() {
+    const sc = scenes[st.s], animate = !reduce.matches;
+    cancel();
+    callHook(sc, 'leave');
+    resetScene(sc);
+    callHook(sc, 'enter');
+    if (st.b > 0) applyBeat(sc, st.b - 1, false);
+    applyBeat(sc, st.b, animate);
+    restartCss(sc, animate);
+    if (st.playing) arm();
+  }
+  function nav(dir) { step(dir); if (st.playing) arm(); }
+  function jump(s) { enter(s, 0, true); if (st.playing) arm(); }
+
+  /* ---------- 控制列、進度、講稿 ---------- */
+  const segs = $('#segs');
+  const last = scenes.length - 1;
+  scenes.forEach((sc, i) => {
+    const b = document.createElement('button');
+    b.className = 'seg'; b.type = 'button';
+    b.title = `${pad(i)} ${sc.dataset.title}`;
+    b.setAttribute('aria-label', `跳到 ${pad(i)}：${sc.dataset.title}`);
+    b.addEventListener('click', () => jump(i));
+    segs.append(b);
+  });
+  const segEls = [...segs.children];
+  function sync() {
+    const sc = scenes[st.s], n = beatsOf(sc);
+    stage.dataset.s = st.s;
+    $('#wIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    $('#wTitle').textContent = sc.dataset.title;
+    $('#fPart').textContent = sc.dataset.part;
+    $('#fIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    segEls.forEach((el, i) => el.style.setProperty('--p', i < st.s ? 1 : i > st.s ? 0 : (st.b + 1) / n));
+    $('#notesH').textContent = `講稿 · ${pad(st.s)} ${sc.dataset.title}`;
+    $('#notesL').innerHTML = $('template.say', sc)?.innerHTML ?? '';
+    try { history.replaceState(null, '', '#s' + st.s); } catch (e) {}
+  }
+
+  let playT = 0, wake = null;
+  const bPlay = $('#bPlay');
+  function durOf(sc, b) {
+    const d = (sc.dataset.dur || '').split(',').map(Number);
+    return d[Math.min(b, d.length - 1)] || 5500;
+  }
+  function arm() {
+    clearTimeout(playT);
+    if (!st.playing) return;
+    playT = setTimeout(() => { if (step(1)) arm(); else setPlay(false); }, durOf(scenes[st.s], st.b));
+  }
+  async function setPlay(on) {
+    st.playing = on;
+    bPlay.setAttribute('aria-pressed', on);
+    $('#bPlayL').textContent = on ? '暫停' : '自動播放';
+    if (on) {
+      if (st.s === last && st.b === beatsOf(scenes[last]) - 1) enter(0, 0, true);
+      arm();
+      try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
+    } else {
+      clearTimeout(playT);
+      try { await wake?.release(); } catch (e) {}
+      wake = null;
+    }
+  }
+  const notes = $('#notes'), bNotes = $('#bNotes');
+  function showNotes(on) {
+    notes.hidden = !on;
+    bNotes.setAttribute('aria-pressed', on);
+    try { localStorage.setItem(NOTES_KEY, on ? '1' : '0'); } catch (e) {}
+  }
+  async function toggleFull() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await app.requestFullscreen();
+    } catch (e) {}
+  }
+  document.addEventListener('fullscreenchange', () => $('#bFull').setAttribute('aria-pressed', !!document.fullscreenElement));
+
+  $('#bPrev').addEventListener('click', () => nav(-1));
+  $('#bNext').addEventListener('click', () => nav(1));
+  $('#bReplay').addEventListener('click', replay);
+  bPlay.addEventListener('click', () => setPlay(!st.playing));
+  bNotes.addEventListener('click', () => showNotes(notes.hidden));
+  $('#bFull').addEventListener('click', toggleFull);
+  // 滑鼠點按鈕不搶焦點，空白鍵才會一直是「下一步」
+  $('#bar').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+
+  // 場景自己要用的按鍵：在 capture 階段 preventDefault，引擎就不處理
+  addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if ((k === ' ' || k === 'Enter') && e.target.closest?.('button')) return;
+    if (e.target.closest?.('input,textarea,select,[contenteditable]')) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); nav(1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); nav(-1); }
+    else if (k === 'Home') { e.preventDefault(); jump(0); }
+    else if (k === 'End') { e.preventDefault(); jump(last); }
+    else if (k === 'p' || k === 'P') setPlay(!st.playing);
+    else if (k === 'r' || k === 'R') replay();
+    else if (k === 'n' || k === 'N') showNotes(notes.hidden);
+    else if (k === 'f' || k === 'F') toggleFull();
+  });
+
+  // 點舞台前進；左右滑動切換。加了 data-interactive 的區塊（可拖曳、可操作的展示）不觸發換頁
+  let px = null, py = 0;
+  vp.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('[data-interactive]')) { px = null; return; }
+    px = e.clientX; py = e.clientY;
+  });
+  vp.addEventListener('pointerup', e => {
+    if (px === null) return;
+    const dx = e.clientX - px, dy = e.clientY - py;
+    px = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) nav(dx < 0 ? 1 : -1);
+    else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) nav(1);
+  });
+  vp.addEventListener('pointercancel', () => { px = null; });
+
+  /* ---------- 舞台縮放 ---------- */
+  function fit() {
+    const r = vp.getBoundingClientRect();
+    stage.style.setProperty('--s', Math.max(.05, Math.min(r.width / 1600, r.height / 900)));
+  }
+  new ResizeObserver(fit).observe(vp);
+  fit();
+
+  /* ---------- 對外介面：場景腳本、檢查工具用 ---------- */
+  window.deck = {
+    scenes, beatsOf, hook, later, replay,
+    get index() { return { s: st.s, b: st.b }; },
+    go(s, b = 0, animate = false) {
+      s = Math.min(Math.max(s, 0), last);
+      enter(s, Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1), animate);
+    },
+    next: () => nav(1),
+    prev: () => nav(-1),
+    // 讀主題 token，給 Canvas／WebGL 用，例如 deck.css('--accent')
+    css: name => getComputedStyle(stage).getPropertyValue(name).trim(),
+    get reduced() { return reduce.matches; },
+  };
+
+  /* ---------- 啟動 ---------- */
+  try { if (localStorage.getItem(NOTES_KEY) === '1') showNotes(true); } catch (e) {}
+  function boot(data) {
+    let s = 0, b = 0;
+    const m = /^#s(\d+)$/.exec(location.hash);
+    if (data && Number.isInteger(data.s)) { s = data.s; b = data.b | 0; }
+    else if (m) s = +m[1];
+    s = Math.min(Math.max(s, 0), last);
+    b = Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1);
+    enter(s, b, false);
+    booted = true;
+  }
+  window.claude?.hot?.snapshot?.(() => ({ s: st.s, b: st.b }));
+  window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+})();
+</script>
+
+<script>
+/* ==================== 本主題：skill 資料、風險層級、地圖與跳段 ==================== */
+(() => {
+  // 27 個 skill，順序就是簡報介紹的順序。證據見 doc/mattpocock-skills/research.md 3.2。
+  //   part     簡報的部分（地圖分欄用）
+  //   inv      user = 只有人能觸發（disable-model-invocation: true）；model = agent 會自己觸發
+  //   flags    研究查到的行為：
+  //            docs 寫文件（repo 或暫存資料夾）  code 改原始碼或測試  cmd 執行建置、測試、腳本
+  //            git 本機 commit 或開分支  tracker 寫入設定好的 issue tracker（本機檔案或 GitHub／GitLab）
+  //            push 推分支或開 PR  merge 合併多個分支  secrets 寫入憑證  untrusted 執行外部提供的程式碼
+  //            subagent 開 subagent 或背景 agent  cred 需要 gh／glab 登入
+  //   expected 研究定下的層級；riskLevel() 算出的結果要和它一致
+  const SKILLS = [
+    { id: 'grill-me',                      part: '二 · 對齊',   inv: 'user',  flags: ['subagent'],                                         expected: 'L0' },
+    { id: 'grilling',                      part: '二 · 對齊',   inv: 'model', flags: ['subagent'],                                         expected: 'L0' },
+    { id: 'grill-with-docs',               part: '二 · 對齊',   inv: 'user',  flags: ['docs', 'subagent'],                                 expected: 'L1' },
+    { id: 'domain-modeling',               part: '二 · 對齊',   inv: 'model', flags: ['docs'],                                             expected: 'L1' },
+    { id: 'wait-what',                     part: '二 · 對齊',   inv: 'user',  flags: [],                                                   expected: 'L0' },
+    { id: 'to-questionnaire',              part: '二 · 對齊',   inv: 'user',  flags: ['docs'],                                             expected: 'L1' },
+    { id: 'setup-matt-pocock-skills',      part: '三 · 規劃',   inv: 'user',  flags: ['docs', 'tracker', 'cred'],                          expected: 'L1/L3' },
+    { id: 'research',                      part: '三 · 規劃',   inv: 'model', flags: ['docs', 'subagent'],                                 expected: 'L1' },
+    { id: 'prototype',                     part: '三 · 規劃',   inv: 'model', flags: ['code', 'git'],                                      expected: 'L2' },
+    { id: 'to-spec',                       part: '三 · 規劃',   inv: 'user',  flags: ['tracker', 'cred'],                                  expected: 'L1/L3' },
+    { id: 'to-tickets',                    part: '三 · 規劃',   inv: 'user',  flags: ['tracker', 'cred'],                                  expected: 'L1/L3' },
+    { id: 'wayfinder',                     part: '三 · 規劃',   inv: 'user',  flags: ['tracker', 'push', 'subagent', 'cred'],              expected: 'L3' },
+    { id: 'tdd',                           part: '四 · 實作',   inv: 'model', flags: ['code', 'cmd'],                                      expected: 'L2' },
+    { id: 'implement',                     part: '四 · 實作',   inv: 'user',  flags: ['code', 'cmd', 'git', 'subagent'],                   expected: 'L2' },
+    { id: 'implement-spec',                part: '四 · 實作',   inv: 'user',  flags: ['code', 'cmd', 'git', 'merge', 'push', 'tracker', 'subagent', 'cred'], expected: 'L3' },
+    { id: 'wizard',                        part: '四 · 實作',   inv: 'model', flags: ['docs', 'cmd', 'secrets', 'cred'],                   expected: 'L3' },
+    { id: 'code-review',                   part: '五 · 交付',   inv: 'model', flags: ['subagent'],                                         expected: 'L0' },
+    { id: 'pr',                            part: '五 · 交付',   inv: 'model', flags: [],                                                   expected: 'L0' },
+    { id: 'retro',                         part: '五 · 交付',   inv: 'user',  flags: [],                                                   expected: 'L0' },
+    { id: 'triage',                        part: '六 · 維護',   inv: 'user',  flags: ['tracker', 'untrusted', 'docs', 'cred'],             expected: 'L3' },
+    { id: 'diagnosing-bugs',               part: '六 · 維護',   inv: 'model', flags: ['code', 'cmd'],                                      expected: 'L2' },
+    { id: 'codebase-design',               part: '六 · 維護',   inv: 'model', flags: ['subagent'],                                         expected: 'L0' },
+    { id: 'improve-codebase-architecture', part: '六 · 維護',   inv: 'user',  flags: ['docs', 'subagent'],                                 expected: 'L1' },
+    { id: 'handoff',                       part: '七 · 通用',   inv: 'user',  flags: ['docs'],                                             expected: 'L1' },
+    { id: 'teach',                         part: '七 · 通用',   inv: 'user',  flags: ['docs'],                                             expected: 'L1' },
+    { id: 'writing-for-agents',            part: '七 · 通用',   inv: 'model', flags: ['docs'],                                             expected: 'L1' },
+    { id: 'ask-matt',                      part: '八 · 工作流', inv: 'user',  flags: [],                                                   expected: 'L0' },
+  ];
+
+  // 依 skill.flags 算出風險層級：'L0'、'L1'、'L1/L3'、'L2' 或 'L3'。
+  // 判準是「最壞會動到哪裡」，見 doc/mattpocock-skills/plan.md 第 5 節「風險層級」。
+  // 結果和 expected 不一致時會 console.error，check-deck 會判定失敗。
+  const L3_FLAGS = ['push', 'merge', 'secrets', 'untrusted'];   // 對外或難還原
+  const L2_FLAGS = ['code', 'cmd', 'git'];                      // 改程式、跑指令、本機 commit
+  function riskLevel(skill) {
+    const f = new Set(skill.flags);
+    // 對外或難還原的行為一出現就是 L3，即使同時寫 tracker（wayfinder 的 push、triage 執行外部 PR）
+    if (L3_FLAGS.some(x => f.has(x))) return 'L3';
+    if (L2_FLAGS.some(x => f.has(x))) return 'L2';
+    // 唯一的寫入對象是 tracker：setup 選本機 .scratch/ 是 L1，選 GitHub／GitLab 是 L3
+    if (f.has('tracker')) return 'L1/L3';
+    if (f.has('docs')) return 'L1';
+    // subagent（成本）和 cred（要先登入）只是標記，不影響層級
+    return 'L0';
+  }
+
+  const LV = { 'L0': '0', 'L1': '1', 'L1/L3': '13', 'L2': '2', 'L3': '3' };
+  const byId = {};
+  let warned = false;
+  for (const s of SKILLS) {
+    let got = null;
+    try { got = riskLevel(s); } catch (e) { console.error(`[riskLevel] ${s.id}：${e.message}`); }
+    if (got == null) {
+      if (!warned) { console.warn('riskLevel() 還沒實作，暫時使用研究定下的 expected'); warned = true; }
+      got = s.expected;
+    } else if (got !== s.expected) {
+      console.error(`[riskLevel] ${s.id} 算出 ${got}，研究定下的是 ${s.expected}`);
+    }
+    if (!(got in LV)) { console.error(`[riskLevel] ${s.id} 回傳了不認得的層級：${got}`); got = s.expected; }
+    s.level = got;
+    byId[s.id] = s;
+  }
+
+  const icon = id => `<svg><use href="#i-${id}"/></svg>`;
+  const has = (s, f) => (f === 'auto' ? s.inv === 'model' : s.flags.includes(f));
+  const wrapName = id => id.replace(/-/g, '-<wbr>');
+  const lvLabel = l => l.replace('/', '／');
+
+  // 每個 skill 段的風險條：層級刻度 + 三個標記，放在證據文字前面
+  const LVNAME = ['只對話', '寫文件', '改程式', '對外'];
+  const FLAGS = [['auto', '自動觸發'], ['subagent', '分身 agent'], ['cred', '需要憑證']];
+  document.querySelectorAll('.risk-strip[data-skill]').forEach(el => {
+    const s = byId[el.dataset.skill];
+    if (!s) return console.error(`[risk-strip] 找不到 skill：${el.dataset.skill}`);
+    const hits = s.level === 'L1/L3' ? [1, 3] : [+LV[s.level]];
+    const meter = `<div class="meter" aria-label="風險層級 ${lvLabel(s.level)}">${[0, 1, 2, 3].map(i =>
+      `<div class="lv${hits.includes(i) ? ' hit' : ''}" data-l="${i}"><b>L${i}</b><span>${LVNAME[i]}</span></div>`).join('')}</div>`;
+    const flags = `<div class="flags">${FLAGS.map(([f, t]) =>
+      `<span class="flag f-${f}${has(s, f) ? ' hit' : ''}">${icon(f)}<span>${t}</span></span>`).join('')}</div>`;
+    el.insertAdjacentHTML('afterbegin', meter + flags);
+  });
+
+  // 地圖：依部分分欄，點了跳到該 skill 的段落
+  const COLS = [['二 · 對齊', '對齊'], ['三 · 規劃', '規劃'], ['四 · 實作', '實作'], ['五 · 交付', '交付'], ['六 · 維護', '維護'], ['七 · 通用', '通用'], ['八 · 工作流', '入口']];
+  const tile = s => `<button type="button" class="tile${s.inv === 'model' ? ' auto' : ''}" data-l="${LV[s.level]}" data-go="${s.id}" data-interactive>` +
+    `<span class="nm">${wrapName(s.id)}</span><span class="meta"><span class="zap">${icon('auto')}</span><span class="lvl" data-l="${LV[s.level]}">${lvLabel(s.level)}</span></span></button>`;
+  document.querySelectorAll('.map').forEach(map => {
+    map.innerHTML = COLS.map(([p, name]) =>
+      `<div class="map-col"><h4>${name}</h4>${SKILLS.filter(s => s.part === p).map(tile).join('')}</div>`).join('');
+  });
+
+  // 速查表：依層級分欄。「自動觸發 + L2 以上」是要特別留意的組合
+  const CHEAT = [['L0', '只對話'], ['L1', '寫文件'], ['L1/L3', '看 tracker'], ['L2', '改程式'], ['L3', '對外']];
+  const watch = s => s.inv === 'model' && (s.level === 'L2' || s.level === 'L3');
+  document.querySelectorAll('.cheat').forEach(box => {
+    box.innerHTML = CHEAT.map(([l, name]) => {
+      const list = SKILLS.filter(s => s.level === l);
+      return `<div class="cheat-col" data-l="${LV[l]}"><h4>${lvLabel(l)}<span>${name} · ${list.length}</span></h4>` +
+        list.map(s => `<button type="button" class="cs${watch(s) ? ' watch' : ''}" data-go="${s.id}" data-interactive><span>${s.id}</span><span class="ic">` +
+          `${has(s, 'auto') ? `<span class="z">${icon('auto')}</span>` : ''}${has(s, 'subagent') ? icon('subagent') : ''}${has(s, 'cred') ? icon('cred') : ''}</span></button>`).join('') +
+        `</div>`;
+    }).join('');
+  });
+
+  // 跳段：從 deck.scenes 依 data-skill 找，不寫死段落編號
+  const scenes = deck.scenes;
+  const sceneOf = id => scenes.findIndex(sc => sc.dataset.skill === id);
+  const mapAt = scenes.findIndex(sc => 'map' in sc.dataset);
+  document.getElementById('stage').addEventListener('click', e => {
+    const to = e.target.closest('[data-go]');
+    if (to) { const i = sceneOf(to.dataset.go); if (i >= 0) deck.go(i, 0, true); return; }
+    if (e.target.closest('.tomap') && mapAt >= 0) deck.go(mapAt, 0, true);
+  });
+  // 工作流節點的 data-go 都要有對應的段落
+  document.querySelectorAll('[data-go]').forEach(el => { if (sceneOf(el.dataset.go) < 0) console.error(`[data-go] 沒有這個 skill 的段落：${el.dataset.go}`); });
+})();
+</script>
