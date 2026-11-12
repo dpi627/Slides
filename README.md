@@ -42,6 +42,7 @@ Slides/
 | `threejs-intro` | three.js 入門：WebGL 原理、最小範例與四個 3D 展示 | 前端、3D | [research.md](doc/threejs-intro/research.md) | [plan.md](doc/threejs-intro/plan.md) | [index.html](pub/threejs-intro/index.html) | [Artifact](https://claude.ai/artifact/TC516TZGT2K21krVzgPWfN) | v1.1 完成 |
 | `oad-ai-dev` | OAD：Optimized AI Development，2021～2026 AI 開發演進與部門做法 | AI、開發流程 | [research.md](doc/oad-ai-dev/research.md) | [plan.md](doc/oad-ai-dev/plan.md) | [index.html](pub/oad-ai-dev/index.html) | [Artifact](https://claude.ai/artifact/Mr5S2CLPvZEg3QHfcZ2mNF) | v1 完成 |
 | `windows-env-vars` | Windows 環境變數：範圍與生命週期、cmd／PowerShell、.NET 設定，桌面、排程、服務、IIS 的設定位置 | 開發流程、Windows | [research.md](doc/windows-env-vars/research.md) | [plan.md](doc/windows-env-vars/plan.md) | [index.html](pub/windows-env-vars/index.html) | [Artifact](https://claude.ai/artifact/2yubQGZjyiwVGiX1k7Y8XR) | v1.1 完成 |
+| `mattpocock-skills` | mattpocock/skills 導覽：27 個 agent skill 的用途、範例、注意事項、風險層級與四條工作流 | AI、開發流程 | [research.md](doc/mattpocock-skills/research.md) | [plan.md](doc/mattpocock-skills/plan.md) | [index.html](pub/mattpocock-skills/index.html) | [Artifact](https://claude.ai/artifact/SV11cygcdSJNZpPJjRDYwM) | v1 完成 |
 
 ## 新增主題
 
