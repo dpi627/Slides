@@ -3,15 +3,15 @@
 | 項目 | 內容 |
 |---|---|
 | slug | `mattpocock-skills` |
-| 狀態 | v1 完成 |
+| 狀態 | v1.1 完成（檔案總管視圖） |
 | 資料蒐集 | [research.md](research.md) |
 | 輸出 | `pub/mattpocock-skills/index.html` |
 | 線上版本 | https://claude.ai/artifact/SV11cygcdSJNZpPJjRDYwM |
-| 最後更新 | 2026-11-12 |
+| 最後更新 | 2026-11-13 |
 
 ## 1. 目標
 
-看完後，能說出 mattpocock/skills 裡 27 個 skill 各自什麼時候用、會動到什麼：只對話、寫文件、改程式，還是寫進 issue tracker 或 push。也知道哪些 skill 會由 agent 自己觸發，並能照四條工作流（新功能、修 bug、大型改版、非程式）在自己的專案試用。
+看完後，能說出 mattpocock/skills 裡 27 個 skill 各自什麼時候用、會動到什麼：只對話、寫文件、改程式，還是寫進 issue tracker 或 push。並能看懂 27 個 skill 各自的真實安裝目錄（SKILL.md、agents/、腳本及附屬文件）與執行後可能寫出的檔案／外部物件；也知道哪些 skill 會由 agent 自己觸發，並能照四條工作流（新功能、修 bug、大型改版、非程式）在自己的專案試用。
 
 ## 2. 受眾
 
@@ -29,6 +29,8 @@
 - 互動：
   - 第 06 段的 skill 地圖可以點，跳到該 skill 的段落。
   - 每個 skill 段的標題列有「地圖」按鈕，可以跳回地圖。
+  - 每個 skill 的第 1 步右側顯示**真實上游目錄**檔案總管（27 份均含 SKILL.md 及 agents/openai.yaml；有些另有腳本／參考資料），第 2 步保留原本對話示意，第 3／4 步右側顯示**執行後可能產生的檔案／Issue／Git／對話**（純示意）。
+  - 四條工作流的「產出與注意」改成分系統的檔案總管樹；Git 分支、GitHub Issue、純對話是**概念節點而非實體檔案夾**。
   - 工作流的節點可以點，跳到該 skill 的段落。
 
 ## 4. 主軸範例
@@ -79,13 +81,13 @@
 
 ## 6. 大綱
 
-順序依作者的路由 skill `ask-matt` 的流程，由簡入繁。每個 skill 段固定 4 步：介紹與時機 → 範例 → 注意 → 風險。
+順序依作者的路由 skill `ask-matt` 的流程，由簡入繁。每個 skill 段固定 4 步：**介紹／原始目錄** → **執行範例** → **注意／產物樹** → **風險／產物樹**。步數不變。
 
 | # | 部分 | 段落 | 重點 | 步數 |
 |---|---|---|---|---|
 | v1 | 2026-11-12 | 初版：44 段、159 步。開場 6 段、27 個 skill 各 4 步（介紹、範例、注意、風險）、ask-matt 與四條工作流、風險速查表；地圖、跳回地圖、工作流節點、速查表都可以點。依上游 commit 4ae2317（plugin v1.3.2）；`check-deck` 一般與 `--reduced` 都通過 | 新主題 |
 | 00 | — | 封面 | 非官方導覽；版本與 SHA | 1 |
-| 01 | 一 · 開場 | Skill 是什麼 | `grill-me` 的完整 SKILL.md：frontmatter 加一行指示；用到才載入；skill 會呼叫 skill | 3 |
+| 01 | 一 · 開場 | Skill 是什麼 | Skill 是資料夾，SKILL.md 是必要入口；展示 grill-me 原始檔案及 agents/openai.yaml | 3 |
 | 02 | 一 · 開場 | 為什麼有這套 skill | 四個常見失敗與對應的 skill | 4 |
 | 03 | 一 · 開場 | 兩種觸發方式 | user-invoked 16 個、model-invoked 11 個 | 3 |
 | 04 | 一 · 開場 | 安裝與前置 | plugin 與 skills.sh 擇一；`gh`、Git Bash；撞名時用 `/mattpocock-skills:<name>` | 3 |
@@ -98,10 +100,10 @@
 | 26–29 | 六 · 維護 | triage、diagnosing-bugs、codebase-design、improve-codebase-architecture | bug 與架構 | 各 4 |
 | 30–32 | 七 · 通用 | handoff、teach、writing-for-agents | 跨流程工具 | 各 4 |
 | 33 | 八 · 工作流 | ask-matt | 路由器；context 管理 | 4 |
-| 34–35 | 八 · 工作流 | 新功能從無到有 | 流程泳道；產出與注意 | 6＋2 |
-| 36–37 | 八 · 工作流 | 修難纏的 bug | 兩個入口；產出與注意 | 5＋2 |
-| 38–39 | 八 · 工作流 | 大型改版／架構整理 | 流程泳道；產出與注意 | 5＋2 |
-| 40–41 | 八 · 工作流 | 非程式：決策、學習、交接 | 三條短流程；產出與注意 | 3＋2 |
+| 34–35 | 八 · 工作流 | 新功能從無到有 | 流程泳道；跨系統產物樹與注意 | 6＋2 |
+| 36–37 | 八 · 工作流 | 修難纏的 bug | 兩個入口；跨系統產物樹與注意 | 5＋2 |
+| 38–39 | 八 · 工作流 | 大型改版／架構整理 | 流程泳道；跨系統產物樹與注意 | 5＋2 |
+| 40–41 | 八 · 工作流 | 非程式：決策、學習、交接 | 三條短流程；跨系統產物樹與注意 | 3＋2 |
 | 42 | 九 · 收尾 | 風險速查表 | 27 個依層級排列 | 2 |
 | 43 | 九 · 收尾 | 從哪裡開始 | 第一週可以試的事；版本與更新方式 | 2 |
 
@@ -122,6 +124,13 @@
 | 不用的元素 | 參考圖的 X 形 logo、「AI Skills for Real Engineers」字樣、人物；封面標「非官方導覽」與出處（MIT） | 不冒充原作者的品牌 |
 | class 命名 | 風險條用 `.risk-strip`，地圖磚塊用 `.tile`，不用 `.bar`、`.card`、`.chip` 當自己的元件名稱 | 引擎保留字 |
 
+### v1.1 檔案總管表示法與資料維護
+- **原始安裝包：**以 `sources/upstream/skills/{engineering,productivity}/<skill>/` 的快照為來源；在 `pub/mattpocock-skills/index.html` 注入 `sourceMap`，逐一還原真實目錄階層。這是 v1.3.2／4ae2317 的檔案清單，不是推測的通用 Skill 樣板。
+- **執行後產物：**依 `research.md` 3.2 與既有 ReportTool 範例建立 27 組示意，按照 Workspace（實體檔案）、Issue Tracker、Git、Temp、Chat 分區；只有可確定的實體路徑才畫為資料夾，其餘標示為非實體／可能產生。
+- **時間線：**不增加段落或步數；原本第 0/1/2/3 步分別展示目錄、對話、產物與風險。用各頁 `data-beat` 切換右側內容，不修改引擎。
+- **維護與驗收：**上游更新時需同步刷新 `sourceMap`；`node doc/mattpocock-skills/acceptance.mjs` 驗證 27 個目錄、檔案清單與步數、JS 語法。新檔案樹不得將示意產物寫成上游已存在的檔案。
+- **Portal／Artifact：**本次 GitHub PR 不等於重新發佈既有 Claude Artifact；合併／發佈前依現有流程執行 Playwright 的 `check-deck.mjs`（一般及 reduced）與 `build-portal.mjs`，重新拍封面並更新線上連結。
+
 ## 8. 待辦與後續
 
 - [x] 實作 `riskLevel()`（2026-11-12）：先判 L3 行為、再判 L2、只寫 tracker 回傳 L1／L3、只寫文件 L1；subagent、cred 不影響層級。27 個都和 `expected` 一致，`check-deck` 通過
@@ -132,3 +141,4 @@
 
 | 版本 | 日期 | 變更 | 原因 |
 |---|---|---|---|
+| v1.1 | 2026-11-13 | 27 個 Skill 的真實安裝樹、27 組逐 Skill 執行產物樹、四條工作流的跨系統產物總覽；原本 44 段／159 步與跳段功能保留 | 讓觀眾直接區分 Skill 附檔、真正落地的檔案與 Issue／Git／對話等非實體項目 |
