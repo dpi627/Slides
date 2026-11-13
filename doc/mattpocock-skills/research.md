@@ -5,7 +5,7 @@
 | slug | `mattpocock-skills` |
 | 狀態 | 完成 |
 | 計畫 | [plan.md](plan.md) |
-| 最後更新 | 2026-11-12 |
+| 最後更新 | 2026-11-13 |
 
 本主題用到的來源資料都記在這裡。第 6 節全部打勾、狀態改成「完成」後，才開始寫大綱和製作簡報。上游變動時，照第 5 節重新檢查。
 
@@ -106,6 +106,29 @@
 | handoff | user | L1 | — | 寫一份交接文件到 `$TMPDIR`、`/tmp` 或 `%TEMP%`，不寫進 workspace；遮蔽 secrets |
 | teach | user | L1 | — | 在目前目錄寫 `MISSION.md`、`RESOURCES.md`、`lessons/*.html`、`reference/*.html`、`learning-records/*.md`、`NOTES.md`；上網查資料；可能用 CLI 開啟課程檔 |
 | writing-for-agents | ⚡ | L1 | ⚡ | 參考資料本身不寫檔；用途是修改 skill、AGENTS.md、CLAUDE.md，改了會影響之後每個 session |
+
+### 3.3 Skill 資料夾與執行產物的分界（2026-11-13）
+
+依 `sources/upstream/` 保存的 `4ae2317`／plugin v1.3.2 快照逐一核對 `.claude-plugin/plugin.json` 所列 27 個 Skill，計 **79 個檔案**（包括 27 份 `SKILL.md`、27 份 `agents/openai.yaml`，以及其他 25 個附檔）。**這個特定版本收錄的 27 個 Skill 全部不只一份 SKILL.md**；但通用 Agent Skills 規格只要求 `SKILL.md`，其餘都可選。
+
+實體結構分類：
+
+| 範例 Skill | 快照中的實際相對路徑 | 該怎麼說 |
+|---|---|---|
+| `grill-me` | `SKILL.md`、`agents/openai.yaml` | 最簡形式；`agents/` 是 UI／Agent 中繼資料，不是自動執行的腳本 |
+| `ask-matt` | `SKILL.md`、`PHASE-BOUNDARIES.md`、`agents/openai.yaml` | 額外的流程參考文件 |
+| `tdd` | `SKILL.md`、`mocking.md`、`tests.md`、`agents/openai.yaml` | 拆出的測試／mock 規則 |
+| `diagnosing-bugs` | `SKILL.md`、`agents/openai.yaml`、`scripts/hitl-loop.template.sh` | 真正有 `scripts/` 的案例；腳本是可供參考的模板 |
+| `wizard` | `SKILL.md`、`template.sh`、`agents/openai.yaml` | Shell 範本位於 Skill 根目錄，不是假設有 `scripts/` |
+| `setup-matt-pocock-skills` | `SKILL.md`、`agents/openai.yaml`、`domain.md`、`triage-labels.md`、`issue-tracker-*.md` | 根目錄附有多份安裝用文件 |
+| `teach` | `SKILL.md`、`agents/openai.yaml`、`GLOSSARY-FORMAT.md`、`MISSION-FORMAT.md`、`RESOURCES-FORMAT.md`、`LEARNING-RECORD-FORMAT.md` | 是既有的文件格式樣板，非執行後才生成的檔案 |
+
+- **來源（SOURCE）：**上游已存在的 Skill 目錄。純粹顯示實際快照，不會展示不存在的 `scripts/`、`references/` 或 `assets/`。
+- **執行後（OUTPUT）：**以 ReportTool 日期區間需求為示意，依本文件第 3.2 節來安排「實體檔案／暫存／Issue Tracker／Git／純對話」。L0 的 Skill 沒有假裝產生 `.md` 檔；`pr` 是生成 PR **本文**，不代表已建立遠端 PR；`wizard` 產生 Bash 腳本與**使用者日後執行**產生的狀態分開標。
+- **跨系統展示：**Issue、標籤、branch、commit、PR、聊天不是檔案系統的檔案，檔案總管式介面僅用於視覺分層，必須明確標示「非實體資料夾」。本機 Issue Tracker 會落在 `.scratch/`，與 GitHub Issues 是替代配置，而非同時一定產生。
+- **維護界線：**若更新上游快照，必須重新同步 27 組原始目錄，不得將本次範例中的 `ReportTool.Tests`、`GLOSSARY.md`、`research/*` 等「執行後示意」混入來源清單。
+
+通用規格參考：[Agent Skills specification](https://agentskills.io/specification)、[OpenAI skill-creator](https://github.com/openai/skills/blob/main/skills/.system/skill-creator/SKILL.md)。此段的 **79** 是前述上游版本的可驗證數字，不代表最新版。
 
 ## 4. 發現與筆記
 
