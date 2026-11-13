@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <meta charset="utf-8">
 <title>mattpocock/skills 導覽</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -318,6 +319,49 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .swap>*{grid-area:1/1}
 .map-foot b{color:var(--dim);font-weight:500}
 
+
+/* ---------- Skill 來源與執行產物：檔案總管（snapshot 4ae2317） ---------- */
+.sk-body .sk-left{grid-area:1/1}
+.sk-body .sk-demo{grid-area:1/2;z-index:1}
+.sk-body .sx{grid-area:1/2;z-index:2}
+.sk[data-beat]:not([data-beat="0"]) .sx{opacity:0;visibility:hidden;pointer-events:none}
+.fe-panel{display:flex;flex-direction:column;min-width:0;min-height:0;border:1px solid var(--line-2);border-radius:var(--radius);overflow:hidden;background:var(--code);color:var(--code-fg)}
+.fe-toolbar{flex:none;height:44px;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--code-line);font:600 15px var(--f-mono)}
+.fe-toolbar b{font-weight:600;white-space:nowrap}
+.fe-traffic{display:flex;gap:6px}
+.fe-traffic i{width:8px;height:8px;border:1px solid var(--line-2);border-radius:50%}
+.fe-mode{margin-left:auto;color:var(--code-faint);font:500 11px var(--f-mono);white-space:nowrap}
+.fe-path{padding:14px 20px 13px;background:var(--panel);border-bottom:1px solid var(--code-line);font:500 17px/1.3 var(--f-mono);color:var(--dim);overflow-wrap:anywhere}
+.fe-path b{color:var(--accent)}
+.fe-tree{flex:1;min-height:0;padding:20px 14px;overflow:auto}
+.fe-row{min-height:30px;display:flex;align-items:center;gap:10px;max-width:100%;padding:3px 8px 3px calc(9px + var(--depth)*21px);border-radius:6px;font:500 16px/1.45 var(--f-mono)}
+.fe-row:hover{background:var(--raise)}
+.fe-icon{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;color:var(--code-dim)}
+.fe-folder .fe-icon{color:var(--accent)}
+.fe-branch .fe-icon{color:var(--run)}
+.fe-issue .fe-icon{color:var(--ok)}
+.fe-chat .fe-icon{color:var(--dim)}
+.fe-name{min-width:0;overflow-wrap:anywhere}
+.fe-annotation{margin-left:auto;text-align:right;font:500 12px var(--f-body);color:var(--code-faint);white-space:nowrap}
+.fe-bottom{flex:none;display:flex;justify-content:space-between;gap:12px;padding:11px 18px;border-top:1px solid var(--code-line);font:500 13px/1.5 var(--f-mono);color:var(--code-dim)}
+.fe-bottom b{color:var(--fg)}
+.fe-explain{padding:0 18px 12px;font-size:14px;line-height:1.5;color:var(--code-faint)}
+.fe-intro-note{display:flex;align-items:center;gap:12px;padding:14px 22px;border-top:1px solid var(--code-line);font-size:17px;line-height:1.55;color:var(--code-dim)}
+.fe-intro-note .fe-icon{width:23px;height:23px;color:var(--accent)}
+.fe-intro-note b,.fe-intro-note em{color:var(--fg);font-style:normal}
+.fe-intro-note code{color:var(--accent)}
+.arts.explorer-ready{display:flex;min-width:0;min-height:0;align-content:stretch}
+.fe-output-panel{flex:1}
+.fe-output-sub{padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--code-line);font-size:14px;line-height:1.45;color:var(--dim)}
+.fe-scroll{flex:1;min-height:0;overflow:auto;padding:7px 13px}
+.fe-group{padding:7px 0 8px;border-bottom:1px solid var(--code-line)}
+.fe-group:last-child{border:0}
+.fe-group-title{margin:0 0 3px;padding:0 8px;font:600 12px/1.4 var(--f-mono);letter-spacing:.03em;color:var(--accent)}
+.fe-output-panel .fe-row{min-height:25px;padding-top:2px;padding-bottom:2px;font-size:14px;line-height:1.35}
+.fe-output-panel .fe-icon{width:16px;height:16px}
+.fe-output-panel .fe-annotation{font-size:11px}
+.fe-output-foot{display:block;font:500 12px/1.45 var(--f-body);color:var(--code-faint)}
+
 /* ---------- skill 段：共用版型（固定 4 步：介紹 → 範例 → 注意 → 風險） ---------- */
 .sk{gap:20px}
 .sk-head{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:24px}
@@ -528,7 +572,7 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 
       <!-- 01 Skill 是什麼 -->
       <section class="scene" data-title="Skill 是什麼" data-part="一 · 開場" data-dur="6000,8000,8000">
-        <header class="sh"><p class="eyebrow">一 · 開場</p><h2>一個 skill，就是一份寫給 agent 的 SKILL.md</h2></header>
+        <header class="sh"><p class="eyebrow">一 · 開場</p><h2>一個 Skill 是資料夾，SKILL.md 是必要入口</h2></header>
         <div class="anat">
           <div class="win fx" data-in="0"><div class="win-bar"><span>skills/productivity/grill-me/SKILL.md</span><span>整個檔案</span></div>
 <pre class="code" data-lang="md" data-focus="|1-5|7" style="--cfs:18px">---
@@ -540,7 +584,7 @@ disable-model-invocation: true
 Call the Skill tool with "grilling".</pre>
           </div>
           <div class="anat-pts">
-            <div class="box fx" data-in="0" data-cur="0"><h3>一個資料夾</h3><p>放在 <code>skills/&lt;名稱&gt;/SKILL.md</code>，可以附其他說明檔或腳本。<b>skill 不是程式</b>，是 agent 照著做的指示。</p></div>
+            <div class="box fx" data-in="0" data-cur="0"><h3>一個資料夾</h3><p>放在 <code>skills/&lt;名稱&gt;/SKILL.md</code>，可另含 <code>agents/</code>、說明檔與 <code>scripts/</code>。<b>Skill 不等於程式</b>，是 agent 照著做的指示。</p></div>
             <div class="box fx" data-in="1" data-cur="1"><h3>用到才載入</h3><p>平常 agent 只看得到 <b>name 和 description</b>，要用時才讀全文，所以裝很多也不佔 context。<code>disable-model-invocation: true</code> 表示<b>只有你打 /grill-me 才會執行</b>。</p></div>
             <div class="box fx" data-in="2" data-cur="2"><h3>skill 會叫 skill</h3><p>grill-me 的正文只有一行：交給 grilling 去做。</p>
               <div class="callflow"><span class="u">/grill-me</span><em>→</em><span class="m">grilling</span></div>
@@ -548,7 +592,7 @@ Call the Skill tool with "grilling".</pre>
           </div>
         </div>
         <template class="say">
-          <li>這是 grill-me 的完整 SKILL.md，七行而已。上半部 <code>---</code> 之間是 frontmatter，下面是給 agent 的指示。</li>
+          <li>這是 grill-me 的完整 SKILL.md，七行而已；同一個 Skill 資料夾另外還有 agents/openai.yaml（介面設定）。上半部 <code>---</code> 之間是 frontmatter，下面是給 agent 的指示。</li>
           <li>Claude Code 平常只把每個 skill 的 description 放進 context，用到時才載入全文（官方文件 skills 頁）。所以 skill 可以寫得很長，不會拖慢平常的對話。</li>
           <li><code>disable-model-invocation: true</code>：Claude 不會自己載入這個 skill，只有使用者打 <code>/grill-me</code> 才會執行。下一段會看到，這是這個 repo 分類 skill 的主軸。</li>
           <li>正文「Call the Skill tool with "grilling"」：grill-me 只是一個入口，真正的訪談規則在 grilling。這個 repo 刻意把 skill 拆小，再互相呼叫。</li>
@@ -2512,6 +2556,149 @@ Top recommendation：第 1 張</div>
         `</div>`;
     }).join('');
   });
+
+  // 新增：Skill 本身的實體快照樹 + 4 條工作流的跨系統產物樹。
+  (function mountFileExplorers(sourceMap) {
+  // 檔案清單由 sources/upstream/ 的固定 commit 4ae2317 真實目錄產生。
+  const htmlEscape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const icons = {
+    folder: '<svg class="fe-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3Z"/><path d="M3 10h18"/></svg>',
+    file: '<svg class="fe-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v15H6Z"/><path d="M14 2v6h5M9 13h7M9 17h7"/></svg>',
+    issue: '<svg class="fe-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></svg>',
+    branch: '<svg class="fe-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10M18 9a8 8 0 0 1-8 8H8"/></svg>',
+    chat: '<svg class="fe-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a8 8 0 0 1-8 8H5l-3 3v-9A9 9 0 1 1 21 11Z"/></svg>'
+  };
+  function row(label, kind, depth=0, annotation="") {
+    const icon=icons[kind]||icons.file;
+    return `<div class="fe-row fe-${kind}" style="--depth:${depth}" role="treeitem" aria-level="${depth+1}">`+
+      icon+`<span class="fe-name">${htmlEscape(label)}</span>`+
+      (annotation?`<span class="fe-annotation">${htmlEscape(annotation)}</span>`:"")+"</div>";
+  }
+  function fileTree(paths) {
+    const root={children:new Map()};
+    for(const path of paths) {
+      let n=root;
+      const parts=path.split("/");
+      for(let i=0;i<parts.length;i++){
+        const part=parts[i], folder=i<parts.length-1;
+        if(!n.children.has(part))n.children.set(part,{kind:folder?"folder":"file",children:new Map()});
+        n=n.children.get(part);
+      }
+    }
+    function render(n,depth){
+      return [...n.children.entries()].sort(([an,a],[bn,b])=>(a.kind==="folder"?0:1)-(b.kind==="folder"?0:1)||an.localeCompare(bn,"en"))
+        .map(([name,node])=>row(name+(node.kind==="folder"?"/":""),node.kind,depth,(name==="SKILL.md"?"必要入口":name==="openai.yaml"?"介面設定":""))+render(node,depth+1)).join("");
+    }
+    return render(root,1);
+  }
+  for(const scene of document.querySelectorAll('.scene.sk[data-skill]')){
+    const id=scene.dataset.skill, source=sourceMap[id];
+    if(!source){console.error(`[skill explorer] 快照缺少 ${id}`);continue;}
+    const extras=source.files.length-1;
+    const panel=`<div class="fe-panel sx" aria-label="${htmlEscape(id)} 原始 Skill 目錄">`+
+      `<div class="fe-toolbar"><span class="fe-traffic"><i></i><i></i><i></i></span><b>檔案總管 · Skill 安裝內容</b><span class="fe-mode">UPSTREAM SNAPSHOT</span></div>`+
+      `<div class="fe-path">skills / ${htmlEscape(source.category)} / <b>${htmlEscape(id)}</b></div>`+
+      `<div class="fe-tree" role="tree">${row(id+"/","folder",0)}${fileTree(source.files)}</div>`+
+      `<div class="fe-bottom"><span><b>${source.files.length} 個檔案</b> · SKILL.md + ${extras} 個附檔</span><span>4ae2317 · v1.3.2</span></div>`+
+      `<p class="fe-explain">此處是 Skill 安裝包的真實結構；執行後寫進專案的檔案不在這裡。</p></div>`;
+    scene.querySelector('.sk-body')?.insertAdjacentHTML('beforeend',panel);
+  }
+  document.querySelector('.anat .win')?.insertAdjacentHTML('beforeend',
+    `<div class="fe-intro-note">${icons.folder}<span><b>grill-me/</b> 含 SKILL.md 與 <code>agents/openai.yaml</code>。左側展示的是完整 SKILL.md，<em>不是完整資料夾</em>。</span></div>`);
+
+  // 跨系統的 Issue、Git 及對話不是真正的檔案；只以類檔案總管樹展示位置與關係。
+  const outputSets=[
+    [
+      {title:"WORKSPACE · ReportTool/（實體檔案）",kind:"file",nodes:[
+        {name:"ReportTool/",kind:"folder",children:[
+          {name:"CLAUDE.md",note:"更新 Agent skills 段"},
+          {name:"GLOSSARY.md"},
+          {name:"docs/",kind:"folder",children:[
+            {name:"adr/0001-date-range.md"},
+            {name:"agents/issue-tracker.md"}]},
+          {name:"ReportTool.Tests/ReportFilterTests.cs"},
+          {name:"ReportFilter.cs"}]}]},
+      {title:"GITHUB ISSUES · 線上物件（非資料夾）",kind:"issue",nodes:[
+        {name:"#12 日期區間 spec"},
+        {name:"#13 解析參數 · #14 篩選 · #15 CSV"},
+        {name:"ready-for-agent",note:"標籤"}]},
+      {title:"GIT · 分支／提交（非資料夾）",kind:"branch",nodes:[
+        {name:"feat/report-period"},{name:"prototype/report-period"},{name:"commits / PR"}]},
+      {title:"CHAT · 只存在對話",kind:"chat",nodes:[
+        {name:"訪談決策、審查建議與 retro"}]}
+    ],
+    [
+      {title:"WORKSPACE · ReportTool/（實體檔案）",kind:"file",nodes:[
+        {name:"ReportTool/",kind:"folder",children:[
+          {name:"ReportTool.Tests/EndOfMonthTests.cs",note:"回歸測試"},
+          {name:"ReportFilter.cs",note:"修正"},
+          {name:"CLAUDE.md / CI",note:"retro 建議才修改"}]}]},
+      {title:"GITHUB ISSUES · 線上物件（非資料夾）",kind:"issue",nodes:[
+        {name:"#20 bug 的 agent brief"},
+        {name:"bug · ready-for-agent",note:"標籤"}]},
+      {title:"GIT · 提交（非資料夾）",kind:"branch",nodes:[
+        {name:"fix commit（成立的假設）"},{name:"PR（若後續交付）"}]},
+      {title:"TEMP · 排錯過程（要清理）",kind:"file",nodes:[
+        {name:"[DEBUG-a4f2] log"},
+        {name:"重現腳本、trace"}]}
+    ],
+    [
+      {title:"WORKSPACE · ReportTool/（實體檔案）",kind:"file",nodes:[
+        {name:"ReportTool/",kind:"folder",children:[
+          {name:"GLOSSARY.md"},
+          {name:"docs/adr/",kind:"folder",children:[{name:"0002-scheduler.md"}]},
+          {name:"程式碼與測試"}]}]},
+      {title:"GITHUB ISSUES · 線上物件（非資料夾）",kind:"issue",nodes:[
+        {name:"#30 wayfinder:map"},
+        {name:"decision tickets / spec / 工單"}]},
+      {title:"GIT · 分支／PR（非資料夾）",kind:"branch",nodes:[
+        {name:"research/*",note:"只推送、不合併"},
+        {name:"prototype/*"},
+        {name:"integrate/* / PR"}]},
+      {title:"TEMP · 暫存檔",kind:"file",nodes:[
+        {name:"architecture-report.html",note:"需要網路資源"},
+        {name:"handoff-*.md"}]}
+    ],
+    [
+      {title:"WORKSPACE · 學習／決策（實體檔案）",kind:"file",nodes:[
+        {name:"工作目錄/",kind:"folder",children:[
+          {name:"to-questionnaire-report-period.md"},
+          {name:"MISSION.md"},
+          {name:"RESOURCES.md"},
+          {name:"lessons/",kind:"folder",children:[{name:"lesson-01.html"}]},
+          {name:"learning-records/",kind:"folder",children:[{name:"lesson-01.md"}]},
+          {name:"研究筆記"}]}]},
+      {title:"TEMP · 系統暫存（可能被清除）",kind:"file",nodes:[
+        {name:"%TEMP%/handoff-*.md"}]},
+      {title:"CHAT · 只存在對話",kind:"chat",nodes:[
+        {name:"grill-me 的問答決策",note:"不自動存檔"}]}
+    ]
+  ];
+  function outputRows(nodes, kind, depth=0) {
+    return nodes.map(node=>{
+      const k=node.kind||kind;
+      const line=row(node.name,k,depth,node.note||"");
+      return line+(node.children?outputRows(node.children,kind,depth+1):"");
+    }).join("");
+  }
+  const footnotes=[
+    "示意 · 本機 tracker 時改寫 .scratch/；只有選用 GitHub 才會建立 Issue。",
+    "示意 · Debug log 應清理；PR 是後續交付動作，不是 diagnosing-bugs 自動建立。",
+    "示意 · research/* 分支會推送，但不合併；HTML 報告可能依賴 CDN。",
+    "示意 · 交接文件放系統暫存，資料夾和檔名依執行環境而異。"
+  ];
+  const panels=[...document.querySelectorAll('.arts')];
+  if(panels.length!==outputSets.length)console.error(`[artifacts explorer] 找到 ${panels.length} 個產出頁，預期 4`);
+  panels.forEach((target,i)=>{
+    const groups=outputSets[i];if(!groups)return;
+    target.classList.add('explorer-ready');
+    target.innerHTML=`<div class="fe-panel fe-output-panel"><div class="fe-toolbar"><span class="fe-traffic"><i></i><i></i><i></i></span>`+
+      `<b>檔案總管 · Skill 執行後產物</b><span class="fe-mode">ILLUSTRATION</span></div>`+
+      `<div class="fe-output-sub">檔案、Issue、Git、對話分屬不同位置；不是同一個實體目錄</div>`+
+      `<div class="fe-scroll" role="tree">${groups.map(group=>`<div class="fe-group"><div class="fe-group-title">${htmlEscape(group.title)}</div>${outputRows(group.nodes,group.kind)}</div>`).join("")}</div>`+
+      `<div class="fe-bottom fe-output-foot">${htmlEscape(footnotes[i])}</div></div>`;
+  });
+})({"ask-matt":{"category":"engineering","files":["agents/openai.yaml","PHASE-BOUNDARIES.md","SKILL.md"]},"diagnosing-bugs":{"category":"engineering","files":["agents/openai.yaml","scripts/hitl-loop.template.sh","SKILL.md"]},"grill-with-docs":{"category":"engineering","files":["agents/openai.yaml","SKILL.md"]},"triage":{"category":"engineering","files":["AGENT-BRIEF.md","agents/openai.yaml","OUT-OF-SCOPE.md","SKILL.md"]},"improve-codebase-architecture":{"category":"engineering","files":["agents/openai.yaml","HTML-REPORT.md","SKILL.md"]},"setup-matt-pocock-skills":{"category":"engineering","files":["agents/openai.yaml","domain.md","issue-tracker-github.md","issue-tracker-gitlab.md","issue-tracker-local.md","SKILL.md","triage-labels.md"]},"tdd":{"category":"engineering","files":["agents/openai.yaml","mocking.md","SKILL.md","tests.md"]},"to-spec":{"category":"engineering","files":["agents/openai.yaml","SKILL.md"]},"to-tickets":{"category":"engineering","files":["agents/openai.yaml","SKILL.md"]},"wayfinder":{"category":"engineering","files":["agents/openai.yaml","SKILL.md"]},"implement":{"category":"engineering","files":["agents/openai.yaml","SKILL.md"]},"implement-spec":{"category":"engineering","files":["agents/openai.yaml","SKILL.md"]},"prototype":{"category":"engineering","files":["agents/openai.yaml","LOGIC.md","SKILL.md","UI.md"]},"research":{"category":"engineering","files":["agents/openai.yaml","SKILL.md"]},"domain-modeling":{"category":"engineering","files":["ADR-FORMAT.md","agents/openai.yaml","GLOSSARY-FORMAT.md","SKILL.md"]},"codebase-design":{"category":"engineering","files":["agents/openai.yaml","DEEPENING.md","DESIGN-IT-TWICE.md","SKILL.md"]},"code-review":{"category":"engineering","files":["agents/openai.yaml","SKILL.md"]},"pr":{"category":"engineering","files":["agents/openai.yaml","CREDITS.md","SKILL.md"]},"retro":{"category":"engineering","files":["agents/openai.yaml","SKILL.md"]},"wizard":{"category":"engineering","files":["agents/openai.yaml","SKILL.md","template.sh"]},"grill-me":{"category":"productivity","files":["agents/openai.yaml","SKILL.md"]},"grilling":{"category":"productivity","files":["agents/openai.yaml","SKILL.md"]},"handoff":{"category":"productivity","files":["agents/openai.yaml","SKILL.md"]},"teach":{"category":"productivity","files":["agents/openai.yaml","GLOSSARY-FORMAT.md","LEARNING-RECORD-FORMAT.md","MISSION-FORMAT.md","RESOURCES-FORMAT.md","SKILL.md"]},"to-questionnaire":{"category":"productivity","files":["agents/openai.yaml","SKILL.md"]},"wait-what":{"category":"productivity","files":["agents/openai.yaml","SKILL.md"]},"writing-for-agents":{"category":"productivity","files":["agents/openai.yaml","SKILL-MECHANICS.md","SKILL.md"]}});
 
   // 跳段：從 deck.scenes 依 data-skill 找，不寫死段落編號
   const scenes = deck.scenes;
