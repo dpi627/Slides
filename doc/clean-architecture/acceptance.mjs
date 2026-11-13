@@ -228,10 +228,95 @@ await test('小店面：積木沒有互相穿透', async () => {
   expect(hit.length === 0, `${hit.length} 處穿透，例如：${hit.slice(0, 3).join(' ｜ ')}`);
 });
 
+const hash = () => page.evaluate(() => shopWorld.hash());
+const scenes = await page.evaluate(() => deck.scenes.map(sc => ({ key: sc.dataset.key, beats: deck.beatsOf(sc) })));
+const ref = {};      // 每個姿態的基準雜湊值：'段.步' → hash
+
+await test('姿態數量和每段的步數一致', async () => {
+  for (const sc of scenes) {
+    const n = await page.evaluate(k => shopWorld.posesOf(k), sc.key);
+    expect(n === sc.beats, `${sc.key}：${sc.beats} 步，卻有 ${n} 個姿態`);
+  }
+});
+
+await test('姿態決定性：依序到達、亂序跳到、播動畫到達，積木位置都相同', async () => {
+  for (const [s, sc] of scenes.entries()) for (let b = 0; b < sc.beats; b++) { await go(s, b); ref[s + '.' + b] = await hash(); }
+  // 亂序：固定的跳法，前後各種組合都走到
+  const ids = Object.keys(ref);
+  for (let i = 0, k = 7; i < ids.length; i++, k = (k + 19) % ids.length) {
+    const [s, b] = ids[k].split('.').map(Number);
+    await go(s, b);
+    const h = await hash();
+    expect(h === ref[ids[k]], `直接跳到 ${ids[k]} 的結果和依序到達不同`);
+  }
+  // 播動畫到達：進那一坨、回到小店、拆開、攤平
+  for (const [from, to] of [['2.1', '3.0'], ['4.2', '5.0'], ['5.1', '6.0'], ['15.0', '15.1']]) {
+    await go(...from.split('.').map(Number));
+    await page.evaluate(([s, b]) => deck.go(s, b, true), to.split('.').map(Number));
+    await settle();
+    const h = await hash();
+    expect(h === ref[to], `從 ${from} 播動畫到 ${to}，結果和直接跳到不同`);
+  }
+});
+
+await test('R 重播與倒退之後，積木回到同一個位置', async () => {
+  for (const id of ['6.1', '6.0']) {
+    const [s, b] = id.split('.').map(Number);
+    await go(s, b);
+    await settle();
+    await page.keyboard.press('r');
+    await settle();
+    expect(await hash() === ref[id], `在 ${id} 按 R 之後位置不同`);
+  }
+  await go(6, 1);
+  await page.keyboard.press('ArrowRight');
+  await settle();
+  await page.keyboard.press('ArrowLeft');
+  await settle();
+  const now = await idx();
+  expect(now.s === 6 && now.b === 1, `應該回到 6.1，實際是 ${now.s}.${now.b}`);
+  expect(await hash() === ref['6.1'], '下一步再上一步之後位置不同');
+});
+
+await test('那一坨和小店不會同時出現', async () => {
+  const visible = set => page.evaluate(x => shopWorld.state(x).filter(b => b.s > 0.5).length, set);
+  await go(3, 0);
+  expect(await visible('shop') === 0, '那一坨出現時，小店應該全部收起來');
+  expect(await visible('mud') > 40, '那一坨沒有出現');
+  await go(5, 0);
+  expect(await visible('mud') === 0, '回到小店時，那一坨應該收起來');
+  expect(await visible('shop') > 200, '小店沒有出現');
+});
+
+await test('攤平：每塊都躺在桌面上、互不重疊、沒有超出預留的範圍', async () => {
+  const r = await page.evaluate(() => shopWorld.kit.flatCheck());
+  expect(r.overlaps === 0, `${r.overlaps} 處重疊`);
+  expect(r.floating === 0, `${r.floating} 塊沒有貼在桌面上`);
+  const [x0, z0, x1, z1] = r.bounds;
+  expect(x0 >= -31 && x1 <= 51 && z0 >= -27 && z1 <= 34, `範圍是 x ${x0.toFixed(1)}..${x1.toFixed(1)}、z ${z0.toFixed(1)}..${z1.toFixed(1)}`);
+});
+
+await test('減少動態：換步時直接到位，不播補間', async () => {
+  const rp = await browser.newPage({ viewport: { width: 1632, height: 978 }, reducedMotion: 'reduce' });
+  try {
+    await rp.goto(pathToFileURL(deckPath).href, { waitUntil: 'load' });
+    await rp.waitForFunction(() => window.shopWorld, null, { timeout: 30000 });
+    await rp.evaluate(() => deck.go(5, 1));
+    await rp.keyboard.press('ArrowRight');
+    const r = await rp.evaluate(() => ({ busy: shopWorld.busy, hash: shopWorld.hash(), at: deck.index }));
+    expect(r.at.s === 6 && r.at.b === 0, `應該到 6.0，實際是 ${r.at.s}.${r.at.b}`);
+    expect(!r.busy, '減少動態時不應該有補間');
+    expect(r.hash === ref['6.0'], '減少動態時的位置和一般模式不同');
+  } finally {
+    await rp.close();
+  }
+});
+
 // 給人看的截圖：另開一頁，強制用完整品質（反鋸齒、4096 陰影）
 if (outDir) {
   await mkdir(outDir, { recursive: true });
-  const hi = await browser.newPage({ viewport: { width: 1632, height: 978 } });
+  // 用「減少動態」開：封面不自轉、姿態直接到位，每張只需要畫一兩格
+  const hi = await browser.newPage({ viewport: { width: 1632, height: 978 }, reducedMotion: 'reduce' });
   await hi.addInitScript(() => { window.SHOP_QUALITY = 'gpu'; });
   await hi.goto(pathToFileURL(deckPath).href, { waitUntil: 'load' });
   await hi.evaluate(() => document.fonts.ready);
@@ -246,29 +331,11 @@ if (outDir) {
       await hi.waitForTimeout(400);
     }
   };
-  for (const name of await hi.evaluate(() => shopWorld.views)) {
-    await hi.evaluate(n => shopWorld.view(n), name);
+  const shots = (await hi.evaluate(() => deck.scenes.map((sc, i) => [i, deck.beatsOf(sc) - 1]))).concat([[2, 0], [4, 0], [4, 1], [5, 0], [15, 0], [15, 1]]);
+  for (const [sc, beat] of shots) {
+    await hi.evaluate(([sc, beat]) => deck.go(sc, beat), [sc, beat]);
     await still();
-    await hi.locator('#stage').screenshot({ path: path.join(outDir, `view-${name}.png`) });
-  }
-  // 小店面：四個方向加俯視
-  for (const [name, c] of Object.entries({
-    'shop-front': { az: 0.35, pol: 1.22, dist: 62 }, 'shop-right': { az: 1.75, pol: 1.15, dist: 62 },
-    'shop-back': { az: 3.5, pol: 1.1, dist: 62 }, 'shop-left': { az: 5.0, pol: 1.15, dist: 62 }, 'shop-top': { az: 0, pol: 0.2, dist: 70 },
-  })) {
-    await hi.evaluate(c => shopWorld.look(c), { ...c, tx: 0, ty: 5, tz: 1, shift: 0 });
-    await still();
-    await hi.locator('#stage').screenshot({ path: path.join(outDir, name + '.png') });
-  }
-  // 托盤裡每種零件各有幾塊：從四個方向拍特寫
-  const spare = await hi.evaluate(() => shopWorld.kit.where('tray'));
-  if (spare.length) {
-    const cx = spare.reduce((n, b) => n + b.p[0], 0) / spare.length, cz = spare.reduce((n, b) => n + b.p[2], 0) / spare.length;
-    for (const [i, az] of [0.5, 2.07, 3.64, 5.21].entries()) {
-      await hi.evaluate(c => shopWorld.look(c), { az, pol: 0.86, dist: 44, tx: cx, ty: 1.5, tz: cz, shift: 0 });
-      await still();
-      await hi.locator('#stage').screenshot({ path: path.join(outDir, `parts-${i}.png`) });
-    }
+    await hi.locator('#stage').screenshot({ path: path.join(outDir, `pose-${String(sc).padStart(2, '0')}-${beat}.png`) });
   }
   await hi.close();
   console.log('截圖：' + outDir);
