@@ -362,6 +362,15 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .fe-output-panel .fe-annotation{font-size:11px}
 .fe-output-foot{display:block;font:500 12px/1.45 var(--f-body);color:var(--code-faint)}
 
+
+/* Skill 頁：Beat 0 來源樹、Beat 1 對話示範、Beat 2/3 執行產物樹 */
+.sk-body .ox{grid-area:1/2;z-index:3;opacity:0;visibility:hidden;pointer-events:none}
+.sk[data-beat="2"] .ox,.sk[data-beat="3"] .ox{opacity:1;visibility:visible;pointer-events:auto}
+.sk .ox .fe-scroll{padding:12px 18px}
+.sk .ox .fe-group{padding:10px 0 12px}
+.sk .ox .fe-group-title{font-size:13px}
+.sk .ox .fe-row{min-height:28px;font-size:15px}
+
 /* ---------- skill 段：共用版型（固定 4 步：介紹 → 範例 → 注意 → 風險） ---------- */
 .sk{gap:20px}
 .sk-head{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:24px}
@@ -2699,6 +2708,93 @@ Top recommendation：第 1 張</div>
       `<div class="fe-bottom fe-output-foot">${htmlEscape(footnotes[i])}</div></div>`;
   });
 })({"ask-matt":{"category":"engineering","files":["agents/openai.yaml","PHASE-BOUNDARIES.md","SKILL.md"]},"diagnosing-bugs":{"category":"engineering","files":["agents/openai.yaml","scripts/hitl-loop.template.sh","SKILL.md"]},"grill-with-docs":{"category":"engineering","files":["agents/openai.yaml","SKILL.md"]},"triage":{"category":"engineering","files":["AGENT-BRIEF.md","agents/openai.yaml","OUT-OF-SCOPE.md","SKILL.md"]},"improve-codebase-architecture":{"category":"engineering","files":["agents/openai.yaml","HTML-REPORT.md","SKILL.md"]},"setup-matt-pocock-skills":{"category":"engineering","files":["agents/openai.yaml","domain.md","issue-tracker-github.md","issue-tracker-gitlab.md","issue-tracker-local.md","SKILL.md","triage-labels.md"]},"tdd":{"category":"engineering","files":["agents/openai.yaml","mocking.md","SKILL.md","tests.md"]},"to-spec":{"category":"engineering","files":["agents/openai.yaml","SKILL.md"]},"to-tickets":{"category":"engineering","files":["agents/openai.yaml","SKILL.md"]},"wayfinder":{"category":"engineering","files":["agents/openai.yaml","SKILL.md"]},"implement":{"category":"engineering","files":["agents/openai.yaml","SKILL.md"]},"implement-spec":{"category":"engineering","files":["agents/openai.yaml","SKILL.md"]},"prototype":{"category":"engineering","files":["agents/openai.yaml","LOGIC.md","SKILL.md","UI.md"]},"research":{"category":"engineering","files":["agents/openai.yaml","SKILL.md"]},"domain-modeling":{"category":"engineering","files":["ADR-FORMAT.md","agents/openai.yaml","GLOSSARY-FORMAT.md","SKILL.md"]},"codebase-design":{"category":"engineering","files":["agents/openai.yaml","DEEPENING.md","DESIGN-IT-TWICE.md","SKILL.md"]},"code-review":{"category":"engineering","files":["agents/openai.yaml","SKILL.md"]},"pr":{"category":"engineering","files":["agents/openai.yaml","CREDITS.md","SKILL.md"]},"retro":{"category":"engineering","files":["agents/openai.yaml","SKILL.md"]},"wizard":{"category":"engineering","files":["agents/openai.yaml","SKILL.md","template.sh"]},"grill-me":{"category":"productivity","files":["agents/openai.yaml","SKILL.md"]},"grilling":{"category":"productivity","files":["agents/openai.yaml","SKILL.md"]},"handoff":{"category":"productivity","files":["agents/openai.yaml","SKILL.md"]},"teach":{"category":"productivity","files":["agents/openai.yaml","GLOSSARY-FORMAT.md","LEARNING-RECORD-FORMAT.md","MISSION-FORMAT.md","RESOURCES-FORMAT.md","SKILL.md"]},"to-questionnaire":{"category":"productivity","files":["agents/openai.yaml","SKILL.md"]},"wait-what":{"category":"productivity","files":["agents/openai.yaml","SKILL.md"]},"writing-for-agents":{"category":"productivity","files":["agents/openai.yaml","SKILL-MECHANICS.md","SKILL.md"]}});
+
+  // 新增：所有 27 個 Skill 的執行產物（含無寫檔者）。
+  (function mountExecutionExplorers() {
+  // 依 research.md §3.2 的行為：只對話、Repo、Tracker、Git 和 TEMP 分開列，不推定所有輸出都一定建立。
+  const outputs={
+    "grill-me":{chat:["訪談問題與已確認的決策"]},
+    "grilling":{chat:["逐輪提問、建議答案、確認紀錄"]},
+    "grill-with-docs":{repo:["GLOSSARY.md","docs/adr/0001-report-period.md"],chat:["其他訪談決策（未必寫入檔案）"]},
+    "domain-modeling":{repo:["GLOSSARY.md","docs/adr/0001-report-period.md"],chat:["名詞與取捨的討論"]},
+    "wait-what":{chat:["改寫後的簡明說明"]},
+    "to-questionnaire":{repo:["to-questionnaire-report-period.md"]},
+    "setup-matt-pocock-skills":{repo:["CLAUDE.md（或 AGENTS.md）","docs/agents/issue-tracker.md","docs/agents/domain.md","docs/agents/triage-labels.md"],tracker:["必要的狀態標籤（選 GitHub／GitLab 時）"]},
+    "research":{repo:["研究報告.md（名稱與路徑依需求）"],chat:["背景 agent 的研究摘要"]},
+    "prototype":{repo:["prototype.html（原型示意）"],git:["prototype/report-period 分支","原型 commit（不在 main）"]},
+    "to-spec":{repo:[".scratch/report-period/spec.md（選本機時）"],tracker:["日期區間 spec issue（選遠端時）","ready-for-agent 標籤"]},
+    "to-tickets":{repo:[".scratch/report-period/issues/01-parse.md（選本機時）",".scratch/report-period/issues/02-filter.md（選本機時）"],tracker:["子工單／blocked-by（選遠端時）","ready-for-agent 標籤"]},
+    "wayfinder":{tracker:["wayfinder:map issue","decision tickets 與討論"],git:["research/report-period 分支（push，不開 PR）"]},
+    "tdd":{repo:["ReportTool.Tests/ReportFilterTests.cs","ReportFilter.cs"],chat:["紅燈／綠燈測試結果（不自動 commit）"]},
+    "implement":{repo:["ReportTool.Tests/ReportFilterTests.cs","ReportFilter.cs"],git:["目前分支的 commit（不自動 push）"]},
+    "implement-spec":{repo:["ReportTool.Tests/ReportFilterTests.cs","ReportFilter.cs"],git:["integrate/report-period 整合分支","每張票的臨時 worktree／分支（會清除）","Draft PR"],tracker:["工單完成狀態"]},
+    "wizard":{repo:["setup.sh（由 template.sh 產生）"],temp:[".env（使用者執行腳本後才可能建立）"],tracker:["GitHub Secrets／Variables（使用者執行後）"]},
+    "code-review":{chat:["Standards 審查報告","Spec 審查報告","總結（不改檔）"]},
+    "pr":{chat:["PR 本文草稿：Summary / Evidence / Merge Danger","不自動建立遠端 PR"]},
+    "retro":{chat:["可選擇的改進建議（核准前不修改）"]},
+    "triage":{repo:[".out-of-scope/concept.md（需要時）"],tracker:["Issue／PR 留言","bug、ready-for-agent 等標籤／關票"]},
+    "diagnosing-bugs":{repo:["ReportTool.Tests/EndOfMonthTests.cs","ReportFilter.cs"],temp:["[DEBUG-a4f2] 暫時 log（最終清理）"],chat:["假設、重現指令與驗證結果"]},
+    "codebase-design":{chat:["多方案架構建議（不自動寫檔）"]},
+    "improve-codebase-architecture":{temp:["%TEMP%/architecture-report.html"],repo:["GLOSSARY.md（需要時）","docs/adr/0002-architecture.md（建議時）"]},
+    "handoff":{temp:["%TEMP%/handoff-*.md（暫存交接文件）"]},
+    "teach":{repo:["MISSION.md","RESOURCES.md","lessons/lesson-01.html","reference/example.html","learning-records/lesson-01.md","NOTES.md"]},
+    "writing-for-agents":{repo:["AGENTS.md（依任務修改）","CLAUDE.md（依任務修改）","skills/example/SKILL.md（依任務修改）"]},
+    "ask-matt":{chat:["推薦下一個 Skill 指令與理由","只推薦，不自行執行"]}
+  };
+  const escape = v => String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const symbols={
+    folder:'<svg class="fe-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3Z"/><path d="M3 10h18"/></svg>',
+    file:'<svg class="fe-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v15H6Z"/><path d="M14 2v6h5M9 13h7M9 17h7"/></svg>',
+    tracker:'<svg class="fe-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></svg>',
+    git:'<svg class="fe-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10M18 9a8 8 0 0 1-8 8H8"/></svg>',
+    chat:'<svg class="fe-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a8 8 0 0 1-8 8H5l-3 3v-9A9 9 0 1 1 21 11Z"/></svg>'
+  };
+  function drawFilePaths(paths){
+    const root={children:new Map()};
+    for(const path of paths){
+      let node=root;
+      const segments=path.split("/");
+      for(let i=0;i<segments.length;i++){
+        const name=segments[i],dir=i<segments.length-1;
+        if(!node.children.has(name))node.children.set(name,{isFolder:dir,children:new Map()});
+        node=node.children.get(name);
+      }
+    }
+    function walk(node,depth){
+      return [...node.children.entries()].sort(([x,a],[y,b])=>Number(b.isFolder)-Number(a.isFolder)||x.localeCompare(y,'en')).map(([name,item])=>
+        `<div class="fe-row fe-${item.isFolder?'folder':'file'}" style="--depth:${depth}">${symbols[item.isFolder?'folder':'file']}<span class="fe-name">${escape(name)}${item.isFolder?'/':''}</span></div>`+
+        walk(item,depth+1)).join('');
+    }
+    return walk(root,0);
+  }
+  const types=[
+    ['repo','WORKSPACE · 專案檔案（實體）'],
+    ['tracker','ISSUE TRACKER · 線上物件（非資料夾）'],
+    ['git','GIT · 分支／提交（非資料夾）'],
+    ['temp','TEMP · 暫存檔（可能消失）'],
+    ['chat','CHAT · 對話紀錄（未寫成檔案）']
+  ];
+  function groupOutput(kind,label,paths) {
+    const markup=(kind==='repo'||kind==='temp')?drawFilePaths(paths):paths.map(name=>
+      `<div class="fe-row fe-${kind==='git'?'branch':kind==='tracker'?'issue':'chat'}" style="--depth:0">`+
+      `${symbols[kind]}<span class="fe-name">${escape(name)}</span></div>`).join('');
+    return `<div class="fe-group"><div class="fe-group-title">${escape(label)}</div>${markup}</div>`;
+  }
+  const scenes=[...document.querySelectorAll('.scene.sk[data-skill]')];
+  scenes.forEach(scene=>{
+    const id=scene.dataset.skill,found=outputs[id];
+    if(!found){console.error(`[skill outputs] 找不到 ${id}`);return;}
+    const group=types.filter(([type])=>found[type]?.length).map(([type,label])=>groupOutput(type,label,found[type])).join('');
+    const noFile=!found.repo?.length&&!found.temp?.length;
+    const panel=`<div class="fe-panel ox" aria-label="${escape(id)} 執行後的產物示意">`+
+      `<div class="fe-toolbar"><span class="fe-traffic"><i></i><i></i><i></i></span><b>檔案總管 · 執行後產物</b><span class="fe-mode">SIMULATION</span></div>`+
+      `<div class="fe-output-sub">ReportTool 情境示意 · 實際結果依選項與任務而定</div>`+
+      `<div class="fe-scroll">${group}</div>`+
+      `<div class="fe-bottom">${noFile?'此 Skill 不保證產生專案檔案；留意外部物件與對話。':'這些是執行後可能出現的內容，不屬於 Skill 安裝包。'}</div></div>`;
+    scene.querySelector('.sk-body')?.insertAdjacentHTML('beforeend',panel);
+  });
+  if(Object.keys(outputs).length!==27||scenes.length!==27)console.error('[skill outputs] 預期 27 個 Skill，請檢查資料表');
+})();
 
   // 跳段：從 deck.scenes 依 data-skill 找，不寫死段落編號
   const scenes = deck.scenes;
