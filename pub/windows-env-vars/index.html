@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <meta charset="utf-8">
 <title>Windows 環境變數</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -734,7 +735,7 @@ path.bad{stroke:var(--fail)}
           <li>先從大家每天都在用的開始：在 cmd 或 PowerShell 打 <code>dotnet</code>、<code>git</code>，不用寫完整路徑就能執行。</li>
           <li><code>where dotnet</code> 會先找目前資料夾，再依 PATH 的順序一個一個資料夾找，第一個找到的就用。</li>
           <li>PowerShell 的 <code>where</code> 是 <code>Where-Object</code> 的別名，打 <code>where dotnet</code> 什麼都不會印，要打 <code>where.exe dotnet</code>。PowerShell 自己的寫法是 <code>Get-Command dotnet</code>，Source 欄就是找到的路徑。</li>
-          <li>兩者有一個差別：cmd 會先找目前資料夾；PowerShell 只找 PATH，目前資料夾的程式要寫成 <code>.\ReportTool.exe</code>。</li>
+          <li>直接打程式名稱執行時，兩者有一個差別：cmd 會先找目前資料夾；PowerShell 只找 PATH，目前資料夾的程式要寫成 <code>.\ReportTool.exe</code>。<code>where.exe</code> 本身在哪個 shell 都會先找目前資料夾。</li>
           <li>PATH 的值是一串用分號隔開的資料夾。它就是環境變數，裝 .NET SDK 時安裝程式把 <code>C:\Program Files\dotnet\</code> 加了進去。</li>
           <li>順序有意義：兩個資料夾都有同名的 exe 時，排前面的贏。</li>
         </template>
@@ -910,7 +911,7 @@ path.bad{stroke:var(--fail)}
                 <div class="tl o fx fade" data-in="1"><b>\\fs01\reports</b></div>
               </div>
             </div>
-            <div class="card icard warn fx" data-in="2"><span class="ix">!</span><div><b>setx 的兩個坑</b><p>值超過 <b>1024 字元</b>會被截斷。<br><code>setx PATH "%PATH%;C:\Tools"</code> 會把系統 PATH 併進使用者 PATH 再截斷，PowerShell 寫 <code>"$env:Path;C:\Tools"</code> 也一樣。改 PATH 請用「環境變數」對話框。</p></div></div>
+            <div class="card icard warn fx" data-in="2"><span class="ix">!</span><div><b>setx 的兩個坑</b><p>值超過 <b>1024 字元</b>會被截斷。<br><code>setx PATH "%PATH%;C:\Tools"</code> 會把系統 PATH 併進使用者 PATH 再截斷；<br>PowerShell 的 <code>$env:Path</code> 也是合併後的值，一樣不能寫回。<br>改 PATH 請用「環境變數」對話框。</p></div></div>
           </div>
           <div class="s06-r">
             <p class="cap fx" data-in="0" style="--d:2600ms">寫進 <code>HKCU\Environment</code>，但<b>目前這個視窗還是舊值</b>。系統範圍：cmd 加 <code>/M</code>、PowerShell 改成 <code>'Machine'</code>，要用系統管理員執行。</p>
@@ -934,7 +935,7 @@ path.bad{stroke:var(--fail)}
           <li><code>setx</code> 把值寫進登錄：不加參數寫使用者範圍（<code>HKCU\Environment</code>），加 <code>/M</code> 寫系統範圍，要用系統管理員開 cmd。PowerShell 把第三個參數換成 <code>'Machine'</code> 就是系統範圍，一樣要用系統管理員開 PowerShell。</li>
           <li>setx 文件寫明：只有之後開的命令視窗拿得到，目前這個視窗不會變。PowerShell 用 <code>[Environment]::SetEnvironmentVariable(名稱, 值, 'User')</code> 也一樣，<code>$env:</code> 還是舊值；新開的 cmd、PowerShell 視窗才拿得到新值。</li>
           <li>坑一：setx 超過 1024 字元會截斷，截斷後的值直接覆蓋原本的變數。</li>
-          <li>坑二：<code>%PATH%</code> 在 cmd 裡是系統加使用者合併後的值，寫回使用者 PATH 會重複、變長，還會把 <code>%JAVA_HOME%</code> 這類參照展開成固定值。PowerShell 的 <code>$env:Path</code> 也是合併後的值，在 PowerShell 裡這樣跑 setx 一樣會出事。改 PATH 用「系統內容 → 進階 → 環境變數」對話框最安全。</li>
+          <li>坑二：<code>%PATH%</code> 在 cmd 裡是系統加使用者合併後的值，寫回使用者 PATH 會重複、變長，還會把 <code>%JAVA_HOME%</code> 這類參照展開成固定值。PowerShell 的 <code>$env:Path</code> 也是合併後的值，不管交給 setx 還是 <code>SetEnvironmentVariable(…, 'User')</code> 寫回，一樣會重複、把參照展開；1024 字元截斷則只有 setx 會發生。改 PATH 用「系統內容 → 進階 → 環境變數」對話框最安全。</li>
           <li>刪除永久變數：用同一個對話框最單純。cmd 的 setx 不能刪除；<code>reg delete HKCU\Environment /v REPORT_DIR /f</code> 可以刪掉登錄值，但它不會廣播 <code>WM_SETTINGCHANGE</code>，要重新登入後新開的程式才看不到。PowerShell 用 <code>[Environment]::SetEnvironmentVariable('REPORT_DIR', $null, 'User')</code>，會一起通知 Explorer。</li>
         </template>
       </section>
@@ -1254,9 +1255,11 @@ set Report__OutputDir=\\fs01\reports
 "C:\Tools\ReportTool\ReportTool.exe" %*</pre>
               </div>
               <div class="win ps fx" data-in="2" style="--d:250ms"><div class="win-bar"><span>run.ps1</span><span>動作：pwsh -NoProfile -File run.ps1</span></div>
-<pre class="code" data-lang="ps">$env:DOTNET_ENVIRONMENT = 'Production'
+<pre class="code" data-lang="ps"># 只對這次執行有效（Process 範圍）
+$env:DOTNET_ENVIRONMENT = 'Production'
 $env:Report__OutputDir = '\\fs01\reports'
-&amp; 'C:\Tools\ReportTool\ReportTool.exe' @args</pre>
+&amp; 'C:\Tools\ReportTool\ReportTool.exe' @args
+exit $LASTEXITCODE</pre>
               </div>
             </div>
           </div>
@@ -1266,6 +1269,8 @@ $env:Report__OutputDir = '\\fs01\reports'
           <li>所以在自己帳號用 setx 設的使用者變數，換成 <code>svc-report</code> 執行就看不到。這是最常見的「手動跑正常、排程跑就錯」。</li>
           <li>工作的「程式、引數、起始於」欄位可以寫 <code>%VAR%</code>，但 Task Scheduler 文件寫明這些值在排程引擎啟動時就快取，之後的變更不會反映。</li>
           <li>改了系統變數後排程工作何時拿到新值，沒有找到官方說明。最可靠的做法是把變數寫在工作自己的 <code>run.cmd</code> 或 <code>run.ps1</code>：跟著工作走、可以版控，下次執行就生效。</li>
+          <li>run.ps1 的動作是 <code>pwsh -NoProfile -File run.ps1</code>。<code>pwsh</code> 是 PowerShell 7，要另外安裝；只有內建 Windows PowerShell 5.1 的機器改成 <code>powershell.exe -NoProfile -File run.ps1</code>。5.1 的預設執行原則在 Windows Server 是 RemoteSigned，本機寫的腳本可以執行；Windows 10、11 是 Restricted，腳本會被擋下。</li>
+          <li>run.ps1 最後的 <code>exit $LASTEXITCODE</code> 不能省：用 <code>-File</code> 執行時，腳本沒寫 exit，結束代碼只會是 0 或 1，ReportTool 失敗了，排程器的「上次執行結果」還是成功。run.cmd 最後一行就是 ReportTool，結束代碼會直接傳出去。</li>
           <li>或者乾脆放在 exe 旁邊的 <code>appsettings.json</code>／<code>appsettings.Production.json</code>，用 <code>DOTNET_ENVIRONMENT</code> 選擇。</li>
         </template>
       </section>
@@ -1663,6 +1668,7 @@ Console.WriteLine(config.GetDebugView());
           <li>值是舊的：回頭看是誰啟動它，重開那個父程式（VS、終端機、服務要重開機或改用服務 Environment）。</li>
           <li>值是空的：看執行帳號。排程和服務最常見，使用者變數設在自己帳號上。</li>
           <li>值不是預期的：看是不是在兩層都設了。一個變數只放一處，查起來最快。</li>
+          <li>查系統、使用者兩層：cmd 用 <code>reg query HKCU\Environment /v REPORT_DIR</code>，系統範圍換成 <code>"HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment"</code>（路徑有空白，要加引號）；PowerShell 用 <code>[Environment]::GetEnvironmentVariable('REPORT_DIR', 'User')</code>，系統範圍換成 <code>'Machine'</code>。reg query 顯示登錄裡的原始值，<code>%USERPROFILE%</code> 這類參照不展開；GetEnvironmentVariable 回傳展開後的值。服務的 Environment 值一樣用 reg query 或 <code>Get-ItemProperty</code> 讀 <code>Services\ReportWorker</code> 機碼。</li>
         </template>
       </section>
 
