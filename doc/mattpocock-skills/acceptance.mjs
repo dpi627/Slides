@@ -13,12 +13,6 @@ const html = read('pub/mattpocock-skills/index.html');
 const plugin = JSON.parse(read('doc/mattpocock-skills/sources/upstream/.claude-plugin/plugin.json'));
 const snapshotRoot = 'doc/mattpocock-skills/sources/upstream';
 
-function listFiles(path) {
-  return readdirSync(path, { withFileTypes: true }).flatMap(entry => {
-    const full = join(path, entry.name);
-    return entry.isDirectory() ? listFiles(full) : [relative(path, full)];
-  });
-}
 function walkFiles(dir, base = dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap(e => {
     const p = join(dir, e.name);
@@ -34,7 +28,7 @@ function section(scriptStart, scriptEnd) {
 }
 
 assert.ok(html.startsWith('<!DOCTYPE html>'), '單一 HTML 缺少 DOCTYPE');
-const scenes = [...html.matchAll(/<section class="scene(?: sk)?"[^>]*>/g)].map(m => m[0]);
+const scenes = [...html.matchAll(/<section\b[^>]*class="[^"]*\bscene\b[^"]*"[^>]*>/g)].map(m => m[0]);
 const skillIds = scenes.map(s => s.match(/data-skill="([^"]+)"/)?.[1]).filter(Boolean);
 assert.equal(scenes.length, 44, '場景數不應變更');
 assert.equal(skillIds.length, 27, '應有 27 個 Skill 場景');
