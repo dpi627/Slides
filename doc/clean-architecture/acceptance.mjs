@@ -312,6 +312,49 @@ await test('減少動態：換步時直接到位，不播補間', async () => {
   }
 });
 
+// 目前這一步顯示中的標註：是否已定位、標籤的範圍（舞台座標）
+const shownTags = () => page.evaluate(() => {
+  const st = document.getElementById('stage').getBoundingClientRect(), k = st.width / 1600;
+  return [...document.querySelectorAll('.scene.active .tag.on')].map(t => {
+    const r = t.querySelector('span').getBoundingClientRect();
+    return { text: t.textContent.trim(), placed: t.classList.contains('placed'), x0: (r.left - st.left) / k, y0: (r.top - st.top) / k, x1: (r.right - st.left) / k, y1: (r.bottom - st.top) / k, ax: parseFloat(t.style.left), ay: parseFloat(t.style.top) };
+  });
+});
+
+await test('標註：每一步顯示中的標註都已定位，而且在舞台內', async () => {
+  let seen = 0;
+  for (const [s, sc] of scenes.entries()) for (let b = 0; b < sc.beats; b++) {
+    await go(s, b);
+    await settle(120);
+    for (const t of await shownTags()) {
+      seen++;
+      expect(t.placed, `${s}.${b}「${t.text}」沒有定位`);
+      expect(t.x0 >= 0 && t.y0 >= 0 && t.x1 <= 1600 && t.y1 <= 900, `${s}.${b}「${t.text}」超出舞台（${Math.round(t.x0)},${Math.round(t.y0)}～${Math.round(t.x1)},${Math.round(t.y1)}）`);
+      expect(t.x0 >= 560 || t.y0 >= 480, `${s}.${b}「${t.text}」壓到左上的文字欄（${Math.round(t.x0)},${Math.round(t.y0)}）`);
+    }
+  }
+  expect(seen > 0, '整份簡報沒有任何標註');
+});
+
+await test('標註：旋轉模型後跟著移動', async () => {
+  await go(5, 1);
+  await settle();
+  const before = await shownTags();
+  await drag(RIGHT, 180, 0);
+  await settle();
+  const after = await shownTags();
+  expect(before.length === 4 && after.length === 4, `分區那一步應該有 4 個標註，實際是 ${before.length}`);
+  expect(before.some((t, i) => Math.abs(t.ax - after[i].ax) > 5), '旋轉之後標註的位置沒有變');
+});
+
+await test('圖例：照場景的 data-layers 亮起對應的層', async () => {
+  await go(1, 0);
+  expect(await page.evaluate(() => shop.layers) === null, '第 01 段不應該顯示圖例');
+  await go(5, 1);
+  const on = await page.evaluate(() => shop.layers);
+  expect(on && on.length === 4, `分區那一步四層都要亮，實際是 ${JSON.stringify(on)}`);
+});
+
 // 給人看的截圖：另開一頁，強制用完整品質（反鋸齒、4096 陰影）
 if (outDir) {
   await mkdir(outDir, { recursive: true });

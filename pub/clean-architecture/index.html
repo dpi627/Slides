@@ -222,6 +222,42 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .title-sub{font-size:25px;max-width:20em;text-wrap:pretty}
 .keys{max-width:560px;gap:14px 24px}
 
+/* 條列：目前這一步的那一條最清楚，講過的淡一點 */
+.pts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:20px}
+.pts li{font-size:23px;line-height:1.65;color:var(--dim);text-wrap:pretty;transition:opacity .4s}
+.pts li b{font-weight:700;color:var(--fg)}
+.pts li.on:not(.cur){opacity:.42}
+.col.wide{width:640px}
+
+/* 標註：錨點由 3D 世界每格投影成舞台座標（left／top），標籤照 data-dx／data-dy 偏移，中間一條引線 */
+.tag{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none!important;visibility:hidden}
+.tag.placed{visibility:visible}
+.stage.no3d .tag{display:none}
+.tag::before{content:"";position:absolute;left:-3.5px;top:-3.5px;width:7px;height:7px;border-radius:50%;background:var(--fg)}
+.tag>.ld{position:absolute;left:0;top:0;height:1px;width:calc(var(--len)*1px);transform-origin:0 50%;transform:rotate(calc(var(--ang)*1rad));background:var(--fg);opacity:.5}
+.tag>span{position:absolute;left:calc(var(--dx)*1px);top:calc(var(--dy)*1px);transform:translate(-50%,-50%);white-space:nowrap;text-align:center;
+  padding:6px 13px;border-radius:9px;background:var(--panel);border:1px solid var(--line-2);font:700 18px/1.3 var(--f-body);color:var(--fg);
+  box-shadow:0 3px 12px color-mix(in srgb,var(--fg) 9%,transparent)}
+.tag>span small{display:block;font:500 13px/1.35 var(--f-mono);color:var(--dim)}
+.tag>span code{font:500 15px/1.35 var(--f-mono)}
+
+/* 四層圖例：固定在左下角，目前講到的那一層是實色 */
+.legend{position:absolute;left:84px;bottom:76px;margin:0;padding:0;list-style:none;display:flex;gap:22px;pointer-events:none}
+.legend li{display:flex;align-items:center;gap:8px;font:500 15px/1 var(--f-mono);color:var(--dim);opacity:.34;transition:opacity .4s}
+.legend li.on{opacity:1}
+.legend li i{width:13px;height:13px;border-radius:3px;background:var(--c)}
+.legend li small{font:400 14px/1 var(--f-body);color:var(--faint)}
+
+/* 第 03 段：全部寫在一起的程式。第二步起用顏色標出三種工作，和右邊積木的顏色一致 */
+.mudcode .ln{box-shadow:inset 0 0 0 transparent}
+.scene:not([data-beat="0"]) .mudcode .ln:is(:nth-child(3),:nth-child(4),:nth-child(14)){background:color-mix(in srgb,var(--ly-pres) 13%,transparent);box-shadow:inset 4px 0 var(--ly-pres)}
+.scene:not([data-beat="0"]) .mudcode .ln:nth-child(6){background:color-mix(in srgb,var(--ly-dom) 22%,transparent);box-shadow:inset 4px 0 var(--ly-dom)}
+.scene:not([data-beat="0"]) .mudcode .ln:nth-child(n+8):nth-child(-n+12){background:color-mix(in srgb,var(--ly-inf) 13%,transparent);box-shadow:inset 4px 0 var(--ly-inf)}
+.concerns{margin:0;padding:0;list-style:none;display:flex;gap:26px;font-size:20px;color:var(--fg)}
+.concerns li{display:flex;align-items:center;gap:9px}
+.concerns li i{width:15px;height:15px;border-radius:3px;background:var(--c)}
+.win{box-shadow:0 6px 24px color-mix(in srgb,var(--fg) 7%,transparent)}
+
 @media (prefers-reduced-motion:reduce){
   .scene,.fx,.ln,.seg::after{transition:none!important}
   .typed{width:var(--w)!important;animation:none!important}
@@ -236,6 +272,13 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
       <div class="world" id="world" data-interactive>
         <p class="world-msg" id="worldMsg">正在載入 3D 模型…</p>
       </div>
+      <!-- 四層圖例：場景用 data-layers 指定每一步亮哪幾層（用 | 分隔各步） -->
+      <ul class="legend" id="legend" hidden>
+        <li data-l="pres" style="--c:var(--ly-pres)"><i></i>Presentation<small>畫面</small></li>
+        <li data-l="app" style="--c:var(--ly-app)"><i></i>Application<small>流程</small></li>
+        <li data-l="dom" style="--c:var(--ly-dom)"><i></i>Domain<small>規則</small></li>
+        <li data-l="inf" style="--c:var(--ly-inf)"><i></i>Infrastructure<small>資料</small></li>
+      </ul>
 
       <!-- 00 封面：不放 .fx，靜止時內容完整 -->
       <section class="scene s3d s-title active" data-key="cover" data-title="封面" data-part="" data-hook="shop" data-beats="1" data-dur="7000">
@@ -257,6 +300,10 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
           <p class="lead fx fade" data-in="0">招牌、櫥窗、門。對使用者來說，這一面就是整套軟體。</p>
           <p class="lead fx fade" data-in="1">店面上有一顆按鈕：<b>送出訂單</b>。今天就追這一顆按鈕。</p>
         </div>
+        <span class="tag fx fade" data-in="0" data-out="1" data-anchor="facade" data-at="10,26,16.4" data-dy="-48"><span>招牌</span></span>
+        <span class="tag fx fade" data-in="0" data-out="1" data-anchor="facade" data-at="4.5,2,18.6" data-dy="62"><span>櫥窗</span></span>
+        <span class="tag fx fade" data-in="0" data-out="1" data-anchor="facade" data-at="9.5,2,18.6" data-dy="62"><span>門</span></span>
+        <span class="tag fx fade" data-in="1" data-anchor="facade" data-at="15.5,2.6,16.4" data-dy="84"><span>按下去之後？</span></span>
         <template class="say">
           <li>先從使用者的角度看。使用者只看得到店面：招牌、櫥窗、門。對他來說這就是整套軟體。</li>
           <li>軟體裡這一面叫做畫面，也就是 UI。大家討論需求、看設計稿，看的都是這一面。</li>
@@ -280,9 +327,29 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 
       <!-- 03 一個按鈕事件包辦一切 -->
       <section class="scene s3d" data-key="mud" data-title="一個按鈕事件包辦一切" data-part="二 · 全部寫在一起" data-hook="shop" data-beats="3" data-dur="6500,7500,7000">
-        <div class="col">
-          <header class="sh"><p class="eyebrow">二 · 全部寫在一起</p><h2>一個按鈕事件，包辦所有事</h2></header>
-          <p class="lead fx fade" data-in="0">最常見的蓋法：按下去要做的事，全部寫在按鈕事件裡。</p>
+        <div class="col wide">
+          <header class="sh"><p class="eyebrow">二 · 全部寫在一起</p><h2>一個按鈕，包辦所有事</h2></header>
+          <div class="win mudcode fx fade" data-in="0"><div class="win-bar"><span>OrderForm.cs</span><span>按鈕事件</span></div>
+<pre class="code" data-lang="cs" style="--cfs:15px">private void btnSubmit_Click(object sender, EventArgs e)
+{
+    var product  = txtProduct.Text;
+    var quantity = (int)numQuantity.Value;
+
+    var total = quantity * 120m;
+
+    using var conn = new SqlConnection(connStr);
+    conn.Execute(
+        "INSERT INTO Orders (Product, Quantity, Total) " +
+        "VALUES (@product, @quantity, @total)",
+        new { product, quantity, total });
+
+    lblResult.Text = $"訂單已送出，金額 {total}";
+}</pre>
+          </div>
+          <ul class="concerns fx fade" data-in="1">
+            <li style="--c:var(--ly-pres)"><i></i>畫面</li><li style="--c:var(--ly-dom)"><i></i>規則</li><li style="--c:var(--ly-inf)"><i></i>資料庫</li>
+          </ul>
+          <p class="lead fx fade" data-in="2">功能是對的，也跑得動。問題在之後要改的時候。</p>
         </div>
         <template class="say">
           <li>最常見的蓋法：按鈕按下去要做的事，全部寫在按鈕事件裡。</li>
@@ -296,8 +363,15 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
       <section class="scene s3d" data-key="mudchange" data-title="想改一個地方" data-part="二 · 全部寫在一起" data-hook="shop" data-beats="3" data-dur="6500,7000,7000">
         <div class="col">
           <header class="sh"><p class="eyebrow">二 · 全部寫在一起</p><h2>想改一個地方，卻要動全部</h2></header>
-          <p class="lead fx fade" data-in="0">資料庫要換。SQL 散在每一個按鈕事件裡。</p>
+          <ul class="pts">
+            <li class="fx fade" data-in="0" data-cur="0"><b>資料庫要換。</b>SQL 散在每一個按鈕事件裡。</li>
+            <li class="fx fade" data-in="1" data-cur="1"><b>把 SQL 抽出來，整坨就鬆了。</b>它和畫面、規則是咬在一起的。</li>
+            <li class="fx fade" data-in="2" data-cur="2"><b>再加一個手機版。</b>畫面要重做，規則卻寫在畫面的事件裡，只能再抄一份。</li>
+          </ul>
         </div>
+        <span class="tag fx fade" data-in="0" data-anchor="mud:green" data-dy="-44"><span>SQL</span></span>
+        <span class="tag fx fade" data-in="2" data-anchor="mud:blue" data-dy="-44"><span>畫面</span></span>
+        <span class="tag fx fade" data-in="2" data-anchor="mud:yellow" data-dx="-120" data-dy="30"><span>規則</span></span>
         <template class="say">
           <li>第一個需求：資料庫要換。綠色的積木散在每個角落，每一個按鈕事件裡都有 SQL。</li>
           <li>把綠色抽出來，整坨就鬆了。因為它們和畫面、規則是咬在一起的，動一塊就會碰到旁邊的。</li>
@@ -307,11 +381,16 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
       </section>
 
       <!-- 05 換個蓋法：先分區 -->
-      <section class="scene s3d" data-key="zones" data-title="換個蓋法：先分區" data-part="三 · 分層" data-hook="shop" data-beats="2" data-dur="7000,7500">
+      <section class="scene s3d" data-key="zones" data-title="換個蓋法：先分區" data-part="三 · 分層" data-hook="shop" data-beats="2" data-dur="7000,7500" data-layers="|pres,app,dom,inf">
         <div class="col">
           <header class="sh"><p class="eyebrow">三 · 分層</p><h2>換個蓋法：先分區</h2></header>
           <p class="lead fx fade" data-in="0">同樣的功能，先決定每一種工作放在哪一區。掀開屋頂往下看。</p>
+          <p class="lead fx fade" data-in="1">四區就是四層。這是 Clean Architecture 在 .NET 專案常見的分法。</p>
         </div>
+        <span class="tag fx fade" data-in="1" data-anchor="store" data-at="10,6,0" data-dy="-74"><span>倉庫<small>Infrastructure</small></span></span>
+        <span class="tag fx fade" data-in="1" data-anchor="cmd" data-at="1.5,9,8" data-dx="-126"><span>工作檯<small>Application</small></span></span>
+        <span class="tag fx fade" data-in="1" data-anchor="vault" data-at="10,16,8" data-dx="318"><span>金庫<small>Domain</small></span></span>
+        <span class="tag fx fade" data-in="1" data-anchor="facade" data-at="10,2,19" data-dy="64"><span>店面<small>Presentation</small></span></span>
         <template class="say">
           <li>換個蓋法。同樣的功能，先決定每一種工作放在哪一區。</li>
           <li>掀開屋頂往下看：最前面是店面，中間是工作檯，正中央是金庫，最後面是倉庫。</li>
@@ -897,17 +976,53 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
       w.enter?.(sc);
       w.goto(sc.dataset.key, deck.index.b, false);
     },
+    // 驗收用：目前這一步的圖例亮了哪幾層
+    get layers() { return legend.hidden ? null : [...legend.children].filter(li => li.classList.contains('on')).map(li => li.dataset.l); },
     fail(text) {
       stage.classList.add('no3d');
       msg.textContent = text;
     },
   };
 
+  // 四層圖例：場景的 data-layers 用 | 分隔各步要亮的層，例如 "pres|pres,app"；沒寫就不顯示
+  const legend = document.getElementById('legend');
+  function showLayers(sc, b) {
+    const steps = (sc.dataset.layers ?? '').split('|');
+    const on = sc.dataset.layers === undefined ? null : steps[Math.min(b, steps.length - 1)].split(',').filter(Boolean);
+    legend.hidden = !on;
+    for (const li of legend.children) li.classList.toggle('on', !!on && on.includes(li.dataset.l));
+  }
+
   deck.hook('shop', {
     enter(sc) { world?.enter?.(sc); },
     leave(sc) { world?.leave?.(sc); },
-    beat(sc, b, animate) { world?.goto(sc.dataset.key, b, animate); },
+    beat(sc, b, animate) { showLayers(sc, b); world?.goto(sc.dataset.key, b, animate); },
   });
+
+  // 標註的引線：從錨點畫到標籤中心（data-dx、data-dy，單位是舞台像素；預設在正上方）
+  for (const tag of document.querySelectorAll('.tag')) {
+    const dx = +(tag.dataset.dx ?? 0), dy = +(tag.dataset.dy ?? (tag.dataset.dx ? 0 : -44));
+    tag.style.setProperty('--dx', dx);
+    tag.style.setProperty('--dy', dy);
+    tag.style.setProperty('--len', Math.hypot(dx, dy).toFixed(1));
+    tag.style.setProperty('--ang', Math.atan2(dy, dx).toFixed(4));
+    tag.prepend(Object.assign(document.createElement('i'), { className: 'ld' }));
+  }
+
+  // C# 上色補強：引擎內建的 cs 規則只認少數關鍵字。引擎要和範本一致，所以在它上完色之後，對還沒包起來的文字再補一次
+  const CS_KEYWORD = /\b(?:private|public|record|class|interface|async|await|return|using|var|new|int|decimal|string|void|object)\b/g;
+  const CS_TYPE = /\b(?:Task|IRequest|IRequestHandler|ISender|CancellationToken|IDbConnection|ControllerBase|SqlConnection|EventArgs)\b/g;
+  const escHtml = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  for (const ln of document.querySelectorAll('pre.code[data-lang="cs"] .ln')) {
+    for (const node of [...ln.childNodes]) {
+      if (node.nodeType !== 3) continue;
+      const html = escHtml(node.textContent).replace(CS_KEYWORD, '<span class="t-p">$&</span>').replace(CS_TYPE, '<span class="t-x">$&</span>');
+      if (html === escHtml(node.textContent)) continue;
+      const box = document.createElement('span');
+      box.innerHTML = html;
+      node.replaceWith(...box.childNodes);
+    }
+  }
 
   // 世界層加了 data-interactive，引擎不會把這裡的點擊當成換頁：拖曳留給旋轉，沒有移動的點擊才是下一步
   let down = null;
@@ -1801,6 +1916,39 @@ function createWorld() {
     if (el >= brTween.dur) brTween = null;
   }
 
+  /* ---------- 標註：把場景裡 .tag 的錨點投影成舞台座標 ----------
+     data-anchor：模組名稱（可用逗號列多個），或 mud:green 這種「那一坨裡某種顏色」。沒有 data-at 時，錨點是這些積木目前範圍的頂面中央。
+     data-at：模型座標 x,y,z（y 以 plate 為單位）的一個點，會跟著該模組一起移動。 */
+  const _pt = new T.Vector3();
+  let tags = [];
+  function anchorPoint(el) {
+    const name = el.dataset.anchor || '';
+    const names = name.split(',');
+    const match = name.startsWith('mud:') ? (b => b.set === 'mud' && b.concern === name.slice(4)) : (b => b.set === 'shop' && names.includes(b.group));
+    let first = null, x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, top = -Infinity;
+    for (const b of bricks) {
+      if (!match(b)) continue;
+      first ??= b;
+      x0 = Math.min(x0, b.p.x); x1 = Math.max(x1, b.p.x); z0 = Math.min(z0, b.p.z); z1 = Math.max(z1, b.p.z); top = Math.max(top, b.p.y);
+    }
+    if (!first) return null;
+    if (el.dataset.at) {
+      const [x, y, z] = el.dataset.at.split(',').map(Number);
+      return _pt.set(ORIGIN.x + x, y * U.P, ORIGIN.z + z).add(first.p).sub(first.home.p);
+    }
+    return _pt.set((x0 + x1) / 2, top + 0.9, (z0 + z1) / 2);
+  }
+  function placeTags() {
+    for (const el of tags) {
+      const p = anchorPoint(el);
+      if (!p) continue;
+      p.project(camera);
+      el.style.left = ((p.x + 1) / 2 * W).toFixed(1) + 'px';
+      el.style.top = ((1 - p.y) / 2 * H).toFixed(1) + 'px';
+      el.classList.add('placed');
+    }
+  }
+
   /* ---------- 只在需要時 render ---------- */
   let raf = 0, last = 0, idle = 0, frames = 0;
   function invalidate() {
@@ -1823,6 +1971,7 @@ function createWorld() {
     setRatio(busy || userActive ? Q.moveRatio : Q.stillRatio);
     renderer.render(scene, camera);
     if (software) sync();
+    placeTags();
     frames++;
     idle = busy ? 0 : idle + 1;
     if (idle < Q.idleFrames) raf = requestAnimationFrame(frame);
@@ -1859,6 +2008,7 @@ function createWorld() {
   }
   let poseId = '';
   const world = {
+    enter(sc) { tags = [...sc.querySelectorAll('.tag')]; },
     goto(k, b, animate) {
       const list = POSES[k];
       if (!list) return;
