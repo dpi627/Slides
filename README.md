@@ -45,6 +45,8 @@ Slides/
 | `mattpocock-skills` | mattpocock/skills 導覽：27 個 agent skill 的用途、範例、注意事項、風險層級與四條工作流 | AI、開發流程 | [research.md](doc/mattpocock-skills/research.md) | [plan.md](doc/mattpocock-skills/plan.md) | [index.html](pub/mattpocock-skills/index.html) | [Artifact](https://claude.ai/artifact/SV11cygcdSJNZpPJjRDYwM) | v1 完成 |
 | `git-basics` | Git 入門：用動畫看懂 init、add、commit 與 push、clone、fetch、merge、pull（只用 main） | 開發流程 | [research.md](doc/git-basics/research.md) | [plan.md](doc/git-basics/plan.md) | [index.html](pub/git-basics/index.html) | [Artifact](https://claude.ai/artifact/SSMgGNk4haR8WsNkAn7ygK) | v2 完成 |
 
+| `dotnet-skills` | .NET Agent Skills：17 個 Plugin、108 個 Skill 的互動式中文學習導覽與官方來源連結 | AI、開發流程、.NET | [research.md](doc/dotnet-skills/research.md) | [plan.md](doc/dotnet-skills/plan.md) | [index.html](pub/dotnet-skills/index.html) | — | v1 待發佈 |
+
 ## 新增主題
 
 照 [doc/conventions.md](doc/conventions.md) 的「新增主題流程」：
