@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>.NET Skills 導覽</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* THEME:BEGIN default
+   主題區塊：只放字型與 tokens。換公司 CIS 時整塊替換，見 doc/_theme/README.md。
+   這個區塊以外的 CSS 一律用這裡的 token 或由它衍生的顏色，不寫死色碼。 */
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Sora:wght@600;700;800&display=swap");
+:root{
+  color-scheme:dark;
+  --void:#050A17;
+  --ink:#0A1530;
+  --panel:#0F1D3D;
+  --raise:#172B57;
+  --line:rgba(148,176,232,.14);
+  --line-2:rgba(148,176,232,.28);
+  --grid:rgba(148,176,232,.05);
+  --fg:#E8EEF9;
+  --dim:#A3B3D1;
+  --faint:#6A7DA3;
+  --accent:#FFC24B;
+  --on-accent:#0A1530;
+  --ok:#46D99A;
+  --fail:#FF6F6F;
+  --run:#6FB6FF;
+  --code:#071026;
+  --code-fg:#DCE6F7;
+  --syn-c:#8EA2CB;
+  --syn-k:#7FB8FF;
+  --syn-s:#FFD27A;
+  --syn-e:#F49AC1;
+  --syn-v:#9BE59B;
+  --syn-p:#C7B4FF;
+  --syn-x:#5FE0C8;
+  --ps:#012456;
+  --f-display:"Sora","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono","Cascadia Mono",Consolas,"Noto Sans TC",monospace;
+  --radius:16px;
+  --radius-sm:10px;
+  --brand-logo:none;
+  --brand-w:0px;
+}
+/* THEME:END */
+
+/* ---------- 衍生 token：由主題計算，換主題時自動跟著變 ---------- */
+:root{
+  --accent-soft:color-mix(in srgb,var(--accent) 12%,transparent);
+  --accent-line:color-mix(in srgb,var(--accent) 50%,transparent);
+  --ok-soft:color-mix(in srgb,var(--ok) 12%,transparent);
+  --fail-soft:color-mix(in srgb,var(--fail) 12%,transparent);
+  --run-soft:color-mix(in srgb,var(--run) 12%,transparent);
+  /* 程式碼視窗內的次要文字與分隔線：由視窗自己的顏色算出，淺色主題下深色視窗也看得清楚 */
+  --code-dim:color-mix(in srgb,var(--code-fg) 66%,var(--code));
+  --code-faint:color-mix(in srgb,var(--code-fg) 46%,var(--code));
+  --code-line:color-mix(in srgb,var(--code-fg) 13%,transparent);
+  --ease:cubic-bezier(.2,.75,.2,1);
+}
+/* Layout：1600×900 固定舞台，依視窗等比縮放置中；下方為播放控制列與可收合講稿 */
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--void);color:var(--fg);font-family:var(--f-body);-webkit-font-smoothing:antialiased;overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+p{margin:0}
+code{font-family:var(--f-mono)}
+
+/* ---------- 外框：舞台 + 控制列 + 講稿 ---------- */
+.app{height:100%;box-sizing:border-box;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:10px;padding-block:14px;background:var(--void)}
+.app:fullscreen{padding:14px 16px}
+.viewport{position:relative;min-height:0;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,.5));border-radius:20px;overflow:hidden;
+  background:radial-gradient(1100px 520px at 88% -8%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 62%),radial-gradient(900px 600px at -8% 108%,color-mix(in srgb,var(--run) 8%,transparent),transparent 60%),var(--ink);
+  box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px var(--line)}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%)}
+.sfoot{position:absolute;z-index:5;left:84px;right:84px;bottom:22px;display:flex;justify-content:space-between;align-items:center;font:500 15px var(--f-mono);color:var(--faint);pointer-events:none;transition:opacity .4s}
+.brand{width:var(--brand-w);height:22px;background:var(--brand-logo) center/contain no-repeat}
+.stage[data-s="0"] .sfoot{opacity:0}
+
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}
+.btns{display:flex;gap:8px}
+.btn{appearance:none;background:var(--panel);color:var(--fg);border:1px solid var(--line-2);border-radius:var(--radius-sm);height:40px;min-width:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 14px var(--f-body);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn .i-pause{display:none}
+.btn[aria-pressed="true"] .i-play{display:none}
+.btn[aria-pressed="true"] .i-pause{display:inline}
+.where{display:flex;gap:12px;align-items:baseline;min-width:0;max-width:280px;font-size:14px;color:var(--dim)}
+#wIdx{font:600 14px var(--f-mono);color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+#wTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.segs{flex:1;display:flex;gap:4px;min-width:180px}
+.seg{flex:1;height:24px;padding:0;background:none;border:0;cursor:pointer;position:relative;border-radius:3px}
+.seg::before,.seg::after{content:"";position:absolute;left:0;top:10px;height:4px;border-radius:2px}
+.seg::before{right:0;background:var(--line-2)}
+.seg::after{width:calc(var(--p,0)*100%);background:var(--accent);transition:width .35s var(--ease)}
+.seg:hover::before{background:var(--faint)}
+.notes{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 20px;max-height:26vh;overflow:auto;font-size:15px;line-height:1.75;color:var(--dim)}
+.notes h3{margin:0 0 6px;font:600 13px var(--f-mono);letter-spacing:.1em;color:var(--accent)}
+.notes ul{margin:0;padding-left:1.2em}
+.notes code{color:var(--fg);font-size:.92em}
+@media (max-width:760px){
+  .segs{order:5;flex-basis:100%}
+  #wTitle{display:none}
+  .btn .lbl{display:none}
+}
+
+/* ---------- 場景與進場 ---------- */
+.scene{position:absolute;inset:0;padding:60px 84px 64px;display:flex;flex-direction:column;gap:30px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.scene.active{opacity:1;visibility:visible;transition:opacity .45s ease}
+/* 不在畫面上的場景暫停 CSS 動畫，避免同時跑幾十個循環 */
+.scene:not(.active),.scene:not(.active) *{animation-play-state:paused!important}
+.sh{display:flex;flex-direction:column;gap:12px}
+.eyebrow{font:600 17px/1 var(--f-mono);letter-spacing:.14em;color:var(--accent)}
+.sh h2{margin:0;font:800 52px/1.15 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
+.fx{opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease) var(--d,0ms),transform .6s var(--ease) var(--d,0ms)}
+.fx.fade{transform:none}
+.fx.on{opacity:1;transform:none}
+.scene.instant .fx,.scene.instant .ln,.scene.instant .seg::after{transition:none!important}
+.typed{--w:calc(var(--n)*1ch);display:inline-block;vertical-align:bottom;white-space:nowrap;overflow:hidden;width:0;max-width:100%}
+.typed.em{--w:calc(var(--n)*1em)}
+.fx.on .typed:not(.done){animation:typing calc(var(--n)*26ms + 120ms) steps(var(--n),end) calc(var(--d,0ms) + 250ms) both}
+.typed.done{width:var(--w)}
+@keyframes typing{from{width:0}to{width:var(--w)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.chip{font:500 15px var(--f-body);color:var(--dim);border:1px solid var(--line-2);border-radius:7px;padding:3px 10px;white-space:nowrap}
+.punch{font:700 28px/1.45 var(--f-display);color:var(--fg)}
+.punch em{font-style:normal;color:var(--accent)}
+
+/* ---------- 程式碼視窗 ---------- */
+.win{background:var(--code);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.win-bar{flex:none;height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border-bottom:1px solid var(--code-line);font:500 14px var(--f-mono);color:var(--code-dim)}
+.win-bar span:last-child{color:var(--code-faint)}
+.win.ps{background:var(--ps)}
+.win.ps .win-bar{border-color:rgba(255,255,255,.12);color:#C9D6F2}
+pre.code{margin:0;padding:14px 0;font:400 var(--cfs,16px)/1.55 var(--f-mono);color:var(--code-fg);white-space:pre;overflow:hidden;counter-reset:ln var(--ln0,0);tab-size:2}
+.ln{display:block;padding-right:18px;transition:opacity .35s,background-color .35s,box-shadow .35s}
+.ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2ch;margin-right:2ch;text-align:right;color:var(--code-faint);opacity:.8}
+pre.code.focused .ln{opacity:.3}
+pre.code.focused .ln.hot{opacity:1;background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:inset 3px 0 var(--accent)}
+.t-c{color:var(--syn-c)}
+.t-k{color:var(--syn-k)}
+.t-s{color:var(--syn-s)}
+.t-e{color:var(--syn-e)}
+.t-v{color:var(--syn-v)}
+.t-p{color:var(--syn-p)}
+.t-x{color:var(--syn-x)}
+.win.ps .t-k,.t-k-ps{color:#FFFFFF;font-weight:600}
+
+/* ---------- 封面 ---------- */
+.s-title{justify-content:center;gap:34px;padding-left:110px}
+.s-title .eyebrow{font-size:20px}
+.title{margin:0;font:800 124px/1.04 var(--f-display);letter-spacing:-.02em}
+.title em{font-style:normal;color:var(--accent)}
+.title-sub{font-size:27px;line-height:1.65;color:var(--dim);max-width:31em}
+.keys{display:flex;flex-wrap:wrap;gap:26px;color:var(--faint);font-size:17px}
+kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:6px;padding:2px 8px;margin-right:6px;color:var(--dim)}
+
+/* 本主題的場景 CSS */
+.study-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-height:590px;overflow:auto;padding:4px}.study-group{background:var(--panel);color:var(--fg);border:1px solid var(--line-2);border-radius:12px;padding:20px;text-align:left;cursor:pointer;font:600 22px var(--f-body)}.study-group small{display:block;margin-top:8px;color:var(--accent);font:15px var(--f-mono)}.study-layout{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:26px;flex:1;min-height:0}.study-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:12px;overflow:auto;padding:4px}.study-skill{min-height:92px;text-align:left;padding:16px;border:1px solid var(--line-2);border-radius:12px;color:var(--fg);background:var(--panel);cursor:pointer;font:16px var(--f-body);overflow-wrap:anywhere}.study-skill b{font:600 17px var(--f-mono);color:var(--accent)}.study-skill small{display:block;margin-top:10px;color:var(--dim);line-height:1.3}.study-skill:hover,.study-skill[aria-pressed=true],.study-group:hover{border-color:var(--accent);background:var(--raise)}.study-detail{background:var(--panel);border:1px solid var(--line-2);border-radius:14px;padding:25px;display:flex;flex-direction:column;gap:15px;min-height:0}.study-detail h3{font:700 27px var(--f-mono);color:var(--accent);overflow-wrap:anywhere;margin:0}.study-detail p{font-size:21px;line-height:1.55;color:var(--dim)}.study-detail .study-task{padding:17px;background:var(--code);font-size:18px;line-height:1.55;border-radius:9px}.study-detail a{font-size:18px;color:var(--accent);overflow-wrap:anywhere}.study-points{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.study-point{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px}.study-point b{font-size:28px}.study-point p{font-size:23px;line-height:1.6;color:var(--dim);margin-top:15px}.study-lead{font-size:26px;line-height:1.7;color:var(--dim);max-width:1300px}.study-hint{font-size:18px;color:var(--faint);margin-top:auto}
+@media (prefers-reduced-motion:reduce){
+  .scene,.fx,.ln,.seg::after{transition:none!important}
+  .typed{width:var(--w)!important;animation:none!important}
+}
+</style>
+
+<div class="app" id="app">
+  <main class="viewport" id="viewport">
+    <div class="stage" id="stage" data-s="0">
+
+      <section class="scene s-title active" data-title="封面" data-part="" data-dur="6500"><p class="eyebrow">非官方中文學習導覽 · dotnet/skills</p><h1 class="title">.NET <em>Skills</em></h1><p class="title-sub">17 個 Plugin · 108 個 Skill<br>用途、練習與官方原始文件</p><p class="study-lead">使用方向鍵瀏覽分類，點選技能卡閱讀每個 Skill。</p><template class="say"><li>資料基準：dotnet/skills commit 2877c712，查核 2026-11-13。本教材為中文用途導覽，非官方完整指引。</li></template></section>
+
+      <section class="scene" data-title="Plugin、Skill、Agent、MCP" data-part="第一部分 · 認識" data-dur="6500" ><header class="sh"><p class="eyebrow">第一部分 · 認識</p><h2>Plugin、Skill、Agent、MCP</h2></header><div class="study-points"><div class="study-point"><b>Plugin</b><p>打包同領域的 Skill，以及部分 Host 專屬元件。</p></div><div class="study-point"><b>Skill</b><p>告訴 AI Agent 特定任務怎麼做、何時使用、如何驗證。</p></div><div class="study-point"><b>Agent / MCP</b><p>自訂 Agent 角色與外部工具整合，依各 Host 支援而不同。</p></div></div><template class="say"><li>Copilot 自訂 agent 的 .agent.md 不會直接變成 Codex 原生 Agent。</li></template></section>
+
+      <section class="scene" data-title="安裝與使用" data-part="第一部分 · 認識" data-dur="6500" ><header class="sh"><p class="eyebrow">第一部分 · 認識</p><h2>安裝與使用</h2></header><p class="study-lead">先從工作需求選 Plugin，閱讀 README 的對應 Host 安裝方式。安裝後，用自然語言描述具體任務。</p><div class="win"><div class="win-bar"><span>官方 README 安裝指令</span><span>依 Host 執行</span></div><pre class="code" data-lang="sh"># Copilot CLI / Claude Code 命令介面
+/plugin marketplace add dotnet/skills
+/plugin install dotnet-test@dotnet-agent-skills
+
+# Codex CLI
+codex plugin marketplace add dotnet/skills</pre></div><template class="say"><li>Codex CLI 需支援 Marketplace 的版本；各 Host 元件相容性並不完全相同。</li></template></section>
+
+      <section class="scene" data-title="17 個 Plugin 地圖" data-part="第二部分 · 分類導覽" data-dur="6500" ><header class="sh"><p class="eyebrow">第二部分 · 分類導覽</p><h2>17 個 Plugin 地圖</h2></header><div class="study-grid"><button class="study-group" type="button" data-interactive data-go="dotnet">C# 核心<small>5 SKILLS · dotnet</small></button><button class="study-group" type="button" data-interactive data-go="dotnet-advanced">進階 .NET<small>4 SKILLS · dotnet-advanced</small></button><button class="study-group" type="button" data-interactive data-go="dotnet-ai">AI 與 ML<small>1 SKILLS · dotnet-ai</small></button><button class="study-group" type="button" data-interactive data-go="dotnet-aspnetcore">ASP.NET Core<small>2 SKILLS · dotnet-aspnetcore</small></button><button class="study-group" type="button" data-interactive data-go="dotnet-blazor">Blazor<small>10 SKILLS · dotnet-blazor</small></button><button class="study-group" type="button" data-interactive data-go="dotnet-data">資料存取<small>2 SKILLS · dotnet-data</small></button><button class="study-group" type="button" data-interactive data-go="dotnet-diag">診斷與效能<small>7 SKILLS · dotnet-diag</small></button><button class="study-group" type="button" data-interactive data-go="dotnet-experimental">實驗技能<small>2 SKILLS · dotnet-experimental</small></button><button class="study-group" type="button" data-interactive data-go="dotnet-maui">.NET MAUI<small>8 SKILLS · dotnet-maui</small></button><button class="study-group" type="button" data-interactive data-go="dotnet-msbuild">MSBuild 建置<small>21 SKILLS · dotnet-msbuild</small></button><button class="study-group" type="button" data-interactive data-go="dotnet-nuget">NuGet 套件<small>1 SKILLS · dotnet-nuget</small></button><button class="study-group" type="button" data-interactive data-go="dotnet-template-engine">專案範本<small>6 SKILLS · dotnet-template-engine</small></button><button class="study-group" type="button" data-interactive data-go="dotnet-test-migration">測試遷移<small>6 SKILLS · dotnet-test-migration</small></button><button class="study-group" type="button" data-interactive data-go="dotnet-test">測試與品質<small>24 SKILLS · dotnet-test</small></button><button class="study-group" type="button" data-interactive data-go="dotnet-upgrade">框架升級<small>6 SKILLS · dotnet-upgrade</small></button><button class="study-group" type="button" data-interactive data-go="dotnet-winforms">WinForms<small>1 SKILLS · dotnet-winforms</small></button><button class="study-group" type="button" data-interactive data-go="dotnet11">.NET 11<small>2 SKILLS · dotnet11</small></button></div><template class="say"><li>點分類跳到對應的 Skill 卡片清單，所有 108 項都能點選。</li></template></section>
+
+      <section class="scene" data-title="C# 核心" data-part="第三部分 · Skill 學習" data-dur="6500" data-plugin-slide="dotnet"><header class="sh"><p class="eyebrow">第三部分 · Skill 學習</p><h2>C# 核心</h2></header><p class="eyebrow">dotnet · 5 Skills</p><div class="study-layout"><div class="study-cards" data-interactive><button type="button" class="study-skill" data-interactive data-name="csharp-expert" data-plugin="dotnet"><b>csharp-expert</b><small>C# 程式設計與最佳實務</small></button><button type="button" class="study-skill" data-interactive data-name="csharp-refactoring" data-plugin="dotnet"><b>csharp-refactoring</b><small>C# 重構</small></button><button type="button" class="study-skill" data-interactive data-name="dotnet-breaking-changes" data-plugin="dotnet"><b>dotnet-breaking-changes</b><small>分析 .NET 不相容變更</small></button><button type="button" class="study-skill" data-interactive data-name="msbuild" data-plugin="dotnet"><b>msbuild</b><small>msbuild</small></button><button type="button" class="study-skill" data-interactive data-name="setup-local-sdk" data-plugin="dotnet"><b>setup-local-sdk</b><small>設定本機 .NET SDK</small></button></div><aside class="study-detail" data-interactive><span class="eyebrow">Skill 學習卡</span><h3 class="study-name">csharp-expert</h3><p class="study-desc">C# 程式設計與最佳實務</p><b>動手練習（示例提問）</b><div class="study-task">請以 .NET 10 範例專案，協助我處理「C# 程式設計與最佳實務」。先列出適用情境、預期修改與驗證步驟。</div><b>官方 Skill 定義</b><a class="study-source" target="_blank" rel="noopener" href="https://github.com/dotnet/skills/blob/2877c712edc20643b72f64e2983b168e6661d607/plugins/dotnet/skills/csharp-expert/SKILL.md">查看原始 SKILL.md</a><span class="study-hint">選擇左側任一技能，切換學習卡。</span></aside></div><template class="say"><li>本組列出 5 個技能；中文是入門用途摘要，完整工作流程請以 SKILL.md 為準。</li></template></section>
+
+      <section class="scene" data-title="進階 .NET" data-part="第三部分 · Skill 學習" data-dur="6500" data-plugin-slide="dotnet-advanced"><header class="sh"><p class="eyebrow">第三部分 · Skill 學習</p><h2>進階 .NET</h2></header><p class="eyebrow">dotnet-advanced · 4 Skills</p><div class="study-layout"><div class="study-cards" data-interactive><button type="button" class="study-skill" data-interactive data-name="csharp-scripts" data-plugin="dotnet-advanced"><b>csharp-scripts</b><small>csharp scripts</small></button><button type="button" class="study-skill" data-interactive data-name="dotnet-pinvoke" data-plugin="dotnet-advanced"><b>dotnet-pinvoke</b><small>dotnet pinvoke</small></button><button type="button" class="study-skill" data-interactive data-name="nuget-trusted-publishing" data-plugin="dotnet-advanced"><b>nuget-trusted-publishing</b><small>nuget trusted publishing</small></button><button type="button" class="study-skill" data-interactive data-name="vectorization" data-plugin="dotnet-advanced"><b>vectorization</b><small>vectorization</small></button></div><aside class="study-detail" data-interactive><span class="eyebrow">Skill 學習卡</span><h3 class="study-name">csharp-scripts</h3><p class="study-desc">csharp scripts</p><b>動手練習（示例提問）</b><div class="study-task">請以 .NET 10 範例專案，協助我處理「csharp scripts」。先列出適用情境、預期修改與驗證步驟。</div><b>官方 Skill 定義</b><a class="study-source" target="_blank" rel="noopener" href="https://github.com/dotnet/skills/blob/2877c712edc20643b72f64e2983b168e6661d607/plugins/dotnet-advanced/skills/csharp-scripts/SKILL.md">查看原始 SKILL.md</a><span class="study-hint">選擇左側任一技能，切換學習卡。</span></aside></div><template class="say"><li>本組列出 4 個技能；中文是入門用途摘要，完整工作流程請以 SKILL.md 為準。</li></template></section>
+
+      <section class="scene" data-title="AI 與 ML" data-part="第三部分 · Skill 學習" data-dur="6500" data-plugin-slide="dotnet-ai"><header class="sh"><p class="eyebrow">第三部分 · Skill 學習</p><h2>AI 與 ML</h2></header><p class="eyebrow">dotnet-ai · 1 Skills</p><div class="study-layout"><div class="study-cards" data-interactive><button type="button" class="study-skill" data-interactive data-name="technology-selection" data-plugin="dotnet-ai"><b>technology-selection</b><small>選擇 .NET AI 技術</small></button></div><aside class="study-detail" data-interactive><span class="eyebrow">Skill 學習卡</span><h3 class="study-name">technology-selection</h3><p class="study-desc">選擇 .NET AI 技術</p><b>動手練習（示例提問）</b><div class="study-task">請以 .NET 10 範例專案，協助我處理「選擇 .NET AI 技術」。先列出適用情境、預期修改與驗證步驟。</div><b>官方 Skill 定義</b><a class="study-source" target="_blank" rel="noopener" href="https://github.com/dotnet/skills/blob/2877c712edc20643b72f64e2983b168e6661d607/plugins/dotnet-ai/skills/technology-selection/SKILL.md">查看原始 SKILL.md</a><span class="study-hint">選擇左側任一技能，切換學習卡。</span></aside></div><template class="say"><li>本組列出 1 個技能；中文是入門用途摘要，完整工作流程請以 SKILL.md 為準。</li></template></section>
+
+      <section class="scene" data-title="ASP.NET Core" data-part="第三部分 · Skill 學習" data-dur="6500" data-plugin-slide="dotnet-aspnetcore"><header class="sh"><p class="eyebrow">第三部分 · Skill 學習</p><h2>ASP.NET Core</h2></header><p class="eyebrow">dotnet-aspnetcore · 2 Skills</p><div class="study-layout"><div class="study-cards" data-interactive><button type="button" class="study-skill" data-interactive data-name="convert-blazor-server-to-webapp" data-plugin="dotnet-aspnetcore"><b>convert-blazor-server-to-webapp</b><small>轉換 blazor server to webapp</small></button><button type="button" class="study-skill" data-interactive data-name="dotnet-webapi" data-plugin="dotnet-aspnetcore"><b>dotnet-webapi</b><small>設計 ASP.NET Core Web API</small></button></div><aside class="study-detail" data-interactive><span class="eyebrow">Skill 學習卡</span><h3 class="study-name">convert-blazor-server-to-webapp</h3><p class="study-desc">轉換 blazor server to webapp</p><b>動手練習（示例提問）</b><div class="study-task">請以 .NET 10 範例專案，協助我處理「轉換 blazor server to webapp」。先列出適用情境、預期修改與驗證步驟。</div><b>官方 Skill 定義</b><a class="study-source" target="_blank" rel="noopener" href="https://github.com/dotnet/skills/blob/2877c712edc20643b72f64e2983b168e6661d607/plugins/dotnet-aspnetcore/skills/convert-blazor-server-to-webapp/SKILL.md">查看原始 SKILL.md</a><span class="study-hint">選擇左側任一技能，切換學習卡。</span></aside></div><template class="say"><li>本組列出 2 個技能；中文是入門用途摘要，完整工作流程請以 SKILL.md 為準。</li></template></section>
+
+      <section class="scene" data-title="Blazor" data-part="第三部分 · Skill 學習" data-dur="6500" data-plugin-slide="dotnet-blazor"><header class="sh"><p class="eyebrow">第三部分 · Skill 學習</p><h2>Blazor</h2></header><p class="eyebrow">dotnet-blazor · 10 Skills</p><div class="study-layout"><div class="study-cards" data-interactive><button type="button" class="study-skill" data-interactive data-name="author-component" data-plugin="dotnet-blazor"><b>author-component</b><small>author component</small></button><button type="button" class="study-skill" data-interactive data-name="collect-user-input" data-plugin="dotnet-blazor"><b>collect-user-input</b><small>collect user input</small></button><button type="button" class="study-skill" data-interactive data-name="configure-auth" data-plugin="dotnet-blazor"><b>configure-auth</b><small>設定驗證與授權</small></button><button type="button" class="study-skill" data-interactive data-name="coordinate-components" data-plugin="dotnet-blazor"><b>coordinate-components</b><small>coordinate components</small></button><button type="button" class="study-skill" data-interactive data-name="create-blazor-project" data-plugin="dotnet-blazor"><b>create-blazor-project</b><small>建立 Blazor 專案</small></button><button type="button" class="study-skill" data-interactive data-name="fetch-and-send-data" data-plugin="dotnet-blazor"><b>fetch-and-send-data</b><small>fetch and send data</small></button><button type="button" class="study-skill" data-interactive data-name="plan-ui-change" data-plugin="dotnet-blazor"><b>plan-ui-change</b><small>plan ui change</small></button><button type="button" class="study-skill" data-interactive data-name="support-prerendering" data-plugin="dotnet-blazor"><b>support-prerendering</b><small>支援 prerendering</small></button><button type="button" class="study-skill" data-interactive data-name="use-igniteui-blazor" data-plugin="dotnet-blazor"><b>use-igniteui-blazor</b><small>使用 igniteui blazor</small></button><button type="button" class="study-skill" data-interactive data-name="use-js-interop" data-plugin="dotnet-blazor"><b>use-js-interop</b><small>Blazor 呼叫 JavaScript</small></button></div><aside class="study-detail" data-interactive><span class="eyebrow">Skill 學習卡</span><h3 class="study-name">author-component</h3><p class="study-desc">author component</p><b>動手練習（示例提問）</b><div class="study-task">請以 .NET 10 範例專案，協助我處理「author component」。先列出適用情境、預期修改與驗證步驟。</div><b>官方 Skill 定義</b><a class="study-source" target="_blank" rel="noopener" href="https://github.com/dotnet/skills/blob/2877c712edc20643b72f64e2983b168e6661d607/plugins/dotnet-blazor/skills/author-component/SKILL.md">查看原始 SKILL.md</a><span class="study-hint">選擇左側任一技能，切換學習卡。</span></aside></div><template class="say"><li>本組列出 10 個技能；中文是入門用途摘要，完整工作流程請以 SKILL.md 為準。</li></template></section>
+
+      <section class="scene" data-title="資料存取" data-part="第三部分 · Skill 學習" data-dur="6500" data-plugin-slide="dotnet-data"><header class="sh"><p class="eyebrow">第三部分 · Skill 學習</p><h2>資料存取</h2></header><p class="eyebrow">dotnet-data · 2 Skills</p><div class="study-layout"><div class="study-cards" data-interactive><button type="button" class="study-skill" data-interactive data-name="create-datadriven-aspnetcore" data-plugin="dotnet-data"><b>create-datadriven-aspnetcore</b><small>建立 datadriven aspnetcore</small></button><button type="button" class="study-skill" data-interactive data-name="optimizing-ef-core-queries" data-plugin="dotnet-data"><b>optimizing-ef-core-queries</b><small>最佳化 EF Core 查詢</small></button></div><aside class="study-detail" data-interactive><span class="eyebrow">Skill 學習卡</span><h3 class="study-name">create-datadriven-aspnetcore</h3><p class="study-desc">建立 datadriven aspnetcore</p><b>動手練習（示例提問）</b><div class="study-task">請以 .NET 10 範例專案，協助我處理「建立 datadriven aspnetcore」。先列出適用情境、預期修改與驗證步驟。</div><b>官方 Skill 定義</b><a class="study-source" target="_blank" rel="noopener" href="https://github.com/dotnet/skills/blob/2877c712edc20643b72f64e2983b168e6661d607/plugins/dotnet-data/skills/create-datadriven-aspnetcore/SKILL.md">查看原始 SKILL.md</a><span class="study-hint">選擇左側任一技能，切換學習卡。</span></aside></div><template class="say"><li>本組列出 2 個技能；中文是入門用途摘要，完整工作流程請以 SKILL.md 為準。</li></template></section>
+
+      <section class="scene" data-title="診斷與效能" data-part="第三部分 · Skill 學習" data-dur="6500" data-plugin-slide="dotnet-diag"><header class="sh"><p class="eyebrow">第三部分 · Skill 學習</p><h2>診斷與效能</h2></header><p class="eyebrow">dotnet-diag · 7 Skills</p><div class="study-layout"><div class="study-cards" data-interactive><button type="button" class="study-skill" data-interactive data-name="analyzing-dotnet-performance" data-plugin="dotnet-diag"><b>analyzing-dotnet-performance</b><small>分析 dotnet performance</small></button><button type="button" class="study-skill" data-interactive data-name="android-tombstone-symbolication" data-plugin="dotnet-diag"><b>android-tombstone-symbolication</b><small>android tombstone symbolication</small></button><button type="button" class="study-skill" data-interactive data-name="apple-crash-symbolication" data-plugin="dotnet-diag"><b>apple-crash-symbolication</b><small>apple crash symbolication</small></button><button type="button" class="study-skill" data-interactive data-name="clr-activation-debugging" data-plugin="dotnet-diag"><b>clr-activation-debugging</b><small>clr activation debugging</small></button><button type="button" class="study-skill" data-interactive data-name="dotnet-trace-collect" data-plugin="dotnet-diag"><b>dotnet-trace-collect</b><small>dotnet trace collect</small></button><button type="button" class="study-skill" data-interactive data-name="dump-collect" data-plugin="dotnet-diag"><b>dump-collect</b><small>dump collect</small></button><button type="button" class="study-skill" data-interactive data-name="microbenchmarking" data-plugin="dotnet-diag"><b>microbenchmarking</b><small>microbenchmarking</small></button></div><aside class="study-detail" data-interactive><span class="eyebrow">Skill 學習卡</span><h3 class="study-name">analyzing-dotnet-performance</h3><p class="study-desc">分析 dotnet performance</p><b>動手練習（示例提問）</b><div class="study-task">請以 .NET 10 範例專案，協助我處理「分析 dotnet performance」。先列出適用情境、預期修改與驗證步驟。</div><b>官方 Skill 定義</b><a class="study-source" target="_blank" rel="noopener" href="https://github.com/dotnet/skills/blob/2877c712edc20643b72f64e2983b168e6661d607/plugins/dotnet-diag/skills/analyzing-dotnet-performance/SKILL.md">查看原始 SKILL.md</a><span class="study-hint">選擇左側任一技能，切換學習卡。</span></aside></div><template class="say"><li>本組列出 7 個技能；中文是入門用途摘要，完整工作流程請以 SKILL.md 為準。</li></template></section>
+
+      <section class="scene" data-title="實驗技能" data-part="第三部分 · Skill 學習" data-dur="6500" data-plugin-slide="dotnet-experimental"><header class="sh"><p class="eyebrow">第三部分 · Skill 學習</p><h2>實驗技能</h2></header><p class="eyebrow">dotnet-experimental · 2 Skills</p><div class="study-layout"><div class="study-cards" data-interactive><button type="button" class="study-skill" data-interactive data-name="exp-mock-usage-analysis" data-plugin="dotnet-experimental"><b>exp-mock-usage-analysis</b><small>exp mock usage analysis</small></button><button type="button" class="study-skill" data-interactive data-name="exp-test-maintainability" data-plugin="dotnet-experimental"><b>exp-test-maintainability</b><small>exp test maintainability</small></button></div><aside class="study-detail" data-interactive><span class="eyebrow">Skill 學習卡</span><h3 class="study-name">exp-mock-usage-analysis</h3><p class="study-desc">exp mock usage analysis</p><b>動手練習（示例提問）</b><div class="study-task">請以 .NET 10 範例專案，協助我處理「exp mock usage analysis」。先列出適用情境、預期修改與驗證步驟。</div><b>官方 Skill 定義</b><a class="study-source" target="_blank" rel="noopener" href="https://github.com/dotnet/skills/blob/2877c712edc20643b72f64e2983b168e6661d607/plugins/dotnet-experimental/skills/exp-mock-usage-analysis/SKILL.md">查看原始 SKILL.md</a><span class="study-hint">選擇左側任一技能，切換學習卡。</span></aside></div><template class="say"><li>本組列出 2 個技能；中文是入門用途摘要，完整工作流程請以 SKILL.md 為準。</li></template></section>
+
+      <section class="scene" data-title=".NET MAUI" data-part="第三部分 · Skill 學習" data-dur="6500" data-plugin-slide="dotnet-maui"><header class="sh"><p class="eyebrow">第三部分 · Skill 學習</p><h2>.NET MAUI</h2></header><p class="eyebrow">dotnet-maui · 8 Skills</p><div class="study-layout"><div class="study-cards" data-interactive><button type="button" class="study-skill" data-interactive data-name="dotnet-maui-doctor" data-plugin="dotnet-maui"><b>dotnet-maui-doctor</b><small>診斷 MAUI 開發環境</small></button><button type="button" class="study-skill" data-interactive data-name="maui-app-lifecycle" data-plugin="dotnet-maui"><b>maui-app-lifecycle</b><small>MAUI app lifecycle</small></button><button type="button" class="study-skill" data-interactive data-name="maui-collectionview" data-plugin="dotnet-maui"><b>maui-collectionview</b><small>MAUI collectionview</small></button><button type="button" class="study-skill" data-interactive data-name="maui-data-binding" data-plugin="dotnet-maui"><b>maui-data-binding</b><small>MAUI data binding</small></button><button type="button" class="study-skill" data-interactive data-name="maui-dependency-injection" data-plugin="dotnet-maui"><b>maui-dependency-injection</b><small>MAUI dependency injection</small></button><button type="button" class="study-skill" data-interactive data-name="maui-safe-area" data-plugin="dotnet-maui"><b>maui-safe-area</b><small>MAUI safe area</small></button><button type="button" class="study-skill" data-interactive data-name="maui-shell-navigation" data-plugin="dotnet-maui"><b>maui-shell-navigation</b><small>MAUI shell navigation</small></button><button type="button" class="study-skill" data-interactive data-name="maui-theming" data-plugin="dotnet-maui"><b>maui-theming</b><small>MAUI theming</small></button></div><aside class="study-detail" data-interactive><span class="eyebrow">Skill 學習卡</span><h3 class="study-name">dotnet-maui-doctor</h3><p class="study-desc">診斷 MAUI 開發環境</p><b>動手練習（示例提問）</b><div class="study-task">請以 .NET 10 範例專案，協助我處理「診斷 MAUI 開發環境」。先列出適用情境、預期修改與驗證步驟。</div><b>官方 Skill 定義</b><a class="study-source" target="_blank" rel="noopener" href="https://github.com/dotnet/skills/blob/2877c712edc20643b72f64e2983b168e6661d607/plugins/dotnet-maui/skills/dotnet-maui-doctor/SKILL.md">查看原始 SKILL.md</a><span class="study-hint">選擇左側任一技能，切換學習卡。</span></aside></div><template class="say"><li>本組列出 8 個技能；中文是入門用途摘要，完整工作流程請以 SKILL.md 為準。</li></template></section>
+
+      <section class="scene" data-title="MSBuild 建置" data-part="第三部分 · Skill 學習" data-dur="6500" data-plugin-slide="dotnet-msbuild"><header class="sh"><p class="eyebrow">第三部分 · Skill 學習</p><h2>MSBuild 建置</h2></header><p class="eyebrow">dotnet-msbuild · 21 Skills</p><div class="study-layout"><div class="study-cards" data-interactive><button type="button" class="study-skill" data-interactive data-name="binlog-failure-analysis" data-plugin="dotnet-msbuild"><b>binlog-failure-analysis</b><small>分析 Binary Log 建置失敗</small></button><button type="button" class="study-skill" data-interactive data-name="binlog-generation" data-plugin="dotnet-msbuild"><b>binlog-generation</b><small>擷取建置 Binary Log</small></button><button type="button" class="study-skill" data-interactive data-name="build-parallelism" data-plugin="dotnet-msbuild"><b>build-parallelism</b><small>建置 parallelism</small></button><button type="button" class="study-skill" data-interactive data-name="build-perf-baseline" data-plugin="dotnet-msbuild"><b>build-perf-baseline</b><small>建置 perf baseline</small></button><button type="button" class="study-skill" data-interactive data-name="build-perf-diagnostics" data-plugin="dotnet-msbuild"><b>build-perf-diagnostics</b><small>分析建置效能</small></button><button type="button" class="study-skill" data-interactive data-name="check-bin-obj-clash" data-plugin="dotnet-msbuild"><b>check-bin-obj-clash</b><small>check bin obj clash</small></button><button type="button" class="study-skill" data-interactive data-name="copy-to-output-directory" data-plugin="dotnet-msbuild"><b>copy-to-output-directory</b><small>copy to output directory</small></button><button type="button" class="study-skill" data-interactive data-name="directory-build-organization" data-plugin="dotnet-msbuild"><b>directory-build-organization</b><small>directory build organization</small></button><button type="button" class="study-skill" data-interactive data-name="eliminate-redundant-restores" data-plugin="dotnet-msbuild"><b>eliminate-redundant-restores</b><small>eliminate redundant restores</small></button><button type="button" class="study-skill" data-interactive data-name="eval-performance" data-plugin="dotnet-msbuild"><b>eval-performance</b><small>eval performance</small></button><button type="button" class="study-skill" data-interactive data-name="extension-points" data-plugin="dotnet-msbuild"><b>extension-points</b><small>extension points</small></button><button type="button" class="study-skill" data-interactive data-name="find-repeated-work-within-one-build" data-plugin="dotnet-msbuild"><b>find-repeated-work-within-one-build</b><small>尋找 repeated work within one build</small></button><button type="button" class="study-skill" data-interactive data-name="including-generated-files" data-plugin="dotnet-msbuild"><b>including-generated-files</b><small>including generated files</small></button><button type="button" class="study-skill" data-interactive data-name="incremental-build" data-plugin="dotnet-msbuild"><b>incremental-build</b><small>incremental build</small></button><button type="button" class="study-skill" data-interactive data-name="item-management" data-plugin="dotnet-msbuild"><b>item-management</b><small>item management</small></button><button type="button" class="study-skill" data-interactive data-name="msbuild-antipatterns" data-plugin="dotnet-msbuild"><b>msbuild-antipatterns</b><small>msbuild antipatterns</small></button><button type="button" class="study-skill" data-interactive data-name="msbuild-modernization" data-plugin="dotnet-msbuild"><b>msbuild-modernization</b><small>msbuild modernization</small></button><button type="button" class="study-skill" data-interactive data-name="property-patterns" data-plugin="dotnet-msbuild"><b>property-patterns</b><small>property patterns</small></button><button type="button" class="study-skill" data-interactive data-name="resolve-project-references" data-plugin="dotnet-msbuild"><b>resolve-project-references</b><small>resolve project references</small></button><button type="button" class="study-skill" data-interactive data-name="target-authoring" data-plugin="dotnet-msbuild"><b>target-authoring</b><small>target authoring</small></button><button type="button" class="study-skill" data-interactive data-name="troubleshoot-binlog-mcp" data-plugin="dotnet-msbuild"><b>troubleshoot-binlog-mcp</b><small>troubleshoot binlog mcp</small></button></div><aside class="study-detail" data-interactive><span class="eyebrow">Skill 學習卡</span><h3 class="study-name">binlog-failure-analysis</h3><p class="study-desc">分析 Binary Log 建置失敗</p><b>動手練習（示例提問）</b><div class="study-task">請以 .NET 10 範例專案，協助我處理「分析 Binary Log 建置失敗」。先列出適用情境、預期修改與驗證步驟。</div><b>官方 Skill 定義</b><a class="study-source" target="_blank" rel="noopener" href="https://github.com/dotnet/skills/blob/2877c712edc20643b72f64e2983b168e6661d607/plugins/dotnet-msbuild/skills/binlog-failure-analysis/SKILL.md">查看原始 SKILL.md</a><span class="study-hint">選擇左側任一技能，切換學習卡。</span></aside></div><template class="say"><li>本組列出 21 個技能；中文是入門用途摘要，完整工作流程請以 SKILL.md 為準。</li></template></section>
+
+      <section class="scene" data-title="NuGet 套件" data-part="第三部分 · Skill 學習" data-dur="6500" data-plugin-slide="dotnet-nuget"><header class="sh"><p class="eyebrow">第三部分 · Skill 學習</p><h2>NuGet 套件</h2></header><p class="eyebrow">dotnet-nuget · 1 Skills</p><div class="study-layout"><div class="study-cards" data-interactive><button type="button" class="study-skill" data-interactive data-name="convert-to-cpm" data-plugin="dotnet-nuget"><b>convert-to-cpm</b><small>導入 NuGet 中央套件管理</small></button></div><aside class="study-detail" data-interactive><span class="eyebrow">Skill 學習卡</span><h3 class="study-name">convert-to-cpm</h3><p class="study-desc">導入 NuGet 中央套件管理</p><b>動手練習（示例提問）</b><div class="study-task">請以 .NET 10 範例專案，協助我處理「導入 NuGet 中央套件管理」。先列出適用情境、預期修改與驗證步驟。</div><b>官方 Skill 定義</b><a class="study-source" target="_blank" rel="noopener" href="https://github.com/dotnet/skills/blob/2877c712edc20643b72f64e2983b168e6661d607/plugins/dotnet-nuget/skills/convert-to-cpm/SKILL.md">查看原始 SKILL.md</a><span class="study-hint">選擇左側任一技能，切換學習卡。</span></aside></div><template class="say"><li>本組列出 1 個技能；中文是入門用途摘要，完整工作流程請以 SKILL.md 為準。</li></template></section>
+
+      <section class="scene" data-title="專案範本" data-part="第三部分 · Skill 學習" data-dur="6500" data-plugin-slide="dotnet-template-engine"><header class="sh"><p class="eyebrow">第三部分 · Skill 學習</p><h2>專案範本</h2></header><p class="eyebrow">dotnet-template-engine · 6 Skills</p><div class="study-layout"><div class="study-cards" data-interactive><button type="button" class="study-skill" data-interactive data-name="template-authoring" data-plugin="dotnet-template-engine"><b>template-authoring</b><small>範本 authoring</small></button><button type="button" class="study-skill" data-interactive data-name="template-comparison" data-plugin="dotnet-template-engine"><b>template-comparison</b><small>範本 comparison</small></button><button type="button" class="study-skill" data-interactive data-name="template-discovery" data-plugin="dotnet-template-engine"><b>template-discovery</b><small>範本 discovery</small></button><button type="button" class="study-skill" data-interactive data-name="template-instantiation" data-plugin="dotnet-template-engine"><b>template-instantiation</b><small>範本 instantiation</small></button><button type="button" class="study-skill" data-interactive data-name="template-smart-defaults" data-plugin="dotnet-template-engine"><b>template-smart-defaults</b><small>範本 smart defaults</small></button><button type="button" class="study-skill" data-interactive data-name="template-validation" data-plugin="dotnet-template-engine"><b>template-validation</b><small>範本 validation</small></button></div><aside class="study-detail" data-interactive><span class="eyebrow">Skill 學習卡</span><h3 class="study-name">template-authoring</h3><p class="study-desc">範本 authoring</p><b>動手練習（示例提問）</b><div class="study-task">請以 .NET 10 範例專案，協助我處理「範本 authoring」。先列出適用情境、預期修改與驗證步驟。</div><b>官方 Skill 定義</b><a class="study-source" target="_blank" rel="noopener" href="https://github.com/dotnet/skills/blob/2877c712edc20643b72f64e2983b168e6661d607/plugins/dotnet-template-engine/skills/template-authoring/SKILL.md">查看原始 SKILL.md</a><span class="study-hint">選擇左側任一技能，切換學習卡。</span></aside></div><template class="say"><li>本組列出 6 個技能；中文是入門用途摘要，完整工作流程請以 SKILL.md 為準。</li></template></section>
+
+      <section class="scene" data-title="測試遷移" data-part="第三部分 · Skill 學習" data-dur="6500" data-plugin-slide="dotnet-test-migration"><header class="sh"><p class="eyebrow">第三部分 · Skill 學習</p><h2>測試遷移</h2></header><p class="eyebrow">dotnet-test-migration · 6 Skills</p><div class="study-layout"><div class="study-cards" data-interactive><button type="button" class="study-skill" data-interactive data-name="migrate-mstest-v1v2-to-v3" data-plugin="dotnet-test-migration"><b>migrate-mstest-v1v2-to-v3</b><small>遷移 mstest v1v2 to v3</small></button><button type="button" class="study-skill" data-interactive data-name="migrate-mstest-v3-to-v4" data-plugin="dotnet-test-migration"><b>migrate-mstest-v3-to-v4</b><small>遷移 mstest v3 to v4</small></button><button type="button" class="study-skill" data-interactive data-name="migrate-nunit-to-mstest" data-plugin="dotnet-test-migration"><b>migrate-nunit-to-mstest</b><small>遷移 nunit to mstest</small></button><button type="button" class="study-skill" data-interactive data-name="migrate-vstest-to-mtp" data-plugin="dotnet-test-migration"><b>migrate-vstest-to-mtp</b><small>遷移 vstest to mtp</small></button><button type="button" class="study-skill" data-interactive data-name="migrate-xunit-to-mstest" data-plugin="dotnet-test-migration"><b>migrate-xunit-to-mstest</b><small>遷移 xunit to mstest</small></button><button type="button" class="study-skill" data-interactive data-name="migrate-xunit-to-xunit-v3" data-plugin="dotnet-test-migration"><b>migrate-xunit-to-xunit-v3</b><small>遷移 xunit to xunit v3</small></button></div><aside class="study-detail" data-interactive><span class="eyebrow">Skill 學習卡</span><h3 class="study-name">migrate-mstest-v1v2-to-v3</h3><p class="study-desc">遷移 mstest v1v2 to v3</p><b>動手練習（示例提問）</b><div class="study-task">請以 .NET 10 範例專案，協助我處理「遷移 mstest v1v2 to v3」。先列出適用情境、預期修改與驗證步驟。</div><b>官方 Skill 定義</b><a class="study-source" target="_blank" rel="noopener" href="https://github.com/dotnet/skills/blob/2877c712edc20643b72f64e2983b168e6661d607/plugins/dotnet-test-migration/skills/migrate-mstest-v1v2-to-v3/SKILL.md">查看原始 SKILL.md</a><span class="study-hint">選擇左側任一技能，切換學習卡。</span></aside></div><template class="say"><li>本組列出 6 個技能；中文是入門用途摘要，完整工作流程請以 SKILL.md 為準。</li></template></section>
+
+      <section class="scene" data-title="測試與品質" data-part="第三部分 · Skill 學習" data-dur="6500" data-plugin-slide="dotnet-test"><header class="sh"><p class="eyebrow">第三部分 · Skill 學習</p><h2>測試與品質</h2></header><p class="eyebrow">dotnet-test · 24 Skills</p><div class="study-layout"><div class="study-cards" data-interactive><button type="button" class="study-skill" data-interactive data-name="assertion-quality" data-plugin="dotnet-test"><b>assertion-quality</b><small>assertion quality</small></button><button type="button" class="study-skill" data-interactive data-name="code-testing-agent" data-plugin="dotnet-test"><b>code-testing-agent</b><small>code testing agent</small></button><button type="button" class="study-skill" data-interactive data-name="code-testing-extensions" data-plugin="dotnet-test"><b>code-testing-extensions</b><small>code testing extensions</small></button><button type="button" class="study-skill" data-interactive data-name="code-testing" data-plugin="dotnet-test"><b>code-testing</b><small>code testing</small></button><button type="button" class="study-skill" data-interactive data-name="coverage-analysis" data-plugin="dotnet-test"><b>coverage-analysis</b><small>分析測試覆蓋率</small></button><button type="button" class="study-skill" data-interactive data-name="crap-score" data-plugin="dotnet-test"><b>crap-score</b><small>crap score</small></button><button type="button" class="study-skill" data-interactive data-name="detect-static-dependencies" data-plugin="dotnet-test"><b>detect-static-dependencies</b><small>偵測 static dependencies</small></button><button type="button" class="study-skill" data-interactive data-name="filter-syntax" data-plugin="dotnet-test"><b>filter-syntax</b><small>filter syntax</small></button><button type="button" class="study-skill" data-interactive data-name="find-untested-sources" data-plugin="dotnet-test"><b>find-untested-sources</b><small>尋找 untested sources</small></button><button type="button" class="study-skill" data-interactive data-name="generate-testability-wrappers" data-plugin="dotnet-test"><b>generate-testability-wrappers</b><small>產生 testability wrappers</small></button><button type="button" class="study-skill" data-interactive data-name="grade-tests" data-plugin="dotnet-test"><b>grade-tests</b><small>grade tests</small></button><button type="button" class="study-skill" data-interactive data-name="migrate-static-to-wrapper" data-plugin="dotnet-test"><b>migrate-static-to-wrapper</b><small>遷移 static to wrapper</small></button><button type="button" class="study-skill" data-interactive data-name="mtp-hot-reload" data-plugin="dotnet-test"><b>mtp-hot-reload</b><small>mtp hot reload</small></button><button type="button" class="study-skill" data-interactive data-name="platform-detection" data-plugin="dotnet-test"><b>platform-detection</b><small>platform detection</small></button><button type="button" class="study-skill" data-interactive data-name="run-tests" data-plugin="dotnet-test"><b>run-tests</b><small>執行 .NET 測試</small></button><button type="button" class="study-skill" data-interactive data-name="scaffold-dotnet-test-project" data-plugin="dotnet-test"><b>scaffold-dotnet-test-project</b><small>建立 dotnet test project</small></button><button type="button" class="study-skill" data-interactive data-name="test-analysis-extensions" data-plugin="dotnet-test"><b>test-analysis-extensions</b><small>test analysis extensions</small></button><button type="button" class="study-skill" data-interactive data-name="test-anti-patterns" data-plugin="dotnet-test"><b>test-anti-patterns</b><small>test anti patterns</small></button><button type="button" class="study-skill" data-interactive data-name="test-gap-analysis" data-plugin="dotnet-test"><b>test-gap-analysis</b><small>test gap analysis</small></button><button type="button" class="study-skill" data-interactive data-name="test-smell-detection" data-plugin="dotnet-test"><b>test-smell-detection</b><small>test smell detection</small></button><button type="button" class="study-skill" data-interactive data-name="test-tagging" data-plugin="dotnet-test"><b>test-tagging</b><small>test tagging</small></button><button type="button" class="study-skill" data-interactive data-name="test-value-evidence" data-plugin="dotnet-test"><b>test-value-evidence</b><small>test value evidence</small></button><button type="button" class="study-skill" data-interactive data-name="testability-obstacle" data-plugin="dotnet-test"><b>testability-obstacle</b><small>testability obstacle</small></button><button type="button" class="study-skill" data-interactive data-name="writing-mstest-tests" data-plugin="dotnet-test"><b>writing-mstest-tests</b><small>撰寫 MSTest 測試</small></button></div><aside class="study-detail" data-interactive><span class="eyebrow">Skill 學習卡</span><h3 class="study-name">assertion-quality</h3><p class="study-desc">assertion quality</p><b>動手練習（示例提問）</b><div class="study-task">請以 .NET 10 範例專案，協助我處理「assertion quality」。先列出適用情境、預期修改與驗證步驟。</div><b>官方 Skill 定義</b><a class="study-source" target="_blank" rel="noopener" href="https://github.com/dotnet/skills/blob/2877c712edc20643b72f64e2983b168e6661d607/plugins/dotnet-test/skills/assertion-quality/SKILL.md">查看原始 SKILL.md</a><span class="study-hint">選擇左側任一技能，切換學習卡。</span></aside></div><template class="say"><li>本組列出 24 個技能；中文是入門用途摘要，完整工作流程請以 SKILL.md 為準。</li></template></section>
+
+      <section class="scene" data-title="框架升級" data-part="第三部分 · Skill 學習" data-dur="6500" data-plugin-slide="dotnet-upgrade"><header class="sh"><p class="eyebrow">第三部分 · Skill 學習</p><h2>框架升級</h2></header><p class="eyebrow">dotnet-upgrade · 6 Skills</p><div class="study-layout"><div class="study-cards" data-interactive><button type="button" class="study-skill" data-interactive data-name="dotnet-aot-compat" data-plugin="dotnet-upgrade"><b>dotnet-aot-compat</b><small>dotnet aot compat</small></button><button type="button" class="study-skill" data-interactive data-name="migrate-dotnet10-to-dotnet11" data-plugin="dotnet-upgrade"><b>migrate-dotnet10-to-dotnet11</b><small>遷移 dotnet10 to dotnet11</small></button><button type="button" class="study-skill" data-interactive data-name="migrate-dotnet8-to-dotnet9" data-plugin="dotnet-upgrade"><b>migrate-dotnet8-to-dotnet9</b><small>遷移 dotnet8 to dotnet9</small></button><button type="button" class="study-skill" data-interactive data-name="migrate-dotnet9-to-dotnet10" data-plugin="dotnet-upgrade"><b>migrate-dotnet9-to-dotnet10</b><small>遷移 dotnet9 to dotnet10</small></button><button type="button" class="study-skill" data-interactive data-name="migrate-nullable-references" data-plugin="dotnet-upgrade"><b>migrate-nullable-references</b><small>遷移 nullable references</small></button><button type="button" class="study-skill" data-interactive data-name="thread-abort-migration" data-plugin="dotnet-upgrade"><b>thread-abort-migration</b><small>thread abort migration</small></button></div><aside class="study-detail" data-interactive><span class="eyebrow">Skill 學習卡</span><h3 class="study-name">dotnet-aot-compat</h3><p class="study-desc">dotnet aot compat</p><b>動手練習（示例提問）</b><div class="study-task">請以 .NET 10 範例專案，協助我處理「dotnet aot compat」。先列出適用情境、預期修改與驗證步驟。</div><b>官方 Skill 定義</b><a class="study-source" target="_blank" rel="noopener" href="https://github.com/dotnet/skills/blob/2877c712edc20643b72f64e2983b168e6661d607/plugins/dotnet-upgrade/skills/dotnet-aot-compat/SKILL.md">查看原始 SKILL.md</a><span class="study-hint">選擇左側任一技能，切換學習卡。</span></aside></div><template class="say"><li>本組列出 6 個技能；中文是入門用途摘要，完整工作流程請以 SKILL.md 為準。</li></template></section>
+
+      <section class="scene" data-title="WinForms" data-part="第三部分 · Skill 學習" data-dur="6500" data-plugin-slide="dotnet-winforms"><header class="sh"><p class="eyebrow">第三部分 · Skill 學習</p><h2>WinForms</h2></header><p class="eyebrow">dotnet-winforms · 1 Skills</p><div class="study-layout"><div class="study-cards" data-interactive><button type="button" class="study-skill" data-interactive data-name="winforms-expert" data-plugin="dotnet-winforms"><b>winforms-expert</b><small>WinForms 應用程式設計</small></button></div><aside class="study-detail" data-interactive><span class="eyebrow">Skill 學習卡</span><h3 class="study-name">winforms-expert</h3><p class="study-desc">WinForms 應用程式設計</p><b>動手練習（示例提問）</b><div class="study-task">請以 .NET 10 範例專案，協助我處理「WinForms 應用程式設計」。先列出適用情境、預期修改與驗證步驟。</div><b>官方 Skill 定義</b><a class="study-source" target="_blank" rel="noopener" href="https://github.com/dotnet/skills/blob/2877c712edc20643b72f64e2983b168e6661d607/plugins/dotnet-winforms/skills/winforms-expert/SKILL.md">查看原始 SKILL.md</a><span class="study-hint">選擇左側任一技能，切換學習卡。</span></aside></div><template class="say"><li>本組列出 1 個技能；中文是入門用途摘要，完整工作流程請以 SKILL.md 為準。</li></template></section>
+
+      <section class="scene" data-title=".NET 11" data-part="第三部分 · Skill 學習" data-dur="6500" data-plugin-slide="dotnet11"><header class="sh"><p class="eyebrow">第三部分 · Skill 學習</p><h2>.NET 11</h2></header><p class="eyebrow">dotnet11 · 2 Skills</p><div class="study-layout"><div class="study-cards" data-interactive><button type="button" class="study-skill" data-interactive data-name="process-api-net11" data-plugin="dotnet11"><b>process-api-net11</b><small>process api net11</small></button><button type="button" class="study-skill" data-interactive data-name="system-text-json-net11" data-plugin="dotnet11"><b>system-text-json-net11</b><small>system text json net11</small></button></div><aside class="study-detail" data-interactive><span class="eyebrow">Skill 學習卡</span><h3 class="study-name">process-api-net11</h3><p class="study-desc">process api net11</p><b>動手練習（示例提問）</b><div class="study-task">請以 .NET 10 範例專案，協助我處理「process api net11」。先列出適用情境、預期修改與驗證步驟。</div><b>官方 Skill 定義</b><a class="study-source" target="_blank" rel="noopener" href="https://github.com/dotnet/skills/blob/2877c712edc20643b72f64e2983b168e6661d607/plugins/dotnet11/skills/process-api-net11/SKILL.md">查看原始 SKILL.md</a><span class="study-hint">選擇左側任一技能，切換學習卡。</span></aside></div><template class="say"><li>本組列出 2 個技能；中文是入門用途摘要，完整工作流程請以 SKILL.md 為準。</li></template></section>
+
+      <section class="scene" data-title="實務工作流" data-part="第四部分 · 動手做" data-dur="6500" ><header class="sh"><p class="eyebrow">第四部分 · 動手做</p><h2>實務工作流</h2></header><div class="study-points"><div class="study-point"><b>Web API</b><p>dotnet-webapi → optimizing-ef-core-queries → run-tests</p></div><div class="study-point"><b>建置緩慢</b><p>binlog-generation → build-perf-diagnostics → incremental-build</p></div><div class="study-point"><b>升級 .NET 10</b><p>migrate-dotnet9-to-dotnet10 → dotnet-breaking-changes → run-tests</p></div></div><p class="study-lead">建議路線，不是上游強制流程。實際運用請確認專案需求。</p><template class="say"><li>可用同一個小型範例，依次向 Agent 提出問題，檢查每一步是否符合 Skill 的輸入與驗證要求。</li></template></section>
+
+      <section class="scene" data-title="開始學習" data-part="第四部分 · 動手做" data-dur="6500" ><header class="sh"><p class="eyebrow">第四部分 · 動手做</p><h2>開始學習</h2></header><p class="study-lead">從現在最常遇到的問題開始：例如 EF Core 查詢慢、測試失敗或 MSBuild 變慢。</p><div class="study-points"><div class="study-point"><b>01 找到分類</b><p>依照工程任務找到 Plugin。</p></div><div class="study-point"><b>02 讀技能卡</b><p>理解用途與範例，再查閱官方 SKILL.md。</p></div><div class="study-point"><b>03 執行與驗證</b><p>在測試專案使用 Agent，確認結果與風險。</p></div></div><p class="study-hint">來源：github.com/dotnet/skills · commit 2877c712 · 2026-11-13</p><template class="say"><li>學習卡為快速導覽，並非逐篇翻譯；正式使用應閱讀相應上游 Skill 的完整指引。</li></template></section>
+
+      <div class="sfoot" aria-hidden="true"><span id="fPart"></span><span class="brand"></span><span id="fIdx"></span></div>
+    </div>
+  </main>
+
+  <nav class="bar" id="bar" aria-label="播放控制">
+    <div class="btns">
+      <button class="btn" id="bPrev" type="button" aria-label="上一步"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="btn" id="bPlay" type="button" aria-pressed="false" aria-label="自動播放"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg><span class="lbl" id="bPlayL">自動播放</span></button>
+      <button class="btn" id="bNext" type="button" aria-label="下一步"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="where"><span id="wIdx">00 / 00</span><span id="wTitle">封面</span></div>
+    <div class="segs" id="segs"></div>
+    <div class="btns">
+      <button class="btn" id="bReplay" type="button" aria-label="重播這一步"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5"/></svg></button>
+      <button class="btn" id="bNotes" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span class="lbl">講稿</span></button>
+      <button class="btn" id="bFull" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">全螢幕</span></button>
+    </div>
+  </nav>
+
+  <aside class="notes" id="notes" hidden><h3 id="notesH"></h3><ul id="notesL"></ul></aside>
+</div>
+
+<script>
+/* ==================== 播放器引擎（複製時整段保留，不放本主題的內容） ==================== */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const app = $('#app'), vp = $('#viewport'), stage = $('#stage');
+  const scenes = $$('.scene', stage);
+  const st = { s: 0, b: 0, playing: false };
+  const pad = n => String(n).padStart(2, '0');
+  const NOTES_KEY = 'deck-notes:' + document.title;
+
+  /* ---------- 程式碼上色（逐行 tokenizer） ---------- */
+  const RULES = {
+    yaml: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['e', /\$\{\{.*?\}\}/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['v', /\$[A-Za-z_]\w*/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    ps: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['v', /\$[A-Za-z_][\w:]*/y],
+      ['k-ps', /(?<![\w-])[A-Z][a-z]+-[A-Z][A-Za-z]+/y],
+      ['x', /(?<=^\s*)(?:git|dotnet|robocopy)\b/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    sh: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['k', /^\s*(?:\$|>|PS>)(?=\s)/y],
+      ['x', /(?<=^\s*(?:(?:\$|>|PS>)\s+)?)[a-z][\w.-]*/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    ts: [
+      ['c', /\/\/.*/y],
+      ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
+      ['p', /(?<![\w$])(?:import|from|const|async|await)\b/y],
+      ['x', /(?<![\w$.])(?:test|expect)\b/y],
+    ],
+    js: [
+      ['c', /\/\/.*|\/\*.*?\*\//y],
+      ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
+      ['p', /(?<![\w$])(?:import|from|export|default|const|let|var|new|function|return|async|await|class|extends|if|else|for|of|while)\b/y],
+      ['x', /(?<![\w$.])(?:THREE|Math|document|window|requestAnimationFrame)\b/y],
+      ['v', /(?<![\w$.])\d+(?:\.\d+)?(?![\w$])/y],
+    ],
+    cs: [
+      ['c', /\/\/.*/y],
+      ['s', /\$?"(?:[^"\\]|\\.)*"/y],
+      ['p', /(?<![\w$])(?:var|new|using|class|static|void|string)\b/y],
+      ['x', /(?<![\w.])(?:Console|File|DateTime)\b/y],
+    ],
+    md: [
+      ['k', /^#{1,6} .*/y],
+      ['p', /^---\s*$/y],
+      ['e', /^[\w-]+(?=:\s)/y],
+      ['v', /^\s*(?:[-*]|\d+\.)(?=\s)/y],
+      ['s', /`[^`]*`/y],
+      ['c', /<!--.*?-->/y],
+    ],
+    css: [
+      ['c', /\/\*.*?\*\//y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['p', /@[\w-]+/y],
+      ['k', /(?<![\w.:#-])-{0,2}[a-z][\w-]*(?=\s*:(?!:))/y],
+      ['x', /(?<![\w-])[a-z][\w-]*(?=\()/y],
+      ['v', /(?<![\w#.-])-?\.?\d[\d.]*(?:ms|s|px|deg|%|turn|em|fr)?(?![\w])/y],
+    ],
+    html: [
+      ['c', /<!--.*?-->/y],
+      ['s', /"[^"]*"/y],
+      ['k', /<\/?[\w-]+|\/?>/y],
+      ['p', /(?<=\s)[\w-]+(?==)/y],
+    ],
+  };
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  function tokenize(line, lang) {
+    const rules = RULES[lang] || [];
+    let out = '', plain = '', i = 0;
+    if (lang === 'yaml') {
+      const m = /^(\s*(?:-\s+)?)([\w.-]+)(?=:(?:\s|$))/.exec(line);
+      if (m) { out = esc(m[1]) + `<span class="t-k">${esc(m[2])}</span>`; i = m[0].length; }
+    }
+    while (i < line.length) {
+      let hit = null;
+      for (const [cls, re] of rules) {
+        re.lastIndex = i;
+        const m = re.exec(line);
+        if (m && m[0].length) { hit = [cls, m[0]]; break; }
+      }
+      if (hit) { out += esc(plain) + `<span class="t-${hit[0]}">${esc(hit[1])}</span>`; plain = ''; i += hit[1].length; }
+      else plain += line[i++];
+    }
+    return out + esc(plain);
+  }
+  $$('pre.code').forEach(pre => {
+    const lines = pre.textContent.replace(/\s+$/, '').split('\n');
+    pre.innerHTML = lines.map(l => `<span class="ln">${tokenize(l, pre.dataset.lang)}</span>`).join('');
+  });
+
+  /* ---------- 進場設定：打字長度、依序延遲 ---------- */
+  $$('.typed').forEach(el => el.style.setProperty('--n', [...el.textContent].length));
+  $$('[data-stagger]').forEach(box => {
+    const step = +box.dataset.stagger, count = {};
+    $$(':scope > .fx', box).forEach(el => {
+      const k = el.dataset.in || '0';
+      count[k] = (count[k] ?? -1) + 1;
+      el.style.setProperty('--d', count[k] * step + 'ms');
+    });
+  });
+
+  /* ---------- 計時器：換步驟時 flush，換場景時 cancel ---------- */
+  let timers = [];
+  function later(ms, fn) {
+    const t = { fn };
+    t.id = setTimeout(() => { timers = timers.filter(x => x !== t); fn(); }, ms);
+    timers.push(t);
+  }
+  function flush() { const ts = timers; timers = []; ts.forEach(t => { clearTimeout(t.id); t.fn(); }); }
+  function cancel() { timers.forEach(t => clearTimeout(t.id)); timers = []; }
+
+  /* ---------- 自訂動畫（hook）
+     deck.hook(name, fn)                       fn(scene, beat, animate)：每一步重建狀態
+     deck.hook(name, { enter, leave, beat })   enter(scene)／leave(scene)：開始、停止持續動畫 ---------- */
+  const HOOKS = {};
+  let entered = null, booted = false;
+  function callHook(sc, kind, ...args) {
+    const h = sc && HOOKS[sc.dataset.hook];
+    if (!h) return;
+    try {
+      if (typeof h === 'function') { if (kind === 'beat') h(sc, ...args); }
+      else h[kind]?.(sc, ...args);
+    } catch (e) { console.error(`[hook ${sc.dataset.hook}.${kind}]`, e); }
+  }
+  function hook(name, h) {
+    HOOKS[name] = h;
+    const sc = scenes[st.s];
+    if (booted && sc.dataset.hook === name) { callHook(sc, 'enter'); callHook(sc, 'beat', st.b, false); }
+  }
+  // 進場時重播 CSS keyframes；不播動畫（倒退、減少動態）時直接跳到結束狀態
+  function restartCss(sc, animate) {
+    if (!sc.getAnimations || !window.CSSAnimation) return;
+    for (const a of sc.getAnimations({ subtree: true })) {
+      if (!(a instanceof CSSAnimation)) continue;
+      try {
+        if (animate) a.currentTime = 0;
+        else if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish();
+      } catch (e) {}
+    }
+  }
+
+  /* ---------- 步驟（beat）套用 ---------- */
+  function beatsOf(sc) {
+    if (sc.dataset.beats) return +sc.dataset.beats;
+    const ks = $$('[data-in],[data-cur]', sc).map(e => +(e.dataset.in ?? e.dataset.cur));
+    $$('pre.code[data-focus]', sc).forEach(p => ks.push(p.dataset.focus.split('|').length - 1));
+    return Math.max(0, ...ks) + 1;
+  }
+  function ranges(str) {
+    const set = new Set();
+    str.split(',').filter(Boolean).forEach(p => {
+      const [a, z] = p.split('-').map(Number);
+      for (let k = a; k <= (z || a); k++) set.add(k);
+    });
+    return set;
+  }
+  function applyBeat(sc, b, animate) {
+    if (!animate) sc.classList.add('instant');
+    $$('.fx', sc).forEach(el => {
+      const i = +(el.dataset.in || 0), o = el.dataset.out;
+      el.classList.toggle('on', b >= i && !(o !== undefined && b >= +o));
+    });
+    $$('.typed', sc).forEach(el => {
+      const on = el.closest('.fx')?.classList.contains('on');
+      if (!on) el.classList.remove('done');
+      else if (!animate) el.classList.add('done');
+    });
+    $$('[data-cur]', sc).forEach(el => el.classList.toggle('cur', +el.dataset.cur === b));
+    $$('pre.code[data-focus]', sc).forEach(pre => {
+      const list = pre.dataset.focus.split('|');
+      const set = ranges(list[Math.min(b, list.length - 1)]);
+      pre.classList.toggle('focused', set.size > 0);
+      $$('.ln', pre).forEach((ln, i) => ln.classList.toggle('hot', set.has(i + 1)));
+    });
+    sc.dataset.beat = b;
+    callHook(sc, 'beat', b, animate);
+    if (!animate) { void sc.offsetWidth; sc.classList.remove('instant'); }
+  }
+  function resetScene(sc) {
+    sc.classList.add('instant');
+    $$('.fx', sc).forEach(e => e.classList.remove('on'));
+    $$('.typed', sc).forEach(e => e.classList.remove('done'));
+    $$('.cur', sc).forEach(e => e.classList.remove('cur'));
+    void sc.offsetWidth;
+    sc.classList.remove('instant');
+  }
+
+  /* ---------- 導覽 ---------- */
+  function enter(s, b, animate) {
+    cancel();
+    const prev = scenes[st.s], sc = scenes[s];
+    animate = animate && !reduce.matches;
+    if (prev !== sc) prev.classList.remove('active');
+    if (entered !== sc) { callHook(entered, 'leave'); entered = sc; callHook(sc, 'enter'); }
+    if (animate) resetScene(sc);
+    sc.classList.add('active');
+    st.s = s; st.b = b;
+    applyBeat(sc, b, animate);
+    restartCss(sc, animate);
+    sync();
+  }
+  function step(dir) {
+    const sc = scenes[st.s];
+    if (dir > 0) {
+      if (st.b + 1 < beatsOf(sc)) { flush(); st.b++; applyBeat(sc, st.b, !reduce.matches); sync(); return true; }
+      if (st.s + 1 < scenes.length) { enter(st.s + 1, 0, true); return true; }
+      return false;
+    }
+    if (st.b > 0) { cancel(); st.b--; applyBeat(sc, st.b, false); sync(); return true; }
+    if (st.s > 0) { enter(st.s - 1, beatsOf(scenes[st.s - 1]) - 1, false); return true; }
+    return false;
+  }
+  // 重播目前這一步：前面的步驟立即完成，這一步重新播放
+  function replay() {
+    const sc = scenes[st.s], animate = !reduce.matches;
+    cancel();
+    callHook(sc, 'leave');
+    resetScene(sc);
+    callHook(sc, 'enter');
+    if (st.b > 0) applyBeat(sc, st.b - 1, false);
+    applyBeat(sc, st.b, animate);
+    restartCss(sc, animate);
+    if (st.playing) arm();
+  }
+  function nav(dir) { step(dir); if (st.playing) arm(); }
+  function jump(s) { enter(s, 0, true); if (st.playing) arm(); }
+
+  /* ---------- 控制列、進度、講稿 ---------- */
+  const segs = $('#segs');
+  const last = scenes.length - 1;
+  scenes.forEach((sc, i) => {
+    const b = document.createElement('button');
+    b.className = 'seg'; b.type = 'button';
+    b.title = `${pad(i)} ${sc.dataset.title}`;
+    b.setAttribute('aria-label', `跳到 ${pad(i)}：${sc.dataset.title}`);
+    b.addEventListener('click', () => jump(i));
+    segs.append(b);
+  });
+  const segEls = [...segs.children];
+  function sync() {
+    const sc = scenes[st.s], n = beatsOf(sc);
+    stage.dataset.s = st.s;
+    $('#wIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    $('#wTitle').textContent = sc.dataset.title;
+    $('#fPart').textContent = sc.dataset.part;
+    $('#fIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    segEls.forEach((el, i) => el.style.setProperty('--p', i < st.s ? 1 : i > st.s ? 0 : (st.b + 1) / n));
+    $('#notesH').textContent = `講稿 · ${pad(st.s)} ${sc.dataset.title}`;
+    $('#notesL').innerHTML = $('template.say', sc)?.innerHTML ?? '';
+    try { history.replaceState(null, '', '#s' + st.s); } catch (e) {}
+  }
+
+  let playT = 0, wake = null;
+  const bPlay = $('#bPlay');
+  function durOf(sc, b) {
+    const d = (sc.dataset.dur || '').split(',').map(Number);
+    return d[Math.min(b, d.length - 1)] || 5500;
+  }
+  function arm() {
+    clearTimeout(playT);
+    if (!st.playing) return;
+    playT = setTimeout(() => { if (step(1)) arm(); else setPlay(false); }, durOf(scenes[st.s], st.b));
+  }
+  async function setPlay(on) {
+    st.playing = on;
+    bPlay.setAttribute('aria-pressed', on);
+    $('#bPlayL').textContent = on ? '暫停' : '自動播放';
+    if (on) {
+      if (st.s === last && st.b === beatsOf(scenes[last]) - 1) enter(0, 0, true);
+      arm();
+      try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
+    } else {
+      clearTimeout(playT);
+      try { await wake?.release(); } catch (e) {}
+      wake = null;
+    }
+  }
+  const notes = $('#notes'), bNotes = $('#bNotes');
+  function showNotes(on) {
+    notes.hidden = !on;
+    bNotes.setAttribute('aria-pressed', on);
+    try { localStorage.setItem(NOTES_KEY, on ? '1' : '0'); } catch (e) {}
+  }
+  async function toggleFull() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await app.requestFullscreen();
+    } catch (e) {}
+  }
+  document.addEventListener('fullscreenchange', () => $('#bFull').setAttribute('aria-pressed', !!document.fullscreenElement));
+
+  $('#bPrev').addEventListener('click', () => nav(-1));
+  $('#bNext').addEventListener('click', () => nav(1));
+  $('#bReplay').addEventListener('click', replay);
+  bPlay.addEventListener('click', () => setPlay(!st.playing));
+  bNotes.addEventListener('click', () => showNotes(notes.hidden));
+  $('#bFull').addEventListener('click', toggleFull);
+  // 滑鼠點按鈕不搶焦點，空白鍵才會一直是「下一步」
+  $('#bar').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+
+  // 場景自己要用的按鍵：在 capture 階段 preventDefault，引擎就不處理
+  addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if ((k === ' ' || k === 'Enter') && e.target.closest?.('button')) return;
+    if (e.target.closest?.('input,textarea,select,[contenteditable]')) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); nav(1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); nav(-1); }
+    else if (k === 'Home') { e.preventDefault(); jump(0); }
+    else if (k === 'End') { e.preventDefault(); jump(last); }
+    else if (k === 'p' || k === 'P') setPlay(!st.playing);
+    else if (k === 'r' || k === 'R') replay();
+    else if (k === 'n' || k === 'N') showNotes(notes.hidden);
+    else if (k === 'f' || k === 'F') toggleFull();
+  });
+
+  // 點舞台前進；左右滑動切換。加了 data-interactive 的區塊（可拖曳、可操作的展示）不觸發換頁
+  let px = null, py = 0;
+  vp.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('[data-interactive]')) { px = null; return; }
+    px = e.clientX; py = e.clientY;
+  });
+  vp.addEventListener('pointerup', e => {
+    if (px === null) return;
+    const dx = e.clientX - px, dy = e.clientY - py;
+    px = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) nav(dx < 0 ? 1 : -1);
+    else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) nav(1);
+  });
+  vp.addEventListener('pointercancel', () => { px = null; });
+
+  /* ---------- 舞台縮放 ---------- */
+  function fit() {
+    const r = vp.getBoundingClientRect();
+    stage.style.setProperty('--s', Math.max(.05, Math.min(r.width / 1600, r.height / 900)));
+  }
+  new ResizeObserver(fit).observe(vp);
+  fit();
+
+  /* ---------- 對外介面：場景腳本、檢查工具用 ---------- */
+  window.deck = {
+    scenes, beatsOf, hook, later, replay,
+    get index() { return { s: st.s, b: st.b }; },
+    go(s, b = 0, animate = false) {
+      s = Math.min(Math.max(s, 0), last);
+      enter(s, Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1), animate);
+    },
+    next: () => nav(1),
+    prev: () => nav(-1),
+    // 讀主題 token，給 Canvas／WebGL 用，例如 deck.css('--accent')
+    css: name => getComputedStyle(stage).getPropertyValue(name).trim(),
+    get reduced() { return reduce.matches; },
+  };
+
+  /* ---------- 啟動 ---------- */
+  try { if (localStorage.getItem(NOTES_KEY) === '1') showNotes(true); } catch (e) {}
+  function boot(data) {
+    let s = 0, b = 0;
+    const m = /^#s(\d+)$/.exec(location.hash);
+    if (data && Number.isInteger(data.s)) { s = data.s; b = data.b | 0; }
+    else if (m) s = +m[1];
+    s = Math.min(Math.max(s, 0), last);
+    b = Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1);
+    enter(s, b, false);
+    booted = true;
+  }
+  window.claude?.hot?.snapshot?.(() => ({ s: st.s, b: st.b }));
+  window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+})();
+</script>
+
+<script>
+const SKILL_INDEX=[{"plugin":"dotnet","name":"csharp-expert","desc":"C# 程式設計與最佳實務"},{"plugin":"dotnet","name":"csharp-refactoring","desc":"C# 重構"},{"plugin":"dotnet","name":"dotnet-breaking-changes","desc":"分析 .NET 不相容變更"},{"plugin":"dotnet","name":"msbuild","desc":"msbuild"},{"plugin":"dotnet","name":"setup-local-sdk","desc":"設定本機 .NET SDK"},{"plugin":"dotnet-advanced","name":"csharp-scripts","desc":"csharp scripts"},{"plugin":"dotnet-advanced","name":"dotnet-pinvoke","desc":"dotnet pinvoke"},{"plugin":"dotnet-advanced","name":"nuget-trusted-publishing","desc":"nuget trusted publishing"},{"plugin":"dotnet-advanced","name":"vectorization","desc":"vectorization"},{"plugin":"dotnet-ai","name":"technology-selection","desc":"選擇 .NET AI 技術"},{"plugin":"dotnet-aspnetcore","name":"convert-blazor-server-to-webapp","desc":"轉換 blazor server to webapp"},{"plugin":"dotnet-aspnetcore","name":"dotnet-webapi","desc":"設計 ASP.NET Core Web API"},{"plugin":"dotnet-blazor","name":"author-component","desc":"author component"},{"plugin":"dotnet-blazor","name":"collect-user-input","desc":"collect user input"},{"plugin":"dotnet-blazor","name":"configure-auth","desc":"設定驗證與授權"},{"plugin":"dotnet-blazor","name":"coordinate-components","desc":"coordinate components"},{"plugin":"dotnet-blazor","name":"create-blazor-project","desc":"建立 Blazor 專案"},{"plugin":"dotnet-blazor","name":"fetch-and-send-data","desc":"fetch and send data"},{"plugin":"dotnet-blazor","name":"plan-ui-change","desc":"plan ui change"},{"plugin":"dotnet-blazor","name":"support-prerendering","desc":"支援 prerendering"},{"plugin":"dotnet-blazor","name":"use-igniteui-blazor","desc":"使用 igniteui blazor"},{"plugin":"dotnet-blazor","name":"use-js-interop","desc":"Blazor 呼叫 JavaScript"},{"plugin":"dotnet-data","name":"create-datadriven-aspnetcore","desc":"建立 datadriven aspnetcore"},{"plugin":"dotnet-data","name":"optimizing-ef-core-queries","desc":"最佳化 EF Core 查詢"},{"plugin":"dotnet-diag","name":"analyzing-dotnet-performance","desc":"分析 dotnet performance"},{"plugin":"dotnet-diag","name":"android-tombstone-symbolication","desc":"android tombstone symbolication"},{"plugin":"dotnet-diag","name":"apple-crash-symbolication","desc":"apple crash symbolication"},{"plugin":"dotnet-diag","name":"clr-activation-debugging","desc":"clr activation debugging"},{"plugin":"dotnet-diag","name":"dotnet-trace-collect","desc":"dotnet trace collect"},{"plugin":"dotnet-diag","name":"dump-collect","desc":"dump collect"},{"plugin":"dotnet-diag","name":"microbenchmarking","desc":"microbenchmarking"},{"plugin":"dotnet-experimental","name":"exp-mock-usage-analysis","desc":"exp mock usage analysis"},{"plugin":"dotnet-experimental","name":"exp-test-maintainability","desc":"exp test maintainability"},{"plugin":"dotnet-maui","name":"dotnet-maui-doctor","desc":"診斷 MAUI 開發環境"},{"plugin":"dotnet-maui","name":"maui-app-lifecycle","desc":"MAUI app lifecycle"},{"plugin":"dotnet-maui","name":"maui-collectionview","desc":"MAUI collectionview"},{"plugin":"dotnet-maui","name":"maui-data-binding","desc":"MAUI data binding"},{"plugin":"dotnet-maui","name":"maui-dependency-injection","desc":"MAUI dependency injection"},{"plugin":"dotnet-maui","name":"maui-safe-area","desc":"MAUI safe area"},{"plugin":"dotnet-maui","name":"maui-shell-navigation","desc":"MAUI shell navigation"},{"plugin":"dotnet-maui","name":"maui-theming","desc":"MAUI theming"},{"plugin":"dotnet-msbuild","name":"binlog-failure-analysis","desc":"分析 Binary Log 建置失敗"},{"plugin":"dotnet-msbuild","name":"binlog-generation","desc":"擷取建置 Binary Log"},{"plugin":"dotnet-msbuild","name":"build-parallelism","desc":"建置 parallelism"},{"plugin":"dotnet-msbuild","name":"build-perf-baseline","desc":"建置 perf baseline"},{"plugin":"dotnet-msbuild","name":"build-perf-diagnostics","desc":"分析建置效能"},{"plugin":"dotnet-msbuild","name":"check-bin-obj-clash","desc":"check bin obj clash"},{"plugin":"dotnet-msbuild","name":"copy-to-output-directory","desc":"copy to output directory"},{"plugin":"dotnet-msbuild","name":"directory-build-organization","desc":"directory build organization"},{"plugin":"dotnet-msbuild","name":"eliminate-redundant-restores","desc":"eliminate redundant restores"},{"plugin":"dotnet-msbuild","name":"eval-performance","desc":"eval performance"},{"plugin":"dotnet-msbuild","name":"extension-points","desc":"extension points"},{"plugin":"dotnet-msbuild","name":"find-repeated-work-within-one-build","desc":"尋找 repeated work within one build"},{"plugin":"dotnet-msbuild","name":"including-generated-files","desc":"including generated files"},{"plugin":"dotnet-msbuild","name":"incremental-build","desc":"incremental build"},{"plugin":"dotnet-msbuild","name":"item-management","desc":"item management"},{"plugin":"dotnet-msbuild","name":"msbuild-antipatterns","desc":"msbuild antipatterns"},{"plugin":"dotnet-msbuild","name":"msbuild-modernization","desc":"msbuild modernization"},{"plugin":"dotnet-msbuild","name":"property-patterns","desc":"property patterns"},{"plugin":"dotnet-msbuild","name":"resolve-project-references","desc":"resolve project references"},{"plugin":"dotnet-msbuild","name":"target-authoring","desc":"target authoring"},{"plugin":"dotnet-msbuild","name":"troubleshoot-binlog-mcp","desc":"troubleshoot binlog mcp"},{"plugin":"dotnet-nuget","name":"convert-to-cpm","desc":"導入 NuGet 中央套件管理"},{"plugin":"dotnet-template-engine","name":"template-authoring","desc":"範本 authoring"},{"plugin":"dotnet-template-engine","name":"template-comparison","desc":"範本 comparison"},{"plugin":"dotnet-template-engine","name":"template-discovery","desc":"範本 discovery"},{"plugin":"dotnet-template-engine","name":"template-instantiation","desc":"範本 instantiation"},{"plugin":"dotnet-template-engine","name":"template-smart-defaults","desc":"範本 smart defaults"},{"plugin":"dotnet-template-engine","name":"template-validation","desc":"範本 validation"},{"plugin":"dotnet-test-migration","name":"migrate-mstest-v1v2-to-v3","desc":"遷移 mstest v1v2 to v3"},{"plugin":"dotnet-test-migration","name":"migrate-mstest-v3-to-v4","desc":"遷移 mstest v3 to v4"},{"plugin":"dotnet-test-migration","name":"migrate-nunit-to-mstest","desc":"遷移 nunit to mstest"},{"plugin":"dotnet-test-migration","name":"migrate-vstest-to-mtp","desc":"遷移 vstest to mtp"},{"plugin":"dotnet-test-migration","name":"migrate-xunit-to-mstest","desc":"遷移 xunit to mstest"},{"plugin":"dotnet-test-migration","name":"migrate-xunit-to-xunit-v3","desc":"遷移 xunit to xunit v3"},{"plugin":"dotnet-test","name":"assertion-quality","desc":"assertion quality"},{"plugin":"dotnet-test","name":"code-testing-agent","desc":"code testing agent"},{"plugin":"dotnet-test","name":"code-testing-extensions","desc":"code testing extensions"},{"plugin":"dotnet-test","name":"code-testing","desc":"code testing"},{"plugin":"dotnet-test","name":"coverage-analysis","desc":"分析測試覆蓋率"},{"plugin":"dotnet-test","name":"crap-score","desc":"crap score"},{"plugin":"dotnet-test","name":"detect-static-dependencies","desc":"偵測 static dependencies"},{"plugin":"dotnet-test","name":"filter-syntax","desc":"filter syntax"},{"plugin":"dotnet-test","name":"find-untested-sources","desc":"尋找 untested sources"},{"plugin":"dotnet-test","name":"generate-testability-wrappers","desc":"產生 testability wrappers"},{"plugin":"dotnet-test","name":"grade-tests","desc":"grade tests"},{"plugin":"dotnet-test","name":"migrate-static-to-wrapper","desc":"遷移 static to wrapper"},{"plugin":"dotnet-test","name":"mtp-hot-reload","desc":"mtp hot reload"},{"plugin":"dotnet-test","name":"platform-detection","desc":"platform detection"},{"plugin":"dotnet-test","name":"run-tests","desc":"執行 .NET 測試"},{"plugin":"dotnet-test","name":"scaffold-dotnet-test-project","desc":"建立 dotnet test project"},{"plugin":"dotnet-test","name":"test-analysis-extensions","desc":"test analysis extensions"},{"plugin":"dotnet-test","name":"test-anti-patterns","desc":"test anti patterns"},{"plugin":"dotnet-test","name":"test-gap-analysis","desc":"test gap analysis"},{"plugin":"dotnet-test","name":"test-smell-detection","desc":"test smell detection"},{"plugin":"dotnet-test","name":"test-tagging","desc":"test tagging"},{"plugin":"dotnet-test","name":"test-value-evidence","desc":"test value evidence"},{"plugin":"dotnet-test","name":"testability-obstacle","desc":"testability obstacle"},{"plugin":"dotnet-test","name":"writing-mstest-tests","desc":"撰寫 MSTest 測試"},{"plugin":"dotnet-upgrade","name":"dotnet-aot-compat","desc":"dotnet aot compat"},{"plugin":"dotnet-upgrade","name":"migrate-dotnet10-to-dotnet11","desc":"遷移 dotnet10 to dotnet11"},{"plugin":"dotnet-upgrade","name":"migrate-dotnet8-to-dotnet9","desc":"遷移 dotnet8 to dotnet9"},{"plugin":"dotnet-upgrade","name":"migrate-dotnet9-to-dotnet10","desc":"遷移 dotnet9 to dotnet10"},{"plugin":"dotnet-upgrade","name":"migrate-nullable-references","desc":"遷移 nullable references"},{"plugin":"dotnet-upgrade","name":"thread-abort-migration","desc":"thread abort migration"},{"plugin":"dotnet-winforms","name":"winforms-expert","desc":"WinForms 應用程式設計"},{"plugin":"dotnet11","name":"process-api-net11","desc":"process api net11"},{"plugin":"dotnet11","name":"system-text-json-net11","desc":"system text json net11"}];
+document.querySelectorAll('[data-plugin-slide]').forEach(slide=>{
+ const buttons=[...slide.querySelectorAll('[data-name]')];
+ function choose(button){
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  const skill=SKILL_INDEX.find(x=>x.plugin===button.dataset.plugin&&x.name===button.dataset.name);
+  if(!skill)return;
+  slide.querySelector('.study-name').textContent=skill.name;
+  slide.querySelector('.study-desc').textContent=skill.desc;
+  slide.querySelector('.study-task').textContent='請以 .NET 10 範例專案，協助我處理「'+skill.desc+'」。先列出適用情境、預期修改與驗證步驟。';
+  slide.querySelector('.study-source').href='https://github.com/dotnet/skills/blob/2877c712edc20643b72f64e2983b168e6661d607/plugins/'+skill.plugin+'/skills/'+skill.name+'/SKILL.md';
+ }
+ buttons.forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();choose(b)}));
+ choose(buttons[0]);
+});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',ev=>{
+ ev.stopPropagation();const target=document.querySelector('[data-plugin-slide="'+b.dataset.go+'"]');
+ const index=[...document.querySelectorAll('.scene')].indexOf(target);
+ if(index>=0)window.deck.go(index,0);
+}));
+</script>
