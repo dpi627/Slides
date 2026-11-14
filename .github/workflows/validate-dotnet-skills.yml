@@ -62,7 +62,15 @@ jobs:
           git add pub/index.html
           if (-not (git diff --cached --quiet)) {
             git commit -m "portal: generate .NET Skills cover and topic entry"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            # The PR branch can advance during the long screenshot run.
+            # Rebase the generated portal commit onto its latest tip.
+            git fetch origin feat/dotnet-skills-learning-deck
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git rebase origin/feat/dotnet-skills-learning-deck
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             git push origin HEAD:feat/dotnet-skills-learning-deck
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
       - name: Upload deck screenshots
