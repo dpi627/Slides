@@ -413,6 +413,18 @@ await test('依賴箭頭：四條都畫在舞台內，而且指向內層', async
   expect(!lines.some(l => l.from === 'vault'), '不應該有從金庫出發的箭頭');
 });
 
+await test('自動播放：按 P 之後會自己前進，再按一次停下來', async () => {
+  await go(1, 0);
+  await page.keyboard.press('p');
+  await page.waitForFunction(() => deck.index.s === 1 && deck.index.b === 1, null, { timeout: 12000 });
+  await page.keyboard.press('p');
+  await settle();
+  const at = await idx();
+  await page.waitForTimeout(8000);
+  const later = await idx();
+  expect(at.s === later.s && at.b === later.b, '暫停之後還在前進');
+});
+
 // 給人看的截圖：另開一頁，強制用完整品質（反鋸齒、4096 陰影）
 if (outDir) {
   await mkdir(outDir, { recursive: true });

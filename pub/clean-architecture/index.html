@@ -2254,7 +2254,7 @@ function createWorld() {
   }
 
   /* ---------- 只在需要時 render ---------- */
-  let raf = 0, last = 0, idle = 0, frames = 0;
+  let raf = 0, last = 0, idle = 0, frames = 0, slow = 0;
   function invalidate() {
     idle = 0;
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
@@ -2272,6 +2272,11 @@ function createWorld() {
     }
     if (controls.update() || moved) busy = true;
     moved = false;
+    // 高解析螢幕配內顯時，移動中可能掉到 30fps 以下：連續幾格太慢就把移動時的解析度調低一級（靜止時仍用完整解析度）
+    if (busy && !software && Q.moveRatio > 1) {
+      slow = dt > 0.034 ? slow + 1 : 0;
+      if (slow >= 6) { Q.moveRatio = Math.max(1, Q.moveRatio - 0.25); slow = 0; }
+    }
     setRatio(busy || userActive ? Q.moveRatio : Q.stillRatio);
     renderer.render(scene, camera);
     if (software) sync();

@@ -5,7 +5,7 @@
 | slug | `clean-architecture` |
 | 狀態 | 完成 |
 | 計畫 | [plan.md](plan.md) |
-| 最後更新 | 2026-11-11 |
+| 最後更新 | 2026-11-14 |
 
 本主題用到的來源資料都記在這裡。第 5 節全部打勾、狀態改成「完成」後，才開始寫大綱和製作簡報。
 
@@ -107,6 +107,7 @@
 | `OrbitControls` | 有 `enableDamping`、`minPolarAngle`、`maxPolarAngle`、`minDistance`、`maxDistance`、`enablePan`、`autoRotate`、`target` | `OrbitControls.js` | 2026-11-11 |
 | headless 檢查 | headless Chromium（SwiftShader）可跑 WebGL 2 與 r186。本機 Playwright 用 `PLAYWRIGHT_DIR=C:/dev/demoCOBE`（playwright 1.62.0，需要的 chromium-1234 已安裝）；README 範例的 `C:/dev/SparkR` 目前沒有 playwright | `doc/threejs-intro/research.md`；本機檢查 | 2026-11-11 |
 | 字型 | Google Fonts 上都有：Jost（標題）、Noto Sans TC（內文）、IBM Plex Mono（程式碼） | Google Fonts CSS API 回應 200 | 2026-11-11 |
+| 畫面上的程式片段 | 第 03 段：`btnSubmit_Click`、`conn.Execute(sql, new { … })`。第 11、12 段：`OrdersController`（primary constructor、`[HttpPost]`、`[HttpGet("{id}")]`、`sender.Send`）、`CreateOrderRequest : IRequest<CreateOrderResponse>`、`IRequestHandler<,>.Handle(request, CancellationToken)`、`Order`、`OrderRepository` 的 `QuerySingleAsync<int>`＋`OUTPUT INSERTED.Id` 與 `QuerySingleAsync<GetOrderResponse>`。每一項都對應上面已查核的條目；`QuerySingleAsync` 找不到資料會丟例外，簡報依需求方要求不處理 | 本表各項 | 2026-11-14 |
 | 積木比例 | 實體積木的公稱尺寸：stud 間距 8 mm、brick 高 9.6 mm、plate 高 3.2 mm（brick 的三分之一）、stud 直徑 4.8 mm、stud 高約 1.7 mm。模型以 stud 間距為 1：brick 高 1.2、plate 高 0.4、stud 半徑 0.3、stud 高 0.21 | LUGNET FAQ 與多個社群整理（數值一致） | 2026-11-11 |
 
 ## 4. 發現與筆記
@@ -121,6 +122,11 @@
 - **`curl` 在這台機器會因為憑證撤銷檢查失敗**（`CRYPT_E_NO_REVOCATION_CHECK`），查核改用 Node 的 `fetch`。`raw.githubusercontent.com` 連不到，MediatR 與 Dapper 的原始碼改由 Context7 取得。
 - **模型要跨段存活**：和 `threejs-intro`（每段重建、離場 dispose）不同，canvas 放在 `.stage` 底層，各段共用同一個 hook。
 - **Artifact 不能載外部模型與貼圖**：積木、桌面配件、木紋都程序化產生。
+- **軟體繪圖（製作中發現）**：headless Chromium 的 SwiftShader 每格要 200～500 毫秒。瀏覽器送出繪圖指令後不會等 GPU，連續重畫（拖曳的慣性、封面自轉）時指令會越積越多，最後分頁當掉。做法：先開一個探測用的 WebGL context 讀 `WEBGL_debug_renderer_info` 的顯示卡名稱，是 SwiftShader、llvmpipe、Microsoft Basic Render Driver 這類就降等；每格畫完用 `readPixels` 讀回一個像素當同步點。反鋸齒只能在建立 context 時決定，所以要先探測再建立 renderer。
+- **平行光的陰影相機**：改了 `shadow.camera` 的 left／right／top／bottom 之後要自己呼叫 `updateProjectionMatrix()`，否則只涵蓋預設的 ±5 單位。`threejs-intro` 的 `ortho()` 也是這樣做。
+- **`shadowMap.autoUpdate = false`**：陰影和相機無關，只在積木移動時設 `needsUpdate`，旋轉視角的每一格可以省掉陰影貼圖。注意 `PMREMGenerator.fromScene()` 內部會 render 一次、把 `needsUpdate` 用掉，要在場景建好之後再標記。
+- **白底的亮度配比**：背景色不經過 tone mapping，被光照的桌面會經過，兩者的白不會剛好相同。桌面用邊緣漸層透明的圓盤溶進背景；環境光與主光的強度用實測像素值調整（桌面約 246、陰影約 219、舞台底色 244）。環境光太強時，白底上的陰影會淡到看不見。
+- **實測效能**：本機內顯（AMD Radeon，ANGLE D3D11）1600×900 每格約 13 毫秒，含 4096 陰影貼圖約 20 毫秒；整個場景約 32 萬個三角形、67 個 draw call。
 
 ## 5. 完成確認
 
