@@ -241,6 +241,11 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .tag>span small{display:block;font:500 13px/1.35 var(--f-mono);color:var(--dim)}
 .tag>span code{font:500 15px/1.35 var(--f-mono)}
 
+/* 每一層的白話說明：文字放在控制器的 LAYERS，場景用 data-plain 取用 */
+.plain{font-size:25px;line-height:1.65;color:var(--fg);text-wrap:pretty;padding-left:18px;border-left:4px solid var(--c)}
+.pts code,.plain code{font:500 .84em var(--f-mono);color:var(--fg);background:var(--raise);border-radius:6px;padding:1px 7px}
+.tag>span small+small{margin-top:1px}
+
 /* 四層圖例：固定在左下角，目前講到的那一層是實色 */
 .legend{position:absolute;left:84px;bottom:76px;margin:0;padding:0;list-style:none;display:flex;gap:22px;pointer-events:none}
 .legend li{display:flex;align-items:center;gap:8px;font:500 15px/1 var(--f-mono);color:var(--dim);opacity:.34;transition:opacity .4s}
@@ -400,11 +405,18 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
       </section>
 
       <!-- 06 店面：Presentation -->
-      <section class="scene s3d" data-key="facade" data-title="店面：Presentation" data-part="三 · 分層" data-hook="shop" data-beats="3" data-dur="6500,7000,7000">
+      <section class="scene s3d" data-key="facade" data-title="店面：Presentation" data-part="三 · 分層" data-hook="shop" data-beats="3" data-dur="6500,7000,7000" data-layers="pres">
         <div class="col">
           <header class="sh"><p class="eyebrow">三 · 分層</p><h2>店面：只收單、只回覆</h2></header>
-          <p class="lead fx fade" data-in="0">第一層是 Presentation。裡面有畫面，和一個點餐窗口。</p>
+          <p class="plain" data-plain="pres" style="--c:var(--ly-pres)"></p>
+          <ul class="pts">
+            <li class="fx fade" data-in="1" data-cur="1"><b>畫面</b>只負責顯示，和收集使用者輸入的東西。</li>
+            <li class="fx fade" data-in="2" data-cur="2"><b>點餐窗口是 Controller。</b>把收到的資料交給後面，把結果回給畫面。它不算金額，也不寫 SQL。</li>
+          </ul>
         </div>
+        <span class="tag fx fade" data-in="0" data-out="1" data-anchor="facade" data-at="10,27,15.5" data-dy="-54"><span>店面<small>Presentation</small></span></span>
+        <span class="tag fx fade" data-in="1" data-out="2" data-anchor="facade" data-at="10,27,15.5" data-dy="-54"><span>訂單頁面<small>畫面</small></span></span>
+        <span class="tag fx fade" data-in="2" data-anchor="window" data-at="16,10,14" data-dy="-70"><span><code>OrdersController</code><small>點餐窗口</small></span></span>
         <template class="say">
           <li>第一層：店面。裡面有兩樣東西：畫面，和點餐窗口。</li>
           <li>畫面只負責顯示和收集輸入。點餐窗口在程式裡是 Controller，這裡叫 OrdersController。</li>
@@ -414,11 +426,18 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
       </section>
 
       <!-- 07 訂單小單：Request／Response -->
-      <section class="scene s3d" data-key="slip" data-title="訂單小單：Request／Response" data-part="三 · 分層" data-hook="shop" data-beats="3" data-dur="6500,7000,7500">
+      <section class="scene s3d" data-key="slip" data-title="訂單小單：Request／Response" data-part="三 · 分層" data-hook="shop" data-beats="3" data-dur="6500,7000,7500" data-layers="pres,app|app|app">
         <div class="col">
           <header class="sh"><p class="eyebrow">三 · 分層</p><h2>每個動作，都是一張單</h2></header>
-          <p class="lead fx fade" data-in="0">店面把事情交給後面的方式：寫一張單，放上傳送帶。</p>
+          <ul class="pts">
+            <li class="fx fade" data-in="0" data-cur="0"><b>店面把事情交給後面的方式：寫一張單。</b>建立訂單的單叫 <code>CreateOrderRequest</code>，上面寫品項和數量。</li>
+            <li class="fx fade" data-in="1" data-cur="1"><b>處理完會拿回一張回條。</b><code>CreateOrderResponse</code>，上面有訂單編號和金額。</li>
+            <li class="fx fade" data-in="2" data-cur="2"><b>傳送帶是 mediator。</b>它看單子是哪一種，送到對應的那一張工作檯。店面不必知道是誰處理的。</li>
+          </ul>
         </div>
+        <span class="tag fx fade" data-in="0" data-out="1" data-anchor="belt" data-at="9.5,4,12" data-dy="-64"><span><code>CreateOrderRequest</code><small>品項、數量</small></span></span>
+        <span class="tag fx fade" data-in="1" data-out="2" data-anchor="belt" data-at="9.5,4,12" data-dy="-64"><span><code>CreateOrderResponse</code><small>訂單編號、金額</small></span></span>
+        <span class="tag fx fade" data-in="2" data-anchor="belt" data-at="16,3,12" data-dx="150" data-dy="46"><span>傳送帶<small>mediator</small></span></span>
         <template class="say">
           <li>店面怎麼把事情交給後面？寫一張單。</li>
           <li>每一個動作都是一張單。建立訂單的單叫 CreateOrderRequest，上面寫品項和數量。處理完會拿回一張 CreateOrderResponse，上面有訂單編號和金額。</li>
@@ -428,11 +447,18 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
       </section>
 
       <!-- 08 工作檯：Handler 與 CQRS -->
-      <section class="scene s3d" data-key="bench" data-title="工作檯：Handler 與 CQRS" data-part="三 · 分層" data-hook="shop" data-beats="3" data-dur="6500,7500,7000">
+      <section class="scene s3d" data-key="bench" data-title="工作檯：Handler 與 CQRS" data-part="三 · 分層" data-hook="shop" data-beats="3" data-dur="6500,7500,7000" data-layers="app">
         <div class="col">
           <header class="sh"><p class="eyebrow">三 · 分層</p><h2>一張單，一張工作檯</h2></header>
-          <p class="lead fx fade" data-in="0">工作檯是 Handler。一種單只會送到一張工作檯。</p>
+          <p class="plain" data-plain="app" style="--c:var(--ly-app)"></p>
+          <ul class="pts">
+            <li class="fx fade" data-in="0" data-cur="0"><b>工作檯是 Handler。</b>一種單只送到一張工作檯，一張工作檯只處理一種單。</li>
+            <li class="fx fade" data-in="1" data-cur="1"><b>紅色這一區會改變資料：</b>建立、修改、刪除。這類單叫 Command。</li>
+            <li class="fx fade" data-in="2" data-cur="2"><b>橘色這一區只查資料，</b>叫 Query。讀和寫分開處理，就是 CQRS。</li>
+          </ul>
         </div>
+        <span class="tag fx fade" data-in="1" data-anchor="cmd" data-dx="-40" data-dy="-96"><span>寫入區 Command<small>CreateOrderHandler</small><small>UpdateOrderHandler</small><small>DeleteOrderHandler</small></span></span>
+        <span class="tag fx fade" data-in="2" data-anchor="qry" data-dx="60" data-dy="-88"><span>查詢區 Query<small>GetOrderHandler</small><small>ListOrdersHandler</small></span></span>
         <template class="say">
           <li>工作檯是 Handler。一種單只會送到一張工作檯，一張工作檯只處理一種單。</li>
           <li>工作檯分兩區。紅色這一區處理會改變資料的單：建立、修改、刪除，叫 Command。橘色這一區只查資料，叫 Query。</li>
@@ -442,11 +468,17 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
       </section>
 
       <!-- 09 金庫：Entity -->
-      <section class="scene s3d" data-key="vault" data-title="金庫：Entity" data-part="三 · 分層" data-hook="shop" data-beats="2" data-dur="7000,7000">
+      <section class="scene s3d" data-key="vault" data-title="金庫：Entity" data-part="三 · 分層" data-hook="shop" data-beats="2" data-dur="7000,7000" data-layers="dom">
         <div class="col">
           <header class="sh"><p class="eyebrow">三 · 分層</p><h2>金庫：規則放在最裡面</h2></header>
-          <p class="lead fx fade" data-in="0">正中央是 Domain。這門生意的規則放在這裡。</p>
+          <p class="plain" data-plain="dom" style="--c:var(--ly-dom)"></p>
+          <ul class="pts">
+            <li class="fx fade" data-in="0" data-cur="0"><b>正中央是 Domain。</b>放規則的類別叫 Entity，這裡是 <code>Order</code>。</li>
+            <li class="fx fade" data-in="1" data-cur="1"><b><code>Order</code> 自己算金額。</b>規則不寫在畫面，也不寫在 SQL。它不認識外面任何人，所以換畫面、換資料庫都不會動到它。</li>
+          </ul>
         </div>
+        <span class="tag fx fade" data-in="0" data-out="1" data-anchor="vault" data-dy="-58"><span>金庫<small>Domain</small></span></span>
+        <span class="tag fx fade" data-in="1" data-anchor="vault" data-dy="-62"><span><code>Order</code><small>金額 = 數量 × 單價</small></span></span>
         <template class="say">
           <li>正中央是金庫，放的是這門生意的規則。在程式裡是 Entity，這裡叫 Order。</li>
           <li>例如「金額等於數量乘單價」這種規則，寫在 Order 裡面，不寫在畫面，也不寫在 SQL。</li>
@@ -456,11 +488,19 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
       </section>
 
       <!-- 10 倉庫：Repository＋Dapper -->
-      <section class="scene s3d" data-key="store" data-title="倉庫：Repository＋Dapper" data-part="三 · 分層" data-hook="shop" data-beats="3" data-dur="6500,7500,7500">
+      <section class="scene s3d" data-key="store" data-title="倉庫：Repository＋Dapper" data-part="三 · 分層" data-hook="shop" data-beats="3" data-dur="6500,7500,7500" data-layers="inf|inf|inf,app">
         <div class="col">
-          <header class="sh"><p class="eyebrow">三 · 分層</p><h2>倉庫：SQL 只出現在這裡</h2></header>
-          <p class="lead fx fade" data-in="0">最後面是 Infrastructure。負責把資料存起來、拿出來。</p>
+          <header class="sh"><p class="eyebrow">三 · 分層</p><h2>倉庫：<br>SQL 只出現在這裡</h2></header>
+          <p class="plain" data-plain="inf" style="--c:var(--ly-inf)"></p>
+          <ul class="pts">
+            <li class="fx fade" data-in="1" data-cur="1"><b><code>OrderRepository</code> 用 Dapper。</b>寫一句 SQL，Dapper 把參數帶進去、把結果轉成物件。</li>
+            <li class="fx fade" data-in="2" data-cur="2"><b>規格是裡面訂的。</b>「要能存、要能查」這份介面 <code>IOrderRepository</code> 放在工作檯那一層，倉庫照著做。</li>
+          </ul>
         </div>
+        <span class="tag fx fade" data-in="0" data-out="1" data-anchor="store" data-dy="-70"><span>倉庫<small>Infrastructure</small></span></span>
+        <span class="tag fx fade" data-in="1" data-anchor="store" data-at="4,14,2" data-dy="-70"><span><code>OrderRepository</code><small>Dapper＋SQL</small></span></span>
+        <span class="tag fx fade" data-in="1" data-anchor="store" data-at="15.5,12,3" data-dx="-10" data-dy="96"><span>資料庫</span></span>
+        <span class="tag fx fade" data-in="2" data-anchor="cmd" data-dx="80" data-dy="-84"><span><code>IOrderRepository</code><small>規格（介面）</small></span></span>
         <template class="say">
           <li>最後面是倉庫，負責把資料存起來、拿出來。在程式裡是 Repository，這裡叫 OrderRepository。</li>
           <li>這裡用 Dapper：寫一句 SQL，Dapper 幫忙把參數帶進去、把結果轉成物件。整套軟體只有這裡看得到 SQL。</li>
@@ -983,6 +1023,15 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
       msg.textContent = text;
     },
   };
+
+  // 每一層對非開發者的那一句白話。場景裡的 [data-plain="pres"] 會填入這裡的文字：要調整說法，改這裡就好
+  const LAYERS = {
+    pres: { plain: '使用者看得到、按得到的那一面。只負責顯示，和把使用者填的東西收進來。' },
+    app:  { plain: '接到一張單之後，照步驟把事情辦完的地方。' },
+    dom:  { plain: '這門生意自己的規則。畫面怎麼換、資料存在哪裡，規則都一樣。' },
+    inf:  { plain: '把資料存起來、拿出來的地方。換一種存法，其他人不需要知道。' },
+  };
+  for (const el of document.querySelectorAll('[data-plain]')) el.textContent = LAYERS[el.dataset.plain].plain;
 
   // 四層圖例：場景的 data-layers 用 | 分隔各步要亮的層，例如 "pres|pres,app"；沒寫就不顯示
   const legend = document.getElementById('legend');
@@ -1761,6 +1810,7 @@ function createWorld() {
     partsTop: { az: 0.00, pol: 0.42, dist: 96,  tx: 0,   ty: 1,   tz: 2.5, shift: 300 },
     pFront:   { az: 0.42, pol: 1.08, dist: 66,  tx: 0,   ty: 4,   tz: 12,  shift: 300 },
     pMid:     { az: 0.40, pol: 0.82, dist: 64,  tx: 0,   ty: 2,   tz: 3,   shift: 300 },
+    pWin:     { az: 0.95, pol: 0.80, dist: 52,  tx: 4,   ty: 2,   tz: 10,  shift: 320 },    // 從右前上方看點餐窗口後面的櫃台
     pVault:   { az: 0.60, pol: 0.95, dist: 44,  tx: 0,   ty: 3,   tz: 0,   shift: 300 },
     pBack:    { az: 2.70, pol: 0.90, dist: 62,  tx: 0,   ty: 2.5, tz: -8,  shift: 300 },
     burst:    { az: 0.50, pol: 0.95, dist: 104, tx: 0,   ty: 6,   tz: 0,   shift: 300 },
@@ -1787,7 +1837,7 @@ function createWorld() {
     mud:       [mud('mud'), mud('mud'), mud('mud')],
     mudchange: [mud('mud', 'mark'), mud('mudWide', 'pull'), mud('mudWide', 'pull2')],
     zones:     [{ view: 'open', hide: ['roof'] }, { view: 'top', hide: ['roof'] }],
-    facade:    [parts('parts', ['facade', 'window']), parts('pFront', ['facade']), parts('pFront', ['window'])],
+    facade:    [parts('parts', ['facade', 'window']), parts('pFront', ['facade']), parts('pWin', ['window'])],
     slip:      [parts('pMid', ['window', 'belt']), parts('pMid', ['belt']), parts('pMid', ['belt', 'cmd', 'qry'])],
     bench:     [parts('pMid', ['cmd', 'qry']), parts('pMid', ['cmd']), parts('pMid', ['qry'])],
     vault:     [parts('pMid', ['vault']), parts('pVault', ['vault'])],
