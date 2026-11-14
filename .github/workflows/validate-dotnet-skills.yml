@@ -1,0 +1,89 @@
+name: Validate interactive slides
+
+on:
+  push:
+    branches:
+      - feat/dotnet-skills-learning-deck
+    paths:
+      - 'pub/dotnet-skills/index.html'
+      - 'tools/check-deck.mjs'
+      - 'doc/dotnet-skills/check-interactivity.mjs'
+      - '.github/workflows/validate-dotnet-skills.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: slides-check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  verify-deck:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install temporary Playwright
+        shell: pwsh
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium
+
+      - name: Check all scenes and capture montage
+        shell: pwsh
+        run: |
+          $env:PLAYWRIGHT_DIR = (Get-Location).Path
+          node tools/check-deck.mjs pub/dotnet-skills/index.html --out "$env:RUNNER_TEMP\dotnet-skills-check"
+
+      - name: Check reduced motion
+        shell: pwsh
+        run: |
+          $env:PLAYWRIGHT_DIR = (Get-Location).Path
+          node tools/check-deck.mjs pub/dotnet-skills/index.html --reduced --no-shots
+
+      - name: Verify all 108 skill cards and file explorer
+        shell: pwsh
+        run: |
+          $env:PLAYWRIGHT_DIR = (Get-Location).Path
+          node doc/dotnet-skills/check-interactivity.mjs
+
+      - name: Build updated portal covers
+        shell: pwsh
+        run: |
+          $env:PLAYWRIGHT_DIR = (Get-Location).Path
+          node tools/build-portal.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Commit generated portal
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pub/index.html
+          if (-not (git diff --cached --quiet)) {
+            git commit -m "portal: generate .NET Skills cover and topic entry"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            # The PR branch can advance during the long screenshot run.
+            # Rebase the generated portal commit onto its latest tip.
+            git fetch origin feat/dotnet-skills-learning-deck
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git rebase origin/feat/dotnet-skills-learning-deck
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git push origin HEAD:feat/dotnet-skills-learning-deck
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Upload deck screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dotnet-skills-montage
+          path: ${{ runner.temp }}\dotnet-skills-check\
+          if-no-files-found: ignore
