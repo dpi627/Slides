@@ -104,10 +104,27 @@ const measure = () => {
     }
     return false;
   };
+  // Check only the visible intersection of elements inside intentional scroll regions.
+  // Scrollable lesson panels can contain many off-screen items without overflowing the stage.
+  const visibleRect = el => {
+    const original = el.getBoundingClientRect();
+    let left = original.left, top = original.top, right = original.right, bottom = original.bottom;
+    for (let parent = el.parentElement; parent && parent !== sc; parent = parent.parentElement) {
+      const cs = getComputedStyle(parent);
+      if (!/(?:auto|scroll|hidden|clip)/.test(cs.overflowX + ' ' + cs.overflowY)) continue;
+      const clip = parent.getBoundingClientRect();
+      left = Math.max(left, clip.left);
+      top = Math.max(top, clip.top);
+      right = Math.min(right, clip.right);
+      bottom = Math.min(bottom, clip.bottom);
+      if (right <= left || bottom <= top) return null;
+    }
+    return { left, top, right, bottom, width: right - left, height: bottom - top };
+  };
   for (const el of sc.querySelectorAll('*')) {
     if (hidden(el)) continue;
-    const r = el.getBoundingClientRect();
-    if (!r.width || !r.height) continue;
+    const r = visibleRect(el);
+    if (!r || !r.width || !r.height) continue;
     const L = (r.left - sr.left) / s, T = (r.top - sr.top) / s, R = (r.right - sr.left) / s, B = (r.bottom - sr.top) / s;
     const over = Math.max(-L, -T, R - 1600, B - 900);
     if (over > 2) out.push({ kind: 'error', msg: `超出舞台 ${Math.round(over)}px：${label(el)}` });

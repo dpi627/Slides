@@ -3,7 +3,7 @@
 | 項目 | 內容 |
 |---|---|
 | slug | `windows-env-vars` |
-| 狀態 | v1.1 完成 |
+| 狀態 | v1.2 完成 |
 | 資料蒐集 | [research.md](research.md) |
 | 輸出 | `pub/windows-env-vars/index.html` |
 | 線上版本 | https://claude.ai/artifact/2yubQGZjyiwVGiX1k7Y8XR |
@@ -55,7 +55,7 @@
 | 11 | 三 | 誰蓋過誰 | 設定來源一層層疊上去，同一個 key 的值被後面的來源蓋掉 | 4 |
 | 12 | 三 | 環境名稱決定讀哪個 json | `ASPNETCORE_ENVIRONMENT`／`DOTNET_ENVIRONMENT`；預設 Production；launchSettings.json 只在本機 | 3 |
 | 13 | 四 · 各種應用程式 | 桌面應用 | `ReportViewer` 從開始選單與從 VS 啟動拿到不同的環境；`GetFolderPath`；開發時的切換；`ProcessStartInfo.Environment` 傳給子程式 | 4 |
-| 14 | 四 | 排程執行的 Console | Task Scheduler 視窗：執行帳號決定使用者變數；動作欄位的 `%VAR%` 會快取；用 `run.cmd` 把變數寫在工作本身 | 3 |
+| 14 | 四 | 排程執行的 Console | Task Scheduler 視窗：執行帳號決定使用者變數；動作欄位的 `%VAR%` 會快取；用 `run.cmd` 或 `run.ps1`（最後 `exit $LASTEXITCODE`）把變數寫在工作本身 | 3 |
 | 15 | 四 | Windows 服務 | services.exe 開機時取得環境；改系統變數後重啟服務仍是舊值。cmd（`setx /M`、`net stop`／`net start`）與 PowerShell（`'Machine'`、`Restart-Service`）並列 | 3 |
 | 16 | 四 | 服務專屬的環境變數 | 登錄 `Services\ReportWorker\Environment`（REG_MULTI_SZ）；PowerShell 與 `reg add` 寫法；重啟服務生效 | 3 |
 | 17 | 四 | IIS：環境從哪裡來 | WAS → w3wp → ASP.NET Core Module → 網站；三個來源：系統、App Pool、web.config | 3 |
@@ -66,7 +66,7 @@
 | 22 | 四 | 改完怎麼生效 | 對照表：終端機、VS、桌面、排程、服務、IIS 各要重開什麼 | 2 |
 | 23 | 五 · 取捨 | 優點與缺點 | 同一份發行檔換環境、不進版控、通用；明文、來源分散、不會自動生效、只有字串 | 3 |
 | 24 | 五 | 環境變數還是設定檔 | 情境對照表：開發機、每台伺服器不同的值、秘密、大量結構化設定、工具路徑 | 2 |
-| 25 | 五 | 值不對時怎麼查 | 啟動 log 的 `Hosting environment`、`GetDebugView()`、誰啟動它、用哪個帳號 | 3 |
+| 25 | 五 | 值不對時怎麼查 | 啟動 log 的 `Hosting environment`、`GetDebugView()`、誰啟動它、用哪個帳號；講稿補查各層的 `reg query` 與 `GetEnvironmentVariable(…, 'User'/'Machine')` | 3 |
 | 26 | 結尾 | 三句話帶走 | 每個 process 一份；啟動時複製；設在離程式最近的地方 | 2 |
 
 ## 6. 關鍵決策
@@ -81,7 +81,8 @@
 | 刪除變數 | `set X=`、`Remove-Item Env:X`；永久變數用圖形介面，不教 `SetEnvironmentVariable(…, '')` | PowerShell 7.5（.NET 9）起空字串不再代表刪除，舊寫法會誤導 |
 | `DOTNET_` 與 `ASPNETCORE_` | 建議只設一個：網站用 `ASPNETCORE_ENVIRONMENT`，Console／服務用 `DOTNET_ENVIRONMENT` | .NET 7 起 `WebApplication` 是 `DOTNET_` 優先，和舊文章相反，兩個都設容易混淆 |
 | 服務的建議做法 | 服務專屬 `Environment` 登錄值 | 不受 services.exe 開機快照影響，重啟該服務就生效，也不會影響其他程式 |
-| 排程的建議做法 | `run.cmd` 先 `set` 再執行 exe，或放 appsettings.json | 排程工作與新系統變數的關係沒有官方說明，不讓觀眾依賴它 |
+| 排程的建議做法 | `run.cmd` 先 `set` 再執行 exe，或 `run.ps1` 先設 `$env:` 再執行；也可以放 appsettings.json | 排程工作與新系統變數的關係沒有官方說明，不讓觀眾依賴它 |
+| run.ps1 的寫法 | 畫面的動作用 `pwsh -NoProfile -File run.ps1`，講稿補只有 5.1 時改用 `powershell.exe` 與預設執行原則；腳本最後一定寫 `exit $LASTEXITCODE` | 和其他段的 PowerShell 7 一致；伺服器常只有內建的 5.1。`-File` 執行的腳本沒有 exit 時結束代碼只會是 0 或 1，ReportTool 失敗時排程器會記成成功（本機實測） |
 | IIS 同名變數 | 不說 App Pool 與 web.config 誰贏，建議同一個變數只放一處 | 官方文件只寫兩者都優先於系統變數 |
 | .NET 版本 | .NET 10 | 目前的 LTS；.NET 8 支援到 2026-11-10 |
 | .NET Framework | 只在講稿提 `ConfigurationBuilders` | 主軸是 .NET（Core）；舊專案的人知道有對應做法即可 |
@@ -97,7 +98,7 @@
 - [x] 發佈到 claude.ai Artifact，更新 README 主題索引與入口頁
 - [ ] 在有 IIS 的測試機實際跑一次第 18 段的 PowerShell（`Get-IISServerManager`）寫法；目前依官方文件組合，未實機測試
 - [ ] 有機會時實測：改系統變數後，排程工作何時拿到新值（本機實測被權限擋下）
-- [ ] 用 README 的連結重新發佈 v1.1 簡報與入口頁（v1.1 是在沒有 Artifact 發佈工具的環境修改的）
+- [x] 用 README 的連結重新發佈簡報與入口頁（v1.1 沒有發佈，2026-10-30 與 v1.2 一起發佈）
 
 ## 8. 版本紀錄
 
@@ -105,3 +106,4 @@
 |---|---|---|---|
 | v1 | 2026-10-29 | 初版：27 段、80 步。PATH 開場 → 範圍與生命週期 → .NET 設定系統 → 桌面、排程、服務、IIS → 取捨；主題 `win-mica`；`check-deck`（含 `--reduced`）通過；發佈到 Artifact | 新主題 |
 | v1.1 | 2026-10-30 | 逐段檢查 cmd 與 PowerShell 是否都有：第 01 段加 PowerShell 視窗（`where.exe`）與別名提示；第 15 段改成 cmd、PowerShell 兩個系統管理員視窗並列；第 06 段加「新開的 PowerShell」視窗，警告卡移到左欄並補 `$env:Path` 寫法；第 04、05、17、22、24～26 段的說明補上 PowerShell 或 run.ps1；講稿補 `Get-ChildItem Env:`、`reg delete`、`.\`、`Stop-Service` 等寫法。段數、步數不變；`check-deck`（含 `--reduced`）通過。尚未發佈 | 需求方要求每個範例都涵蓋 cmd 與 PowerShell |
+| v1.2 | 2026-10-30 | 檢查 v1.1：第 14 段 run.ps1 補上和 run.cmd 對應的註解與 `exit $LASTEXITCODE`，講稿補 `pwsh`／`powershell.exe` 與預設執行原則；第 06 段警告卡把「1024 字元截斷（只有 setx）」和「`$env:Path` 是合併值、不能寫回（兩邊都會）」分開寫，每句一行；講稿：第 01 段說明「先找目前資料夾」只差在直接執行程式，第 06 段補 SetEnvironmentVariable 寫回 PATH 的問題，第 25 段補 cmd `reg query` 與 PowerShell `GetEnvironmentVariable` 查各層。段數、步數不變；`check-deck`（含 `--reduced`）通過。v1.1 與 v1.2 一起發佈到原本的 Artifact 網址 | v1.1 的 run.ps1 在 ReportTool 失敗時仍回傳 0；警告卡容易讓人以為 PowerShell 也會截斷；v1.1 尚未發佈 |

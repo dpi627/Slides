@@ -174,7 +174,7 @@ deck.hook('orbit', {
 
 ### Artifact 頁面限制
 
-- 不寫 `<!doctype>`、`<html>`、`<head>`、`<body>`，發佈時會自動包上。檔案開頭放 `<meta charset="utf-8">` 和 `<title>`，本機直接開也不會亂碼。
+- 第一行寫 `<!DOCTYPE html>`：Artifact 發佈工具只接受以它開頭的檔案，本機開啟、`check-deck` 也因此和線上一樣用標準模式。接著放 `<meta charset="utf-8">` 和 `<title>`，本機直接開也不會亂碼。不寫 `<html>`、`<head>`、`<body>`（HTML 允許省略，發佈也不需要）。
 - `<title>` 是 2～4 個詞的名稱，不加說明。說明寫在發佈時的 description。
 - 字型只能用 Google Fonts（寫在 THEME 區塊的 `@import`）。不能 fetch 外部資料。
 
@@ -238,3 +238,4 @@ deck.hook('orbit', {
 | 2026-10-23 | 新增 `research.md`：先完成資料蒐集再製作，來源資料集中在 `doc/<slug>/`，事實查核從計畫移過去；預設只輸出互動式網頁 |
 | 2026-10-23 | 播放器抽成範本 `doc/_template/player.html`；樣式分成 THEME 區塊與內容，新增 `doc/_theme/` 與 `tools/`（自動檢查、換主題）；hook 支援 enter／leave、`R` 重播、`data-interactive`；每份簡報可有自己的視覺識別 |
 | 2026-10-24 | 新增入口頁 `pub/index.html` 與 `tools/build-portal.mjs`：每次新增或改版簡報後更新入口頁並重新發佈；`apply-theme.mjs` 不指定檔案時也套用到入口頁 |
+| 2026-10-30 | Artifact 發佈工具要求檔案以 `<!DOCTYPE html>` 開頭，規則改成第一行寫 doctype（仍不寫 `<html>`、`<head>`、`<body>`）；範本、各簡報與入口頁一併補上，內容不變，各簡報不另升版本 |
