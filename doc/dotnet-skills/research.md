@@ -9,7 +9,7 @@
 
 ## 1. 範圍
 
-介紹 `dotnet/skills` 的 Plugin、Skill 與 Host 差異；列出 17 個 Plugin、108 個 Skill，提供入門中文摘要、示例提問、官方 SKILL.md 直連。中文摘要依 Skill 名稱與 Plugin 領域編寫，**不是完整 SKILL.md 內容的逐字翻譯或逐篇驗證**。
+介紹 `dotnet/skills` 的 Plugin、Skill 與 Host 差異；列出 17 個 Plugin、108 個 Skill，提供入門中文摘要、示例提問、官方 SKILL.md 直連。逐一讀取全部 108 份官方 `SKILL.md` 的 Frontmatter、主要章節與檔案目錄；卡片的「何時使用／不適用」保留來源摘要，另以正體中文編寫入門用途與練習題。**這不是完整 SKILL.md 的逐字翻譯，也不保證已實作驗證 108 個 Skill 的效果**。
 
 ## 2. 參考資料
 
@@ -31,7 +31,9 @@
 | Copilot / Claude 安裝 | `/plugin marketplace add dotnet/skills`、`/plugin install <plugin>@dotnet-agent-skills` | README | 2026-11-13 |
 | Codex 安裝 | `codex plugin marketplace add dotnet/skills`（支援版本限定） | README | 2026-11-13 |
 | Skill 位置 | `plugins/<plugin>/skills/<name>/SKILL.md` | CONTRIBUTING | 2026-11-13 |
-| 中文說明 | 輔助學習用途摘要，**非逐篇查核**；各項細節與限制仍應閱讀原始 SKILL.md | 編輯說明 | 2026-11-13 |
+| 官方指引摘要 | 逐一讀取 108 份 SKILL.md，整理 Frontmatter 適用／不適用範圍及主要章節；語義以英文原文為準 | 108 份官方 SKILL.md | 2026-11-14 |
+| Skill 目錄內容 | 使用上游 Git Tree 遞迴列出 Skill 來源檔，42 個技能含附屬子目錄 | 上游 Git Tree (SHA 2877c712) | 2026-11-14 |
+| 中文摘要 | 逐項編寫教學用途，不是官方逐字翻譯；程式碼與外部環境未逐項實作驗證 | 編輯說明 | 2026-11-14 |
 
 ## 4. Skill 清單
 
@@ -69,3 +71,16 @@
 - [x] 參考資料與查核日期記錄
 - [x] 上游安裝方式、Plugin／Skill 清單查核
 - [x] 未逐篇驗證的內容已標示限制
+
+## 7. 學習卡與檔案總管
+
+- 本版每個 Skill 均包含「用途與練習」、「檔案結構」、「官方規範」三個頁籤。
+- 「檔案結構」是上游 `SKILL.md`、`references/`、`scripts/` 等 **來源套件** 的結構；不是 Skill 執行後寫到使用者專案的結果。檔案數與子目錄取自固定版本 Git Tree。
+- 「任務執行後的產物」只有示意原則：實際是否建立原始碼、測試、設定或報告，必須依使用者任務、權限與對應 Skill 指引判斷。
+- 教學卡的 .NET 10 提問是練習用 Prompt，不代表該技能僅支援 .NET 10。部分技能限定其他 Framework、工具版本或作業系統。
+
+## 8. 驗證流程
+
+- Windows GitHub Actions 執行 `node tools/check-deck.mjs pub/dotnet-skills/index.html` 與 `--reduced`，並上傳逐段截圖。
+- 因技能清單屬可互動捲動容器，`tools/check-deck.mjs` 的舞台溢位檢查改以 **捲動容器實際可見交集** 計算，避免把看不到的清單項目當作舞台溢位；一般靜態元素仍照舊檢查。
+- 未發佈 Claude Artifact 前，`README.md` 的線上網址維持空白；入口頁應顯示「尚未發佈」，不可填入假的公開網址。
