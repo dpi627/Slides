@@ -3,7 +3,7 @@
 | 項目 | 內容 |
 |---|---|
 | slug | `dotnet-skills` |
-| 狀態 | v1.1 完成內容補強、待 CI 驗收與 Artifact 發佈 |
+| 狀態 | v1.1 完成，CI 驗證通過；Artifact 待發佈 |
 | 資料蒐集 | [research.md](research.md) |
 | 輸出 | `pub/dotnet-skills/index.html` |
 | 線上版本 | （尚未發佈） |
@@ -51,10 +51,12 @@
 
 ## 7. 待辦與後續
 
-- [ ] 執行 check-deck.mjs、--reduced 檢查並檢視 contact.png
+- [x] Windows CI：check-deck.mjs、--reduced 檢查通過，並產出 contact.png（2026-11-14）
 - [ ] 發佈 Artifact，回填線上版本
-- [ ] 使用 build-portal.mjs 產生最新封面並更新入口頁
+- [x] Windows CI：執行 build-portal.mjs，將新主題封面及入口頁提交至 PR（2026-11-14）
 - [ ] 後續依新版本補強每個 SKILL.md 的詳細前置與驗證
+
+- [x] 逐一驗證 108 個 Skill 卡片、三種頁籤與 17 個分類跳轉：`node doc/dotnet-skills/check-interactivity.mjs`（2026-11-14）
 
 ## 8. 版本紀錄
 
