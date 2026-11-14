@@ -6,8 +6,8 @@
 | 狀態 | v1 完成 |
 | 資料蒐集 | [research.md](research.md) |
 | 輸出 | `pub/clean-architecture/index.html` |
-| 線上版本 | （發佈後填入） |
-| 最後更新 | 2026-11-11 |
+| 線上版本 | https://claude.ai/artifact/KV375Cimcdne2hVNs3qvCh |
+| 最後更新 | 2026-11-14 |
 
 ## 1. 目標
 
@@ -130,10 +130,11 @@
 - [x] T7 場景 06～10
 - [x] T8 場景 11～16
 - [x] T9 全面檢查與打磨
-- [ ] T10 發佈、README 主題索引、入口頁
+- [x] T10 發佈、README 主題索引、入口頁
 - [ ] 現場投影確認白底的對比與陰影層次
 
 ## 8. 版本紀錄
 
 | 版本 | 日期 | 變更 | 原因 |
 |---|---|---|---|
+| v1 | 2026-11-14 | 初版：17 段、46 步。3D 積木小店（約 270 塊）在白色北歐風桌面上，可拖曳旋轉；依序為店面、背面內部、「全部寫在一起」的那一坨與 `btnSubmit_Click`、分區、逐層拆解（Presentation、Request／Response、Handler 與 CQRS、Entity、Repository＋Dapper）、建立與查詢訂單各走一遍、依賴方向、換掉一塊加一塊、全部攤平、對照表。check-deck 三種模式與 31 項驗收通過。發佈時 `<title>` 為「積木拆解軟體架構」 | 新主題 |
