@@ -355,6 +355,64 @@ await test('圖例：照場景的 data-layers 亮起對應的層', async () => {
   expect(on && on.length === 4, `分區那一步四層都要亮，實際是 ${JSON.stringify(on)}`);
 });
 
+const sceneOf = key => scenes.findIndex(sc => sc.key === key);
+const shown = set => page.evaluate(x => shopWorld.state(x).filter(b => b.s > 0.5).map(b => b.group), set);
+
+await test('移動的訂單只在「走一遍」的兩段出現', async () => {
+  for (const [s, sc] of scenes.entries()) for (let b = 0; b < sc.beats; b++) {
+    await go(s, b);
+    const n = (await shown('token')).length, want = sc.key === 'cmd' || sc.key === 'qry' ? 1 : 0;
+    expect(n === want, `${sc.key}.${b}：訂單${want ? '應該出現' : '不應該出現'}`);
+  }
+});
+
+await test('查詢的路徑不經過金庫，建立的路徑會經過', async () => {
+  const stops = async key => {
+    const s = sceneOf(key), out = [];
+    for (let b = 0; b < scenes[s].beats; b++) { await go(s, b); out.push(await page.evaluate(() => deck.scenes[deck.index.s].querySelector('.path .cur')?.textContent)); }
+    return out;
+  };
+  expect((await stops('cmd')).includes('金庫'), '建立訂單應該經過金庫');
+  expect(!(await stops('qry')).includes('金庫'), '查詢訂單不應該經過金庫');
+});
+
+await test('走一遍：每一步只顯示一個程式視窗', async () => {
+  for (const key of ['cmd', 'qry']) {
+    const s = sceneOf(key);
+    for (let b = 0; b < scenes[s].beats; b++) {
+      await go(s, b);
+      const files = await page.evaluate(() => [...document.querySelectorAll('.scene.active .codes .win.on .win-bar span:first-child')].map(e => e.textContent));
+      expect(files.length === 1, `${key}.${b} 顯示了 ${files.length} 個程式視窗：${files.join('、')}`);
+    }
+  }
+  const colored = await page.evaluate(() => document.querySelectorAll('pre.code[data-lang="cs"] .t-p').length);
+  expect(colored > 40, `C# 關鍵字只上色了 ${colored} 處`);
+});
+
+await test('加上去的模組只在「換掉一塊、加一塊」出現，而且一步多一個', async () => {
+  const s = sceneOf('swap');
+  const groups = async b => { await go(s, b); return [...new Set(await shown('extra'))].sort().join(','); };
+  expect(await groups(0) === 'store2', '第一步應該只有新的倉庫');
+  expect(await groups(1) === 'facade2,store2', '第二步應該多一個手機版店面');
+  expect(await groups(2) === 'cmd2,facade2,store2', '第三步應該多一張工作檯');
+  await go(sceneOf('deps'), 0);
+  expect((await shown('extra')).length === 0, '其他段不應該出現加上去的模組');
+});
+
+await test('依賴箭頭：四條都畫在舞台內，而且指向內層', async () => {
+  await go(sceneOf('deps'), 0);
+  await settle();
+  const lines = await page.evaluate(() => [...document.querySelectorAll('.scene.active .links line')].map(l => ({ from: l.dataset.from, to: l.dataset.to, c: ['x1', 'y1', 'x2', 'y2'].map(k => +l.getAttribute(k)) })));
+  expect(lines.length === 4, `應該有 4 條箭頭，實際是 ${lines.length}`);
+  for (const l of lines) {
+    expect(l.c.every(Number.isFinite), `${l.from}→${l.to} 沒有座標`);
+    expect(l.c[0] > 600 && l.c[2] > 600 && l.c.every(v => v > 0 && v < 1600), `${l.from}→${l.to} 超出範圍：${l.c.map(Math.round)}`);
+    expect(Math.hypot(l.c[2] - l.c[0], l.c[3] - l.c[1]) > 30, `${l.from}→${l.to} 太短`);
+  }
+  // 內層不依賴外層：沒有任何箭頭從金庫出發
+  expect(!lines.some(l => l.from === 'vault'), '不應該有從金庫出發的箭頭');
+});
+
 // 給人看的截圖：另開一頁，強制用完整品質（反鋸齒、4096 陰影）
 if (outDir) {
   await mkdir(outDir, { recursive: true });

@@ -246,6 +246,30 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .pts code,.plain code{font:500 .84em var(--f-mono);color:var(--fg);background:var(--raise);border-radius:6px;padding:1px 7px}
 .tag>span small+small{margin-top:1px}
 
+/* 走一遍：程式視窗疊在同一格，每一步換一個；下面一排是目前走到哪一站 */
+.codes{display:grid}
+.codes>.win{grid-area:1/1;align-self:start}
+.path{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;font-size:19px;color:var(--faint)}
+.path li{display:flex;align-items:center;gap:10px;transition:color .3s}
+.path li+li::before{content:"";width:18px;height:1px;background:var(--line-2)}
+.path li.cur{color:var(--fg);font-weight:700}
+.path li.skip s{text-decoration-color:var(--faint)}
+/* 依賴箭頭：端點由 3D 世界每格投影 */
+.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none!important;overflow:visible}
+.links line{stroke:var(--fg);stroke-width:2.5;stroke-linecap:round}
+.links marker path{fill:var(--fg)}
+.stage.no3d .links{display:none}
+.col.narrow{width:400px}
+.col.table{width:770px}
+/* 對照表 */
+.map{width:100%;border-collapse:collapse;font-size:19px;line-height:1.5}
+.map th{font:500 14px/1 var(--f-mono);color:var(--faint);text-align:left;padding:0 14px 10px 0;border-bottom:1px solid var(--line-2)}
+.map td{padding:11px 14px 11px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--dim)}
+.map td:first-child{color:var(--fg);font-weight:700;white-space:nowrap}
+.map td:nth-child(2){white-space:nowrap}
+.map td i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:8px}
+.map code{font:500 .86em var(--f-mono);color:var(--fg)}
+
 /* 四層圖例：固定在左下角，目前講到的那一層是實色 */
 .legend{position:absolute;left:84px;bottom:76px;margin:0;padding:0;list-style:none;display:flex;gap:22px;pointer-events:none}
 .legend li{display:flex;align-items:center;gap:8px;font:500 15px/1 var(--f-mono);color:var(--dim);opacity:.34;transition:opacity .4s}
@@ -510,11 +534,80 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
       </section>
 
       <!-- 11 建立訂單（Command） -->
-      <section class="scene s3d" data-key="cmd" data-title="建立訂單（Command）" data-part="四 · 走一遍" data-hook="shop" data-beats="5" data-dur="6500,7000,7500,7000,8000">
-        <div class="col">
+      <section class="scene s3d" data-key="cmd" data-title="建立訂單（Command）" data-part="四 · 走一遍" data-hook="shop" data-beats="5" data-dur="7500,8500,7500,8000,8000" data-layers="pres|app|dom|inf|pres,app">
+        <div class="col wide">
           <header class="sh"><p class="eyebrow">四 · 走一遍</p><h2>建立訂單，走一遍</h2></header>
-          <p class="lead fx fade" data-in="0">顧客按下「送出訂單」。跟著這張單往裡面走。</p>
+          <div class="codes">
+            <div class="win fx fade" data-in="0" data-out="1"><div class="win-bar"><span>OrdersController.cs</span><span>Presentation</span></div>
+<pre class="code" data-lang="cs" style="--cfs:14px" data-focus="5-7">[ApiController]
+[Route("orders")]
+public class OrdersController(ISender sender) : ControllerBase
+{
+    [HttpPost]
+    public Task&lt;CreateOrderResponse&gt; Create(
+        CreateOrderRequest request) =&gt; sender.Send(request);
+}</pre></div>
+            <div class="win fx fade" data-in="1" data-out="2"><div class="win-bar"><span>CreateOrder.cs</span><span>Application</span></div>
+<pre class="code" data-lang="cs" style="--cfs:14px" data-focus="1-2,6-13">public record CreateOrderRequest(string Product, int Quantity)
+    : IRequest&lt;CreateOrderResponse&gt;;
+
+public record CreateOrderResponse(int Id, decimal Total);
+
+public class CreateOrderHandler(IOrderRepository orders)
+    : IRequestHandler&lt;CreateOrderRequest, CreateOrderResponse&gt;
+{
+    public async Task&lt;CreateOrderResponse&gt; Handle(
+        CreateOrderRequest request, CancellationToken ct)
+    {
+        var order = new Order(request.Product, request.Quantity);
+        var id = await orders.Add(order);
+        return new CreateOrderResponse(id, order.Total);
+    }
+}</pre></div>
+            <div class="win fx fade" data-in="2" data-out="3"><div class="win-bar"><span>Order.cs</span><span>Domain</span></div>
+<pre class="code" data-lang="cs" style="--cfs:14px" data-focus="6-7">public class Order(string product, int quantity)
+{
+    public string Product { get; } = product;
+    public int Quantity { get; } = quantity;
+
+    // 規則：金額 = 數量 × 單價
+    public decimal Total =&gt; Quantity * 120m;
+}</pre></div>
+            <div class="win fx fade" data-in="3" data-out="4"><div class="win-bar"><span>OrderRepository.cs</span><span>Infrastructure</span></div>
+<pre class="code" data-lang="cs" style="--cfs:14px" data-focus="3-6">public class OrderRepository(IDbConnection db) : IOrderRepository
+{
+    public Task&lt;int&gt; Add(Order order) =&gt; db.QuerySingleAsync&lt;int&gt;(
+        "INSERT INTO Orders (Product, Quantity, Total) " +
+        "OUTPUT INSERTED.Id " +
+        "VALUES (@Product, @Quantity, @Total)", order);
+}</pre></div>
+            <div class="win fx fade" data-in="4"><div class="win-bar"><span>CreateOrder.cs</span><span>Application</span></div>
+<pre class="code" data-lang="cs" style="--cfs:14px" data-focus="4,14">public record CreateOrderRequest(string Product, int Quantity)
+    : IRequest&lt;CreateOrderResponse&gt;;
+
+public record CreateOrderResponse(int Id, decimal Total);
+
+public class CreateOrderHandler(IOrderRepository orders)
+    : IRequestHandler&lt;CreateOrderRequest, CreateOrderResponse&gt;
+{
+    public async Task&lt;CreateOrderResponse&gt; Handle(
+        CreateOrderRequest request, CancellationToken ct)
+    {
+        var order = new Order(request.Product, request.Quantity);
+        var id = await orders.Add(order);
+        return new CreateOrderResponse(id, order.Total);
+    }
+}</pre></div>
+          </div>
+          <ol class="path">
+            <li data-cur="0">窗口</li><li data-cur="1">工作檯</li><li data-cur="2">金庫</li><li data-cur="3">倉庫</li><li data-cur="4">回條</li>
+          </ol>
         </div>
+        <span class="tag fx fade" data-in="0" data-out="1" data-anchor="token" data-dy="-58"><span><code>CreateOrderRequest</code><small>窗口交給 sender.Send()</small></span></span>
+        <span class="tag fx fade" data-in="1" data-out="2" data-anchor="token" data-dy="-58"><span><code>CreateOrderHandler</code><small>送到寫入區的工作檯</small></span></span>
+        <span class="tag fx fade" data-in="2" data-out="3" data-anchor="token" data-dy="-58"><span><code>Order</code><small>自己算出金額</small></span></span>
+        <span class="tag fx fade" data-in="3" data-out="4" data-anchor="token" data-dy="-58"><span><code>OrderRepository</code><small>INSERT，拿回新編號</small></span></span>
+        <span class="tag fx fade" data-in="4" data-anchor="token" data-dy="-58"><span><code>CreateOrderResponse</code><small>編號與金額，回到店面</small></span></span>
         <template class="say">
           <li>跟著一張訂單走一遍。顧客按下「送出訂單」。</li>
           <li>點餐窗口 OrdersController 收到 CreateOrderRequest，交給傳送帶。</li>
@@ -525,11 +618,60 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
       </section>
 
       <!-- 12 查詢訂單（Query） -->
-      <section class="scene s3d" data-key="qry" data-title="查詢訂單（Query）" data-part="四 · 走一遍" data-hook="shop" data-beats="4" data-dur="6500,7000,7500,7500">
-        <div class="col">
+      <section class="scene s3d" data-key="qry" data-title="查詢訂單（Query）" data-part="四 · 走一遍" data-hook="shop" data-beats="4" data-dur="7000,8000,8000,8000" data-layers="pres|app|inf|pres,app">
+        <div class="col wide">
           <header class="sh"><p class="eyebrow">四 · 走一遍</p><h2>查詢訂單，走另一條路</h2></header>
-          <p class="lead fx fade" data-in="0">查詢只讀資料，不會改變任何東西。</p>
+          <div class="codes">
+            <div class="win fx fade" data-in="0" data-out="1"><div class="win-bar"><span>OrdersController.cs</span><span>Presentation</span></div>
+<pre class="code" data-lang="cs" style="--cfs:14px" data-focus="3-5">public class OrdersController(ISender sender) : ControllerBase
+{
+    [HttpGet("{id}")]
+    public Task&lt;GetOrderResponse&gt; Get(int id)
+        =&gt; sender.Send(new GetOrderRequest(id));
+}</pre></div>
+            <div class="win fx fade" data-in="1" data-out="2"><div class="win-bar"><span>GetOrder.cs</span><span>Application</span></div>
+<pre class="code" data-lang="cs" style="--cfs:14px" data-focus="1,6-11">public record GetOrderRequest(int Id) : IRequest&lt;GetOrderResponse&gt;;
+
+public record GetOrderResponse(
+    int Id, string Product, int Quantity, decimal Total);
+
+public class GetOrderHandler(IOrderRepository orders)
+    : IRequestHandler&lt;GetOrderRequest, GetOrderResponse&gt;
+{
+    public Task&lt;GetOrderResponse&gt; Handle(
+        GetOrderRequest request, CancellationToken ct)
+        =&gt; orders.Get(request.Id);
+}</pre></div>
+            <div class="win fx fade" data-in="2" data-out="3"><div class="win-bar"><span>OrderRepository.cs</span><span>Infrastructure</span></div>
+<pre class="code" data-lang="cs" style="--cfs:14px" data-focus="3-6">public class OrderRepository(IDbConnection db) : IOrderRepository
+{
+    public Task&lt;GetOrderResponse&gt; Get(int id) =&gt;
+        db.QuerySingleAsync&lt;GetOrderResponse&gt;(
+            "SELECT Id, Product, Quantity, Total " +
+            "FROM Orders WHERE Id = @id", new { id });
+}</pre></div>
+            <div class="win fx fade" data-in="3"><div class="win-bar"><span>GetOrder.cs</span><span>Application</span></div>
+<pre class="code" data-lang="cs" style="--cfs:14px" data-focus="3-4">public record GetOrderRequest(int Id) : IRequest&lt;GetOrderResponse&gt;;
+
+public record GetOrderResponse(
+    int Id, string Product, int Quantity, decimal Total);
+
+public class GetOrderHandler(IOrderRepository orders)
+    : IRequestHandler&lt;GetOrderRequest, GetOrderResponse&gt;
+{
+    public Task&lt;GetOrderResponse&gt; Handle(
+        GetOrderRequest request, CancellationToken ct)
+        =&gt; orders.Get(request.Id);
+}</pre></div>
+          </div>
+          <ol class="path">
+            <li data-cur="0">窗口</li><li data-cur="1">查詢區</li><li class="skip"><s>金庫</s></li><li data-cur="2">倉庫</li><li data-cur="3">回條</li>
+          </ol>
         </div>
+        <span class="tag fx fade" data-in="0" data-out="1" data-anchor="token" data-dy="-58"><span><code>GetOrderRequest</code><small>上面只有訂單編號</small></span></span>
+        <span class="tag fx fade" data-in="1" data-out="2" data-anchor="token" data-dy="-58"><span><code>GetOrderHandler</code><small>送到查詢區的工作檯</small></span></span>
+        <span class="tag fx fade" data-in="2" data-out="3" data-anchor="token" data-dy="-58"><span><code>OrderRepository</code><small>SELECT，不經過金庫</small></span></span>
+        <span class="tag fx fade" data-in="3" data-anchor="token" data-dy="-58"><span><code>GetOrderResponse</code><small>查到的那一列，回到店面</small></span></span>
         <template class="say">
           <li>查詢走另一條路。顧客查訂單，窗口收到 GetOrderRequest，上面只有訂單編號。</li>
           <li>傳送帶送到查詢區的 GetOrderHandler。</li>
@@ -539,11 +681,24 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
       </section>
 
       <!-- 13 依賴方向 -->
-      <section class="scene s3d" data-key="deps" data-title="依賴方向" data-part="四 · 走一遍" data-hook="shop" data-beats="2" data-dur="7500,7500">
+      <section class="scene s3d" data-key="deps" data-title="依賴方向" data-part="四 · 走一遍" data-hook="shop" data-beats="2" data-dur="8000,8000" data-layers="pres,app,dom,inf|dom">
         <div class="col">
           <header class="sh"><p class="eyebrow">四 · 走一遍</p><h2>依賴的方向，一律向內</h2></header>
-          <p class="lead fx fade" data-in="0">誰需要知道誰？把它畫成箭頭。</p>
+          <ul class="pts">
+            <li class="fx fade" data-in="0" data-cur="0"><b>誰需要認識誰，畫成箭頭。</b>店面認識工作檯，工作檯認識金庫，倉庫照工作檯訂的規格做。</li>
+            <li class="fx fade" data-in="1" data-cur="1"><b>金庫不認識任何人。</b>外層可以依賴內層，內層不能知道外層。這條規則叫 Dependency Rule。</li>
+          </ul>
         </div>
+        <svg class="links fx fade" data-in="0" viewBox="0 0 1600 900" aria-hidden="true">
+          <defs><marker id="arrowHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+          <line data-from="window" data-to="belt" data-pad="26,26" marker-end="url(#arrowHead)"/>
+          <line data-from="cmd" data-to="vault" data-pad="66,60" marker-end="url(#arrowHead)"/>
+          <line data-from="store" data-to="cmd" data-pad="60,66" marker-end="url(#arrowHead)"/>
+          <line data-from="store" data-to="qry" data-pad="60,66" marker-end="url(#arrowHead)"/>
+        </svg>
+        <span class="tag fx fade" data-in="0" data-out="1" data-anchor="facade" data-at="10,2,19" data-dy="58"><span>店面<small>Presentation</small></span></span>
+        <span class="tag fx fade" data-in="0" data-out="1" data-anchor="store" data-at="10,6,0" data-dy="-60"><span>倉庫<small>Infrastructure</small></span></span>
+        <span class="tag fx fade" data-in="1" data-anchor="vault" data-dx="170" data-dy="96"><span>金庫<small>不依賴任何人</small></span></span>
         <template class="say">
           <li>把剛剛的關係畫成箭頭。注意方向：店面知道工作檯，工作檯知道金庫，倉庫照著工作檯訂的規格做。</li>
           <li>所有箭頭都指向裡面。這條規則叫 Dependency Rule：外層可以依賴內層，內層不能知道外層。</li>
@@ -552,11 +707,18 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
       </section>
 
       <!-- 14 換掉一塊、加一塊 -->
-      <section class="scene s3d" data-key="swap" data-title="換掉一塊、加一塊" data-part="五 · 好處" data-hook="shop" data-beats="3" data-dur="7000,7000,7000">
+      <section class="scene s3d" data-key="swap" data-title="換掉一塊、加一塊" data-part="五 · 好處" data-hook="shop" data-beats="3" data-dur="7500,7500,7500" data-layers="inf|pres|app">
         <div class="col">
           <header class="sh"><p class="eyebrow">五 · 好處</p><h2>換掉一塊，加上一塊</h2></header>
-          <p class="lead fx fade" data-in="0">資料庫要換：只換倉庫這一塊，其他不動。</p>
+          <ul class="pts">
+            <li class="fx fade" data-in="0" data-cur="0"><b>資料庫要換。</b>換一個照同一份規格做的倉庫，其他都不動。</li>
+            <li class="fx fade" data-in="1" data-cur="1"><b>要加手機版。</b>再蓋一個店面，接到同一條傳送帶。</li>
+            <li class="fx fade" data-in="2" data-cur="2"><b>要加新功能。</b>加一張單、一張工作檯。原本的不用改，也不容易改壞。</li>
+          </ul>
         </div>
+        <span class="tag fx fade" data-in="0" data-out="1" data-anchor="store2" data-dy="-70"><span>新的倉庫<small>照同一份 IOrderRepository</small></span></span>
+        <span class="tag fx fade" data-in="1" data-out="2" data-anchor="facade2" data-dx="40" data-dy="-80"><span>手機版<small>另一個店面</small></span></span>
+        <span class="tag fx fade" data-in="2" data-anchor="cmd2" data-dx="-30" data-dy="-80"><span><code>CancelOrderHandler</code><small>新的單、新的工作檯</small></span></span>
         <template class="say">
           <li>分層之後的好處。第一，換資料庫：只換倉庫這一塊，其他不動。</li>
           <li>第二，加手機版：再蓋一個店面，接到同一條傳送帶。</li>
@@ -566,11 +728,20 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
       </section>
 
       <!-- 15 全部拆開攤平 -->
-      <section class="scene s3d" data-key="flat" data-title="全部拆開攤平" data-part="五 · 好處" data-hook="shop" data-beats="3" data-dur="7500,7500,7500">
-        <div class="col">
+      <section class="scene s3d" data-key="flat" data-title="全部拆開攤平" data-part="五 · 好處" data-hook="shop" data-beats="3" data-dur="7500,8000,8000">
+        <div class="col narrow">
           <header class="sh"><p class="eyebrow">五 · 好處</p><h2>全部拆開，就是這些積木</h2></header>
-          <p class="lead fx fade" data-in="0">把整間店拆成一塊一塊，攤在桌上。</p>
+          <ul class="pts">
+            <li class="fx fade" data-in="0" data-cur="0">把整間店拆成一塊一塊，攤在桌上。</li>
+            <li class="fx fade" data-in="1" data-cur="1"><b>一塊積木就是一個類別、一個檔案。</b>依層排好：畫面、流程、規則、資料。</li>
+            <li class="fx fade" data-in="2" data-cur="2"><b>和前面那一坨比，積木差不多。</b>差別只在每一塊有沒有固定的位置。</li>
+          </ul>
         </div>
+        <span class="tag fx fade" data-in="1" data-anchor="roof,wallL,wallR,wallB,base" data-edge="back" data-dy="-30"><span>外殼<small>Program.cs</small></span></span>
+        <span class="tag fx fade" data-in="1" data-anchor="facade,window" data-edge="front" data-dy="34"><span>Presentation</span></span>
+        <span class="tag fx fade" data-in="1" data-anchor="belt,cmd,qry" data-edge="front" data-dy="34"><span>Application</span></span>
+        <span class="tag fx fade" data-in="1" data-anchor="vault" data-edge="front" data-dy="34"><span>Domain</span></span>
+        <span class="tag fx fade" data-in="1" data-anchor="store" data-edge="front" data-dy="34"><span>Infrastructure</span></span>
         <template class="say">
           <li>現在把整間店全部拆開。</li>
           <li>每一塊積木就是一個類別、一個檔案。依照層排在桌上：畫面、流程、規則、資料。</li>
@@ -579,10 +750,24 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
       </section>
 
       <!-- 16 帶走三件事 -->
-      <section class="scene s3d" data-key="takeaway" data-title="帶走三件事" data-part="五 · 好處" data-hook="shop" data-beats="2" data-dur="8000,9000">
-        <div class="col">
+      <section class="scene s3d" data-key="takeaway" data-title="帶走三件事" data-part="五 · 好處" data-hook="shop" data-beats="2" data-dur="9000,10000" data-layers="pres,app,dom,inf">
+        <div class="col table">
           <header class="sh"><p class="eyebrow">五 · 好處</p><h2>帶走三件事</h2></header>
-          <p class="lead fx fade" data-in="0">架構不是多寫程式，是決定每一塊放在哪裡。</p>
+          <table class="map fx fade" data-in="0">
+            <thead><tr><th>小店</th><th>哪一層</th><th>訂單範例裡的類別</th></tr></thead>
+            <tbody>
+              <tr><td>店面、點餐窗口</td><td><i style="--c:var(--ly-pres)"></i>Presentation</td><td>訂單頁面、<code>OrdersController</code></td></tr>
+              <tr><td>訂單小單、工作檯</td><td><i style="--c:var(--ly-app)"></i>Application</td><td><code>CreateOrderRequest</code>、<code>CreateOrderHandler</code>…</td></tr>
+              <tr><td>金庫</td><td><i style="--c:var(--ly-dom)"></i>Domain</td><td><code>Order</code></td></tr>
+              <tr><td>倉庫</td><td><i style="--c:var(--ly-inf)"></i>Infrastructure</td><td><code>OrderRepository</code>（Dapper＋SQL）</td></tr>
+              <tr><td>屋頂、外牆、底板</td><td><i style="--c:var(--ly-shell)"></i>外殼</td><td><code>Program.cs</code>：把各層接起來</td></tr>
+            </tbody>
+          </table>
+          <ul class="pts fx fade" data-in="1">
+            <li><b>四種工作分開放：</b>畫面、流程、規則、資料。</li>
+            <li><b>依賴一律向內：</b>規則不認識畫面，也不認識資料庫。</li>
+            <li><b>一個動作一張單、一張工作檯：</b>新功能用加的。很單純的 CRUD 不必做足全套。</li>
+          </ul>
         </div>
         <template class="say">
           <li>對照表：小店的部位、對應的層、訂單範例裡的類別。</li>
@@ -1399,9 +1584,9 @@ function createWorld() {
     props.add(tray);
   }
 
-  // 手機：平放在左前方，從背面看過來時當背景
+  // 手機：平放在右後方的杯子旁邊（放在左邊的話，俯視和攤平時會跑進文字區）
   {
-    const g = ring(new T.Group(), -0.92, 60, 1.25);
+    const g = ring(new T.Group(), 1.52, 84, 0.3);
     g.add(mesh(rbox(9, 0.9, 18.5, 0.42), M.device, 0, 0.45, 0));
     const glass = new T.Mesh(new T.PlaneGeometry(8.1, 17.6), new T.MeshPhysicalMaterial({ color: C('--dk-screen'), roughness: 0.12, clearcoat: 1 }));
     glass.rotation.x = -Math.PI / 2;
@@ -1705,6 +1890,29 @@ function createWorld() {
     B('t2x2', 9, 20, 9, 'tan', 'roof');
   }
 
+  /* ---------- 平常收起來的積木：加上去的模組（第 14 段）與移動的訂單（第 11、12 段） ---------- */
+  {
+    const from = bricks.length;
+    // 新的倉庫：照同一份規格做的另一種存法
+    for (const x of [1, 7, 13]) B('p6x4', x, 1, 1, 'gray', 'store2');
+    for (const [y, c] of [[2, 'white'], [5, 'gray'], [8, 'white']]) B('r2x2', 3, y, 2, c, 'store2');
+    for (const [y, c] of [[2, 'gray'], [5, 'white']]) B('r2x2', 6, y, 2, c, 'store2');
+    for (const y of [2, 5, 8]) B('b2x4', 13, y, 2, 'dark', 'store2', 1);
+    B('rp1x1', 13, 11, 2, 'clear', 'store2'); B('rp1x1', 15, 11, 2, 'green', 'store2');
+    // 手機版：另一個比較小的店面，放在原本的店面旁邊
+    B('p2x6', 21, 1, 13, 'navy', 'facade2', 1);
+    wall('x', 15, 21, 27, 1, 3, c => c === 0 ? 'navy' : 'white', 'facade2');
+    B('t1x4', 21, 10, 15, 'tan', 'facade2', 1); B('t1x2', 25, 10, 15, 'tan', 'facade2', 1);
+    onWall('btn', 24, 2.8, 16, 'facade2');
+    // 新的工作檯：接在寫入區旁邊
+    B('p2x6', -1, 1, 5, 'red', 'cmd2');
+    B('b1x4', 0, 2, 6, 'red', 'cmd2'); B('b1x4', 0, 5, 6, 'red', 'cmd2'); B('t1x4', 0, 8, 6, 'tan', 'cmd2');
+    B('rp1x1', 0, 9, 7, 'white', 'cmd2');
+    for (let i = from; i < bricks.length; i++) bricks[i].set = 'extra';
+    // 移動的訂單：一張放大的訂單小單
+    addBrick('slip', new T.Vector3(0, 12, 0), QUARTER[0], 'white', 'token', 'token');
+  }
+
   /* ---------- 攤平（knolling）：最後每塊積木躺在桌面上的位置 ---------- */
   const LAYER_ORDER = ['pres', 'app', 'dom', 'inf'];
   const GROUP_ORDER = ['facade', 'window', 'belt', 'cmd', 'qry', 'vault', 'store', 'roof', 'wallL', 'wallR', 'wallB', 'base'];
@@ -1814,6 +2022,10 @@ function createWorld() {
     pVault:   { az: 0.60, pol: 0.95, dist: 44,  tx: 0,   ty: 3,   tz: 0,   shift: 300 },
     pBack:    { az: 2.70, pol: 0.90, dist: 62,  tx: 0,   ty: 2.5, tz: -8,  shift: 300 },
     burst:    { az: 0.50, pol: 0.95, dist: 104, tx: 0,   ty: 6,   tz: 0,   shift: 300 },
+    flow:     { az: 0.00, pol: 0.42, dist: 96,  tx: 0,   ty: 1,   tz: 2.5, shift: 360 },    // 走一遍：左邊的程式視窗比較寬
+    deps:     { az: 0.00, pol: 0.36, dist: 124, tx: 0,   ty: 1,   tz: 3,   shift: 300 },
+    swap:     { az: 0.50, pol: 0.84, dist: 110, tx: 4,   ty: 2,   tz: 2,   shift: 300 },
+    flatSide: { az: 0.00, pol: 0.12, dist: 206, tx: 10,  ty: 0,   tz: 4.5, shift: 430 },    // 攤平縮到右邊，左邊放對照表
     flat:     { az: 0.00, pol: 0.12, dist: 134, tx: 10,  ty: 0,   tz: 4.5, shift: 260 },
   };
 
@@ -1823,13 +2035,22 @@ function createWorld() {
        set    顯示哪一組積木：預設小店（shop），或那一坨（mud）
        hide   拿掉的模組（往上移並縮到看不見）  g      模組的位移 [x, y, z]
        focus  要看的模組，其他的淡化            burst  每塊積木從中心往外散開的比例
-       flat   攤平在桌面                        mud    那一坨的狀態：mark 標出 SQL、pull 抽出 SQL、pull2 再抽出畫面 */
+       flat   攤平在桌面                        mud    那一坨的狀態：mark 標出 SQL、pull 抽出 SQL、pull2 再抽出畫面
+       token  移動的訂單停在哪裡 [x, y, z, 跟著哪個模組]（模型座標）   extra  顯示哪些加上去的模組 */
   const SHELL = ['roof', 'wallL', 'wallR', 'wallB', 'base'];
   // 拆開的樣子：外殼拿掉，各模組以金庫為中心往外移開，並放到桌面上（原本墊在底板上，高 0.4）
   const PARTS = { facade: [0, -0.4, 10], window: [0, -0.4, 5.5], belt: [0, -0.4, 2.5], cmd: [-4.5, -0.4, 0], qry: [4.5, -0.4, 0], vault: [0, -0.4, 0], store: [0, -0.4, -6] };
   const parts = (view, focus) => ({ view, hide: SHELL, g: PARTS, focus });
   const behindParts = focus => ({ view: 'pBack', hide: [...SHELL, 'facade', 'window'], g: PARTS, focus });      // 從背面看：遠處的店面也收起來
   const mud = (view, state) => ({ view, set: 'mud', mud: state });
+  // 走一遍：訂單停靠的位置
+  const STOP = { window: [16, 13, 14, 'window'], create: [4, 13, 6.5, 'cmd'], get: [16, 13, 6.5, 'qry'], vault: [10, 20, 8, 'vault'], store: [9.5, 10, 3, 'store'], back: [15.5, 9, 18.5, 'facade'] };
+  const flow = (focus, token) => ({ view: 'flow', hide: SHELL, g: PARTS, focus, token });
+  // 依賴方向：模組之間拉得更開，箭頭才畫得下
+  const DEPS = { facade: [0, -0.4, 17], window: [0, -0.4, 12], belt: [0, -0.4, 5.5], cmd: [-8, -0.4, 0], qry: [8, -0.4, 0], vault: [0, -0.4, 0], store: [0, -0.4, -11] };
+  // 換掉一塊、加一塊：原本的倉庫移到一旁，新的模組放在原本的位置旁邊
+  const SWAP = { ...PARTS, store: [16, -0.4, -13], store2: PARTS.store, facade2: PARTS.facade, cmd2: PARTS.cmd };
+  const swap = (extra, focus) => ({ view: 'swap', hide: SHELL, g: SWAP, extra, focus });
   const POSES = {
     cover:     [{ view: 'hero', spin: true }],
     front:     [{ view: 'front' }, { view: 'button' }],
@@ -1842,12 +2063,12 @@ function createWorld() {
     bench:     [parts('pMid', ['cmd', 'qry']), parts('pMid', ['cmd']), parts('pMid', ['qry'])],
     vault:     [parts('pMid', ['vault']), parts('pVault', ['vault'])],
     store:     [behindParts(['store']), behindParts(['store']), behindParts(['store', 'cmd', 'qry'])],
-    cmd:       [parts('partsTop', ['facade']), parts('partsTop', ['window', 'belt']), parts('partsTop', ['belt', 'cmd']), parts('partsTop', ['cmd', 'vault']), parts('partsTop', ['cmd', 'store'])],
-    qry:       [parts('partsTop', ['window', 'belt']), parts('partsTop', ['belt', 'qry']), parts('partsTop', ['qry', 'store']), parts('partsTop', ['qry', 'window', 'facade'])],
-    deps:      [parts('partsTop'), parts('partsTop', ['vault'])],
-    swap:      [parts('parts', ['store']), parts('parts', ['facade', 'window']), parts('parts', ['cmd'])],
+    cmd:       [flow(['facade', 'window'], STOP.window), flow(['belt', 'cmd'], STOP.create), flow(['cmd', 'vault'], STOP.vault), flow(['cmd', 'store'], STOP.store), flow(['facade', 'window', 'cmd'], STOP.back)],
+    qry:       [flow(['facade', 'window'], STOP.window), flow(['belt', 'qry'], STOP.get), flow(['qry', 'store'], STOP.store), flow(['facade', 'window', 'qry'], STOP.back)],
+    deps:      [{ view: 'deps', hide: SHELL, g: DEPS }, { view: 'deps', hide: SHELL, g: DEPS, focus: ['vault'] }],
+    swap:      [swap(['store2'], ['store2']), swap(['store2', 'facade2'], ['facade2']), swap(['store2', 'facade2', 'cmd2'], ['cmd2'])],
     flat:      [{ view: 'burst', burst: 0.7 }, { view: 'flat', flat: true }, { view: 'flat', flat: true }],
-    takeaway:  [{ view: 'flat', flat: true }, { view: 'flat', flat: true }],
+    takeaway:  [{ view: 'flatSide', flat: true }, { view: 'flatSide', flat: true }],
   };
 
   const sph = new T.Spherical(), v3 = new T.Vector3(), Y = new T.Vector3(0, 1, 0);
@@ -1888,6 +2109,19 @@ function createWorld() {
   function targetOf(b, pose) {
     _tp.copy(b.home.p); _tq.copy(b.home.q);
     if (b.set === 'tray') return [1, 0];
+    if (b.set === 'token') {
+      const t = pose.token;
+      if (!t) return [HIDDEN, 0];
+      const off = (pose.g && pose.g[t[3]]) || [0, 0, 0];
+      _tp.set(ORIGIN.x + t[0] + off[0], t[1] * U.P + off[1], ORIGIN.z + t[2] + off[2]);
+      return [1.7, 0];
+    }
+    if (b.set === 'extra') {
+      const off = pose.g && pose.g[b.group];
+      if (off) { _tp.x += off[0]; _tp.y += off[1]; _tp.z += off[2]; }
+      if (!(pose.extra && pose.extra.includes(b.group))) { _tp.y += 7; return [HIDDEN, 0]; }
+      return [1, pose.focus && !pose.focus.includes(b.group) ? 1 : 0];
+    }
     if (b.set !== (pose.set || 'shop')) { _tp.y += b.set === 'mud' ? 9 : 7; return [HIDDEN, 0]; }
     if (b.set === 'mud') {
       const state = pose.mud, sql = b.concern === 'green';
@@ -1931,6 +2165,7 @@ function createWorld() {
         const each = b.s < 0.01 || s < 0.01 || !!pose.flat || !!pose.burst;      // 出現、消失、散開、攤平：一塊一塊來
         b.tw = { p0: b.p.clone(), q0: b.q.clone(), s0: b.s, d0: b.dim, p1: _tp.clone(), q1: _tq.clone(), s1: s, d1: dim, each, delay: 0, dur: 1100, arc: 0 };
         if (pose.flat) { b.tw.dur = 1300; b.tw.arc = Math.min(7, b.p.distanceTo(_tp) * 0.22); }
+        if (b.set === 'token' && !each) { b.tw.dur = 1400; b.tw.arc = 3; }      // 訂單從一站跳到下一站
         moving.push(b);
       } else {
         b.tw = null;
@@ -1974,7 +2209,7 @@ function createWorld() {
   function anchorPoint(el) {
     const name = el.dataset.anchor || '';
     const names = name.split(',');
-    const match = name.startsWith('mud:') ? (b => b.set === 'mud' && b.concern === name.slice(4)) : (b => b.set === 'shop' && names.includes(b.group));
+    const match = name.startsWith('mud:') ? (b => b.set === 'mud' && b.concern === name.slice(4)) : (b => b.set !== 'mud' && b.set !== 'tray' && names.includes(b.group));
     let first = null, x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, top = -Infinity;
     for (const b of bricks) {
       if (!match(b)) continue;
@@ -1986,7 +2221,26 @@ function createWorld() {
       const [x, y, z] = el.dataset.at.split(',').map(Number);
       return _pt.set(ORIGIN.x + x, y * U.P, ORIGIN.z + z).add(first.p).sub(first.home.p);
     }
+    // data-edge：錨點放在這些積木範圍的前緣或後緣外面一點（攤平時用）
+    if (el.dataset.edge) return _pt.set((x0 + x1) / 2, 0.2, el.dataset.edge === 'front' ? z1 + 3 : z0 - 3);
+    if (el.dataset.mid !== undefined) return _pt.set((x0 + x1) / 2, top / 2, (z0 + z1) / 2);
     return _pt.set((x0 + x1) / 2, top + 0.9, (z0 + z1) / 2);
+  }
+  // 依賴箭頭：場景裡 .links 的每條 line 從 data-from 模組畫到 data-to 模組，兩端各縮短 data-pad 像素
+  let links = [];
+  function placeLinks() {
+    for (const ln of links) {
+      const a = anchorPoint({ dataset: { anchor: ln.dataset.from, mid: '' } });
+      if (!a) continue;
+      const ax = (a.project(camera).x + 1) / 2 * W, ay = (1 - a.y) / 2 * H;
+      const b = anchorPoint({ dataset: { anchor: ln.dataset.to, mid: '' } });
+      if (!b) continue;
+      const bx = (b.project(camera).x + 1) / 2 * W, by = (1 - b.y) / 2 * H;
+      const len = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / len, uy = (by - ay) / len;
+      const [p0, p1] = (ln.dataset.pad || '60,60').split(',').map(Number);
+      ln.setAttribute('x1', (ax + ux * p0).toFixed(1)); ln.setAttribute('y1', (ay + uy * p0).toFixed(1));
+      ln.setAttribute('x2', (bx - ux * p1).toFixed(1)); ln.setAttribute('y2', (by - uy * p1).toFixed(1));
+    }
   }
   function placeTags() {
     for (const el of tags) {
@@ -2022,6 +2276,7 @@ function createWorld() {
     renderer.render(scene, camera);
     if (software) sync();
     placeTags();
+    placeLinks();
     frames++;
     idle = busy ? 0 : idle + 1;
     if (idle < Q.idleFrames) raf = requestAnimationFrame(frame);
@@ -2058,7 +2313,7 @@ function createWorld() {
   }
   let poseId = '';
   const world = {
-    enter(sc) { tags = [...sc.querySelectorAll('.tag')]; },
+    enter(sc) { tags = [...sc.querySelectorAll('.tag')]; links = [...sc.querySelectorAll('.links line')]; },
     goto(k, b, animate) {
       const list = POSES[k];
       if (!list) return;
