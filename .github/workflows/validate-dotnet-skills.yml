@@ -4,7 +4,15 @@ on:
   push:
     branches:
       - feat/dotnet-skills-learning-deck
+    paths:
+      - 'pub/dotnet-skills/index.html'
+      - 'tools/check-deck.mjs'
+      - '.github/workflows/validate-dotnet-skills.yml'
   workflow_dispatch:
+
+concurrency:
+  group: slides-check-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
