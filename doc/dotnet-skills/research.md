@@ -81,6 +81,7 @@
 
 ## 8. 驗證流程
 
-- Windows GitHub Actions 執行 `node tools/check-deck.mjs pub/dotnet-skills/index.html` 與 `--reduced`，並上傳逐段截圖。
+- Windows GitHub Actions 已成功執行 `node tools/check-deck.mjs pub/dotnet-skills/index.html` 與 `--reduced`，並上傳逐段截圖；成功的工作流程：[Run 43539061348](https://github.com/dpi627/Slides/actions/runs/43539061348)。
+- `doc/dotnet-skills/check-interactivity.mjs` 用 Playwright 逐一驗證 108 個技能卡、檔案總管頁籤、原始來源連結與 17 個分類跳轉，執行結果通過。
 - 因技能清單屬可互動捲動容器，`tools/check-deck.mjs` 的舞台溢位檢查改以 **捲動容器實際可見交集** 計算，避免把看不到的清單項目當作舞台溢位；一般靜態元素仍照舊檢查。
 - 未發佈 Claude Artifact 前，`README.md` 的線上網址維持空白；入口頁應顯示「尚未發佈」，不可填入假的公開網址。
