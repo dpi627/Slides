@@ -7,6 +7,7 @@ on:
     paths:
       - 'pub/dotnet-skills/index.html'
       - 'tools/check-deck.mjs'
+      - 'doc/dotnet-skills/check-interactivity.mjs'
       - '.github/workflows/validate-dotnet-skills.yml'
   workflow_dispatch:
 
@@ -46,6 +47,12 @@ jobs:
         run: |
           $env:PLAYWRIGHT_DIR = (Get-Location).Path
           node tools/check-deck.mjs pub/dotnet-skills/index.html --reduced --no-shots
+
+      - name: Verify all 108 skill cards and file explorer
+        shell: pwsh
+        run: |
+          $env:PLAYWRIGHT_DIR = (Get-Location).Path
+          node doc/dotnet-skills/check-interactivity.mjs
 
       - name: Build updated portal covers
         shell: pwsh
