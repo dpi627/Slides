@@ -1,0 +1,3684 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "repo": "dotnet/skills",
+    "commit": "2877c712edc20643b72f64e2983b168e6661d607",
+    "checkedAt": "2026-11-14",
+    "note": "上游教學固定快照；不代表 GitHub 最新目錄"
+  },
+  "methodology": "Non-official educational risk assessment. Automatic suggestions remain pending; bundled scripts alone never force S3.",
+  "assessments": [
+    {
+      "id": "dotnet/csharp-expert",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": true,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet/skills/csharp-expert/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Route C# and .NET requests to the exact installed specialist or smallest dotnet/skills marketplace plugin. USE FOR: \"which specialist should own this\" or \"how do I add the ski"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet/csharp-refactoring",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet/skills/csharp-refactoring/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Safely refactors C#/.NET code without changing behavior. USE FOR any request to refactor, rename, move, extract, inline, merge, consolidate, deduplicate, split, or modernize C"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet/dotnet-breaking-changes",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet/skills/dotnet-breaking-changes/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Use before changing .NET/C# code whose callers you do not control: a NuGet library, or a repo with PublicAPI.Shipped/Unshipped.txt, ApiCompat, multiple TargetFrameworks, Inter"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet/msbuild",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": true,
+        "writesCode": true,
+        "executesCommands": true,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet/skills/msbuild/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Use before MSBuild custom-target or incremental-generation repairs, XML/import/hook review, .binlog capture/replay, or assessing supported/unsupported build-speedup claims and"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet/setup-local-sdk",
+      "suggestedLevel": "S2",
+      "level": "S2",
+      "reviewStatus": "verified",
+      "confidence": "high",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": true,
+        "writesCode": false,
+        "executesCommands": true,
+        "executesBundledScripts": false,
+        "installsDependencies": true,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": true,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "官方流程會在專案目錄安裝 SDK 並調整 global.json，明確排除系統全域安裝。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet/skills/setup-local-sdk/SKILL.md",
+          "section": "Purpose",
+          "excerpt": "Guide the user through installing a .NET SDK into a project-local `.dotnet/` directory"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": "2026-11-15",
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-advanced/csharp-scripts",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-advanced/skills/csharp-scripts/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Run file-based C# apps with the .NET CLI when the user explicitly wants C#/.NET code without creating a project. Use for C# language/API experiments, one-file C# apps, small m"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-advanced/dotnet-pinvoke",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-advanced/skills/dotnet-pinvoke/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Correctly call native (C/C++) libraries from .NET using P/Invoke and LibraryImport. Covers function signatures, string marshalling, memory lifetime, SafeHandle, and cross-plat"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-advanced/nuget-trusted-publishing",
+      "suggestedLevel": "S3",
+      "level": "S3",
+      "reviewStatus": "verified",
+      "confidence": "high",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": true,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": true,
+        "secretsAccess": true,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "官方流程涉及 GitHub Actions 發佈設定與 nuget.org Trusted Publishing 政策，可能改變外部發佈權限。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-advanced/skills/nuget-trusted-publishing/SKILL.md",
+          "section": "NuGet Trusted Publishing Setup",
+          "excerpt": "Set up NuGet trusted publishing (OIDC) on a GitHub Actions repo"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": "2026-11-15",
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-advanced/vectorization",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-advanced/skills/vectorization/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Design, implement, optimize, and review SIMD code in .NET. USE FOR: vectorizing scalar loops with TensorPrimitives, Vector64/128/256/512, or platform hardware intrinsics; revi"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-ai/technology-selection",
+      "suggestedLevel": "S2",
+      "level": "S2",
+      "reviewStatus": "verified",
+      "confidence": "high",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "官方明定：若使用者只要求選型／方案不應編寫程式；若使用者要求實作，則可撰寫 .NET AI 功能並執行既有建置與測試。依最高可能的本機程式碼修改行為歸類為 S2。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-ai/skills/technology-selection/SKILL.md",
+          "section": "Skill workflow",
+          "excerpt": "Writing implementation code: read the matching reference(s) for packages and implementation guidance"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": "2026-11-15",
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-aspnetcore/convert-blazor-server-to-webapp",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-aspnetcore/skills/convert-blazor-server-to-webapp/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Guides conversion of a pre-.NET 8 Blazor Server app into a .NET 8+ Blazor Web App. USE FOR: migrating apps that use AddServerSideBlazor and MapBlazorHub to the AddRazorCompone"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-aspnetcore/dotnet-webapi",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-aspnetcore/skills/dotnet-webapi/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Guides creation and modification of ASP.NET Core Web API endpoints with correct HTTP semantics, OpenAPI metadata, and error handling. USE FOR: adding new API endpoints (contro"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-blazor/author-component",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-blazor/skills/author-component/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Create or review Blazor components (.razor files) with correct architecture. USE FOR: writing new Blazor components that do NOT involve JavaScript interop, implementing parame"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-blazor/collect-user-input",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-blazor/skills/collect-user-input/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Build forms, validate data, and react to user input in Blazor. USE FOR adding forms, search boxes, filter panels, inline editing, data-entry UI, file uploads, validation (anno"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-blazor/configure-auth",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-blazor/skills/configure-auth/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Add authentication and authorization to a Blazor Web App, accounting for the app's render mode. USE WHEN the user needs [Authorize] on pages, AuthorizeView, role or policy-bas"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-blazor/coordinate-components",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-blazor/skills/coordinate-components/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Share state between components that don't have a direct parent-child parameter relationship, using cascading values, scoped services with change events, or CascadingValueSourc"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-blazor/create-blazor-project",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-blazor/skills/create-blazor-project/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Create a new ASP.NET Core web application or web site using Blazor. USE FOR: creating a new Blazor web app, scaffolding a new web project, starting a new web site, choosing re"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-blazor/fetch-and-send-data",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-blazor/skills/fetch-and-send-data/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Call APIs, load data into components, and handle the async lifecycle in Blazor. USE FOR fetching data from a backend, submitting data to an API, displaying loading/error state"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-blazor/plan-ui-change",
+      "suggestedLevel": "S1",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": true,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S1 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-blazor/skills/plan-ui-change/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Plan complex Blazor UI features by decomposing them into focused components. USE FOR: building a complex Blazor page with multiple sections, planning component decomposition, "
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-blazor/support-prerendering",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-blazor/skills/support-prerendering/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Make interactive Blazor components work correctly with prerendering. USE FOR fixing duplicate data loads, UI flicker during prerender-to-interactive handoff, null references d"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-blazor/use-igniteui-blazor",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-blazor/skills/use-igniteui-blazor/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Add, configure, or review Ignite UI for Blazor Lite component support in Blazor applications. USE FOR: installing IgniteUI.Blazor.Lite or IgniteUI.Blazor.GridLite, registering"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-blazor/use-js-interop",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-blazor/skills/use-js-interop/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Add, review, or fix JavaScript interop in Blazor components. USE FOR: calling JavaScript from Blazor, calling .NET from JavaScript, collocated .razor.js modules, IJSRuntime, I"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-data/create-datadriven-aspnetcore",
+      "suggestedLevel": "S3",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": true,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S3 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-data/skills/create-datadriven-aspnetcore/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Generate or scaffold ASP.NET Core code — Razor Pages, Blazor components, MVC controllers, views, and Minimal API endpoints — without using ASP.NET Core CLI scaffolding/code-ge"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-data/optimizing-ef-core-queries",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-data/skills/optimizing-ef-core-queries/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Review and optimize application data access that uses Entity Framework Core (EF Core). Use for EF Core performance and correctness reviews of services, repositories, imports, "
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-diag/analyzing-dotnet-performance",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-diag/skills/analyzing-dotnet-performance/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "- Scans .NET code for ~50 performance anti-patterns across async, memory, strings, collections, LINQ, regex, serialization, and I/O with tiered severity classification. Use wh"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-diag/android-tombstone-symbolication",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": true,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": true,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-diag/skills/android-tombstone-symbolication/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Symbolicate the .NET runtime frames in an Android tombstone file. Extracts BuildIds and PC offsets from the native backtrace, downloads debug symbols from the Microsoft symbol"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-diag/apple-crash-symbolication",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": true,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": true,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-diag/skills/apple-crash-symbolication/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Symbolicate .NET runtime frames in Apple platform .ips crash logs (iOS, tvOS, Mac Catalyst, macOS). Extracts UUIDs and addresses from the native backtrace, locates dSYM debug "
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-diag/clr-activation-debugging",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-diag/skills/clr-activation-debugging/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "- Diagnoses .NET Framework CLR activation issues using CLR activation logs (CLRLoad logs) produced by mscoree.dll. Use when: the shim picks the wrong runtime, fails to load an"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-diag/dotnet-trace-collect",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-diag/skills/dotnet-trace-collect/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Guide developers through capturing diagnostic artifacts to diagnose production .NET performance issues. Use when the user needs help choosing diagnostic tools, collecting perf"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-diag/dump-collect",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-diag/skills/dump-collect/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Configure and collect crash dumps for modern .NET applications. USE FOR: enabling automatic crash dumps for CoreCLR or NativeAOT, capturing dumps from running .NET processes,"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-diag/microbenchmarking",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": true,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-diag/skills/microbenchmarking/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Activate this skill when BenchmarkDotNet (BDN) is involved in the task — creating, running, configuring, or reviewing BDN benchmarks. Also activate when microbenchmarking .NET"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-experimental/exp-mock-usage-analysis",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-experimental/skills/exp-mock-usage-analysis/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Audits .NET test mock usage by tracing each mock setup through the production code's execution path to find dead, unreachable, redundant, or replaceable mocks. Use when the u"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-experimental/exp-test-maintainability",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": true,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-experimental/skills/exp-test-maintainability/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Detects duplicate boilerplate, copy-paste tests, and structural maintainability issues across .NET test suites. Use when the user asks to reduce repetition, consolidate simil"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-maui/dotnet-maui-doctor",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-maui/skills/dotnet-maui-doctor/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "- Diagnoses and fixes .NET MAUI development environment issues. Validates .NET SDK, workloads, Java JDK, Android SDK, Xcode, and Windows SDK. All version requirements discover"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-maui/maui-app-lifecycle",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-maui/skills/maui-app-lifecycle/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "- .NET MAUI app lifecycle guidance — the four app states, cross-platform Window lifecycle events (Created, Activated, Deactivated, Stopped, Resumed, Destroying), platform-spec"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-maui/maui-collectionview",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-maui/skills/maui-collectionview/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Guidance for implementing CollectionView in .NET MAUI apps — data display, layouts (list & grid), selection, grouping, scrolling, empty views, templates, incremental loading, "
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-maui/maui-data-binding",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-maui/skills/maui-data-binding/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "- Guidance for .NET MAUI XAML and C# data bindings — compiled bindings, INotifyPropertyChanged / ObservableObject, value converters, binding modes, multi-binding, relative bin"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-maui/maui-dependency-injection",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-maui/skills/maui-dependency-injection/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Guidance for configuring dependency injection in .NET MAUI apps — service registration in MauiProgram.cs, lifetime selection (Singleton / Transient / Scoped), constructor inje"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-maui/maui-safe-area",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": true,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-maui/skills/maui-safe-area/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "- .NET MAUI safe area and edge-to-edge layout guidance for .NET 10+. Covers the new SafeAreaEdges property, SafeAreaRegions enum, per-edge control, keyboard avoidance, Blazor "
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-maui/maui-shell-navigation",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-maui/skills/maui-shell-navigation/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "- Guide for implementing Shell-based navigation in .NET MAUI apps. Covers AppShell setup, visual hierarchy (FlyoutItem, TabBar, Tab, ShellContent), URI-based navigation with G"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-maui/maui-theming",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-maui/skills/maui-theming/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "- Guide for theming .NET MAUI apps — light/dark mode via AppThemeBinding, ResourceDictionary theme switching, DynamicResource bindings, system theme detection, and user theme "
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-msbuild/binlog-failure-analysis",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-msbuild/skills/binlog-failure-analysis/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Analyze MSBuild binary logs to diagnose build failures. USE FOR: build errors that are unclear from console output, diagnosing cascading failures across multi-project builds,"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-msbuild/binlog-generation",
+      "suggestedLevel": "S2",
+      "level": "S2",
+      "reviewStatus": "verified",
+      "confidence": "high",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": true,
+        "writesCode": false,
+        "executesCommands": true,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "官方要求執行 MSBuild 系列命令並輸出二進位建置紀錄；不涉及部署的必要步驟。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-msbuild/skills/binlog-generation/SKILL.md",
+          "section": "Generate Binary Logs",
+          "excerpt": "Pass the `/bl` switch when running any MSBuild-based command."
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": "2026-11-15",
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-msbuild/build-parallelism",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-msbuild/skills/build-parallelism/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Analyze MSBuild scheduling across at least two distinct projects in a solution/filter/Build.proj. USE FOR: measured idle workers, -m not scaling, serial ProjectReference crit"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-msbuild/build-perf-baseline",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-msbuild/skills/build-perf-baseline/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Establish MSBuild/.NET baselines before optimizing. USE FOR: unranked slow builds; cold/warm/incremental/no-op measurements; before/after comparisons; CI caching; static grap"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-msbuild/build-perf-diagnostics",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-msbuild/skills/build-perf-diagnostics/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Diagnose MSBuild bottlenecks from binlog timelines and Target/Task Performance Summaries after baseline measurements. USE FOR: unknown build slowness, RAR >5s, analyzers >30%"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-msbuild/check-bin-obj-clash",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-msbuild/skills/check-bin-obj-clash/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Find OutputPath/IntermediateOutputPath collisions between distinct projects or required property/TFM variants. USE FOR: missing/overwritten bin/obj or project.assets.json, pa"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-msbuild/copy-to-output-directory",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-msbuild/skills/copy-to-output-directory/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Choosing an MSBuild CopyToOutputDirectory / CopyToPublishDirectory mode: Never, PreserveNewest, Always, and IfDifferent (MSBuild 17.13+), plus $(SkipUnchangedFilesOnCopyAlway"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-msbuild/directory-build-organization",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": true,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-msbuild/skills/directory-build-organization/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"USE ONLY for (1) two or more projects with repeated MSBuild policy, targets, or package versions, or (2) an existing Directory.Build.props/targets/rsp hierarchy with an impor"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-msbuild/eliminate-redundant-restores",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-msbuild/skills/eliminate-redundant-restores/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Remove repeated NuGet restores from multi-step .NET builds safely. USE FOR: build/test/publish steps that each restore, Directory.Build.rsp with -restore, safe restore suppre"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-msbuild/eval-performance",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-msbuild/skills/eval-performance/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Diagnose measured MSBuild evaluation cost before targets run. USE FOR: evaluation-only repeats under global-property variants, expensive node_modules/.git/bin/obj globs, impo"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-msbuild/extension-points",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-msbuild/skills/extension-points/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Own MSBuild import and hook discovery. USE FOR: CustomBefore/CustomAfter hooks, ordered wildcard and NuGet auto-imports, control properties, build/buildTransitive packed layo"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-msbuild/find-repeated-work-within-one-build",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": true,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-msbuild/skills/find-repeated-work-within-one-build/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Use ONLY for auditing executed-task counts or batching/hoisting costs within ONE MSBuild invocation: per-project Exec, duplicate dependency builds, per-item generators, run-o"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-msbuild/including-generated-files",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-msbuild/skills/including-generated-files/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Own MSBuild generated-artifact integration. USE FOR: a target that creates or should create source, Content, None, or another physical file but the artifact is missing from c"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-msbuild/incremental-build",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-msbuild/skills/incremental-build/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Fix MSBuild incremental/no-op builds: 'nothing changed but it rebuilds anyway'. USE FOR: targets re-executing on subsequent builds, missing Inputs/Outputs or FileWrites, vola"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-msbuild/item-management",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-msbuild/skills/item-management/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Own concrete MSBuild ItemGroup and item-expression questions. USE FOR: Include, Remove, Update, item identity and metadata, transforms, filtering, batching, duplicate or over"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-msbuild/msbuild-antipatterns",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": true,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-msbuild/skills/msbuild-antipatterns/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"DO NOT INVOKE when the primary request explicitly asks to convert, migrate, modernize, or rewrite a legacy/old-style project to SDK style; use msbuild-modernization. Migratio"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-msbuild/msbuild-modernization",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-msbuild/skills/msbuild-modernization/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Guide for modernizing and migrating MSBuild project files to SDK-style format. USE FOR: converting legacy .csproj/.vbproj with verbose XML to SDK-style, migrating packages.co"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-msbuild/property-patterns",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-msbuild/skills/property-patterns/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Diagnose and fix concrete MSBuild property defects in projects and existing shared-file hierarchies. USE FOR: conditions, defaults, append versus overwrite, last-write-wins v"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-msbuild/resolve-project-references",
+      "suggestedLevel": "S1",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": true,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S1 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-msbuild/skills/resolve-project-references/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Guide for interpreting ResolveProjectReferences time in MSBuild performance summaries. Activate when ResolveProjectReferences appears as the most expensive target and develop"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-msbuild/target-authoring",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-msbuild/skills/target-authoring/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Canonical patterns for writing custom MSBuild targets. USE FOR: diagnosing and fixing custom target authoring anti-patterns; broken SDK target chains across files (e.g., Dire"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-msbuild/troubleshoot-binlog-mcp",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-msbuild/skills/troubleshoot-binlog-mcp/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Diagnose dotnet-msbuild binlog MCP startup failures. USE FOR: CONNECTION_CLOSED, binlog server won't connect, missing binlog tools, Microsoft.AITools.BinlogMcp not found, dnx"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-nuget/convert-to-cpm",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": true,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-nuget/skills/convert-to-cpm/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Convert .NET projects and solutions (.sln, .slnx) to NuGet Central Package Management (CPM) using Directory.Packages.props. USE FOR: converting to CPM, centralizing or alignin"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-template-engine/template-authoring",
+      "suggestedLevel": "S3",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": true,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S3 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-template-engine/skills/template-authoring/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Guides creation and validation of custom dotnet new templates from existing projects. Generates a .template.config/template.json that preserves the source project's convention"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-template-engine/template-comparison",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-template-engine/skills/template-comparison/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Compares two or more dotnet new templates side by side to help users choose between them based on parameters, feature support, frameworks, and classifications. USE FOR: decidi"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-template-engine/template-discovery",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-template-engine/skills/template-discovery/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Helps find, inspect, and compare (at a high level) .NET project templates. Resolves natural-language project descriptions to ranked template matches with pre-filled parameters"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-template-engine/template-instantiation",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": true,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-template-engine/skills/template-instantiation/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Creates .NET projects from templates with validated parameters, smart defaults, Central Package Management adaptation, and latest NuGet version resolution. USE FOR: creating n"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-template-engine/template-smart-defaults",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-template-engine/skills/template-smart-defaults/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Applies cross-parameter default rules when creating .NET projects with dotnet new, filling gaps consistently without overriding values the user set explicitly. USE FOR: choosi"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-template-engine/template-validation",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-template-engine/skills/template-validation/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Validates custom dotnet new templates for correctness before publishing. Catches missing fields, parameter bugs, shortName conflicts, constraint issues, and common authoring m"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test-migration/migrate-mstest-v1v2-to-v3",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": true,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test-migration/skills/migrate-mstest-v1v2-to-v3/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Use this skill before answering or editing whenever an MSTest v1/v2 project is being upgraded or repaired for v3. Triggers include QualityTools assembly references; MSTest.Tes"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test-migration/migrate-mstest-v3-to-v4",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": true,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test-migration/skills/migrate-mstest-v3-to-v4/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Use this skill before answering, planning, or editing any MSTest 3.x-to-4.x upgrade or post-upgrade failure. Triggers include \"MSTest v4 breaking changes\"; CS0507/CS0103/CS106"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test-migration/migrate-nunit-to-mstest",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": true,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test-migration/skills/migrate-nunit-to-mstest/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Convert .NET tests from NUnit 3/4 to MSTest v4 while preserving VSTest or MTP. Use for replacing NUnit/NUnit3TestAdapter packages, Test/TestCase/ TestCaseSource/Values attribu"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test-migration/migrate-vstest-to-mtp",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": true,
+        "writesCode": true,
+        "executesCommands": true,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test-migration/skills/migrate-vstest-to-mtp/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Use this skill before answering, planning, or editing whenever .NET tests or CI are switching from VSTest to Microsoft.Testing.Platform (MTP), or an MTP migration behaves diff"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test-migration/migrate-xunit-to-mstest",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": true,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test-migration/skills/migrate-xunit-to-mstest/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Convert .NET tests from xUnit.net v2/v3 to MSTest v4 while preserving VSTest or MTP. Use for replacing xunit packages, Fact/Theory/InlineData/MemberData, assertions, IClassFix"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test-migration/migrate-xunit-to-xunit-v3",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test-migration/skills/migrate-xunit-to-xunit-v3/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Migrate .NET test projects from xUnit.net v2 to xunit.v3 and fix v3 breaks. Use for package/CPM conversion, OutputType=Exe, preserving the VSTest or MTP runner (including proj"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/assertion-quality",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/assertion-quality/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Analyze assertion quality, depth, variety, and false confidence in existing tests. ALWAYS USE when asked about weak, shallow, trivial, always-true, self-referential, assertio"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/code-testing-agent",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/code-testing-agent/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "- Legacy compatibility alias for the code-testing skill. Do not self-activate for user requests and do not treat this name as a custom agent. When invoked explicitly by older "
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/code-testing-extensions",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/code-testing-extensions/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "- Provides file paths to language-specific extension files for the code-testing pipeline. Read this reference-only catalog for extension guidance files (e.g., dotnet.md for .N"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/code-testing",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/code-testing/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "- ALWAYS USE for test work that requires changes: write, add, generate, repair, or strengthen tests for existing code in xUnit, MSTest, NUnit, pytest, Vitest/Jest, Go, or anot"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/coverage-analysis",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": true,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/coverage-analysis/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Activation requires either supplied .NET coverage reports/percentages/line, branch, or condition metrics, or an explicit request to collect .NET coverage for analysis. USE FOR"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/crap-score",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/crap-score/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Calculates CRAP (Change Risk Anti-Patterns) for a named .NET method, class, or file. USE FOR: explicit CRAP calculation or coverage-and-complexity risk within that named targe"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/detect-static-dependencies",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/detect-static-dependencies/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "ACTIVATION PREREQUISITE: the request or discovered target must explicitly identify C#, .NET, `.cs`, or `.csproj`; otherwise stay dormant without invoking this skill. USE FOR: "
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/filter-syntax",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/filter-syntax/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "\"Reference-only filter syntax for VSTest and MTP with MSTest, NUnit, xUnit v3, and TUnit. Load only after the platform/framework is known and a consumer needs to create or tra"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/find-untested-sources",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/find-untested-sources/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "MANDATORY for static source-to-test pairing: find or list source files/modules without corresponding tests, or suggest test locations from repository structure. Invoke even fo"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/generate-testability-wrappers",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/generate-testability-wrappers/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "generate-testability-wrappers"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/grade-tests",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/grade-tests/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Grade curated individual tests for readiness, A-F quality and improvements. ALWAYS USE FOR: grade tests, review only a named test, per-test readiness or quality bands for supp"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/migrate-static-to-wrapper",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/migrate-static-to-wrapper/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "ALWAYS USE when asked to migrate, replace, or make testable existing C# static calls with a named wrapper or built-in abstraction: DateTime.UtcNow/Now or DateTimeOffset.UtcNow"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/mtp-hot-reload",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": true,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/mtp-hot-reload/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Set up or recover MTP hot reload for a long-lived console-host edit/re-run loop in a Microsoft Testing Platform project. Use for explicit MTP console requests such as \"enable "
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/platform-detection",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/platform-detection/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "- Identify a .NET project's test platform, framework, command mode, and SDK-style vs classic project system. Use only for \"which test platform/framework?\", \"VSTest or MTP?\", o"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/run-tests",
+      "suggestedLevel": "S2",
+      "level": "S2",
+      "reviewStatus": "verified",
+      "confidence": "high",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": true,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "官方允許在使用者要求時執行 .NET 測試，執行程序可能產生測試結果。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/run-tests/SKILL.md",
+          "section": "Execution Contract",
+          "excerpt": "Run tests | Discover the repository command and execute the smallest requested test scope."
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": "2026-11-15",
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/scaffold-dotnet-test-project",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/scaffold-dotnet-test-project/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "- MUST USE when an existing .NET test project was excluded from a .slnf/CI solution filter, disappeared from .sln/.slnx discovery, or lost its production ProjectReference; als"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/test-analysis-extensions",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/test-analysis-extensions/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "- Provides file paths to language-specific reference files for the test ANALYSIS skills (assertion-quality, test-anti-patterns, test-gap-analysis, test-smell-detection, test-t"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/test-anti-patterns",
+      "suggestedLevel": "S1",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": true,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S1 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/test-anti-patterns/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Audit a test file or suite; produce a severity-ranked diagnostic report. ALWAYS USE for tests that verify nothing, missing/tautological assertions, swallowed/broad exceptions,"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/test-gap-analysis",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/test-gap-analysis/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "- Find caller-visible production changes existing tests would miss through pseudo-mutation analysis; verify candidates or close gaps only when requested. Includes read-only pe"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/test-smell-detection",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/test-smell-detection/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Audits existing tests in any language using formal, research-backed test smell names and the testsmells.org 19-smell academic taxonomy. Use when the caller asks for an academi"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/test-tagging",
+      "suggestedLevel": "S1",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": true,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S1 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/test-tagging/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Classifies existing tests by standard traits and reports their distribution. USE FOR: tagging all tests with category attributes, categorizing/tagging/ labeling each test, com"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/test-value-evidence",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/test-value-evidence/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "- Assess tests for an identified code or test change, feature, PR or commit. USE FOR: review changed behavior or regression tests, prove pre-fix/missing behavior is detected, "
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/testability-obstacle",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/testability-obstacle/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "- MUST USE for C#/.NET deterministic tests that require the smallest production seam for DateTime/Task.Delay/File/Environment/Guid/Random, static API preservation, nested/para"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-test/writing-mstest-tests",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-test/skills/writing-mstest-tests/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "ALWAYS USE when asked to fix, rewrite, update, improve, modernize, show corrected code for, or explain existing MSTest tests or MSTest-specific configuration. Use for \"review\""
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-upgrade/dotnet-aot-compat",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-upgrade/skills/dotnet-aot-compat/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Make .NET projects compatible with Native AOT and trimming by systematically resolving IL trim/AOT analyzer warnings. USE FOR: making projects AOT-compatible, fixing trimming "
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-upgrade/migrate-dotnet10-to-dotnet11",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": true,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-upgrade/skills/migrate-dotnet10-to-dotnet11/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Migrate a .NET 10 project or solution to .NET 11 and resolve all breaking changes. This is a MIGRATION skill — use it when upgrading from .NET 10 to .NET 11, NOT for writing n"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-upgrade/migrate-dotnet8-to-dotnet9",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": true,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-upgrade/skills/migrate-dotnet8-to-dotnet9/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Migrate a .NET 8 project to .NET 9 and resolve all breaking changes. USE FOR: upgrading TargetFramework from net8.0 to net9.0, fixing build errors after updating the .NET 9 SD"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-upgrade/migrate-dotnet9-to-dotnet10",
+      "suggestedLevel": "S2",
+      "level": "S2",
+      "reviewStatus": "verified",
+      "confidence": "high",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": true,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "官方要求修改 TargetFramework、解決相容性變更並建置測試；在本機專案執行。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-upgrade/skills/migrate-dotnet9-to-dotnet10/SKILL.md",
+          "section": ".NET 9 → .NET 10 Migration",
+          "excerpt": "Migrate a .NET 9 project or solution to .NET 10, systematically resolving all breaking changes."
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": "2026-11-15",
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-upgrade/migrate-nullable-references",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": true,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-upgrade/skills/migrate-nullable-references/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Enable nullable reference types in a C# project and systematically resolve all warnings. USE FOR: adopting NRTs in existing codebases, file-by-file or project-wide migration, "
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-upgrade/thread-abort-migration",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": true,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-upgrade/skills/thread-abort-migration/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Guides migration of .NET Framework Thread.Abort usage to cooperative cancellation in modern .NET. USE FOR: modernizing code that calls Thread.Abort, catching ThreadAbortExcept"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet-winforms/winforms-expert",
+      "suggestedLevel": "S2",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": true,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet-winforms/skills/winforms-expert/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "- Create, modify, debug, or review Windows Forms applications only when the request contains a concrete Windows Forms marker. USE FOR: WinForms, Windows Forms, System.Windows."
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet11/process-api-net11",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": true,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet11/skills/process-api-net11/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Provides guidance on the new System.Diagnostics.Process APIs introduced in .NET 11: Process.Run, Process.RunAndCaptureText, Process.StartAndForget, Process.ReadAllText/Bytes/L"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    },
+    {
+      "id": "dotnet11/system-text-json-net11",
+      "suggestedLevel": "S0",
+      "level": null,
+      "reviewStatus": "pending",
+      "confidence": "low",
+      "flags": {
+        "readsFiles": false,
+        "writesDocs": false,
+        "writesCode": false,
+        "executesCommands": false,
+        "executesBundledScripts": false,
+        "installsDependencies": false,
+        "networkAccess": false,
+        "externalMutation": false,
+        "secretsAccess": false,
+        "systemMutation": false,
+        "destructiveAction": false,
+        "spawnsAgents": false
+      },
+      "reasons": [
+        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S0 候選層級；尚未逐步審核所有操作。"
+      ],
+      "evidence": [
+        {
+          "sourcePath": "plugins/dotnet11/skills/system-text-json-net11/SKILL.md",
+          "section": "Frontmatter / description",
+          "excerpt": "Imperative guidance for the System.Text.Json APIs added in .NET 11: the built-in `JsonNamingPolicy.PascalCase` naming policy, and the strongly-typed generic `JsonSerializerOpt"
+        }
+      ],
+      "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
+      "reviewedAt": null,
+      "overrideReason": null
+    }
+  ]
+}

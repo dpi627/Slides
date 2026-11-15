@@ -3,7 +3,7 @@
 | 項目 | 值 |
 |---|---|
 | 建立日期 | 2026-11-15 |
-| 狀態 | Issues 已建立；**尚未進入功能實作** |
+| 狀態 | Phase A：PR #13 已合併；Phase B：PR #14 功能實作完成，待最終驗證／合併 |
 | Epic | [#3 — dotnet-skills v2 Explorer 改版](https://github.com/dpi627/Slides/issues/3) |
 | 設計基準 | [v2-design.md](v2-design.md) |
 | 既有程式基準 | [dotnet-skills v1.1](../../pub/dotnet-skills/index.html) |
@@ -93,7 +93,7 @@ flowchart LR
 
 ## 5. PR 與分支建議
 
-本次「規劃文件 PR」與未來「功能實作 PR」要區別。規劃 PR 合併不代表 Issue 已完成。
+本次「規劃文件 PR」與「功能實作 PR」已區隔：規劃 PR #12、Phase A PR #13 已合併；Phase B PR #14 交付搜尋、安全、檔案總管、動畫、SVG 插圖與 CI。Issue 需在 PR 確定合併後才關閉。
 
 建議採用一個 Epic、8 個 Issues、**1 個總實作 PR**，每項功能使用獨立且可理解的 commit：
 - \`feat(dotnet-skills): refresh visual system\`

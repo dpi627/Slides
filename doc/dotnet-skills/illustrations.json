@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "style": {
+    "name": "GitHub × Microsoft Soft Geometry",
+    "palette": [
+      "#58A6FF",
+      "#0078D4",
+      "#79C0FF",
+      "#7EE787",
+      "#D2A8FF"
+    ],
+    "size": "160x160",
+    "origin": "Original handcrafted SVG icons; no third-party trademarks or copied media"
+  },
+  "artworks": [
+    {
+      "skillId": "dotnet/csharp-expert",
+      "alt": "可愛的程式碼方塊與括號",
+      "concept": "C# 語言積木",
+      "license": "Original vector artwork for this repository",
+      "styleVersion": "github-ms-soft-geometric-v1",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 160\" fill=\"none\"><defs><radialGradient id=\"bg\" cx=\"0\" cy=\"0\" r=\"1\" gradientTransform=\"translate(64 40) rotate(56) scale(170)\"><stop stop-color=\"#213A61\"/><stop offset=\"1\" stop-color=\"#0D1117\"/></radialGradient></defs><rect width=\"160\" height=\"160\" rx=\"30\" fill=\"url(#bg)\"/><circle cx=\"127\" cy=\"30\" r=\"24\" fill=\"#58A6FF\" opacity=\".13\"/><circle cx=\"29\" cy=\"130\" r=\"18\" fill=\"#D2A8FF\" opacity=\".12\"/><rect x=\"34\" y=\"35\" width=\"94\" height=\"89\" rx=\"15\" fill=\"#21262D\" stroke=\"#79C0FF\" stroke-width=\"3\"/><rect x=\"45\" y=\"47\" width=\"72\" height=\"12\" rx=\"5\" fill=\"#0078D4\" opacity=\".7\"/><path d=\"M68 76L53 88L68 100M93 76L108 88L93 100\" fill=\"none\" stroke=\"#E6EDF3\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M87 70L75 106\" stroke=\"#D2A8FF\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"118\" cy=\"114\" r=\"15\" fill=\"#7EE787\" stroke=\"#161B22\" stroke-width=\"4\"/><path d=\"M112 114l4 4 7-9\" stroke=\"#0D1117\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "skillId": "dotnet/setup-local-sdk",
+      "alt": "帶有下載箭頭的 SDK 工具箱",
+      "concept": "工具安裝箱",
+      "license": "Original vector artwork for this repository",
+      "styleVersion": "github-ms-soft-geometric-v1",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 160\" fill=\"none\"><defs><radialGradient id=\"bg\" cx=\"0\" cy=\"0\" r=\"1\" gradientTransform=\"translate(64 40) rotate(56) scale(170)\"><stop stop-color=\"#213A61\"/><stop offset=\"1\" stop-color=\"#0D1117\"/></radialGradient></defs><rect width=\"160\" height=\"160\" rx=\"30\" fill=\"url(#bg)\"/><circle cx=\"127\" cy=\"30\" r=\"24\" fill=\"#58A6FF\" opacity=\".13\"/><circle cx=\"29\" cy=\"130\" r=\"18\" fill=\"#D2A8FF\" opacity=\".12\"/><rect x=\"27\" y=\"62\" width=\"108\" height=\"66\" rx=\"13\" fill=\"#21262D\" stroke=\"#79C0FF\" stroke-width=\"3\"/><path d=\"M62 61V47q0-10 10-10h18q10 0 10 10v14\" stroke=\"#D2A8FF\" stroke-width=\"7\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"44\" y=\"86\" width=\"73\" height=\"22\" rx=\"8\" fill=\"#0078D4\" opacity=\".75\"/><path d=\"M81 28v65m-16-15 16 16 16-16\" fill=\"none\" stroke=\"#E6EDF3\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"121\" cy=\"119\" r=\"13\" fill=\"#7EE787\"/></svg>"
+    },
+    {
+      "skillId": "dotnet-ai/technology-selection",
+      "alt": "分岔的 AI 節點與閃亮星點",
+      "concept": "AI 路線選擇",
+      "license": "Original vector artwork for this repository",
+      "styleVersion": "github-ms-soft-geometric-v1",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 160\" fill=\"none\"><defs><radialGradient id=\"bg\" cx=\"0\" cy=\"0\" r=\"1\" gradientTransform=\"translate(64 40) rotate(56) scale(170)\"><stop stop-color=\"#213A61\"/><stop offset=\"1\" stop-color=\"#0D1117\"/></radialGradient></defs><rect width=\"160\" height=\"160\" rx=\"30\" fill=\"url(#bg)\"/><circle cx=\"127\" cy=\"30\" r=\"24\" fill=\"#58A6FF\" opacity=\".13\"/><circle cx=\"29\" cy=\"130\" r=\"18\" fill=\"#D2A8FF\" opacity=\".12\"/><path d=\"M80 51v29M80 80 43 111M80 80l37 31\" fill=\"none\" stroke=\"#79C0FF\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"80\" cy=\"45\" r=\"24\" fill=\"#0078D4\" stroke=\"#E6EDF3\" stroke-width=\"3\"/><circle cx=\"43\" cy=\"113\" r=\"18\" fill=\"#21262D\" stroke=\"#79C0FF\" stroke-width=\"4\"/><circle cx=\"117\" cy=\"113\" r=\"18\" fill=\"#21262D\" stroke=\"#79C0FF\" stroke-width=\"4\"/><circle cx=\"80\" cy=\"45\" r=\"8\" fill=\"#E6EDF3\"/><circle cx=\"43\" cy=\"113\" r=\"5\" fill=\"#7EE787\"/><circle cx=\"117\" cy=\"113\" r=\"5\" fill=\"#D2A8FF\"/><path d=\"m126 33 4-12 4 12 12 4-12 4-4 12-4-12-12-4z\" fill=\"#E3B341\"/></svg>"
+    },
+    {
+      "skillId": "dotnet-aspnetcore/dotnet-webapi",
+      "alt": "網站 API 伺服器與往返資料線",
+      "concept": "API 資料交換",
+      "license": "Original vector artwork for this repository",
+      "styleVersion": "github-ms-soft-geometric-v1",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 160\" fill=\"none\"><defs><radialGradient id=\"bg\" cx=\"0\" cy=\"0\" r=\"1\" gradientTransform=\"translate(64 40) rotate(56) scale(170)\"><stop stop-color=\"#213A61\"/><stop offset=\"1\" stop-color=\"#0D1117\"/></radialGradient></defs><rect width=\"160\" height=\"160\" rx=\"30\" fill=\"url(#bg)\"/><circle cx=\"127\" cy=\"30\" r=\"24\" fill=\"#58A6FF\" opacity=\".13\"/><circle cx=\"29\" cy=\"130\" r=\"18\" fill=\"#D2A8FF\" opacity=\".12\"/><rect x=\"42\" y=\"31\" width=\"79\" height=\"98\" rx=\"12\" fill=\"#21262D\" stroke=\"#79C0FF\" stroke-width=\"3\"/><rect x=\"53\" y=\"45\" width=\"57\" height=\"20\" rx=\"5\" fill=\"#0078D4\"/><rect x=\"53\" y=\"74\" width=\"57\" height=\"20\" rx=\"5\" fill=\"#0078D4\" opacity=\".65\"/><rect x=\"53\" y=\"102\" width=\"57\" height=\"15\" rx=\"5\" fill=\"#0078D4\" opacity=\".45\"/><circle cx=\"61\" cy=\"55\" r=\"3\" fill=\"#7EE787\"/><circle cx=\"61\" cy=\"84\" r=\"3\" fill=\"#7EE787\"/><path d=\"M23 71h22m-7-8 7 8-7 8M138 93h-23m8-8-8 8 8 8\" fill=\"none\" stroke=\"#D2A8FF\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    },
+    {
+      "skillId": "dotnet-blazor/author-component",
+      "alt": "拼接的網頁 UI 元件積木",
+      "concept": "元件拼圖",
+      "license": "Original vector artwork for this repository",
+      "styleVersion": "github-ms-soft-geometric-v1",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 160\" fill=\"none\"><defs><radialGradient id=\"bg\" cx=\"0\" cy=\"0\" r=\"1\" gradientTransform=\"translate(64 40) rotate(56) scale(170)\"><stop stop-color=\"#213A61\"/><stop offset=\"1\" stop-color=\"#0D1117\"/></radialGradient></defs><rect width=\"160\" height=\"160\" rx=\"30\" fill=\"url(#bg)\"/><circle cx=\"127\" cy=\"30\" r=\"24\" fill=\"#58A6FF\" opacity=\".13\"/><circle cx=\"29\" cy=\"130\" r=\"18\" fill=\"#D2A8FF\" opacity=\".12\"/><rect x=\"29\" y=\"35\" width=\"49\" height=\"49\" rx=\"8\" fill=\"#0078D4\"/><rect x=\"84\" y=\"35\" width=\"47\" height=\"49\" rx=\"8\" fill=\"#21262D\" stroke=\"#D2A8FF\" stroke-width=\"3\"/><rect x=\"29\" y=\"90\" width=\"49\" height=\"43\" rx=\"8\" fill=\"#21262D\" stroke=\"#79C0FF\" stroke-width=\"3\"/><rect x=\"84\" y=\"90\" width=\"47\" height=\"43\" rx=\"8\" fill=\"#79C0FF\"/><path d=\"M43 49h20M43 57h15M43 65h12\" stroke=\"#E6EDF3\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"107\" cy=\"60\" r=\"11\" fill=\"#7EE787\"/><path d=\"M100 60h14M107 53v14\" stroke=\"#0D1117\" stroke-width=\"3\"/><path d=\"m48 109 9 8 13-16\" fill=\"none\" stroke=\"#D2A8FF\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "skillId": "dotnet-data/optimizing-ef-core-queries",
+      "alt": "高速資料庫與速度線條",
+      "concept": "資料查詢加速",
+      "license": "Original vector artwork for this repository",
+      "styleVersion": "github-ms-soft-geometric-v1",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 160\" fill=\"none\"><defs><radialGradient id=\"bg\" cx=\"0\" cy=\"0\" r=\"1\" gradientTransform=\"translate(64 40) rotate(56) scale(170)\"><stop stop-color=\"#213A61\"/><stop offset=\"1\" stop-color=\"#0D1117\"/></radialGradient></defs><rect width=\"160\" height=\"160\" rx=\"30\" fill=\"url(#bg)\"/><circle cx=\"127\" cy=\"30\" r=\"24\" fill=\"#58A6FF\" opacity=\".13\"/><circle cx=\"29\" cy=\"130\" r=\"18\" fill=\"#D2A8FF\" opacity=\".12\"/><ellipse cx=\"81\" cy=\"47\" rx=\"41\" ry=\"16\" fill=\"#79C0FF\"/><path d=\"M40 47v65c0 12 82 12 82 0V47\" fill=\"#0078D4\" opacity=\".8\" stroke=\"#79C0FF\" stroke-width=\"3\"/><ellipse cx=\"81\" cy=\"80\" rx=\"41\" ry=\"16\" fill=\"none\" stroke=\"#E6EDF3\" stroke-width=\"3\" opacity=\".8\"/><ellipse cx=\"81\" cy=\"112\" rx=\"41\" ry=\"16\" fill=\"#21262D\" stroke=\"#79C0FF\" stroke-width=\"3\"/><path d=\"M21 71h22M15 86h25M21 101h22\" stroke=\"#D2A8FF\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"m95 57-15 28h13l-8 24 23-34H95z\" fill=\"#E3B341\"/></svg>"
+    },
+    {
+      "skillId": "dotnet-maui/dotnet-maui-doctor",
+      "alt": "手機診斷完成的綠色勾選",
+      "concept": "行動裝置健康檢查",
+      "license": "Original vector artwork for this repository",
+      "styleVersion": "github-ms-soft-geometric-v1",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 160\" fill=\"none\"><defs><radialGradient id=\"bg\" cx=\"0\" cy=\"0\" r=\"1\" gradientTransform=\"translate(64 40) rotate(56) scale(170)\"><stop stop-color=\"#213A61\"/><stop offset=\"1\" stop-color=\"#0D1117\"/></radialGradient></defs><rect width=\"160\" height=\"160\" rx=\"30\" fill=\"url(#bg)\"/><circle cx=\"127\" cy=\"30\" r=\"24\" fill=\"#58A6FF\" opacity=\".13\"/><circle cx=\"29\" cy=\"130\" r=\"18\" fill=\"#D2A8FF\" opacity=\".12\"/><rect x=\"49\" y=\"24\" width=\"68\" height=\"112\" rx=\"14\" fill=\"#21262D\" stroke=\"#79C0FF\" stroke-width=\"4\"/><rect x=\"58\" y=\"39\" width=\"50\" height=\"78\" rx=\"6\" fill=\"#0078D4\" opacity=\".65\"/><rect x=\"71\" y=\"30\" width=\"25\" height=\"4\" rx=\"2\" fill=\"#E6EDF3\"/><circle cx=\"82\" cy=\"126\" r=\"4\" fill=\"#79C0FF\"/><circle cx=\"117\" cy=\"103\" r=\"29\" fill=\"#7EE787\" stroke=\"#161B22\" stroke-width=\"5\"/><path d=\"m104 102 9 10 17-19\" fill=\"none\" stroke=\"#0D1117\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M66 80l9-12 11 21 9-12\" stroke=\"#E6EDF3\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "skillId": "dotnet-msbuild/binlog-generation",
+      "alt": "建置紀錄視窗與藍色波形",
+      "concept": "二進位建置記錄",
+      "license": "Original vector artwork for this repository",
+      "styleVersion": "github-ms-soft-geometric-v1",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 160\" fill=\"none\"><defs><radialGradient id=\"bg\" cx=\"0\" cy=\"0\" r=\"1\" gradientTransform=\"translate(64 40) rotate(56) scale(170)\"><stop stop-color=\"#213A61\"/><stop offset=\"1\" stop-color=\"#0D1117\"/></radialGradient></defs><rect width=\"160\" height=\"160\" rx=\"30\" fill=\"url(#bg)\"/><circle cx=\"127\" cy=\"30\" r=\"24\" fill=\"#58A6FF\" opacity=\".13\"/><circle cx=\"29\" cy=\"130\" r=\"18\" fill=\"#D2A8FF\" opacity=\".12\"/><rect x=\"24\" y=\"37\" width=\"116\" height=\"90\" rx=\"12\" fill=\"#21262D\" stroke=\"#79C0FF\" stroke-width=\"3\"/><rect x=\"24\" y=\"37\" width=\"116\" height=\"21\" rx=\"12\" fill=\"#0078D4\"/><path d=\"M24 58h116\" stroke=\"#79C0FF\" stroke-width=\"3\"/><circle cx=\"38\" cy=\"47\" r=\"3\" fill=\"#E6EDF3\"/><circle cx=\"49\" cy=\"47\" r=\"3\" fill=\"#D2A8FF\"/><circle cx=\"60\" cy=\"47\" r=\"3\" fill=\"#7EE787\"/><path d=\"M38 82h18l9-14 11 36 13-26 8 12h20\" fill=\"none\" stroke=\"#7EE787\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M38 113h63\" stroke=\"#79C0FF\" stroke-width=\"4\" stroke-linecap=\"round\"/><rect x=\"106\" y=\"105\" width=\"20\" height=\"12\" rx=\"3\" fill=\"#D2A8FF\"/></svg>"
+    },
+    {
+      "skillId": "dotnet-test/code-testing",
+      "alt": "測試檢核表與圓形勾選",
+      "concept": "品質測試",
+      "license": "Original vector artwork for this repository",
+      "styleVersion": "github-ms-soft-geometric-v1",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 160\" fill=\"none\"><defs><radialGradient id=\"bg\" cx=\"0\" cy=\"0\" r=\"1\" gradientTransform=\"translate(64 40) rotate(56) scale(170)\"><stop stop-color=\"#213A61\"/><stop offset=\"1\" stop-color=\"#0D1117\"/></radialGradient></defs><rect width=\"160\" height=\"160\" rx=\"30\" fill=\"url(#bg)\"/><circle cx=\"127\" cy=\"30\" r=\"24\" fill=\"#58A6FF\" opacity=\".13\"/><circle cx=\"29\" cy=\"130\" r=\"18\" fill=\"#D2A8FF\" opacity=\".12\"/><rect x=\"34\" y=\"31\" width=\"93\" height=\"107\" rx=\"12\" fill=\"#21262D\" stroke=\"#79C0FF\" stroke-width=\"3\"/><rect x=\"60\" y=\"22\" width=\"41\" height=\"18\" rx=\"6\" fill=\"#0078D4\" stroke=\"#79C0FF\" stroke-width=\"3\"/><path d=\"m47 64 5 5 8-10m-13 27 5 5 8-10m-13 27 5 5 8-10\" fill=\"none\" stroke=\"#7EE787\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M72 66h38M72 88h38M72 110h28\" stroke=\"#E6EDF3\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"121\" cy=\"119\" r=\"19\" fill=\"#0078D4\" stroke=\"#161B22\" stroke-width=\"4\"/><path d=\"m111 118 7 7 13-15\" fill=\"none\" stroke=\"#E6EDF3\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    },
+    {
+      "skillId": "dotnet-upgrade/migrate-dotnet9-to-dotnet10",
+      "alt": "逐級向上遷移的幾何階梯",
+      "concept": "框架升級階梯",
+      "license": "Original vector artwork for this repository",
+      "styleVersion": "github-ms-soft-geometric-v1",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 160\" fill=\"none\"><defs><radialGradient id=\"bg\" cx=\"0\" cy=\"0\" r=\"1\" gradientTransform=\"translate(64 40) rotate(56) scale(170)\"><stop stop-color=\"#213A61\"/><stop offset=\"1\" stop-color=\"#0D1117\"/></radialGradient></defs><rect width=\"160\" height=\"160\" rx=\"30\" fill=\"url(#bg)\"/><circle cx=\"127\" cy=\"30\" r=\"24\" fill=\"#58A6FF\" opacity=\".13\"/><circle cx=\"29\" cy=\"130\" r=\"18\" fill=\"#D2A8FF\" opacity=\".12\"/><rect x=\"25\" y=\"104\" width=\"35\" height=\"30\" rx=\"7\" fill=\"#0078D4\" opacity=\".65\"/><rect x=\"61\" y=\"83\" width=\"35\" height=\"51\" rx=\"7\" fill=\"#0078D4\" opacity=\".82\"/><rect x=\"97\" y=\"62\" width=\"35\" height=\"72\" rx=\"7\" fill=\"#0078D4\"/><path d=\"M36 76l24-22 22 9 30-33m-2 17 2-17-18 2\" fill=\"none\" stroke=\"#E6EDF3\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"112\" cy=\"32\" r=\"13\" fill=\"#7EE787\"/><path d=\"m106 32 4 4 8-9\" stroke=\"#0D1117\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></svg>"
+    }
+  ]
+}
