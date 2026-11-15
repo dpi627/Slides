@@ -96,6 +96,6 @@
 ## 10. v2 Explorer 與安全評估來源（2026-11-15）
 
 - 使用固定 `dotnet/skills@2877c712` 快照，不宣稱是目前 GitHub 上游的最新技能清單。搜尋、風險及來源目錄使用本地嵌入資料，沒有瀏覽器 runtime `fetch()`。
-- 候選安全等級依原始 SKILL.md 說明、工作範圍及行為提示推估。詳細分級、審查依據與 6 筆人工驗證見 [risk-model.md](risk-model.md)。剩餘 102 筆不得標示為官方安全評級。
+- 候選安全等級依原始 SKILL.md 說明、工作範圍及行為提示推估。原本 6 筆已核對，2026-11-15 續完成其餘 102 份 SKILL.md 文件與相關附屬資源核對；整體結果與 38 筆修訂見 [risk-audit-2026-11-15.md](risk-audit-2026-11-15.md)。**此為 AI 輔助文件行為分級，不是官方安全評級或執行驗證。**
 - 來源目錄結構來自上游 Git Tree：含 `scripts/` 的 5 項與含 `references/` 的 37 項可獨立篩選；不因檔案存在就宣稱會執行腳本。
 - 第一批 10 個原創幾何 SVG 來源見 [illustration-guide.md](illustration-guide.md)；不假稱由 ImageGen 產生或已完成所有 108 個插圖。
