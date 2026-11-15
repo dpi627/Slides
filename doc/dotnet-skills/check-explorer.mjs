@@ -67,6 +67,18 @@ try {
   assert(await page.locator('#dsEmpty').isVisible(), 'Zero-result state is not displayed');
   await page.locator('#dsEmptyClear').click();
   assert(await numResults() === 108, 'Clear filters did not restore all Skills');
+  const artCount = await page.locator('#dsResults [data-artwork="true"]').count();
+  assert(artCount === 10, 'Expected ten curated original illustration previews');
+  const artLoaded = await page.evaluate(async () => {
+    const imgs = [...document.querySelectorAll('#dsResults [data-artwork="true"] img')];
+    await Promise.all(imgs.map(img => img.decode().catch(() => {})));
+    return imgs.filter(img => img.complete && img.naturalWidth > 0).length;
+  });
+  assert(artLoaded === 10, 'One or more original illustration assets failed to render');
+  if (process.env.EXPLORER_ART_SCREENSHOT) {
+    await page.locator('#dsResults [data-skill-id="dotnet/csharp-expert"]').click();
+    await page.screenshot({path:process.env.EXPLORER_ART_SCREENSHOT});
+  }
   // Every Skill is selectable in Explorer; tabs and source links stay aligned.
   const results = await page.evaluate(() => {
     const problems = [], ids = [];
