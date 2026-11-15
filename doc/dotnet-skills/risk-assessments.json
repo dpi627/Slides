@@ -317,9 +317,9 @@
     {
       "id": "dotnet-ai/technology-selection",
       "suggestedLevel": "S2",
-      "level": null,
-      "reviewStatus": "pending",
-      "confidence": "low",
+      "level": "S2",
+      "reviewStatus": "verified",
+      "confidence": "high",
       "flags": {
         "readsFiles": true,
         "writesDocs": false,
@@ -335,17 +335,17 @@
         "spawnsAgents": false
       },
       "reasons": [
-        "根據官方 SKILL.md 的 description、名稱與典型工作動詞提出 S2 候選層級；尚未逐步審核所有操作。"
+        "官方明定：若使用者只要求選型／方案不應編寫程式；若使用者要求實作，則可撰寫 .NET AI 功能並執行既有建置與測試。依最高可能的本機程式碼修改行為歸類為 S2。"
       ],
       "evidence": [
         {
           "sourcePath": "plugins/dotnet-ai/skills/technology-selection/SKILL.md",
-          "section": "Frontmatter / description",
-          "excerpt": "Guides technology selection and implementation of AI and ML features in .NET 8+ applications using ML.NET, Microsoft.Extensions.AI (MEAI), Microsoft Agent Framework (MAF), Git"
+          "section": "Skill workflow",
+          "excerpt": "Writing implementation code: read the matching reference(s) for packages and implementation guidance"
         }
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
-      "reviewedAt": null,
+      "reviewedAt": "2026-11-15",
       "overrideReason": null
     },
     {
