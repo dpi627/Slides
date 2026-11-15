@@ -12,12 +12,15 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 const METADATA_PATH = 'doc/dotnet-skills/skills-metadata.json';
 const RISK_PATH = 'doc/dotnet-skills/risk-assessments.json';
+const ART_PATH = 'doc/dotnet-skills/illustrations.json';
 const DECK_PATH = 'pub/dotnet-skills/index.html';
 const check = process.argv.includes('--check');
 const START = '/* SKILL_DATA:BEGIN */';
 const END = '/* SKILL_DATA:END */';
 const RISK_START = '/* RISK_DATA:BEGIN */';
 const RISK_END = '/* RISK_DATA:END */';
+const ART_START = '/* ART_DATA:BEGIN */';
+const ART_END = '/* ART_DATA:END */';
 const required = (condition, message) => { if (!condition) throw new Error(message); };
 
 try {
@@ -25,6 +28,8 @@ try {
   const skills = metadata.skills;
   const riskData = JSON.parse(await readFile(RISK_PATH, 'utf8'));
   const assessments = riskData.assessments;
+  const artData = JSON.parse(await readFile(ART_PATH, 'utf8'));
+  const artworks = artData.artworks;
   required(metadata.schemaVersion === 2, 'Unsupported Skill schema version');
   required(metadata.source?.repo === 'dotnet/skills', 'Unrecognized source repository');
   required(/^[0-9a-f]{40}$/.test(metadata.source?.commit ?? ''), 'Invalid source commit');
@@ -79,6 +84,18 @@ try {
       'Missing risk behavior flags: ' + risk.id);
   }
 
+  required(artData.schemaVersion === 1 && Array.isArray(artworks) && artworks.length === 10,
+    'Expected exactly ten original illustration assets');
+  const artIds = new Set();
+  for (const art of artworks) {
+    required(identifiers.has(art.skillId) && !artIds.has(art.skillId), 'Unknown or duplicate illustration: ' + art.skillId);
+    artIds.add(art.skillId);
+    required(typeof art.alt === 'string' && art.alt.length > 2, 'Illustration requires alt text');
+    required(typeof art.svg === 'string' && /^<svg\\s/.test(art.svg) && /<\\/svg>$/.test(art.svg),
+      'Illustration must be a complete inline SVG');
+    required(!/<script|onload=|foreignObject|<image|xlink:href/i.test(art.svg),
+      'Inline SVG must not contain executable or external content');
+  }
   const deck = await readFile(DECK_PATH, 'utf8');
   const head = deck.indexOf(START);
   const tail = deck.indexOf(END);
@@ -98,6 +115,14 @@ try {
     'Generated risk array not adjacent to RISK_DATA assignment');
   const safeRisk = JSON.stringify(assessments).replace(/</g, '\\u003c');
   output = output.slice(0, riskHead + RISK_START.length) + safeRisk + output.slice(riskTail);
+  const artHead=output.indexOf(ART_START), artTail=output.indexOf(ART_END);
+  required(artHead >= 0 && artTail > artHead, 'Missing illustration markers');
+  required(output.indexOf(ART_START, artHead+ART_START.length) === -1 &&
+    output.indexOf(ART_END, artTail+ART_END.length) === -1, 'Duplicate illustration markers');
+  required(output.slice(Math.max(0,artHead-20),artHead).includes('const ILLUSTRATIONS_DATA='),
+    'Illustration array must be adjacent to assignment');
+  const safeArt=JSON.stringify(artworks).replace(/</g,'\\u003c');
+  output=output.slice(0,artHead+ART_START.length)+safeArt+output.slice(artTail);
   required(output.includes('const SNAPSHOT="' + metadata.source.commit + '"'),
     'Player source commit differs from metadata');
 
