@@ -3,10 +3,13 @@ name: Validate interactive slides
 on:
   push:
     branches:
+      - main
       - feat/dotnet-skills-learning-deck
       - feat/dotnet-skills-v2
       - feat/dotnet-skills-v2-explorer
     paths:
+      - 'README.md'
+      - 'doc/dotnet-skills/plan.md'
       - 'pub/dotnet-skills/index.html'
       - 'doc/dotnet-skills/skills-metadata.json'
       - 'doc/dotnet-skills/risk-assessments.json'
@@ -82,8 +85,16 @@ jobs:
           $env:PLAYWRIGHT_DIR = (Get-Location).Path
           node tools/build-portal.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($env:GITHUB_REF_NAME -eq "main") {
+            git diff --exit-code -- pub/index.html
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "Generated portal on main is stale. Update via a PR."
+              exit 1
+            }
+          }
 
       - name: Commit generated portal
+        if: github.ref != 'refs/heads/main'
         shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
