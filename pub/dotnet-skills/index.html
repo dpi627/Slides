@@ -381,6 +381,12 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .dsx-result[data-artwork="true"] .dsx-result-main{flex-wrap:wrap;gap:6px}
 .dsx-preview{position:absolute;left:12px;top:14px;width:58px;height:58px;object-fit:cover;border-radius:11px;border:1px solid var(--line-2)}
 
+
+/* Prevent browser flex-shrink from clipping list card content in long result sets. */
+.dsx-result{flex:0 0 auto;box-sizing:border-box}
+.dsx-result[data-artwork="true"]{min-height:112px}
+.dsx-result-bottom{align-self:stretch}
+
 </style>
 
 <div class="app" id="app">
