@@ -91,7 +91,7 @@ try {
     required(identifiers.has(art.skillId) && !artIds.has(art.skillId), 'Unknown or duplicate illustration: ' + art.skillId);
     artIds.add(art.skillId);
     required(typeof art.alt === 'string' && art.alt.length > 2, 'Illustration requires alt text');
-    required(typeof art.svg === 'string' && /^<svg\\s/.test(art.svg) && /<\\/svg>$/.test(art.svg),
+    required(typeof art.svg === 'string' && art.svg.startsWith('<svg ') && art.svg.endsWith('</svg>'),
       'Illustration must be a complete inline SVG');
     required(!/<script|onload=|foreignObject|<image|xlink:href/i.test(art.svg),
       'Inline SVG must not contain executable or external content');
