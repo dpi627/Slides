@@ -188,7 +188,7 @@
     },
     {
       "id": "dotnet-advanced/csharp-scripts",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -219,12 +219,12 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
       "id": "dotnet-advanced/dotnet-pinvoke",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -255,7 +255,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -400,7 +400,7 @@
     },
     {
       "id": "dotnet-aspnetcore/dotnet-webapi",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -431,7 +431,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -544,7 +544,7 @@
     },
     {
       "id": "dotnet-blazor/coordinate-components",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -575,7 +575,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -616,7 +616,7 @@
     },
     {
       "id": "dotnet-blazor/fetch-and-send-data",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -647,12 +647,12 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
       "id": "dotnet-blazor/plan-ui-change",
-      "suggestedLevel": "S0",
+      "suggestedLevel": "S1",
       "level": "S0",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -683,7 +683,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S1；依官方文件與附屬資源的實際操作範圍修訂為 S0。",
+      "overrideReason": "舊版候選 S1 → 文件核對後 S0；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -724,7 +724,7 @@
     },
     {
       "id": "dotnet-blazor/use-igniteui-blazor",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -755,7 +755,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -837,7 +837,7 @@
     },
     {
       "id": "dotnet-data/optimizing-ef-core-queries",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -868,7 +868,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -1027,7 +1027,7 @@
     },
     {
       "id": "dotnet-diag/dotnet-trace-collect",
-      "suggestedLevel": "S3",
+      "suggestedLevel": "S0",
       "level": "S3",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -1063,12 +1063,12 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S3。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S3；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
       "id": "dotnet-diag/dump-collect",
-      "suggestedLevel": "S3",
+      "suggestedLevel": "S2",
       "level": "S3",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -1104,7 +1104,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S2；依官方文件與附屬資源的實際操作範圍修訂為 S3。",
+      "overrideReason": "舊版候選 S2 → 文件核對後 S3；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -1145,7 +1145,7 @@
     },
     {
       "id": "dotnet-experimental/exp-mock-usage-analysis",
-      "suggestedLevel": "S0",
+      "suggestedLevel": "S2",
       "level": "S0",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -1176,12 +1176,12 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S2；依官方文件與附屬資源的實際操作範圍修訂為 S0。",
+      "overrideReason": "舊版候選 S2 → 文件核對後 S0；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
       "id": "dotnet-experimental/exp-test-maintainability",
-      "suggestedLevel": "S0",
+      "suggestedLevel": "S2",
       "level": "S0",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -1212,12 +1212,12 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S2；依官方文件與附屬資源的實際操作範圍修訂為 S0。",
+      "overrideReason": "舊版候選 S2 → 文件核對後 S0；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
       "id": "dotnet-maui/dotnet-maui-doctor",
-      "suggestedLevel": "S3",
+      "suggestedLevel": "S2",
       "level": "S3",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -1253,7 +1253,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S2；依官方文件與附屬資源的實際操作範圍修訂為 S3。",
+      "overrideReason": "舊版候選 S2 → 文件核對後 S3；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -1366,7 +1366,7 @@
     },
     {
       "id": "dotnet-maui/maui-dependency-injection",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -1397,7 +1397,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -1474,7 +1474,7 @@
     },
     {
       "id": "dotnet-maui/maui-theming",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -1505,12 +1505,12 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
       "id": "dotnet-msbuild/binlog-failure-analysis",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -1541,7 +1541,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -1580,7 +1580,7 @@
     },
     {
       "id": "dotnet-msbuild/build-parallelism",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -1611,12 +1611,12 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
       "id": "dotnet-msbuild/build-perf-baseline",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -1647,12 +1647,12 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
       "id": "dotnet-msbuild/build-perf-diagnostics",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -1683,7 +1683,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -1724,7 +1724,7 @@
     },
     {
       "id": "dotnet-msbuild/copy-to-output-directory",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -1755,7 +1755,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -1796,7 +1796,7 @@
     },
     {
       "id": "dotnet-msbuild/eliminate-redundant-restores",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -1827,12 +1827,12 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
       "id": "dotnet-msbuild/eval-performance",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -1863,12 +1863,12 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
       "id": "dotnet-msbuild/extension-points",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -1899,7 +1899,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -2156,7 +2156,7 @@
     },
     {
       "id": "dotnet-msbuild/resolve-project-references",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S1",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -2187,7 +2187,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S1；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S1 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -2228,7 +2228,7 @@
     },
     {
       "id": "dotnet-msbuild/troubleshoot-binlog-mcp",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -2259,7 +2259,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -2300,7 +2300,7 @@
     },
     {
       "id": "dotnet-template-engine/template-authoring",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S3",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -2331,12 +2331,12 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S3；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S3 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
       "id": "dotnet-template-engine/template-comparison",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -2367,12 +2367,12 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
       "id": "dotnet-template-engine/template-discovery",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -2403,7 +2403,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -2917,7 +2917,7 @@
     },
     {
       "id": "dotnet-test/crap-score",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -2948,7 +2948,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -2989,7 +2989,7 @@
     },
     {
       "id": "dotnet-test/filter-syntax",
-      "suggestedLevel": "S0",
+      "suggestedLevel": "S2",
       "level": "S0",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -3020,12 +3020,12 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S2；依官方文件與附屬資源的實際操作範圍修訂為 S0。",
+      "overrideReason": "舊版候選 S2 → 文件核對後 S0；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
       "id": "dotnet-test/find-untested-sources",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -3061,12 +3061,12 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
       "id": "dotnet-test/generate-testability-wrappers",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -3097,7 +3097,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -3352,7 +3352,7 @@
     },
     {
       "id": "dotnet-test/test-anti-patterns",
-      "suggestedLevel": "S0",
+      "suggestedLevel": "S1",
       "level": "S0",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -3383,12 +3383,12 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S1；依官方文件與附屬資源的實際操作範圍修訂為 S0。",
+      "overrideReason": "舊版候選 S1 → 文件核對後 S0；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
       "id": "dotnet-test/test-gap-analysis",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -3419,7 +3419,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -3460,7 +3460,7 @@
     },
     {
       "id": "dotnet-test/test-tagging",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S1",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -3491,7 +3491,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S1；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S1 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -3532,7 +3532,7 @@
     },
     {
       "id": "dotnet-test/testability-obstacle",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -3563,7 +3563,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -3859,7 +3859,7 @@
     },
     {
       "id": "dotnet11/process-api-net11",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -3890,12 +3890,12 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
       "id": "dotnet11/system-text-json-net11",
-      "suggestedLevel": "S2",
+      "suggestedLevel": "S0",
       "level": "S2",
       "reviewStatus": "verified",
       "confidence": "medium",
@@ -3926,7 +3926,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
+      "overrideReason": "舊版候選 S0 → 文件核對後 S2；依據詳見 reasons / evidence。",
       "reviewMethod": "AI-assisted source-document review"
     }
   ],
