@@ -7,9 +7,12 @@ on:
       - feat/dotnet-skills-learning-deck
       - feat/dotnet-skills-v2
       - feat/dotnet-skills-v2-explorer
+      - audit/dotnet-skills-remaining-risks
     paths:
       - 'README.md'
       - 'doc/dotnet-skills/plan.md'
+      - 'doc/dotnet-skills/risk-model.md'
+      - 'doc/dotnet-skills/risk-audit-2026-11-15.md'
       - 'pub/dotnet-skills/index.html'
       - 'doc/dotnet-skills/skills-metadata.json'
       - 'doc/dotnet-skills/risk-assessments.json'
