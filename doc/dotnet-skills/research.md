@@ -85,3 +85,10 @@
 - `doc/dotnet-skills/check-interactivity.mjs` 用 Playwright 逐一驗證 108 個技能卡、檔案總管頁籤、原始來源連結與 17 個分類跳轉，執行結果通過。
 - 因技能清單屬可互動捲動容器，`tools/check-deck.mjs` 的舞台溢位檢查改以 **捲動容器實際可見交集** 計算，避免把看不到的清單項目當作舞台溢位；一般靜態元素仍照舊檢查。
 - 未發佈 Claude Artifact 前，`README.md` 的線上網址維持空白；入口頁應顯示「尚未發佈」，不可填入假的公開網址。
+
+## 9. Phase A 資料標準化補充（2026-11-15）
+
+- 輔助資料來源仍鎖定 `dotnet/skills@2877c712edc20643b72f64e2983b168e6661d607`。在此快照的 Git Tree 中對照全部 Skill 根目錄與實際 blob 路徑，並把先前最多列 40 筆的清單補成完整路徑。
+- 17 個 Plugin、108 個 Skill，每筆有固定 `plugin/name` ID；所有官方 `SKILL.md` 路徑保持原來的來源快照。
+- 來源目錄有 `scripts/` 的 Skill 共 **5** 個，有 `references/` 的 Skill 共 **37** 個。這是檔案結構盤點，**不是**程式會執行或安全與否的結論。
+- 建置資料以 `doc/dotnet-skills/skills-metadata.json` 為唯一來源，使用 `node tools/build-dotnet-skills-data.mjs --check` 驗證 HTML 是否同步，詳見 [data-schema.md](data-schema.md)。
