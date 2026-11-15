@@ -122,6 +122,38 @@ try {
   assert(await page.locator('#dsExplorer').isHidden(), 'Escape did not close Explorer');
   const afterClose = await page.evaluate(() => window.deck.index);
   assert(JSON.stringify(originalScene) === JSON.stringify(afterClose), 'Closing Explorer changed scene/beat');
+  // Playing is suspended on open; keyboard focus is trapped inside the dialog.
+  await page.locator('#bPlay').click();
+  assert(await page.locator('#bPlay').getAttribute('aria-pressed') === 'true', 'Autoplay did not start');
+  await page.locator('#dsOpenExplorer').click();
+  assert(await page.locator('#bPlay').getAttribute('aria-pressed') === 'false', 'Opening Explorer did not pause autoplay');
+  await page.locator('#dsQuery').focus();
+  await page.keyboard.press('Shift+Tab');
+  assert(await page.evaluate(() => document.activeElement.id) === 'dsSource', 'Shift+Tab failed to wrap focus');
+  await page.keyboard.press('Tab');
+  assert(await page.evaluate(() => document.activeElement.id) === 'dsQuery', 'Tab failed to wrap focus');
+  await page.locator('#dsCloseExplorer').click();
+  assert(await page.locator('#bPlay').getAttribute('aria-pressed') === 'false', 'Closing Explorer unexpectedly restarted autoplay');
+  // Source tree reveals actual bundled folders and allows native expanding.
+  await page.locator('#dsOpenExplorer').click();
+  await page.locator('#dsResults [data-skill-id="dotnet-diag/android-tombstone-symbolication"]').click();
+  await page.locator('[data-dsx-tab="files"]').click();
+  const scriptFolder=page.locator('#dsDetailContent summary').filter({hasText:'scripts/'});
+  assert(await scriptFolder.count() === 1, 'Bundled scripts/ folder not visible');
+  if(await scriptFolder.count()) {
+    const previous=await scriptFolder.evaluate(node=>node.parentElement.open);
+    await scriptFolder.click();
+    const after=await scriptFolder.evaluate(node=>node.parentElement.open);
+    assert(previous !== after, 'Directory did not expand or collapse');
+  }
+  await page.locator('#dsCloseExplorer').click();
+  // Existing lesson buttons open the same Explorer at the selected Skill.
+  await page.evaluate(() => window.deck.go(4,0));
+  await page.locator('.scene[data-plugin-slide="dotnet"] .study-risk-chip').click();
+  assert(await page.locator('#dsExplorer').isVisible(), 'Per-slide safety chip did not open Explorer');
+  assert(await page.locator('#dsDetailName').textContent() === 'csharp-expert', 'Per-slide chip selected the wrong Skill');
+  assert(await page.locator('[data-dsx-tab="risk"]').getAttribute('aria-selected') === 'true', 'Per-slide chip did not open risk tab');
+  await page.locator('#dsCloseExplorer').click();
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.locator('#dsOpenExplorer').click();
   assert(await page.locator('#dsExplorer').isVisible(), 'Reduced-motion Explorer failed');
