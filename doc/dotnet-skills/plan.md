@@ -3,7 +3,7 @@
 | 項目 | 內容 |
 |---|---|
 | slug | `dotnet-skills` |
-| 狀態 | v1.1 完成，CI 驗證通過；Artifact 待發佈 |
+| 狀態 | v2 Explorer 功能完成，待最新 Windows CI 驗收；Artifact 待發佈 |
 | 資料蒐集 | [research.md](research.md) |
 | 輸出 | `pub/dotnet-skills/index.html` |
 | 線上版本 | （尚未發佈） |
@@ -23,7 +23,7 @@
 - 規模：23 段、23 步，自動播放約 3 分鐘（探索卡片另計）
 - 講稿：每段附講稿（`N` 鍵開啟）
 - 其他輸出：無
-- 互動：17 組分類跳頁；108 個 Skill 卡片可切換「用途與練習／檔案結構／官方規範」，查看 Frontmatter 適用性、來源目錄及官方 SKILL.md。
+- 互動：保留 17 組分類跳頁及 108 張 Skill 卡片；新增全域 Explorer，支援文字搜尋／篩選列表、四頁籤、完整來源樹、候選安全評估，以及 10 個原創幾何插圖。
 
 ## 4. 主軸範例
 
@@ -64,6 +64,7 @@
 |---|---|---|---|
 | v1 | 2026-11-13 | 17 個 Plugin、108 個 Skill 索引及互動卡片 | 新增教學主題 |
 | v1.1 | 2026-11-14 | 逐份核對 SKILL.md，增設文件樹、官方適用性、Windows CI 與可見捲動範圍檢查 | 將名稱索引提升為可探索的教材 |
+| v2.0 | 2026-11-15 | 全域 Skills Explorer、108 筆候選安全評估、可展開來源檔案樹、無障礙微動畫、10 個原創 SVG 插圖 | 補強可搜尋性、風險提示與展示效果 |
 
 
 ## 9. v2 規劃（2026-11-15）
@@ -82,3 +83,14 @@
 - Windows CI 納入 `node tools/build-dotnet-skills-data.mjs --check`，並保留 `check-deck`、reduced-motion、108 卡片互動測試與入口頁產生。
 - 本階段不代表 v2 全功能完成；**尚未實作** #6 搜尋、#7 風險分級、#8 檔案總管升級、#9 微動畫、#10 圖片、#11 發佈回歸。
 
+
+## 11. v2 Explorer 實作（2026-11-15）
+
+- **#6 全域搜尋與篩選**：在既有 23 場景外提供 overlay 模式，支援 108 筆全文搜尋、Plugin／候選風險／scripts／references／行為旗標過濾、零結果與清除、分組及名稱排序。開啟後暫停自動播放；關閉後回到原 scene/beat。
+- **#7 安全提示**：[risk-model.md](risk-model.md) + [risk-assessments.json](risk-assessments.json)。108 筆皆有候選等級與證據，其中 **6 已人工核對、102 待審核**。安全等級僅為教學風險提示，不代表官方認證或已執行腳本。
+- **#8 來源檔案總管**：瀏覽完整來源資料夾與檔案、展開／收合目錄，與執行後可能產生的檔案清楚分開。
+- **#9 微動畫與無障礙**：開啟 Explorer 的淡入位移、Skill 卡片 hover、詳情漸入及來源樹展開；支援 `prefers-reduced-motion`，並隔離搜尋輸入與原投影片快捷鍵。
+- **#10 插圖**：[illustration-guide.md](illustration-guide.md) + [illustrations.json](illustrations.json)，10 個原創幾何 SVG 插圖內嵌至 HTML，其他 98 項使用不依賴外部圖源的 fallback。
+- **#11 驗證**：`check-explorer.mjs` 覆蓋 108 項搜尋與詳頁、風險、目錄樹、插圖；既有 `check-interactivity.mjs` 仍負責 108 張原場景卡片。Windows CI 保持 `check-deck`、`--reduced`、資料同步與 `build-portal.mjs`。
+
+**未完成的非功能性事項：** Claude Artifact 尚未取得正式公開網址；102 筆安全評估仍待逐項人工審查。這兩項在完成之前不得標成「已公開」或「全部已安全驗證」。
