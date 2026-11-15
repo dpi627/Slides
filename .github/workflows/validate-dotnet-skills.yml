@@ -10,6 +10,7 @@ on:
       - 'pub/dotnet-skills/index.html'
       - 'doc/dotnet-skills/skills-metadata.json'
       - 'doc/dotnet-skills/risk-assessments.json'
+      - 'doc/dotnet-skills/illustrations.json'
       - 'doc/dotnet-skills/check-explorer.mjs'
       - 'tools/build-dotnet-skills-data.mjs'
       - 'tools/check-deck.mjs'
@@ -71,6 +72,7 @@ jobs:
         run: |
           $env:PLAYWRIGHT_DIR = (Get-Location).Path
           $env:EXPLORER_SCREENSHOT = "$env:RUNNER_TEMP\dotnet-skills-check\explorer.png"
+          $env:EXPLORER_ART_SCREENSHOT = "$env:RUNNER_TEMP\dotnet-skills-check\explorer-art.png"
           node doc/dotnet-skills/check-explorer.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
