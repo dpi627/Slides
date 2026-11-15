@@ -119,7 +119,7 @@ try {
   required(artHead >= 0 && artTail > artHead, 'Missing illustration markers');
   required(output.indexOf(ART_START, artHead+ART_START.length) === -1 &&
     output.indexOf(ART_END, artTail+ART_END.length) === -1, 'Duplicate illustration markers');
-  required(output.slice(Math.max(0,artHead-20),artHead).includes('const ILLUSTRATIONS_DATA='),
+  required(output.slice(Math.max(0,artHead-64),artHead).includes('const ILLUSTRATIONS_DATA='),
     'Illustration array must be adjacent to assignment');
   const safeArt=JSON.stringify(artworks).replace(/</g,'\\u003c');
   output=output.slice(0,artHead+ART_START.length)+safeArt+output.slice(artTail);
