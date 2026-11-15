@@ -1339,7 +1339,7 @@ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",ev=
       }
     }
     e.stopPropagation();
-  },true);
+  },false);
   renderList();
   window.dotnetSkillsExplorer={open,close,filterCount:()=>state.results.length,selected:()=>state.selected};
 })();
