@@ -64,3 +64,12 @@
 |---|---|---|---|
 | v1 | 2026-11-13 | 17 個 Plugin、108 個 Skill 索引及互動卡片 | 新增教學主題 |
 | v1.1 | 2026-11-14 | 逐份核對 SKILL.md，增設文件樹、官方適用性、Windows CI 與可見捲動範圍檢查 | 將名稱索引提升為可探索的教材 |
+
+
+## 9. v2 規劃（2026-11-15）
+
+已建立下一版的獨立設計與 Issue 工作計畫；此階段只做規劃，**不代表已變更 v1.1 簡報或完成功能**。
+
+- [v2-design.md](v2-design.md)：GitHub Dark × Microsoft Blue 視覺系統、Explorer、資料模型、安全層級、檔案總管、動畫、插圖與驗收。
+- [v2-issue-plan.md](v2-issue-plan.md)：[Epic #3](https://github.com/dpi627/Slides/issues/3) 與 8 張子 Issues（#4–#11）、依賴與檢查矩陣。
+- 預定實作分支：\`feat/dotnet-skills-v2\`；完成設計審查後再開始功能修改。
