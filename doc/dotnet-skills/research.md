@@ -92,3 +92,10 @@
 - 17 個 Plugin、108 個 Skill，每筆有固定 `plugin/name` ID；所有官方 `SKILL.md` 路徑保持原來的來源快照。
 - 來源目錄有 `scripts/` 的 Skill 共 **5** 個，有 `references/` 的 Skill 共 **37** 個。這是檔案結構盤點，**不是**程式會執行或安全與否的結論。
 - 建置資料以 `doc/dotnet-skills/skills-metadata.json` 為唯一來源，使用 `node tools/build-dotnet-skills-data.mjs --check` 驗證 HTML 是否同步，詳見 [data-schema.md](data-schema.md)。
+
+## 10. v2 Explorer 與安全評估來源（2026-11-15）
+
+- 使用固定 `dotnet/skills@2877c712` 快照，不宣稱是目前 GitHub 上游的最新技能清單。搜尋、風險及來源目錄使用本地嵌入資料，沒有瀏覽器 runtime `fetch()`。
+- 候選安全等級依原始 SKILL.md 說明、工作範圍及行為提示推估。詳細分級、審查依據與 6 筆人工驗證見 [risk-model.md](risk-model.md)。剩餘 102 筆不得標示為官方安全評級。
+- 來源目錄結構來自上游 Git Tree：含 `scripts/` 的 5 項與含 `references/` 的 37 項可獨立篩選；不因檔案存在就宣稱會執行腳本。
+- 第一批 10 個原創幾何 SVG 來源見 [illustration-guide.md](illustration-guide.md)；不假稱由 ImageGen 產生或已完成所有 108 個插圖。
