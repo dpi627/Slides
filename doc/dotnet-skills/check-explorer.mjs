@@ -31,6 +31,24 @@ try {
   await page.locator('#dsOpenExplorer').click();
   assert(await page.locator('#dsExplorer').isVisible(), 'Explorer did not open');
   assert(await numResults() === 108, 'Default result set is not 108');
+
+  // Result items must remain fully sized even when all 108 entries are present.
+  const cardLayout=await page.evaluate(()=>{
+    const cards=[...document.querySelectorAll('#dsResults .dsx-result')].slice(0,16);
+    const violations=[];
+    for(let i=0;i<cards.length;i++){
+      const r=cards[i].getBoundingClientRect();
+      if(i+1<cards.length && cards[i+1].getBoundingClientRect().top < r.bottom-1) violations.push('overlapping cards '+i);
+      for(const child of cards[i].children){
+        if(child.classList.contains('dsx-preview')) continue;
+        const c=child.getBoundingClientRect();
+        if(c.bottom>r.bottom+2) violations.push('content exceeds card '+i);
+      }
+    }
+    return violations;
+  });
+  assert(cardLayout.length === 0,'Result card layout overflow: '+cardLayout.join(', '));
+
   assert(await page.locator('#dsResults [data-skill-id]').first().getAttribute('data-skill-id') === 'dotnet/csharp-expert', 'Default list should follow official learning order');
   const indexAfterOpen = await page.evaluate(() => window.deck.index);
   assert(JSON.stringify(originalScene) === JSON.stringify(indexAfterOpen), 'Opening Explorer changed the scene/beat');
