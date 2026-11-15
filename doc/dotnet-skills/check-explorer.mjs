@@ -56,7 +56,7 @@ try {
   assert(await numResults() === 37, 'Expected 37 Skills with references/ directory');
   await page.locator('#dsHasReferences').uncheck();
   await page.locator('#dsRisk').selectOption('pending');
-  assert(await numResults() === 103, 'Expected 103 unreviewed risk entries');
+  assert(await numResults() === 102, 'Expected 102 unreviewed risk entries');
   await page.locator('#dsRisk').selectOption('S3');
   const s3Count = await numResults();
   assert(s3Count > 0 && s3Count < 108, 'S3 candidate risk filter unavailable');
@@ -118,5 +118,5 @@ try {
   await browser.close();
 }
 if (pageErrors.length) errors.push(...pageErrors.map(e => 'Page error: ' + e));
-console.log(JSON.stringify({allSkills:108, scriptSkills:5, referenceSkills:37, verified:5, pending:103, errors},null,2));
+console.log(JSON.stringify({allSkills:108, scriptSkills:5, referenceSkills:37, verified:6, pending:102, errors},null,2));
 if (errors.length) process.exitCode = 1;
