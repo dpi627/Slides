@@ -31,6 +31,7 @@ try {
   await page.locator('#dsOpenExplorer').click();
   assert(await page.locator('#dsExplorer').isVisible(), 'Explorer did not open');
   assert(await numResults() === 108, 'Default result set is not 108');
+  assert(await page.locator('#dsResults [data-skill-id]').first().getAttribute('data-skill-id') === 'dotnet/csharp-expert', 'Default list should follow official learning order');
   const indexAfterOpen = await page.evaluate(() => window.deck.index);
   assert(JSON.stringify(originalScene) === JSON.stringify(indexAfterOpen), 'Opening Explorer changed the scene/beat');
   await page.locator('#dsQuery').fill('MSTEST');
@@ -77,6 +78,7 @@ try {
   assert(artLoaded === 10, 'One or more original illustration assets failed to render');
   if (process.env.EXPLORER_ART_SCREENSHOT) {
     await page.locator('#dsResults [data-skill-id="dotnet/csharp-expert"]').click();
+    await page.waitForTimeout(280);
     await page.screenshot({path:process.env.EXPLORER_ART_SCREENSHOT});
   }
   // Every Skill is selectable in Explorer; tabs and source links stay aligned.
@@ -115,7 +117,7 @@ try {
   await page.keyboard.press('ArrowRight');
   const afterArrow = await page.evaluate(() => window.deck.index);
   assert(JSON.stringify(beforeArrow) === JSON.stringify(afterArrow), 'ArrowRight in search input changed slide');
-  if (process.env.EXPLORER_SCREENSHOT) await page.screenshot({path:process.env.EXPLORER_SCREENSHOT});
+  if (process.env.EXPLORER_SCREENSHOT) {await page.waitForTimeout(280); await page.screenshot({path:process.env.EXPLORER_SCREENSHOT});}
   await page.keyboard.press('Escape');
   assert(await page.locator('#dsExplorer').isHidden(), 'Escape did not close Explorer');
   const afterClose = await page.evaluate(() => window.deck.index);
