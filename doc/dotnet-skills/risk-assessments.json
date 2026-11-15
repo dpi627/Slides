@@ -219,7 +219,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -255,7 +255,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -431,7 +431,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -575,7 +575,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -647,7 +647,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -683,7 +683,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S1；依官方文件與附屬資源的實際操作範圍修訂為 S0。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -755,7 +755,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -868,7 +868,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -1063,7 +1063,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S3。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -1104,7 +1104,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S2；依官方文件與附屬資源的實際操作範圍修訂為 S3。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -1176,7 +1176,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S2；依官方文件與附屬資源的實際操作範圍修訂為 S0。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -1212,7 +1212,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S2；依官方文件與附屬資源的實際操作範圍修訂為 S0。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -1253,7 +1253,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S2；依官方文件與附屬資源的實際操作範圍修訂為 S3。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -1397,7 +1397,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -1505,7 +1505,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -1541,7 +1541,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -1611,7 +1611,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -1647,7 +1647,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -1683,7 +1683,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -1755,7 +1755,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -1827,7 +1827,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -1863,7 +1863,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -1899,7 +1899,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -2187,7 +2187,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S1；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -2259,7 +2259,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -2331,7 +2331,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S3；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -2367,7 +2367,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -2403,7 +2403,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -2948,7 +2948,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -3020,7 +3020,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S2；依官方文件與附屬資源的實際操作範圍修訂為 S0。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -3061,7 +3061,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -3097,7 +3097,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -3383,7 +3383,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S1；依官方文件與附屬資源的實際操作範圍修訂為 S0。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -3419,7 +3419,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -3491,7 +3491,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S1；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -3563,7 +3563,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -3890,7 +3890,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     },
     {
@@ -3926,7 +3926,7 @@
       ],
       "sourceCommit": "2877c712edc20643b72f64e2983b168e6661d607",
       "reviewedAt": "2026-11-15",
-      "overrideReason": null,
+      "overrideReason": "原始關鍵字候選：S0；依官方文件與附屬資源的實際操作範圍修訂為 S2。",
       "reviewMethod": "AI-assisted source-document review"
     }
   ],
