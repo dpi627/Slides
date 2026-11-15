@@ -362,6 +362,17 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .dsx-head button:focus-visible,.dsx-tabs button:focus-visible,.dsx-result:focus-visible,.dsx-filter-label:focus-within,.dsx-filters input:focus-visible,.dsx-filters select:focus-visible,.dsx-list-wrap select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.dsx-modal{animation:none!important}.dsx-result,.dsx-tabs button{transition:none!important;transform:none!important}}
 
+
+/* Linked lesson cards and micro-motion; retains existing player engine. */
+.study-risk-chip{flex:none;display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:31px;padding:5px 11px;border:1px solid var(--accent-line);border-radius:8px;color:var(--dim);background:var(--accent-soft);font:600 13px var(--f-body);cursor:pointer}
+.study-risk-chip:hover,.study-risk-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px;color:var(--fg)}
+.study-risk-chip span:first-child{color:var(--accent)}
+.dsx-detail-content>*{animation:dsx-detail-enter .2s var(--ease) both}
+@keyframes dsx-detail-enter{from{opacity:.32;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.dsx-tree details[open]>.dsx-tree-file,.dsx-tree details[open]>details{animation:dsx-detail-enter .18s var(--ease) both}
+.dsx-list-head strong{transition:color .18s}
+@media(prefers-reduced-motion:reduce){.dsx-detail-content>*,.dsx-tree details[open]>*{animation:none!important}.study-risk-chip{transition:none!important}}
+
 </style>
 
 <div class="app" id="app">
@@ -1340,6 +1351,31 @@ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",ev=
     }
     e.stopPropagation();
   },false);
+
+  // Inline risk access for the original 17 educational scenes.
+  document.querySelectorAll(".scene[data-plugin-slide]").forEach(scene=>{
+    const aside=scene.querySelector(".study-detail"),nav=aside?.querySelector(".study-tabs");
+    if(!aside||!nav)return;
+    const chip=document.createElement("button");
+    chip.type="button";chip.className="study-risk-chip";chip.setAttribute("data-interactive","");
+    const left=document.createElement("span"),right=document.createElement("span");
+    right.textContent="查看安全資訊 ↗";chip.append(left,right);nav.after(chip);
+    const buttons=[...scene.querySelectorAll(".study-skill")];
+    function update(button){
+      const id=button.dataset.plugin+"/"+button.dataset.name;
+      const risk=byRisk.get(id);
+      left.textContent=(risk?.reviewStatus==="verified"?"已核對 ":"候選 ")+levelOf(risk)+(risk?.reviewStatus==="verified"?"":" · 待審核");
+      chip.dataset.skillId=id;
+    }
+    buttons.forEach(button=>button.addEventListener("click",()=>update(button)));
+    update(buttons[0]);
+    chip.addEventListener("click",event=>{
+      event.stopPropagation();
+      state.selected=chip.dataset.skillId;state.tab="risk";
+      open();tab("risk");
+    });
+  });
+
   renderList();
   window.dotnetSkillsExplorer={open,close,filterCount:()=>state.results.length,selected:()=>state.selected};
 })();
