@@ -7,7 +7,7 @@
 | 資料蒐集 | [research.md](research.md) |
 | 輸出 | `pub/dotnet-skills/index.html` |
 | 線上版本 | （尚未發佈） |
-| 最後更新 | 2026-11-14 |
+| 最後更新 | 2026-11-15 |
 
 ## 1. 目標
 
@@ -72,4 +72,13 @@
 
 - [v2-design.md](v2-design.md)：GitHub Dark × Microsoft Blue 視覺系統、Explorer、資料模型、安全層級、檔案總管、動畫、插圖與驗收。
 - [v2-issue-plan.md](v2-issue-plan.md)：[Epic #3](https://github.com/dpi627/Slides/issues/3) 與 8 張子 Issues（#4–#11）、依賴與檢查矩陣。
-- 預定實作分支：\`feat/dotnet-skills-v2\`；完成設計審查後再開始功能修改。
+- 實作分支：`feat/dotnet-skills-v2`；Phase A 已完成初版，搜尋與安全分級等其他 Issues 尚待後續實作。
+
+## 10. v2 Phase A 實作（2026-11-15）
+
+- **Issue #4：視覺基礎** — 只在本主題替換 GitHub Dark 主題值與 Microsoft 藍色輔助 token，重新設計封面、Plugin 地圖、Skill 卡片、詳細面板與 focus 狀態；保留播放器第一段 JS 與 23 個場景。
+- **Issue #5：資料正規化** — 使用 `skills-metadata.json` 作為 108 個 Skill 的唯一資料來源，包含上游固定 commit、目錄完整檔案、穩定 ID 與 `hasScripts/hasReferences` 旗標；`build-dotnet-skills-data.mjs` 提供產出與 `--check` 驗證。
+- 資料契約說明：[data-schema.md](data-schema.md)。來源檔案存在與否**不代表**會執行附帶腳本；風險評估由 Issue #7 處理。
+- Windows CI 納入 `node tools/build-dotnet-skills-data.mjs --check`，並保留 `check-deck`、reduced-motion、108 卡片互動測試與入口頁產生。
+- 本階段不代表 v2 全功能完成；**尚未實作** #6 搜尋、#7 風險分級、#8 檔案總管升級、#9 微動畫、#10 圖片、#11 發佈回歸。
+

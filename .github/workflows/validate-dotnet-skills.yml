@@ -4,8 +4,11 @@ on:
   push:
     branches:
       - feat/dotnet-skills-learning-deck
+      - feat/dotnet-skills-v2
     paths:
       - 'pub/dotnet-skills/index.html'
+      - 'doc/dotnet-skills/skills-metadata.json'
+      - 'tools/build-dotnet-skills-data.mjs'
       - 'tools/check-deck.mjs'
       - 'doc/dotnet-skills/check-interactivity.mjs'
       - '.github/workflows/validate-dotnet-skills.yml'
@@ -29,6 +32,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+
+      - name: Verify generated metadata and source tree
+        shell: pwsh
+        run: |
+          node tools/build-dotnet-skills-data.mjs --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Install temporary Playwright
         shell: pwsh
@@ -72,11 +81,11 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             # The PR branch can advance during the long screenshot run.
             # Rebase the generated portal commit onto its latest tip.
-            git fetch origin feat/dotnet-skills-learning-deck
+            git fetch origin $env:GITHUB_REF_NAME
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            git rebase origin/feat/dotnet-skills-learning-deck
+            git rebase origin/$env:GITHUB_REF_NAME
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            git push origin HEAD:feat/dotnet-skills-learning-deck
+            git push origin HEAD:$env:GITHUB_REF_NAME
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
