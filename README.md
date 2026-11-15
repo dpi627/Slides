@@ -45,7 +45,7 @@ Slides/
 | `mattpocock-skills` | mattpocock/skills 導覽：27 個 Skill 的安裝目錄樹、執行產物樹、風險與四條工作流 | AI、開發流程 | [research.md](doc/mattpocock-skills/research.md) | [plan.md](doc/mattpocock-skills/plan.md) | [index.html](pub/mattpocock-skills/index.html) | [Artifact](https://claude.ai/artifact/SV11cygcdSJNZpPJjRDYwM) | v1.1 完成 |
 | `git-basics` | Git 入門：用動畫看懂 init、add、commit 與 push、clone、fetch、merge、pull（只用 main） | 開發流程 | [research.md](doc/git-basics/research.md) | [plan.md](doc/git-basics/plan.md) | [index.html](pub/git-basics/index.html) | [Artifact](https://claude.ai/artifact/SSMgGNk4haR8WsNkAn7ygK) | v2 完成 |
 
-| `dotnet-skills` | .NET Agent Skills：17 個 Plugin、108 個 Skill 的互動式學習導覽、官方適用條件、檔案總管與原始文件 | AI、開發流程、.NET | [research.md](doc/dotnet-skills/research.md) | [plan.md](doc/dotnet-skills/plan.md) | [index.html](pub/dotnet-skills/index.html) | — | v1 待發佈 |
+| `dotnet-skills` | .NET Agent Skills v2：17 個 Plugin、108 個 Skill，可搜尋 Explorer、行為風險提示、來源檔案總管與原創 SVG 插圖 | AI、開發流程、.NET | [research.md](doc/dotnet-skills/research.md) | [plan.md](doc/dotnet-skills/plan.md) | [index.html](pub/dotnet-skills/index.html) | — | v2 待驗收／未發佈 |
 | `clean-architecture` | 積木拆解軟體架構：可旋轉的 3D 積木小店逐層拆開，Clean Architecture 分層、Request／Response＋Handler（CQRS）、Dapper | 架構、3D | [research.md](doc/clean-architecture/research.md) | [plan.md](doc/clean-architecture/plan.md) | [index.html](pub/clean-architecture/index.html) | [Artifact](https://claude.ai/artifact/KV375Cimcdne2hVNs3qvCh) | v1 完成 |
 
 ## 新增主題
