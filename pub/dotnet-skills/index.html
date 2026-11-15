@@ -1145,6 +1145,7 @@ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",ev=
   const byArt = new Map(ILLUSTRATIONS_DATA.map(art => [art.skillId, art]));
   const artSrc = art => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(art.svg);
   const byId = new Map(SKILL_INDEX.map(skill => [skill.id, skill]));
+  const sourceOrder = new Map(SKILL_INDEX.map((skill,index) => [skill.id,index]));
   const state = { query: "", plugin: "", risk: "", selected: SKILL_INDEX[0]?.id || null,
     tab: "learn", lastFocus: null, results: [], searchTimer: null };
   const normalize = text => String(text ?? "").normalize("NFKC").toLocaleLowerCase();
@@ -1196,8 +1197,8 @@ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",ev=
       return true;
     }).sort((a,b) => {
       if (control.sort.value === "name") return a.name.localeCompare(b.name);
-      if (control.sort.value === "plugin") return a.id.localeCompare(b.id);
-      return score(b,terms) - score(a,terms) || a.id.localeCompare(b.id);
+      if (control.sort.value === "plugin") return a.plugin.localeCompare(b.plugin) || a.name.localeCompare(b.name);
+      return score(b,terms) - score(a,terms) || sourceOrder.get(a.id) - sourceOrder.get(b.id);
     });
   }
   function renderList() {
