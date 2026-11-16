@@ -104,12 +104,12 @@
 #### 2025 Q4
 
 - **Vibe Engineering（2025-10-07）**｜**A（作者原始文章）**：Simon Willison 提出此用語，刻意與不審查程式的 Vibe Coding 區隔，強調規劃、測試、版本控管、Code Review、文件與預覽部署；此為**社群提出的稱呼，不是正式產業標準**。[V03]
-- **Vibe Coding 入選 Collins 2025 年度詞彙（2025-11-06）**｜**A（字典官方）**：顯示該詞已由工程師社群走向大眾文化。Collins 使用較廣義的「透過自然語言讓 AI 寫程式」，**與 Karpathy／Willison 的狹義用法不完全相同**。[V04]
-- **Agent Skills 推出（2025-10-16）**｜**A**：封裝 `SKILL.md`、scripts、resources 的按需載入目錄，讓 Agent 引入專業任務流程；**2025-12-18 才發布跨平台開放標準**。[S19]
 - **Claude Code plugins（2025-10）、Claude Code on the web（2025-10）**｜**A/B**：把 commands、hooks、MCP、agents 與遠端執行環境整合為可管理的能力包。
+- **Agent Skills 推出（2025-10-16）**｜**A**：封裝 `SKILL.md`、scripts、resources 的按需載入目錄，讓 Agent 引入專業任務流程；**2025-12-18 才發布跨平台開放標準**。[S19]
 - **Cursor 2.0 與多代理介面（2025-10）**｜**B**：以隔離工作區／worktree 讓開發者平行管理多個 agent 工作。
-- **MCP 捐贈 AAIF（2025-12-09）**｜**A**：MCP 交予 Linux Foundation 旗下 Agentic AI Foundation，與 Agent Skills 的開放標準**不是同一公告**。[S20]
+- **Vibe Coding 入選 Collins 2025 年度詞彙（2025-11-06）**｜**A（字典官方）**：顯示該詞已由工程師社群走向大眾文化。Collins 使用較廣義的「透過自然語言讓 AI 寫程式」，**與 Karpathy／Willison 的狹義用法不完全相同**。[V04]
 - **OpenClaw 前身項目**｜**待查**：名稱歷史與 2025-11-24 首版日期在原素材中存在；本版暫不把精確日期當正式時間軸節點。可在未來補專案 release／commit 證據。
+- **MCP 捐贈 AAIF（2025-12-09）**｜**A**：MCP 交予 Linux Foundation 旗下 Agentic AI Foundation，與 Agent Skills 的開放標準**不是同一公告**。[S20]
 
 ### 2026 年｜Harness Engineering、可驗證自動化與多代理編排
 
