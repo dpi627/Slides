@@ -35,9 +35,10 @@ jobs:
       - name: Install isolated Playwright
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Path .slide-deps -Force | Out-Null
-          Push-Location .slide-deps
+          New-Item -ItemType Directory -Path slide-deps -Force | Out-Null
+          Push-Location slide-deps
           npm init -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm install --no-audit --no-fund playwright
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npx playwright install chromium
@@ -47,10 +48,10 @@ jobs:
       - name: Validate scenes and reduced motion
         shell: pwsh
         run: |
-          $env:PLAYWRIGHT_DIR = (Resolve-Path .slide-deps).Path
-          node tools/check-deck.mjs pub/cloudflare-free-stack/index.html --out .slide-artifacts/normal --wait 250
+          $env:PLAYWRIGHT_DIR = (Resolve-Path slide-deps).Path
+          node tools/check-deck.mjs pub/cloudflare-free-stack/index.html --out slide-artifacts/normal --wait 250
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/check-deck.mjs pub/cloudflare-free-stack/index.html --out .slide-artifacts/reduced --reduced --wait 250
+          node tools/check-deck.mjs pub/cloudflare-free-stack/index.html --out slide-artifacts/reduced --reduced --wait 250
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload screenshot/contact sheet
@@ -58,6 +59,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: cloudflare-slides-review
-          path: .slide-artifacts/
+          path: slide-artifacts/
           if-no-files-found: ignore
           retention-days: 7
