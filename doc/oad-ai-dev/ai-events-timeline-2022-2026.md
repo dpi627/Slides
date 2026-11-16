@@ -2,7 +2,7 @@
 
 > **用途**：OAD 簡報改寫前的獨立事件素材庫。此檔不取代既有 [research.md](research.md) 與 [plan.md](plan.md)，也不代表簡報畫面已更新。
 >
-> **資料截止**：2026-11-16（Asia/Taipei）；2026 Q4 僅計入截至此日已發生的事件。**狀態**：持續增補、部分項目待核實。**主要敘事**：從「AI 幫忙寫程式」到「人類設計規格、環境、權限與驗證，並管理多個 Agent」。
+> **資料截止**：2026-11-16（Asia/Taipei）；2026 Q4 僅計入截至此日已發生的事件。**狀態**：持續增補、部分項目待核實。**設計規範**：[DESIGN.md](DESIGN.md)（供後續改版使用，尚未套用）。**主要敘事**：從「AI 幫忙寫程式」到「人類設計規格、環境、權限與驗證，並管理多個 Agent」。
 >
 > **查核標記**：「**A**」官方公告／公司揭露／正式法規；「**B**」主流媒體、研究或可追溯二手資料；「**C**」可觀察到的技術趨勢，不代表有單一發明日；「**待查**」原始主張尚無足夠可靠資料，**不可直接當作簡報定論**。A/B 也不表示對事件*成因*作了因果驗證。
 
@@ -83,7 +83,8 @@
 
 - **Copilot Edits GA、Agent Mode preview（2025-02-06）**｜**A**：Agent Mode 可以探索專案、修改檔案、執行命令並利用回饋迭代；**不應只放在 Q2 說首次推出**。[S12]
 - **Claude Code 研究預覽（2025-02-24）**｜**B**：TUI／CLI 形式的專案級 coding agent 帶動終端機 workflow。同期 Aider／Goose 等是不同路線，不能寫成同一天上市。
-- **Vibe Coding（2025-02）**｜**B**：Andrej Karpathy 提出術語；適合快速原型，與需要審查、測試、負責維運的工程活動區分。
+- **Vibe Coding 術語誕生（2025-02-02）**｜**A（作者原始貼文）**：Andrej Karpathy 在 X 首次以「vibe coding」形容**以自然語言描述需求、接受 AI 修改、不審查 diff，專注執行結果**的開發方式；原文偏向一次性週末專案與探索，並**非**所有 AI-assisted programming 的統稱。[V01]
+- **術語邊界的釐清（2025-03-19）**｜**A（當事人文章）**：Simon Willison 發文指出：用 LLM 寫程式但有閱讀、測試與理解成果，屬專業 AI 輔助工程；**不檢閱模型寫出的程式**才符合他採用的狹義 Vibe Coding 定義。[V02]
 
 #### 2025 Q2
 
@@ -92,6 +93,7 @@
 - **雲端 Coding Agents（2025-05）**｜**A**：OpenAI Codex cloud（2025-05-16）與 GitHub Copilot coding agent（2025-05-19 public preview）支援以任務／Issue 指派、隔離環境執行、提出 PR。[S14][S15]
 - **Copilot Spaces preview（2025-05-29）**｜**A**：以文件、程式碼與指令共享專案上下文；**GA 是 2025-09**。[S16][S17]
 - **Context Engineering**｜**C**：開始強調 context 選取、RAG、工具回傳值、壓縮與 token 預算；這是方法論擴展，**不是某季度有官方標準取代 Prompt Engineering**。
+- **Vibe Coding 從術語走向產品定位（2025 上半年）**｜**C**：自然語言建 App、視覺預覽、快速重生成為多種開發工具的宣傳方向；這是市場用語擴張，**不表示這些產品都主張跳過審查或只能用於原型**。狹義與廣義用法在簡報中應明確區分。[V02]
 
 #### 2025 Q3
 
@@ -101,6 +103,8 @@
 
 #### 2025 Q4
 
+- **Vibe Engineering（2025-10-07）**｜**A（作者原始文章）**：Simon Willison 提出此用語，刻意與不審查程式的 Vibe Coding 區隔，強調規劃、測試、版本控管、Code Review、文件與預覽部署；此為**社群提出的稱呼，不是正式產業標準**。[V03]
+- **Vibe Coding 入選 Collins 2025 年度詞彙（2025-11-06）**｜**A（字典官方）**：顯示該詞已由工程師社群走向大眾文化。Collins 使用較廣義的「透過自然語言讓 AI 寫程式」，**與 Karpathy／Willison 的狹義用法不完全相同**。[V04]
 - **Agent Skills 推出（2025-10-16）**｜**A**：封裝 `SKILL.md`、scripts、resources 的按需載入目錄，讓 Agent 引入專業任務流程；**2025-12-18 才發布跨平台開放標準**。[S19]
 - **Claude Code plugins（2025-10）、Claude Code on the web（2025-10）**｜**A/B**：把 commands、hooks、MCP、agents 與遠端執行環境整合為可管理的能力包。
 - **Cursor 2.0 與多代理介面（2025-10）**｜**B**：以隔離工作區／worktree 讓開發者平行管理多個 agent 工作。
@@ -111,6 +115,7 @@
 
 #### 2026 Q1
 
+- **Agentic Engineering（2026-02-04）**｜**A（作者原始貼文）**：Karpathy 在 Vibe Coding 約滿一週年的回顧中提出自己偏好的稱呼：由 Agent 寫程式、人類負責**編排、監督、規格、品質與審查**。這不是宣布 Vibe Coding 消失，也不是表示所有開發工作都要自動化。[V05]
 - **Harness Engineering（2026-02-11）**｜**A**：OpenAI 正式文章描述人類設計 repo 約束、測試、環境、觀測與 feedback loop，使 coding agent 有能力可靠完成任務；概念不是 2026 年才被「發明」。[S21]
 - **GitHub Copilot CLI GA（2026-02-25）**｜**A**：納入 plan、autopilot、背景委派與專用 agents 等能力；和 2025-09 的 CLI public preview 分開呈現。[S22]
 - **Codex 桌面 App 與平行工作（2026 Q1）**｜**A/B**：透過多工作階段／worktree 管理任務，呈現「操作者在監督多個工程任務」的轉變。
@@ -118,6 +123,7 @@
 #### 2026 Q2
 
 - **Copilot CLI `/fleet` 官方介紹（2026-04-01）**｜**A**：將任務拆成子任務並平行派發 subagents，需注意共用檔案系統時的衝突與驗證；原素材寫為「2026 Q1 已推出」缺少足夠佐證，改採有明確日期之官方說明。[S23]
+- **Vibe Coding 與 Agentic Engineering 的並存（2026-04，Sequoia Ascent 訪談）**｜**A（Karpathy 一手訪談整理）**：他將前者描述為降低做出軟體的門檻，後者描述為在專業開發中維持品質標準；兩者是**用途／責任差異**，不是嚴格的新舊替代關係。[V06]
 - **Harness 的工程化實踐**｜**C**：權限界線、沙盒、hooks、linter、編譯測試與任務完成條件成為設計議題；它不是單一工具產品。
 
 #### 2026 Q3
@@ -130,6 +136,51 @@
 - **Dynamic Workflows（2026-10-01）**｜**A**：GitHub 在 Copilot CLI／App／SDK 提供用程式定義多步流程及平行 agent 操作的能力；不同於 `/fleet` 的即時任務分解。[S24]
 - **GitHub Copilot Fusion 與 Automations（2026-10-28）**｜**A**：GitHub Universe 2026 Changelog 記錄 Fusion 的模型路由／編排與團隊可共享的 Automations；實際供應範圍與授權以官方公告為準。[S25]
 - **從「單 Agent 寫 code」到「多 Agent + 可控流程」**｜**C**：不僅是 UI 多開，更重要的是規格、權限、可觀測性、測試與 PR 審核責任。
+
+---
+
+## 一之一、Vibe Coding 專題｜詞彙、定義與演進（2025–2026）
+
+> 此節作為未來 OAD 簡報第 11～13 段的研究素材。名詞**不是互斥的產品分類或技術版本**，更不是「AI 產生程式碼 = Vibe Coding」。
+
+| 日期與季度 | 名稱／階段 | 誰提出或採用 | 定義與當時意義 | 來源等級 |
+|---|---|---|---|---|
+| 2025-02-02／Q1 | **Vibe Coding 誕生** | Andrej Karpathy | 以口語需求驅動 AI 修改，不閱讀 diff、直接接受產出，適合低風險實驗；強調「看結果、再調整」 | **A** [V01] |
+| 2025-03-19／Q1 | **狹義定義釐清** | Simon Willison | 不閱讀 AI 寫出的程式才屬 Vibe Coding；有能力解釋、審查及測試就屬認真開發 | **A** [V02] |
+| 2025 Q2–Q3 | **廣義化／產品敘事** | 開發工具與社群 | 通俗用法變成「用自然語言打造 App」，已不完全等同最初「不審查程式」的語意；屬趨勢，非單一官方發布 | **C** [V02][V04] |
+| 2025-10-07／Q4 | **Vibe Engineering** | Simon Willison | 建議用來稱呼由專業工程師負責規劃、測試、Code Review 和維運的 AI 協作流程 | **A** [V03] |
+| 2025-11-06／Q4 | **2025 Collins 年度詞彙** | Collins Dictionary | 從小眾工程語彙擴散成大眾文化；字典採更廣義解釋 | **A** [V04] |
+| 2026-02-04／Q1 | **Agentic Engineering** | Andrej Karpathy | 人類主要設計、拆分、委派、監督與驗證 Agent 的產出，以品質責任作為分界 | **A** [V05] |
+| 2026-04／Q2 | **兩者差異再釐清** | Andrej Karpathy | Vibe Coding 著重降低創作門檻；Agentic Engineering 著重專業品質，不應簡化為後者完全取代前者 | **A** [V06] |
+
+### 1. 原始定義與語意漂移
+
+- **原始的狹義 Vibe Coding**：口語指揮 → AI 產生／修改 → 執行觀看 → 再口語修正；在不仔細讀 diff 的情況下快速迭代。**優勢**是入門與驗證創意成本低；**限制**是程式理解、可維護性與資訊安全風險。
+- **社群廣義的 vibe coding**：2025 年後逐漸有人用它指稱任何「用自然語言生成 App」的做法。這種用法可用於社會／市場現象，但**不能反推專業 AI 輔助開發等於不審查**。
+- **Vibe Engineering（Willison，2025-10）**：主張將專業工程技能加進 LLM／Agent 工作流。是具有代表性的命名提案，**非必須遵循的工程標準**。
+- **Agentic Engineering（Karpathy，2026-02）**：強調委派給 agent、持續監督、可回復與驗證的工程實務；其工作仍可能使用自然語言 prompt，**重點不在是否親自打程式碼，而在能否承擔品質責任**。
+
+### 2. OAD 建議採用的術語比較
+
+| 比較維度 | Vibe Coding（原始狹義） | AI-assisted Engineering／Agentic Engineering |
+|---|---|---|
+| 人類主要動作 | 描述意圖、看執行結果、繼續調整 | 訂規格與驗收條件、規劃架構、分工、驗證 |
+| 程式碼審查 | 可以跳過或極少看 | 必須依風險層級審查，並理解關鍵修改 |
+| 測試 | 多依賴手動試用、能動即可 | 自動化測試、人工 QA、CI／安全檢查 |
+| 適用場景 | 個人練習、一次性工具、低風險原型 | 持續維護、企業系統、含真實資料的服務 |
+| 成果責任 | 低風險實驗，接受較高返工率 | 工程團隊仍需對品質、資安、成本負責 |
+| 工具 | 可以用 IDE、CLI 或聊天介面 | 也能使用相同工具；差別是流程與護欄，不是產品品牌 |
+
+### 3. 適合簡報的一句話
+
+**「Vibe Coding 讓更多人能開始做軟體；Agentic Engineering 讓團隊能以可審查、可測試、可維運的方式，擴大 AI 開發成果。」**
+
+### 4. 查核注意事項
+
+1. Karpathy **原始 X 貼文發布於 2025-02-02（UTC）**；Willison 2025-03 文章提到 2/6，應是其引述／後續傳播日期。以原始貼文時間為準，不把二手日期當首創日期。[V01][V02]
+2. Karpathy 的一年回顧於 **2026-02-04** 發表，2026-02-25 又討論多代理實作；勿將兩次不同貼文混為同一天。[V05][V07]
+3. Collins 的較廣義詞典解釋與 Willison 的工程界線**可以並列**，但應指出定義範圍不同，不必主張其中某一方「錯誤」。[V02][V04]
+4. Vibe Engineering、Agentic Engineering 不是經認證的技術標準、學位名稱或 GitHub 產品版本，不適合製作「官方發布／GA」圖示。
 
 ---
 
@@ -244,6 +295,16 @@
 - **[S24]** [GitHub｜Dynamic workflows（2026-10-01）](https://github.blog/changelog/2026-10-01-dynamic-workflows-in-copilot-cli-and-the-copilot-app/)
 - **[S25]** [GitHub｜Universe 2026 Changelog（Fusion、Automations，2026-10-28）](https://github.blog/changelog/label/universe26/)
 
+### Vibe Coding 詞彙史（本次新增）
+
+- **[V01]** [Andrej Karpathy｜首次提出 Vibe Coding（2025-02-02，原始 X 貼文）](https://x.com/karpathy/status/1886192184808149383)
+- **[V02]** [Simon Willison｜Not all AI-assisted programming is vibe coding（2025-03-19）](https://simonwillison.net/2025/Mar/19/vibe-coding/)
+- **[V03]** [Simon Willison｜Vibe engineering（2025-10-07；2026-02 更新）](https://simonwillison.net/2025/Oct/7/vibe-engineering/)
+- **[V04]** [Collins Dictionary｜2025 Word of the Year: Vibe Coding（2025-11-06）](https://blog.collinsdictionary.com/language-lovers/collins-word-of-the-year-2025-ai-meets-authenticity-as-society-shifts/)
+- **[V05]** [Andrej Karpathy｜一年回顧與 Agentic Engineering（2026-02-04）](https://x.com/karpathy/status/2019137879310836075)
+- **[V06]** [Andrej Karpathy｜Sequoia Ascent 2026 訪談整理（2026-04）](https://karpathy.bearblog.dev/sequoia-ascent-2026/)
+- **[V07]** [Andrej Karpathy｜Coding Agents 與多代理管理（2026-02-25）](https://x.com/karpathy/status/2026731645169185220)
+
 ### 投資、資安、就業與法規
 
 - **[N01]** [Microsoft｜Microsoft and OpenAI extend partnership（2023-01-23）](https://blogs.microsoft.com/blog/2023/01/23/microsoftandopenaiextendpartnership/)
@@ -273,4 +334,5 @@
 
 | 日期 | 修訂 | 範圍 |
 |---|---|---|
+| 2026-11-16 | v0.2：補充 Vibe Coding 2025–2026 術語史、關鍵日期、狹義／廣義差異、Vibe Engineering 與 Agentic Engineering、OAD 用語比較及 7 則可追溯來源；並對應年／季度時間軸 | 更新本 Markdown，未修改發佈簡報 |
 | 2026-11-16 | v0.1：依使用者初稿、既有 OAD research、官方公告與可信報導建立雙軌時間軸；修正日期、公布階段、資安與裁員口徑；待查項目隔離 | 僅新增本 Markdown；不改既有簡報、研究與計畫 |
