@@ -1,0 +1,63 @@
+name: Validate Cloudflare Slides
+
+on:
+  pull_request:
+    paths:
+      - 'pub/cloudflare-free-stack/**'
+      - 'doc/cloudflare-free-stack/**'
+      - 'doc/_theme/cloudflare.css'
+      - 'README.md'
+      - 'pub/index.html'
+      - '.github/workflows/validate-cloudflare-slides.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Static and visual acceptance
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Static contract checks
+        shell: pwsh
+        run: node doc/cloudflare-free-stack/acceptance.mjs
+
+      - name: Install isolated Playwright
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path .slide-deps -Force | Out-Null
+          Push-Location .slide-deps
+          npm init -y | Out-Null
+          npm install --no-audit --no-fund playwright
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npx playwright install chromium
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
+
+      - name: Validate scenes and reduced motion
+        shell: pwsh
+        run: |
+          $env:PLAYWRIGHT_DIR = (Resolve-Path .slide-deps).Path
+          node tools/check-deck.mjs pub/cloudflare-free-stack/index.html --out .slide-artifacts/normal --wait 250
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/check-deck.mjs pub/cloudflare-free-stack/index.html --out .slide-artifacts/reduced --reduced --wait 250
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload screenshot/contact sheet
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-slides-review
+          path: .slide-artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
