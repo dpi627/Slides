@@ -272,7 +272,8 @@ const value = await env.SETTINGS.get("theme");</pre></div></div></div><template 
 
 <section class="scene" data-title="D1：建立資料表與查詢" data-part="第五部分 · D1" data-dur="7000,7000"><header class="sh"><p class="eyebrow">第五部分 · D1</p><h2>D1：建立資料表與查詢</h2></header><div class="cf-body"><div class="cf-cols"><div class="win fx" data-in="0"><div class="win-bar"><span>PowerShell</span><span>PS</span></div><pre class="code" data-lang="ps">npx wrangler d1 create personal-db
 # 建立 schema.sql
-npx wrangler d1 execute personal-db --remote --file=./schema.sql</pre></div><div class="win fx" data-in="1"><div class="win-bar"><span>schema.sql / Worker 片段</span><span>JS</span></div><pre class="code" data-lang="js">CREATE TABLE events (
+npx wrangler d1 execute personal-db `
+  --remote --file=./schema.sql</pre></div><div class="win fx" data-in="1"><div class="win-bar"><span>schema.sql / Worker 片段</span><span>JS</span></div><pre class="code" data-lang="js">CREATE TABLE events (
   id INTEGER PRIMARY KEY,
   device_id TEXT NOT NULL,
   minutes INTEGER NOT NULL
