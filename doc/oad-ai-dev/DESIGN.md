@@ -134,7 +134,7 @@ components:
 | Slate Blue／輔助資訊 | `#49738b` | 次標題、連線、圖例、相鄰時間點 | 小字須核對對比 |
 | Soft Blue／非關鍵資訊 | `#799eaf` | 裝飾連線、背景層次、次要區塊 | 避免直接當淡底上的小字 |
 | Border／分隔 | `#d8e1e6` | 卡片邊界、表格分隔、時間軸輔助線 | 不靠細邊線單獨區分狀態 |
-| Neutrals／基礎 | `#252525`、`#fff` | 終端機與程式碼視窗、卡片 | 不無條件混用亮色主題和暗色文字 |
+| Neutrals／基礎 | `#252525`、`#fff` | 卡片、一般程式碼視窗；終端機另保留舊色票 | 不直接把新底色覆蓋終端機模擬 |
 | Status／狀態 | `#f5262e`、`#faa61a`、`#57c785`、`#348df7` | 錯誤、警示、成功、鍵盤焦點 | **不能只靠色彩**傳達狀態；文字一定要有標籤 |
 
 ### 2. 完整 CSS 品牌變數（原值保留）
@@ -224,7 +224,7 @@ Slides 的播放器需要 `--ink`、`--fg`、`--accent` 等**語意化** token�
   --run: var(--scale-colors-sgs-cobalt-800);
   --code: var(--color-base-grey-900);
   --code-fg: var(--color-primary-2);
-  --ps: var(--color-custom-digitaltrust-blue);
+  --ps: #0E2A52; /* 終端機模擬例外：保留 OAD v1 的舊色票 */
   --radius: 14px;
   --radius-sm: 8px;
   --f-display: "Chiron GoRound TC", "Microsoft JhengHei", sans-serif;
@@ -235,7 +235,7 @@ Slides 的播放器需要 `--ink`、`--fg`、`--accent` 等**語意化** token�
 }
 ```
 
-> **實作注意**：`doc/_theme/` 的 CSS 主題是可直接抽換的獨立 THEME 區塊。維護 `oad-cis.css` 時，須把「完整 CSS 色票」與上述播放器映射放進**同一個 THEME 區塊**，補齊既有 `--syn-*` syntax tokens，參考 `doc/_theme/sample-light.css`。此處 `var(--color-...)` 在沒有原始色盤一起載入時不會運作；不可單獨複製映射片段直接套用。
+> **實作注意**：實際 v2 主題為 [`doc/_theme/oad-cis.css`](../_theme/oad-cis.css)，在 `oad` 分支已套用。**終端機模擬保留既有 `#17201C` 背景、`#DCE5DF` 字色、`#0B6E66` 提示強調色，以及原始 syntax palette 和 PowerShell 藍色**；`.terminal-demo` 透過局部 CSS 變數與新品牌色隔離。`doc/_theme/` 的 CSS 主題是可直接抽換的獨立 THEME 區塊。維護 `oad-cis.css` 時，須把「完整 CSS 色票」與上述播放器映射放進**同一個 THEME 區塊**，補齊既有 `--syn-*` syntax tokens，參考 `doc/_theme/sample-light.css`。此處 `var(--color-...)` 在沒有原始色盤一起載入時不會運作；不可單獨複製映射片段直接套用。
 
 ### 4. 無障礙對比標準
 
