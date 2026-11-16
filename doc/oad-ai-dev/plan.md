@@ -3,11 +3,12 @@
 | 項目 | 內容 |
 |---|---|
 | slug | `oad-ai-dev` |
-| 狀態 | v1 完成 |
-| 資料蒐集 | [research.md](research.md) |
+| 狀態 | v1 已發佈；v2 改寫中（`oad` 分支草稿） |
+| 資料蒐集 | [research.md](research.md)、[AI 時間軸](ai-events-timeline-2022-2026.md) |
+| 設計規範 | [DESIGN.md](DESIGN.md)、[oad-cis.css](../_theme/oad-cis.css) |
 | 輸出 | `pub/oad-ai-dev/index.html` |
 | 線上版本 | https://claude.ai/artifact/Mr5S2CLPvZEg3QHfcZ2mNF |
-| 最後更新 | 2026-10-23 |
+| 最後更新 | 2026-11-16（v2 分支草稿） |
 
 ## 1. 目標
 
@@ -23,7 +24,7 @@
 ## 3. 形式
 
 - 類型：互動式網頁簡報（自製 HTML 播放器），現場逐步解說，也可自動播放。
-- 規模：28 段、84 步，自動播放約 10 分鐘。
+- 規模：**v1 已發佈**：28 段、84 步，約 10 分鐘；**v2 `oad` 分支草稿**：30 段、約 90 步，新增 2 段、約 11 分鐘（以播放器實際步數／自動時間為準）。
 - 講稿：每段附講稿（`N` 鍵開啟），來源與日期寫在講稿裡，方便被問到時回答。
 - 其他輸出：無。
 
@@ -67,6 +68,21 @@
 | 26 | 九 · OAD | 一個需求走一遍 | 人／AI／自動三條泳道 | 6 |
 | 27 | 九 · OAD | 下一步 | 本週可以做的四件事；呼應 OAD | 2 |
 
+### v2 差異／改寫範圍（2026-11-16）
+
+這一版由既有 v1 HTML 改寫，保留 1600×900 播放器、進場動畫、Git Graph／Worktree／講稿／鍵盤控制，**目前尚未發佈到 Artifact**。
+
+| 範圍 | v2 設計與內容決策 |
+|---|---|
+| 品牌與色票 | 依 [DESIGN.md](DESIGN.md) 的 `#ca4300` 橘、`#f6f9fc` 淺底、`#3c515b` 文字、`#900c3f` 酒紅與 `#49738b` 藍灰；語意色由 `doc/_theme/oad-cis.css` 提供 |
+| 字型 | **Chiron GoRound TC**（Google Fonts）用於標題、內文、圖表與一般控制介面；**只有程式碼／終端機文字**保留等寬字型以免縮排走位；移除原 Bricolage Grotesque、Noto Sans TC、Red Hat Mono 匯入 |
+| 終端機例外 | 終端機／錯誤輸出場景使用舊 `oad-stone` 的深色配色與 syntax palette；`terminal-demo` 局部 tokens 隔離品牌新色 |
+| 場景改寫 | 既有 28 段全面套用品牌視覺；新增「Vibe Coding 六個轉折」（2025–2026）與「投資／資安／人力三軌事件」共 2 段 |
+| 動畫與互動 | 延續 `.fx`、`data-in`、`data-hook`；新增卡片 hover、時序淡入；支援 `prefers-reduced-motion` |
+| 發佈 | 待執行 `node tools/check-deck.mjs pub/oad-ai-dev/index.html`，檢視 30 段畫面、字型載入及排版，才更新 README／入口頁、同一 Artifact 線上版本 |
+
+> **章節索引補充**：下方原大綱 00–27 為 v1；v2 在原第 12 段後插入「Vibe Coding 六個轉折」，原第 20 段後插入「AI 產業衝擊」。因此原大綱列號在 v2 往後各增加一或兩段，詳見 HTML 內 `data-title`。
+
 ## 6. 關鍵決策
 
 需求方授權代為決策（2026-10-23）：以下決策由製作者依需求方訊息與規範判斷，需求方醒來後可再調整。
@@ -98,4 +114,5 @@
 
 | 版本 | 日期 | 變更 | 原因 |
 |---|---|---|---|
+| v2 draft | 2026-11-16 | 套用 OAD DESIGN.md 與 Chiron GoRound TC、保留終端機色票、重製非終端機視覺並新增兩段 Vibe Coding／產業事件；暫未發佈 | 使用研究素材與品牌色改寫 |
 | v1 | 2026-10-23 | 初版：28 段、84 步，五個時代＋harness＋價值＋案例＋OAD 做法；`check-deck` 通過。合併時改用 `oad-stone` 主題、`<title>` 改為「Optimized AI Development」，程式碼視窗的淺色主題修正移到引擎（`--code-dim` 等 token） | 新主題；和其他主題區隔 |
