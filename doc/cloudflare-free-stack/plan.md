@@ -3,7 +3,7 @@
 | 項目 | 內容 |
 |---|---|
 | slug | `cloudflare-free-stack` |
-| 狀態 | 製作中 |
+| 狀態 | 完成 |
 | 資料蒐集 | [research.md](research.md) |
 | 設計 | [DESIGN.md](DESIGN.md) |
 | 輸出 | `pub/cloudflare-free-stack/index.html` |
@@ -20,7 +20,7 @@
 
 ## 3. 形式
 - 類型：互動式網頁簡報（逐步解說，可自動播放）
-- 規模：26 段、約 46 步，自動播放約 5 分鐘（僅自動換頁，不含實際動手操作）
+- 規模：26 段、67 步，自動播放約 8 分鐘（僅自動換頁，不含實際動手操作）
 - 講稿：每段附重點（按 `N`）
 - 視覺：Cloudflare 品牌橘色系，使用同主題 `DESIGN.md`／`doc/_theme/cloudflare.css`
 - 其他輸出：無；不部署 Claude Artifact。

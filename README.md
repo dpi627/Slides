@@ -47,6 +47,7 @@ Slides/
 
 | `dotnet-skills` | .NET Agent Skills v2：17 個 Plugin、108 個 Skill，可搜尋 Explorer、行為風險提示、來源檔案總管與原創 SVG 插圖 | AI、開發流程、.NET | [research.md](doc/dotnet-skills/research.md) | [plan.md](doc/dotnet-skills/plan.md) | [index.html](pub/dotnet-skills/index.html) | — | v2 待驗收／未發佈 |
 | `clean-architecture` | 積木拆解軟體架構：可旋轉的 3D 積木小店逐層拆開，Clean Architecture 分層、Request／Response＋Handler（CQRS）、Dapper | 架構、3D | [research.md](doc/clean-architecture/research.md) | [plan.md](doc/clean-architecture/plan.md) | [index.html](pub/clean-architecture/index.html) | [Artifact](https://claude.ai/artifact/KV375Cimcdne2hVNs3qvCh) | v1 完成 |
+| `cloudflare-free-stack` | Cloudflare 免費服務入門：Workers／Pages／KV／D1／R2、免費額度、Win PowerShell 實作及 .NET 10 API | 雲端、開發流程 | [research.md](doc/cloudflare-free-stack/research.md) | [plan.md](doc/cloudflare-free-stack/plan.md) | [index.html](pub/cloudflare-free-stack/index.html) | — | v1.0 待合併／未發佈 |
 
 ## 新增主題
 
