@@ -48,27 +48,27 @@ colors:
   color-custom-digitaltrust-blue: "#001f3f"
 typography:
   display:
-    fontFamily: "Inter, Noto Sans TC, sans-serif"
+    fontFamily: "Chiron GoRound TC, Microsoft JhengHei, sans-serif"
     fontSize: 4rem
     fontWeight: 700
     lineHeight: 1.1
   heading:
-    fontFamily: "Noto Sans TC, sans-serif"
+    fontFamily: "Chiron GoRound TC, Microsoft JhengHei, sans-serif"
     fontSize: 2.25rem
     fontWeight: 700
     lineHeight: 1.25
   body:
-    fontFamily: "Noto Sans TC, sans-serif"
+    fontFamily: "Chiron GoRound TC, Microsoft JhengHei, sans-serif"
     fontSize: 1.375rem
     fontWeight: 400
     lineHeight: 1.5
   caption:
-    fontFamily: "Noto Sans TC, sans-serif"
+    fontFamily: "Chiron GoRound TC, Microsoft JhengHei, sans-serif"
     fontSize: 1rem
     fontWeight: 500
     lineHeight: 1.4
   code:
-    fontFamily: "JetBrains Mono, Noto Sans Mono, monospace"
+    fontFamily: "Cascadia Mono, Consolas, Chiron GoRound TC, monospace"
     fontSize: 1.125rem
     fontWeight: 400
     lineHeight: 1.5
@@ -107,7 +107,7 @@ components:
 
 > **範圍**：僅適用 `doc/oad-ai-dev/` 與 `pub/oad-ai-dev/`，**不**取代 `doc/_theme/` 的共用規範，也不修改其他簡報。專案既有 `doc/conventions.md`、`doc/_theme/README.md`、`doc/oad-ai-dev/plan.md` 仍需遵循。
 >
-> **狀態**：v1.0／2026-11-16，**規範已建立、尚未套用正式簡報**。既有 `pub/oad-ai-dev/index.html` 使用的 `oad-stone` 主題暫時保留，日後重新改寫時才以本文件取代。
+> **狀態**：v1.1／2026-11-16，**已於 `oad` 分支套用到簡報草稿、尚未進行完整視覺驗收及線上發佈**。OAD v2 使用獨立的 [`doc/_theme/oad-cis.css`](../_theme/oad-cis.css)，其他主題與已發佈 Artifact 不變。
 >
 > **格式**：參考 Google Labs 公開的 [DESIGN.md alpha 規格](https://github.com/google-labs-code/design.md)，使用 YAML frontmatter 的設計 tokens 配合 Markdown 用途與意圖說明；仍以本儲存庫現有播放器 THEME token 契約作為實際相容性要求。Google 格式仍處 alpha，未宣稱已通過其 CLI lint。
 
@@ -227,15 +227,15 @@ Slides 的播放器需要 `--ink`、`--fg`、`--accent` 等**語意化** token�
   --ps: var(--color-custom-digitaltrust-blue);
   --radius: 14px;
   --radius-sm: 8px;
-  --f-display: "Inter", "Noto Sans TC", sans-serif;
-  --f-body: "Noto Sans TC", sans-serif;
-  --f-mono: "JetBrains Mono", "Noto Sans Mono", monospace;
+  --f-display: "Chiron GoRound TC", "Microsoft JhengHei", sans-serif;
+  --f-body: "Chiron GoRound TC", "Microsoft JhengHei", sans-serif;
+  --f-mono: "Cascadia Mono", Consolas, "Chiron GoRound TC", monospace;
   --brand-logo: none;
   --brand-w: 0px;
 }
 ```
 
-> **實作注意**：`doc/_theme/` 的 CSS 主題是可直接抽換的獨立 THEME 區塊。正式建立 `oad-cis.css` 時，須把「完整 CSS 色票」與上述播放器映射放進**同一個 THEME 區塊**，補齊既有 `--syn-*` syntax tokens，參考 `doc/_theme/sample-light.css`。此處 `var(--color-...)` 在沒有原始色盤一起載入時不會運作；不可單獨複製映射片段直接套用。
+> **實作注意**：`doc/_theme/` 的 CSS 主題是可直接抽換的獨立 THEME 區塊。維護 `oad-cis.css` 時，須把「完整 CSS 色票」與上述播放器映射放進**同一個 THEME 區塊**，補齊既有 `--syn-*` syntax tokens，參考 `doc/_theme/sample-light.css`。此處 `var(--color-...)` 在沒有原始色盤一起載入時不會運作；不可單獨複製映射片段直接套用。
 
 ### 4. 無障礙對比標準
 
@@ -259,12 +259,12 @@ Slides 的播放器需要 `--ink`、`--fg`、`--accent` 等**語意化** token�
 
 | 層級 | 建議字型 | 1600×900 投影片尺寸參考 | 字重 |
 |---|---|---:|---|
-| 英文品牌／大型數字 | Inter + Noto Sans TC | 64–88px | 700 |
-| 主標題 | Noto Sans TC | 48–64px | 700 |
-| 小節標題 | Noto Sans TC | 32–40px | 600–700 |
-| 內文／時間軸敘述 | Noto Sans TC | 24–32px | 400–500 |
-| 註解／資料來源 | Noto Sans TC | 18–22px（資料量多時，需確保可讀） | 400–500 |
-| 程式碼與終端機 | JetBrains Mono + Noto Sans Mono | 20–26px | 400–500 |
+| 英文品牌／大型數字 | Chiron GoRound TC | 64–88px | 700 |
+| 主標題 | Chiron GoRound TC | 48–64px | 700 |
+| 小節標題 | Chiron GoRound TC | 32–40px | 600–700 |
+| 內文／時間軸敘述 | Chiron GoRound TC | 24–32px | 400–500 |
+| 註解／資料來源 | Chiron GoRound TC | 18–22px（資料量多時，需確保可讀） | 400–500 |
+| 程式碼與終端機 | Cascadia Mono／Consolas（等寬排版例外） | 20–26px | 400–500 |
 
 - 字型優先採 Google Fonts 與可靠備援；繁體中文字重區分應能在投影機上清楚呈現，避免過細文字。
 - 日期採 `2025 Q1`、`2025-02-02`；重要字詞保留大小寫，如 `Vibe Coding`、`Agentic Engineering`。
@@ -322,7 +322,7 @@ Slides 的播放器需要 `--ink`、`--fg`、`--accent` 等**語意化** token�
 
 1. **優先可讀性**：以 `#3c515b` 搭配 `#f6f9fc`；`#ca4300` 只作關鍵點。大量數據內容不能只看顏色判斷。
 2. **僅作用 OAD**：不得替換其他簡報 THEME，也不得未經規劃修改入口頁。
-3. **將本文件作為設計來源**：先規劃、改 `doc/oad-ai-dev/plan.md`，完成時才建立／套用 `doc/_theme/oad-cis.css`。
+3. **將本文件作為設計來源**：先規劃、改 `doc/oad-ai-dev/plan.md`，目前 `doc/_theme/oad-cis.css` 已套用於 `oad` 分支；須經 30 段實際畫面驗收後才發佈。
 4. **來源可追溯**：內容來自 [時間軸研究](ai-events-timeline-2022-2026.md)、[既有研究](research.md)，不是視覺設計者自行創造史實。
 5. **互動先驗收**：正式換色後使用 `node tools/check-deck.mjs pub/oad-ai-dev/index.html` 檢查排版、控制鍵與 reduced-motion；之後更新入口頁及版本紀錄。
 
@@ -345,4 +345,5 @@ Slides 的播放器需要 `--ink`、`--fg`、`--accent` 等**語意化** token�
 
 | 日期 | 版本 | 變更 |
 |---|---|---|
+| 2026-11-16 | v1.1 | 依使用者指定統一以 Chiron GoRound TC 呈現標題、內文與 UI；程式碼／終端機維持等寬排版，對應 oad-cis.css 與 v2 草稿 |
 | 2026-11-16 | v1.0 | 初次建立 OAD 專用 DESIGN.md，完整記錄 9 組 RGB 和 43 組 HEX／RGBA 色票，定義語意色、字型、排版、元件、動畫、無障礙與播放器對照；尚未套用正式簡報 |
