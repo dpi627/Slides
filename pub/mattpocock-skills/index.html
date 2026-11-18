@@ -553,6 +553,59 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 .mpf-buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:auto}.mpf-buttons button{border:1px solid var(--accent-line);border-radius:8px;background:var(--accent-soft);color:var(--accent);padding:9px 13px;font:600 16px var(--f-mono);cursor:pointer}
 .mpf-buttons button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
+
+/* Matt Skills Explorer: same skill-band palette, not the .NET explorer palette */
+.mse-open{color:var(--accent);border-color:var(--accent-line);white-space:nowrap}
+.mse-open b{padding:3px 7px;border-radius:6px;background:var(--accent-soft);font:700 12px var(--f-mono)}
+.mse-modal{position:absolute;z-index:30;inset:0;padding:40px 52px 48px;background:color-mix(in srgb,var(--void) 86%,transparent);box-sizing:border-box}
+.mse-window{height:100%;border-radius:18px;border:1px solid var(--accent-line);background:var(--ink);box-shadow:0 20px 80px var(--void);display:flex;flex-direction:column;min-height:0;overflow:hidden;animation:mse-appear .22s var(--ease)}
+@keyframes mse-appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.mse-head{display:flex;align-items:center;gap:18px;flex:none;padding:17px 20px;border-bottom:1px solid var(--line-2)}
+.mse-heading{min-width:185px}.mse-heading b{font:800 23px var(--f-display)}.mse-heading small{display:block;color:var(--dim);font:500 13px var(--f-mono)}
+.mse-head input{flex:1;min-width:0;height:48px;border:1px solid var(--line-2);border-radius:9px;background:var(--panel);color:var(--fg);font:500 17px var(--f-body);padding:0 16px}
+.mse-head button{height:48px;padding:0 18px;border:1px solid var(--line-2);background:var(--raise);color:var(--fg);border-radius:9px;font:600 16px var(--f-body);cursor:pointer}
+.mse-main{display:grid;grid-template-columns:210px 380px minmax(0,1fr);flex:1;min-height:0}
+.mse-filter,.mse-results,.mse-detail{display:flex;flex-direction:column;min-width:0;min-height:0}
+.mse-filter{gap:12px;padding:21px 18px;background:var(--panel);border-right:1px solid var(--line)}
+.mse-filter h3,.mse-results h3{margin:0;color:var(--accent);font:700 15px var(--f-mono);letter-spacing:.1em}
+.mse-filter label{font-size:15px;color:var(--dim);margin-top:5px}
+.mse-filter select{height:43px;padding:0 8px;background:var(--ink);color:var(--fg);border:1px solid var(--line-2);border-radius:8px;font:500 15px var(--f-body)}
+.mse-filter label.mse-check{display:flex;gap:8px;align-items:center;margin:0;line-height:1.45}
+.mse-check input{width:17px;height:17px;accent-color:var(--accent)}
+.mse-filter button{height:44px;margin-top:auto;border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);border-radius:9px;font:600 15px var(--f-body);cursor:pointer}
+.mse-results{gap:14px;padding:20px 14px 0;border-right:1px solid var(--line)}
+.mse-results-head{padding:0 6px;display:flex;align-items:center;justify-content:space-between}
+#mseCount{font:600 14px var(--f-mono);color:var(--dim)}
+.mse-list{flex:1;min-height:0;overflow:auto;padding:0 2px 20px}
+.mse-item{display:block;width:100%;text-align:left;margin-bottom:9px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:13px 15px;color:var(--fg);cursor:pointer}
+.mse-item:hover,.mse-item[aria-selected=true]{border-color:var(--accent);background:var(--raise)}
+.mse-item b{display:block;font:700 16px/1.35 var(--f-mono);overflow-wrap:anywhere}
+.mse-item small{display:block;margin:7px 0;color:var(--accent);font:600 12px var(--f-mono)}
+.mse-item span{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;color:var(--dim);font-size:14px;line-height:1.45}
+.mse-none{padding:25px 14px;color:var(--dim);font-size:17px;line-height:1.55}
+.mse-detail{padding:20px 24px;gap:13px}
+.mse-detail h3{margin:0;font:800 28px/1.2 var(--f-display);overflow-wrap:anywhere}
+.mse-description{margin:0;max-height:70px;overflow:auto;color:var(--dim);font-size:17px;line-height:1.45}
+.mse-tags{display:flex;gap:7px;flex-wrap:wrap}
+.mse-tags span{padding:6px 9px;border:1px solid var(--line-2);border-radius:7px;background:var(--panel);color:var(--dim);font:600 13px var(--f-mono)}
+.mse-tags .em{color:var(--accent);border-color:var(--accent-line)}
+.mse-tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.mse-tabs button{padding:10px 12px;border:0;border-radius:8px;background:none;color:var(--dim);font:600 15px var(--f-body);cursor:pointer}
+.mse-tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-soft)}
+.mse-body{flex:1;min-height:0;overflow:auto}
+.mse-body .fe-panel{height:100%;min-height:250px}
+.mse-body .fe-tree{padding:12px}.mse-body .fe-row{font-size:14px;min-height:27px}
+.mse-body .fe-path{font-size:14px;padding:10px 14px}
+.mse-body .mse-learn{padding:10px 0}
+.mse-body .mse-learn p{margin:0 0 18px;font-size:18px;line-height:1.6;color:var(--dim)}
+.mse-actions{display:flex;align-items:center;gap:12px}
+.mse-actions button,.mse-actions a{min-height:44px;padding:11px 14px;box-sizing:border-box;border-radius:9px;font:700 14px var(--f-body);text-decoration:none}
+.mse-actions button{background:var(--accent);border:0;color:var(--on-accent);cursor:pointer}
+.mse-actions a{color:var(--accent);border:1px solid var(--accent-line)}
+.mse-tail{flex:none;display:flex;justify-content:space-between;padding:10px 20px;border-top:1px solid var(--line);color:var(--faint);font:500 13px var(--f-mono)}
+.mse-window button:focus-visible,.mse-window select:focus-visible,.mse-window input:focus-visible,.mse-window a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.mse-window{animation:none!important}}
+
 </style>
 
 <div class="app" id="app">
@@ -2104,11 +2157,53 @@ Top recommendation：第 1 張</div>
         </template>
       </section>
 
+
+      <div id="mseExplorer" class="mse-modal" role="dialog" aria-modal="true" aria-labelledby="mseTitle" data-interactive hidden>
+        <div class="mse-window">
+          <header class="mse-head">
+            <div class="mse-heading"><b id="mseTitle">SKILL EXPLORER</b><small>mattpocock / 27 Skills</small></div>
+            <input id="mseQuery" type="search" placeholder="搜尋 Skill 名稱、用途、檔案、關鍵字…" autocomplete="off" aria-label="搜尋 27 個 Skills">
+            <button id="mseClose" type="button">關閉 ×</button>
+          </header>
+          <div class="mse-main">
+            <aside class="mse-filter" aria-label="搜尋篩選">
+              <h3>FILTERS</h3>
+              <label for="mseCategory">分類</label>
+              <select id="mseCategory"><option value="">全部</option><option value="engineering">Engineering</option><option value="productivity">Productivity</option></select>
+              <label for="mseInvocation">觸發方式</label>
+              <select id="mseInvocation"><option value="">全部</option><option value="user">User-invoked</option><option value="model">Model-invoked</option></select>
+              <label for="mseLevel">影響層級</label>
+              <select id="mseLevel"><option value="">全部</option><option value="L0">L0 · 只對話</option><option value="L1">L1 · 寫文件</option><option value="L2">L2 · 程式與指令</option><option value="L3">L3 · 對外寫入</option></select>
+              <label class="mse-check"><input id="mseScripts" type="checkbox">包含 scripts/</label>
+              <label class="mse-check"><input id="mseExtras" type="checkbox">包含附屬檔案</label>
+              <button id="mseClear" type="button">清除搜尋與篩選</button>
+            </aside>
+            <section class="mse-results" aria-label="Skill 搜尋結果">
+              <div class="mse-results-head"><h3>SKILLS</h3><span id="mseCount" aria-live="polite">27 / 27</span></div>
+              <div class="mse-list" id="mseResults"></div>
+            </section>
+            <section class="mse-detail" aria-label="Skill 詳細資料">
+              <h3 id="mseDetailTitle">選擇 Skill</h3>
+              <p id="mseDetailDesc" class="mse-description"></p>
+              <div id="mseTags" class="mse-tags"></div>
+              <div class="mse-tabs" role="tablist" aria-label="Skill 內容">
+                <button role="tab" type="button" data-mse-tab="learn" aria-selected="true">用途</button>
+                <button role="tab" type="button" data-mse-tab="source" aria-selected="false">來源目錄</button>
+                <button role="tab" type="button" data-mse-tab="output" aria-selected="false">執行產物</button>
+              </div>
+              <div id="mseBody" class="mse-body"></div>
+              <div class="mse-actions"><button id="mseJump" type="button">跳至介紹頁</button><a id="mseSource" target="_blank" rel="noopener noreferrer" href="https://github.com/mattpocock/skills">官方 SKILL.md ↗</a></div>
+            </section>
+          </div>
+          <footer class="mse-tail"><span>上游快照 4ae2317 / v1.3.2 · L0–L3 為本簡報自訂</span><span>Esc 關閉 · 此視窗不執行 Skill</span></footer>
+        </div>
+      </div>
       <div class="sfoot" aria-hidden="true"><span id="fPart"></span><span class="brand"></span><span id="fIdx"></span></div>
     </div>
   </main>
 
   <nav class="bar" id="bar" aria-label="播放控制">
+    <button type="button" class="btn mse-open" id="mseOpen" aria-haspopup="dialog" aria-controls="mseExplorer">探索 Skills <b>27</b></button>
     <div class="btns">
       <button class="btn" id="bPrev" type="button" aria-label="上一步"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
       <button class="btn" id="bPlay" type="button" aria-pressed="false" aria-label="自動播放"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg><span class="lbl" id="bPlayL">自動播放</span></button>
