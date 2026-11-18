@@ -1,0 +1,66 @@
+name: Validate Matt Skills deck
+
+on:
+  push:
+    branches:
+      - main
+      - feat/matt-skills-project-flows-explorer-20261118
+    paths:
+      - 'pub/mattpocock-skills/index.html'
+      - 'doc/mattpocock-skills/DESIGN.md'
+      - 'doc/mattpocock-skills/plan.md'
+      - 'doc/mattpocock-skills/acceptance.mjs'
+      - 'doc/mattpocock-skills/check-explorer.mjs'
+      - '.github/workflows/validate-matt-skills.yml'
+  pull_request:
+    paths:
+      - 'pub/mattpocock-skills/index.html'
+      - 'doc/mattpocock-skills/**'
+      - '.github/workflows/validate-matt-skills.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate source snapshots and JS
+        shell: pwsh
+        run: node doc/mattpocock-skills/acceptance.mjs
+      - name: Install Playwright
+        shell: pwsh
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium
+      - name: Check full deck (normal)
+        shell: pwsh
+        run: |
+          $env:PLAYWRIGHT_DIR = (Get-Location).Path
+          node tools/check-deck.mjs pub/mattpocock-skills/index.html --no-shots
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Check full deck (reduced motion)
+        shell: pwsh
+        run: |
+          $env:PLAYWRIGHT_DIR = (Get-Location).Path
+          node tools/check-deck.mjs pub/mattpocock-skills/index.html --reduced --no-shots
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Check searchable Explorer
+        shell: pwsh
+        run: |
+          $env:PLAYWRIGHT_DIR = (Get-Location).Path
+          $env:MATT_EXPLORER_SHOT = "$env:RUNNER_TEMP\matt-explorer.png"
+          node doc/mattpocock-skills/check-explorer.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Upload Explorer screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: matt-skills-explorer
+          path: ${{ runner.temp }}\matt-explorer.png
+          if-no-files-found: ignore
