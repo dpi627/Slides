@@ -1,0 +1,40 @@
+/* THEME:BEGIN cloudflare
+   色票取自 Cloudflare Kumo logo 元件：#FF5E1F、#FF9911、#404041。
+   詳見 doc/cloudflare-free-stack/DESIGN.md；僅適用於本主題。 */
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Sora:wght@600;700;800&display=swap");
+:root{
+  color-scheme:dark;
+  --void:#0A0C12;
+  --ink:#10141D;
+  --panel:#19202B;
+  --raise:#26303D;
+  --line:rgba(207,212,220,.13);
+  --line-2:rgba(207,212,220,.27);
+  --grid:rgba(207,212,220,.045);
+  --fg:#FFF7EE;
+  --dim:#CFD4DC;
+  --faint:#9AA5B3;
+  --accent:#FF9911;
+  --on-accent:#14171E;
+  --ok:#6EE7B7;
+  --fail:#FF8E8E;
+  --run:#83C7FF;
+  --code:#0A101A;
+  --code-fg:#E9EDF3;
+  --syn-c:#90A0B2;
+  --syn-k:#85C7FF;
+  --syn-s:#FFC67A;
+  --syn-e:#FFA2C5;
+  --syn-v:#A5ECB2;
+  --syn-p:#DAC0FF;
+  --syn-x:#78E3D3;
+  --ps:#132037;
+  --f-display:"Sora","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono","Cascadia Mono",Consolas,"Noto Sans TC",monospace;
+  --radius:18px;
+  --radius-sm:10px;
+  --brand-logo:none;
+  --brand-w:0px;
+}
+/* THEME:END */

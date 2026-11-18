@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Cloudflare 免費服務入門 — 五種核心服務與實作</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* THEME:BEGIN cloudflare
+   色票取自 Cloudflare Kumo logo 元件：#FF5E1F、#FF9911、#404041。
+   詳見 doc/cloudflare-free-stack/DESIGN.md；僅適用於本主題。 */
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Sora:wght@600;700;800&display=swap");
+:root{
+  color-scheme:dark;
+  --void:#0A0C12;
+  --ink:#10141D;
+  --panel:#19202B;
+  --raise:#26303D;
+  --line:rgba(207,212,220,.13);
+  --line-2:rgba(207,212,220,.27);
+  --grid:rgba(207,212,220,.045);
+  --fg:#FFF7EE;
+  --dim:#CFD4DC;
+  --faint:#9AA5B3;
+  --accent:#FF9911;
+  --on-accent:#14171E;
+  --ok:#6EE7B7;
+  --fail:#FF8E8E;
+  --run:#83C7FF;
+  --code:#0A101A;
+  --code-fg:#E9EDF3;
+  --syn-c:#90A0B2;
+  --syn-k:#85C7FF;
+  --syn-s:#FFC67A;
+  --syn-e:#FFA2C5;
+  --syn-v:#A5ECB2;
+  --syn-p:#DAC0FF;
+  --syn-x:#78E3D3;
+  --ps:#132037;
+  --f-display:"Sora","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono","Cascadia Mono",Consolas,"Noto Sans TC",monospace;
+  --radius:18px;
+  --radius-sm:10px;
+  --brand-logo:none;
+  --brand-w:0px;
+}
+/* THEME:END */
+
+/* ---------- 衍生 token：由主題計算，換主題時自動跟著變 ---------- */
+:root{
+  --accent-soft:color-mix(in srgb,var(--accent) 12%,transparent);
+  --accent-line:color-mix(in srgb,var(--accent) 50%,transparent);
+  --ok-soft:color-mix(in srgb,var(--ok) 12%,transparent);
+  --fail-soft:color-mix(in srgb,var(--fail) 12%,transparent);
+  --run-soft:color-mix(in srgb,var(--run) 12%,transparent);
+  /* 程式碼視窗內的次要文字與分隔線：由視窗自己的顏色算出，淺色主題下深色視窗也看得清楚 */
+  --code-dim:color-mix(in srgb,var(--code-fg) 66%,var(--code));
+  --code-faint:color-mix(in srgb,var(--code-fg) 46%,var(--code));
+  --code-line:color-mix(in srgb,var(--code-fg) 13%,transparent);
+  --ease:cubic-bezier(.2,.75,.2,1);
+}
+/* Layout：1600×900 固定舞台，依視窗等比縮放置中；下方為播放控制列與可收合講稿 */
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--void);color:var(--fg);font-family:var(--f-body);-webkit-font-smoothing:antialiased;overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+p{margin:0}
+code{font-family:var(--f-mono)}
+
+/* ---------- 外框：舞台 + 控制列 + 講稿 ---------- */
+.app{height:100%;box-sizing:border-box;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:10px;padding-block:14px;background:var(--void)}
+.app:fullscreen{padding:14px 16px}
+.viewport{position:relative;min-height:0;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,.5));border-radius:20px;overflow:hidden;
+  background:radial-gradient(1100px 520px at 88% -8%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 62%),radial-gradient(900px 600px at -8% 108%,color-mix(in srgb,var(--run) 8%,transparent),transparent 60%),var(--ink);
+  box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px var(--line)}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%)}
+.sfoot{position:absolute;z-index:5;left:84px;right:84px;bottom:22px;display:flex;justify-content:space-between;align-items:center;font:500 15px var(--f-mono);color:var(--faint);pointer-events:none;transition:opacity .4s}
+.brand{width:var(--brand-w);height:22px;background:var(--brand-logo) center/contain no-repeat}
+.stage[data-s="0"] .sfoot{opacity:0}
+
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}
+.btns{display:flex;gap:8px}
+.btn{appearance:none;background:var(--panel);color:var(--fg);border:1px solid var(--line-2);border-radius:var(--radius-sm);height:40px;min-width:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 14px var(--f-body);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn .i-pause{display:none}
+.btn[aria-pressed="true"] .i-play{display:none}
+.btn[aria-pressed="true"] .i-pause{display:inline}
+.where{display:flex;gap:12px;align-items:baseline;min-width:0;max-width:280px;font-size:14px;color:var(--dim)}
+#wIdx{font:600 14px var(--f-mono);color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+#wTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.segs{flex:1;display:flex;gap:4px;min-width:180px}
+.seg{flex:1;height:24px;padding:0;background:none;border:0;cursor:pointer;position:relative;border-radius:3px}
+.seg::before,.seg::after{content:"";position:absolute;left:0;top:10px;height:4px;border-radius:2px}
+.seg::before{right:0;background:var(--line-2)}
+.seg::after{width:calc(var(--p,0)*100%);background:var(--accent);transition:width .35s var(--ease)}
+.seg:hover::before{background:var(--faint)}
+.notes{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 20px;max-height:26vh;overflow:auto;font-size:15px;line-height:1.75;color:var(--dim)}
+.notes h3{margin:0 0 6px;font:600 13px var(--f-mono);letter-spacing:.1em;color:var(--accent)}
+.notes ul{margin:0;padding-left:1.2em}
+.notes code{color:var(--fg);font-size:.92em}
+@media (max-width:760px){
+  .segs{order:5;flex-basis:100%}
+  #wTitle{display:none}
+  .btn .lbl{display:none}
+}
+
+/* ---------- 場景與進場 ---------- */
+.scene{position:absolute;inset:0;padding:60px 84px 64px;display:flex;flex-direction:column;gap:30px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.scene.active{opacity:1;visibility:visible;transition:opacity .45s ease}
+/* 不在畫面上的場景暫停 CSS 動畫，避免同時跑幾十個循環 */
+.scene:not(.active),.scene:not(.active) *{animation-play-state:paused!important}
+.sh{display:flex;flex-direction:column;gap:12px}
+.eyebrow{font:600 17px/1 var(--f-mono);letter-spacing:.14em;color:var(--accent)}
+.sh h2{margin:0;font:800 52px/1.15 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
+.fx{opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease) var(--d,0ms),transform .6s var(--ease) var(--d,0ms)}
+.fx.fade{transform:none}
+.fx.on{opacity:1;transform:none}
+.scene.instant .fx,.scene.instant .ln,.scene.instant .seg::after{transition:none!important}
+.typed{--w:calc(var(--n)*1ch);display:inline-block;vertical-align:bottom;white-space:nowrap;overflow:hidden;width:0;max-width:100%}
+.typed.em{--w:calc(var(--n)*1em)}
+.fx.on .typed:not(.done){animation:typing calc(var(--n)*26ms + 120ms) steps(var(--n),end) calc(var(--d,0ms) + 250ms) both}
+.typed.done{width:var(--w)}
+@keyframes typing{from{width:0}to{width:var(--w)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.chip{font:500 15px var(--f-body);color:var(--dim);border:1px solid var(--line-2);border-radius:7px;padding:3px 10px;white-space:nowrap}
+.punch{font:700 28px/1.45 var(--f-display);color:var(--fg)}
+.punch em{font-style:normal;color:var(--accent)}
+
+/* ---------- 程式碼視窗 ---------- */
+.win{background:var(--code);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.win-bar{flex:none;height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border-bottom:1px solid var(--code-line);font:500 14px var(--f-mono);color:var(--code-dim)}
+.win-bar span:last-child{color:var(--code-faint)}
+.win.ps{background:var(--ps)}
+.win.ps .win-bar{border-color:rgba(255,255,255,.12);color:#C9D6F2}
+pre.code{margin:0;padding:14px 0;font:400 var(--cfs,16px)/1.55 var(--f-mono);color:var(--code-fg);white-space:pre;overflow:hidden;counter-reset:ln var(--ln0,0);tab-size:2}
+.ln{display:block;padding-right:18px;transition:opacity .35s,background-color .35s,box-shadow .35s}
+.ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2ch;margin-right:2ch;text-align:right;color:var(--code-faint);opacity:.8}
+pre.code.focused .ln{opacity:.3}
+pre.code.focused .ln.hot{opacity:1;background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:inset 3px 0 var(--accent)}
+.t-c{color:var(--syn-c)}
+.t-k{color:var(--syn-k)}
+.t-s{color:var(--syn-s)}
+.t-e{color:var(--syn-e)}
+.t-v{color:var(--syn-v)}
+.t-p{color:var(--syn-p)}
+.t-x{color:var(--syn-x)}
+.win.ps .t-k,.t-k-ps{color:#FFFFFF;font-weight:600}
+
+/* ---------- 封面 ---------- */
+.s-title{justify-content:center;gap:34px;padding-left:110px}
+.s-title .eyebrow{font-size:20px}
+.title{margin:0;font:800 124px/1.04 var(--f-display);letter-spacing:-.02em}
+.title em{font-style:normal;color:var(--accent)}
+.title-sub{font-size:27px;line-height:1.65;color:var(--dim);max-width:31em}
+.keys{display:flex;flex-wrap:wrap;gap:26px;color:var(--faint);font-size:17px}
+kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:6px;padding:2px 8px;margin-right:6px;color:var(--dim)}
+
+/* ===================== Cloudflare 專屬場景樣式 ===================== */
+
+/* TOPIC tokens：Kumo brand orange */
+:root{--cf-orange:#FF5E1F;--cf-soft:color-mix(in srgb,var(--cf-orange) 14%,transparent)}
+.scene{gap:28px}.cf-body{flex:1;display:flex;flex-direction:column;gap:26px;min-height:0}
+.cf-cols{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:stretch;flex:1;min-height:0}
+.cf-lead{display:flex;flex-direction:column;justify-content:center;gap:25px;padding:18px}.cf-lead strong{font:800 56px/1.16 var(--f-display);color:var(--accent)}.cf-lead p{font-size:28px;line-height:1.57;color:var(--fg)}
+.cf-id{font:700 19px var(--f-mono);color:var(--cf-orange)}
+.cf-take{margin-top:auto;padding:14px 24px;border-left:5px solid var(--cf-orange);background:var(--cf-soft);font-size:24px;font-weight:700;border-radius:0 10px 10px 0}
+.cf-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-content:stretch;flex:1}
+.cf-cols>.cf-tiles{grid-template-columns:1fr}.cf-cols>.cf-tiles>.cf-card{padding:20px;gap:6px}
+.cf-cols>.cf-tiles>.cf-card h3{font-size:26px}.cf-cols>.cf-tiles>.cf-card p{font-size:19px}
+.cf-card{min-width:0;background:var(--panel);border:1px solid var(--line-2);border-radius:16px;padding:27px;display:flex;flex-direction:column;gap:17px}
+.cf-card.cur{border-color:var(--accent-line)}.cf-card em{font:700 17px var(--f-mono);font-style:normal;color:var(--cf-orange)}
+.cf-card h3{font:800 29px/1.3 var(--f-display);margin:0}.cf-card p{font-size:22px;line-height:1.55;color:var(--dim);overflow-wrap:anywhere}
+.cf-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-content:stretch;flex:1}
+.cf-metric{display:flex;flex-direction:column;gap:16px;justify-content:center;background:var(--panel);border:1px solid var(--line-2);border-radius:16px;padding:22px}
+.cf-metric b{font:800 43px/1.1 var(--f-display);color:var(--accent);white-space:nowrap}.cf-metric span{font-size:20px;color:var(--dim)}
+.win{min-height:0;align-self:start}.win .code{--cfs:18px;line-height:1.65}.cf-cols>.win{width:100%}
+.cf-pipeline{display:flex;gap:16px;align-items:center;justify-content:space-between;flex:1}
+.cf-step{flex:1;display:flex;flex-direction:column;gap:16px;text-align:center;justify-content:center;background:var(--panel);border:1px solid var(--line-2);border-radius:16px;padding:32px 14px;min-height:158px}
+.cf-step small{font:700 18px var(--f-mono);color:var(--cf-orange)}.cf-step b{font:800 32px var(--f-display)}.cf-step span{font-size:20px;color:var(--dim)}
+.cf-arrow{font:700 44px var(--f-display);color:var(--cf-orange)}
+.cf-arch{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:5px}
+.cf-arch-row{display:flex;gap:26px;justify-content:center;width:100%}
+.cf-node{min-width:195px;flex:1;max-width:475px;text-align:center;background:var(--panel);border:1px solid var(--accent-line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:7px}
+.cf-node small{color:var(--cf-orange);font:700 14px var(--f-mono)}.cf-node b{font:800 27px var(--f-display)}.cf-node span{font-size:18px;color:var(--dim)}.cf-line{font:700 26px var(--f-display);color:var(--cf-orange)}
+.cf-pairs{display:flex;flex-direction:column;gap:20px;justify-content:center}.cf-pairs>div{display:grid;grid-template-columns:1fr 1fr;gap:14px;background:var(--panel);border:1px solid var(--line-2);padding:23px;border-radius:12px;font:600 20px var(--f-mono)}
+.cf-pairs b{color:var(--accent)}.cf-pairs span{color:var(--fg);overflow-wrap:anywhere}
+.cf-table{display:flex;flex-direction:column;align-self:center;width:100%;border:1px solid var(--line-2);background:var(--panel);border-radius:14px;overflow:hidden}
+.cf-table>div{display:grid;grid-template-columns:.6fr 1.5fr 1fr;gap:10px;padding:24px;border-top:1px solid var(--line);font:600 25px var(--f-mono)}
+.cf-table>div:first-child{background:var(--raise);color:var(--accent);border:0}
+.cf-filetree{display:flex;flex-direction:column;align-self:center;gap:17px;width:100%;background:var(--panel);border:1px solid var(--line-2);border-radius:14px;padding:26px;font:600 21px var(--f-mono)}
+.cf-filetree b{color:var(--accent)}
+.cf-equation{display:flex;align-items:center;gap:26px;justify-content:center;padding:20px}
+.cf-equation>div{display:flex;flex-direction:column;gap:12px;text-align:center;padding:23px 28px;background:var(--panel);border:1px solid var(--line-2);border-radius:14px}
+.cf-equation small{font-size:18px;color:var(--dim)}.cf-equation b{font:800 48px var(--f-display);color:var(--accent)}.cf-equation strong{font-size:40px;color:var(--cf-orange)}.cf-equation .cf-hi{border-color:var(--accent)}
+.cf-choose{display:flex;flex-direction:column;gap:0;border:1px solid var(--line-2);border-radius:14px;overflow:hidden}
+.cf-choose>div{display:grid;grid-template-columns:1fr .65fr 1.5fr;gap:24px;padding:18px 28px;background:var(--panel);border-bottom:1px solid var(--line);font-size:23px;align-items:center}
+.cf-choose>div strong{color:var(--accent);font:800 28px var(--f-display)}
+.cf-road{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;flex:1;align-content:center}
+.cf-road>div{display:flex;flex-direction:column;gap:25px;background:var(--panel);border:1px solid var(--line-2);border-radius:15px;padding:29px 18px}
+.cf-road em{font:700 20px var(--f-mono);font-style:normal;color:var(--cf-orange)}.cf-road b{font:800 29px var(--f-display)}.cf-road span{font-size:21px;color:var(--dim)}
+.cf-source{display:flex;gap:18px;flex-wrap:wrap;font:600 16px var(--f-mono);color:var(--dim)}.cf-source b{color:var(--accent)}
+.cf-pills{display:flex;gap:12px}.cf-pills span{border:1px solid var(--accent-line);background:var(--accent-soft);border-radius:50px;padding:9px 16px;color:var(--accent);font:700 16px var(--f-mono)}
+.s-title{padding-left:110px;gap:28px}.s-title .title{font-size:104px;line-height:1.16}.s-title .title-sub{font-size:27px;max-width:960px}
+.cf-orb{position:absolute;right:-120px;top:-125px;width:640px;height:640px;border-radius:50%;background:radial-gradient(circle at 40% 45%,var(--cf-orange),var(--accent) 27%,transparent 66%);opacity:.24;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.cf-card,.cf-step,.cf-node{transition:none!important}}
+
+@media (prefers-reduced-motion:reduce){
+  .scene,.fx,.ln,.seg::after{transition:none!important}
+  .typed{width:var(--w)!important;animation:none!important}
+}
+</style>
+
+<div class="app" id="app">
+  <main class="viewport" id="viewport">
+    <div class="stage" id="stage" data-s="0">
+
+      <section class="scene s-title active" data-title="封面" data-part="" data-dur="6500"><div class="cf-orb" aria-hidden="true"></div><p class="eyebrow">CLOUDFLARE / DEVELOPERS FIELD GUIDE</p><h1 class="title">Cloudflare<br><em>免費服務入門</em></h1><p class="title-sub">五項核心服務：Workers · Pages · KV · D1 · R2<br>從架構觀念、免費配額到可以實作的程式碼。</p><div class="cf-pills"><span>WORKERS</span><span>PAGES</span><span>KV</span><span>D1</span><span>R2</span></div><div class="keys"><span><kbd>→</kbd>下一步</span><span><kbd>P</kbd>自動播放</span><span><kbd>N</kbd>講稿</span><span><kbd>F</kbd>全螢幕</span></div><template class="say"><li>本簡報以 Windows 工程師和少用 Cloudflare 的開發者為對象。</li><li>全程按右箭頭逐步展開，N 開講稿；無需連到 Cloudflare 即可閱讀。</li></template></section>
+
+<section class="scene" data-title="Cloudflare 不只是 CDN" data-part="第一部分 · Cloudflare 簡介" data-dur="7000,7000,7000"><header class="sh"><p class="eyebrow">第一部分 · Cloudflare 簡介</p><h2>Cloudflare 不只是 CDN</h2></header><div class="cf-body"><div class="cf-cols"><div class="cf-lead"><strong>雲端網路 + 開發者平台</strong><p>從 DNS、CDN、WAF 延伸到 Serverless API、網站部署和資料儲存。</p><div class="cf-take">沒有 VM，也能交付可連線的個人專案。</div></div><div class="cf-tiles"><div class="cf-card fx" data-in="0" data-cur="0"><em>01</em><h3>網路</h3><p>DNS、CDN、HTTPS、網站防護</p></div><div class="cf-card fx" data-in="1" data-cur="1"><em>02</em><h3>運算</h3><p>Workers 提供 HTTP API</p></div><div class="cf-card fx" data-in="2" data-cur="2"><em>03</em><h3>資料</h3><p>KV、D1、R2 管理不同資料</p></div></div></div></div><template class="say"><li>既有網站安全與網路服務是 Cloudflare 的經典用途。</li><li>這次重點是開發者平台的免費服務。</li></template></section>
+
+<section class="scene" data-title="為什麼個人開發者需要？" data-part="第一部分 · Cloudflare 簡介" data-dur="7000,7000,7000"><header class="sh"><p class="eyebrow">第一部分 · Cloudflare 簡介</p><h2>為什麼個人開發者需要？</h2></header><div class="cf-body"><div class="cf-tiles"><div class="cf-card fx" data-in="0" data-cur="0"><em>01</em><h3>維護負擔低</h3><p>不必先架 IIS、VM、資料庫伺服器</p></div><div class="cf-card fx" data-in="1" data-cur="1"><em>02</em><h3>適合小流量</h3><p>免費方案通常足夠支撐作品展示與小型工具</p></div><div class="cf-card fx" data-in="2" data-cur="2"><em>03</em><h3>與 .NET 並存</h3><p>C# 經由 HttpClient 使用 Worker API</p></div></div></div><template class="say"><li>Serverless 不是完全不付費，而是先不用自己管理 VM。</li><li>真正成本仍要檢查每項服務的 Free limits。</li></template></section>
+
+<section class="scene" data-title="五種服務組成一套架構" data-part="第一部分 · Cloudflare 簡介" data-dur="7000,7000,7000"><header class="sh"><p class="eyebrow">第一部分 · Cloudflare 簡介</p><h2>五種服務組成一套架構</h2></header><div class="cf-body"><div class="cf-arch"><div class="cf-node fx" data-in="0"><small>CLIENTS</small><b>WPF / Browser</b><span>桌面程式與瀏覽器</span></div><div class="cf-line fx" data-in="1">↓</div><div class="cf-arch-row fx" data-in="1"><div class="cf-node"><small>FRONTEND</small><b>Pages</b><span>網站／SPA</span></div><div class="cf-node"><small>BACKEND</small><b>Workers</b><span>API／驗證</span></div></div><div class="cf-line fx" data-in="2">↓</div><div class="cf-arch-row fx" data-in="2"><div class="cf-node"><small>SETTINGS</small><b>KV</b><span>設定／快取</span></div><div class="cf-node"><small>HISTORY</small><b>D1</b><span>SQL 紀錄</span></div><div class="cf-node"><small>FILES</small><b>R2</b><span>檔案／備份</span></div></div></div></div><template class="say"><li>Pages 負責畫面，Workers 負責 API，資料層依型態選擇 KV、D1、R2。</li><li>實際應讓 Workers／受控 Functions 存取資料，不把金鑰放在公開前端。</li></template></section>
+
+<section class="scene" data-title="建立第一個 Worker" data-part="第二部分 · Workers" data-dur="7000,7000,7000"><header class="sh"><p class="eyebrow">第二部分 · Workers</p><h2>建立第一個 Worker</h2></header><div class="cf-body"><div class="cf-cols"><div class="cf-tiles"><div class="cf-card fx" data-in="0" data-cur="0"><em>1</em><h3>安裝工具</h3><p>Node.js、npm，建立 Cloudflare 帳號</p></div><div class="cf-card fx" data-in="1" data-cur="1"><em>2</em><h3>建立專案</h3><p>選 Hello World → Worker only → TypeScript</p></div><div class="cf-card fx" data-in="2" data-cur="2"><em>3</em><h3>測試部署</h3><p>本機 dev，確認後 deploy</p></div></div><div class="win fx" data-in="0"><div class="win-bar"><span>Windows PowerShell</span><span>PS</span></div><pre class="code" data-lang="ps">npm create cloudflare@latest -- my-api
+cd my-api
+npx wrangler login
+npx wrangler dev
+# http://localhost:8787
+npx wrangler deploy</pre></div></div></div><template class="say"><li>C3 產生範例時請選 Worker only 和 TypeScript。</li><li>先在 localhost 測試，然後才部署到 workers.dev。</li></template></section>
+
+<section class="scene" data-title="Workers：免費額度與用途" data-part="第二部分 · Workers" data-dur="7000,7000,7000"><header class="sh"><p class="eyebrow">第二部分 · Workers</p><h2>Workers：免費額度與用途</h2></header><div class="cf-body"><div class="cf-cols"><div class="cf-lead"><span class="cf-id">01 / CORE</span><strong>Workers</strong><p>Serverless API、Webhook、第三方 API 代理、簡單排程。</p><div class="cf-take">等待網路／D1 的時間通常不計入 CPU 時間。</div></div><div class="cf-metrics"><div class="cf-metric fx" data-in="0"><b>100,000</b><span>requests / 日</span></div><div class="cf-metric fx" data-in="1"><b>10 ms</b><span>CPU / request</span></div><div class="cf-metric fx" data-in="2"><b>128 MB</b><span>記憶體</span></div><div class="cf-metric fx" data-in="2"><b>50</b><span>subrequests / request</span></div></div></div></div><template class="say"><li>100,000 次每日是 Free Worker 的 HTTP 請求額度。</li><li>CPU 10ms 非回應延遲，重運算工作需特別留意。</li></template></section>
+
+<section class="scene" data-title="Workers：可執行的 JSON API" data-part="第二部分 · Workers" data-dur="7000,7000,7000"><header class="sh"><p class="eyebrow">第二部分 · Workers</p><h2>Workers：可執行的 JSON API</h2></header><div class="cf-body"><div class="cf-cols"><div class="win fx" data-in="0"><div class="win-bar"><span>src/index.ts</span><span>TS</span></div><pre class="code" data-lang="ts">export default {
+  async fetch(request: Request): Promise&lt;Response&gt; {
+    return Response.json({
+      success: true,
+      message: "Hello Cloudflare",
+      at: new Date().toISOString()
+    });
+  }
+};</pre></div><div class="cf-tiles"><div class="cf-card fx" data-in="0" data-cur="0"><em>01</em><h3>修改</h3><p>將 Worker fetch Handler 回傳 JSON</p></div><div class="cf-card fx" data-in="1" data-cur="1"><em>02</em><h3>本地</h3><p>npx wrangler dev</p></div><div class="cf-card fx" data-in="2" data-cur="2"><em>03</em><h3>部署</h3><p>npx wrangler deploy</p></div></div></div></div><template class="say"><li>此為 Worker only 專案可直接替換的最小程式碼。</li><li>正式系統請加入授權、驗證與錯誤處理。</li></template></section>
+
+<section class="scene" data-title="Pages：Git 推送即更新網站" data-part="第三部分 · Pages" data-dur="7000,7000,7000"><header class="sh"><p class="eyebrow">第三部分 · Pages</p><h2>Pages：Git 推送即更新網站</h2></header><div class="cf-body"><div class="cf-cols"><div class="cf-lead"><span class="cf-id">02 / CORE</span><strong>Pages</strong><p>React、Vue、純 HTML、靜態儀表板或文件網站。</p><div class="cf-take">也可考慮新版 Workers Static Assets。</div></div><div class="cf-metrics"><div class="cf-metric fx" data-in="0"><b>500</b><span>builds / 月</span></div><div class="cf-metric fx" data-in="1"><b>20,000</b><span>檔案／站點</span></div><div class="cf-metric fx" data-in="1"><b>25 MiB</b><span>單一檔案</span></div><div class="cf-metric fx" data-in="2"><b>100</b><span>自訂網域／專案</span></div></div></div></div><template class="say"><li>Pages Free 每月最多 500 次建置，單一專案最多 20,000 檔案。</li><li>純靜態內容與動態 Pages Functions 的請求模型不同。</li></template></section>
+
+<section class="scene" data-title="Pages：從 Git 到線上網址" data-part="第三部分 · Pages" data-dur="7000,7000,7000"><header class="sh"><p class="eyebrow">第三部分 · Pages</p><h2>Pages：從 Git 到線上網址</h2></header><div class="cf-body"><div class="cf-pipeline"><div class="cf-step fx" data-in="0"><small>01</small><b>GitHub</b><span>Push 專案</span></div><span class="cf-arrow">→</span><div class="cf-step fx" data-in="1"><small>02</small><b>Pages Build</b><span>npm run build</span></div><span class="cf-arrow">→</span><div class="cf-step fx" data-in="2"><small>03</small><b>pages.dev</b><span>HTTPS 網站</span></div></div><div class="cf-tiles"><div class="cf-card fx" data-in="0" data-cur="0"><em>Vite</em><h3>常用設定</h3><p>Build = npm run build；Output = dist</p></div><div class="cf-card fx" data-in="1" data-cur="1"><em>Gitea</em><h3>無原生 Git 整合</h3><p>由 Windows Runner 建置後使用 Wrangler Direct Upload</p></div></div><div class="cf-take">npx wrangler pages deploy ./dist --project-name my-site</div></div><template class="say"><li>Dashboard 內選 Workers & Pages、Pages、Connect to Git。</li><li>自架 Gitea 可以用 Runner 完成建置，使用 CLI 上傳；必須先建立 Pages 專案。</li></template></section>
+
+<section class="scene" data-title="KV：Key → Value，不必建表" data-part="第四部分 · KV" data-dur="7000,7000,7000"><header class="sh"><p class="eyebrow">第四部分 · KV</p><h2>KV：Key → Value，不必建表</h2></header><div class="cf-body"><div class="cf-cols"><div class="cf-lead"><span class="cf-id">03 / CORE</span><strong>Workers KV</strong><p>適合版本號、設定、Feature Flags、快取、少量 JSON。</p><div class="cf-take">偏向讀多寫少，不是 SQL 或 Redis 的完整替代。</div></div><div class="cf-pairs"><div class="fx" data-in="0"><b>app:theme</b><span>dark</span></div><div class="fx" data-in="1"><b>app:version</b><span>1.2.0</span></div><div class="fx" data-in="2"><b>device:pc01</b><span>{"enabled":true}</span></div></div></div></div><template class="say"><li>每個 Key 對應 Value，讀取不必先定義資料表。</li><li>Namespace 是組織 Key 的容器。</li></template></section>
+
+<section class="scene" data-title="KV：免費額度，讀寫要分開" data-part="第四部分 · KV" data-dur="7000,7000"><header class="sh"><p class="eyebrow">第四部分 · KV</p><h2>KV：免費額度，讀寫要分開</h2></header><div class="cf-body"><div class="cf-metrics"><div class="cf-metric fx" data-in="0"><b>1 GB</b><span>總儲存量</span></div><div class="cf-metric fx" data-in="0"><b>100,000</b><span>讀取／日</span></div><div class="cf-metric fx" data-in="1"><b>1,000</b><span>寫入／日</span></div><div class="cf-metric fx" data-in="1"><b>1 次／秒</b><span>同一 Key 的寫入頻率</span></div></div></div><template class="say"><li>免費方案有每個操作類型不同的配額；也有刪除及列舉限制。</li><li>單一 Key 一秒最多寫一次，即使每日總寫入量沒有超額。</li></template></section>
+
+<section class="scene" data-title="KV：不是即時一致的資料庫" data-part="第四部分 · KV" data-dur="7000,7000,7000"><header class="sh"><p class="eyebrow">第四部分 · KV</p><h2>KV：不是即時一致的資料庫</h2></header><div class="cf-body"><div class="cf-pipeline"><div class="cf-step fx" data-in="0"><small>DEVICE A</small><b>寫入 v2</b><span>新設定</span></div><span class="cf-arrow">⇢</span><div class="cf-step fx" data-in="1"><small>KV</small><b>節點快取</b><span>傳播可能延遲</span></div><span class="cf-arrow">⇢</span><div class="cf-step fx" data-in="2"><small>DEVICE B</small><b>可能讀到 v1</b><span>舊設定</span></div></div><div class="cf-take">最終一致性：其他節點可能 60 秒或更久才看見寫入結果。</div></div><template class="say"><li>KV 適合高頻讀取低頻寫入，跨節點同步可有延遲。</li><li>需要交易與強一致時，應選用其他資料機制。</li></template></section>
+
+<section class="scene" data-title="KV：建立 Namespace 與 Binding" data-part="第四部分 · KV" data-dur="7000,7000"><header class="sh"><p class="eyebrow">第四部分 · KV</p><h2>KV：建立 Namespace 與 Binding</h2></header><div class="cf-body"><div class="cf-cols"><div class="win fx" data-in="0"><div class="win-bar"><span>PowerShell</span><span>PS</span></div><pre class="code" data-lang="ps">npx wrangler kv namespace create SETTINGS
+# 記下輸出的 Namespace ID
+npx wrangler dev</pre></div><div class="win fx" data-in="1"><div class="win-bar"><span>wrangler.jsonc（片段）</span><span>JS</span></div><pre class="code" data-lang="js">{
+  "kv_namespaces": [{
+    "binding": "SETTINGS",
+    "id": "YOUR_NAMESPACE_ID"
+  }]
+}
+await env.SETTINGS.put("theme", "dark");
+const value = await env.SETTINGS.get("theme");</pre></div></div></div><template class="say"><li>wrangler.jsonc 與 TypeScript 片段在畫面上合併展示，實際請放到不同檔案。</li><li>在專案既有 wrangler.jsonc 加入 kv_namespaces，不要蓋掉其他設定。</li></template></section>
+
+<section class="scene" data-title="D1：有結構的 SQL 資料" data-part="第五部分 · D1" data-dur="7000"><header class="sh"><p class="eyebrow">第五部分 · D1</p><h2>D1：有結構的 SQL 資料</h2></header><div class="cf-body"><div class="cf-cols"><div class="cf-lead"><span class="cf-id">04 / CORE</span><strong>D1 Database</strong><p>裝置歷史紀錄、工作日誌、清單、關聯資料及 SQL 篩選。</p><div class="cf-take">基於 SQLite；不是 SQL Server T-SQL。</div></div><div class="cf-table"><div><b>id</b><b>device</b><b>minutes</b></div><div><span>1</span><span>PC-01</span><span>15</span></div><div><span>2</span><span>PC-02</span><span>30</span></div><div><span>3</span><span>PC-03</span><span>45</span></div></div></div></div><template class="say"><li>D1 用 SQL 進行查詢、索引及資料整理，適合需要歷史資料的應用。</li><li>不是所有 SQL Server 專屬的函式或 Stored Procedure 都能照搬。</li></template></section>
+
+<section class="scene" data-title="D1：Rows Read 不等於請求數" data-part="第五部分 · D1" data-dur="7000,7000"><header class="sh"><p class="eyebrow">第五部分 · D1</p><h2>D1：Rows Read 不等於請求數</h2></header><div class="cf-body"><div class="cf-metrics"><div class="cf-metric fx" data-in="0"><b>5,000,000</b><span>rows read / 日</span></div><div class="cf-metric fx" data-in="0"><b>100,000</b><span>rows written / 日</span></div><div class="cf-metric fx" data-in="1"><b>5 GB</b><span>總儲存量</span></div><div class="cf-metric fx" data-in="1"><b>500 MB</b><span>單一資料庫上限</span></div></div></div><template class="say"><li>每次查詢讀取的 Row 量與掃描策略有關，不等於執行幾次 SELECT。</li><li>Free 帳號最多 10 個 D1 DB。</li></template></section>
+
+<section class="scene" data-title="D1：建立資料表與查詢" data-part="第五部分 · D1" data-dur="7000,7000"><header class="sh"><p class="eyebrow">第五部分 · D1</p><h2>D1：建立資料表與查詢</h2></header><div class="cf-body"><div class="cf-cols"><div class="win fx" data-in="0"><div class="win-bar"><span>PowerShell</span><span>PS</span></div><pre class="code" data-lang="ps">npx wrangler d1 create personal-db
+# 建立 schema.sql
+npx wrangler d1 execute personal-db `
+  --remote --file=./schema.sql</pre></div><div class="win fx" data-in="1"><div class="win-bar"><span>schema.sql / Worker 片段</span><span>JS</span></div><pre class="code" data-lang="js">CREATE TABLE events (
+  id INTEGER PRIMARY KEY,
+  device_id TEXT NOT NULL,
+  minutes INTEGER NOT NULL
+);
+CREATE INDEX ix_device ON events(device_id);
+
+// Worker TypeScript
+const rows = await env.DB.prepare(
+  "SELECT * FROM events WHERE device_id = ?"
+).bind("PC-01").all();</pre></div></div></div><template class="say"><li>本頁混合 SQL 與 TypeScript 示意，請依檔案拆開存放。</li><li>特別注意 --remote 會修改遠端 D1，避免不小心只建立本機 DB。</li></template></section>
+
+<section class="scene" data-title="R2：儲存圖片、報表與檔案" data-part="第六部分 · R2" data-dur="7000"><header class="sh"><p class="eyebrow">第六部分 · R2</p><h2>R2：儲存圖片、報表與檔案</h2></header><div class="cf-body"><div class="cf-cols"><div class="cf-lead"><span class="cf-id">05 / CORE</span><strong>R2 Storage</strong><p>S3 相容物件儲存；報表、圖片、備份和附件可直接用 Object Key 管理。</p><div class="cf-take">R2 Bucket 預設不公開。</div></div><div class="cf-filetree"><b>personal-files/</b><span>├─ reports/</span><span>│  ├─ monthly.csv</span><span>│  └─ usage.json</span><span>└─ images/</span><span>　 └─ capture.png</span></div></div></div><template class="say"><li>以 Bucket 與 Key 管理檔案，不是 SQL，亦不是免費無上限的個人雲端硬碟。</li><li>私有備份與文件不要直接公開 Bucket。</li></template></section>
+
+<section class="scene" data-title="R2：每月免費額度" data-part="第六部分 · R2" data-dur="7000,7000"><header class="sh"><p class="eyebrow">第六部分 · R2</p><h2>R2：每月免費額度</h2></header><div class="cf-body"><div class="cf-metrics"><div class="cf-metric fx" data-in="0"><b>10 GB-month</b><span>Standard 儲存量</span></div><div class="cf-metric fx" data-in="0"><b>1,000,000</b><span>Class A / 月</span></div><div class="cf-metric fx" data-in="1"><b>10,000,000</b><span>Class B / 月</span></div><div class="cf-metric fx" data-in="1"><b>免費</b><span>網際網路 egress</span></div></div></div><template class="say"><li>免費儲存額度為 GB-month，需考慮佔用的大小與時間。</li><li>只有 Standard 儲存方案適用這組免費配額；超額可能有費用。</li></template></section>
+
+<section class="scene" data-title="R2：Bucket 與 Worker 存取" data-part="第六部分 · R2" data-dur="7000,7000"><header class="sh"><p class="eyebrow">第六部分 · R2</p><h2>R2：Bucket 與 Worker 存取</h2></header><div class="cf-body"><div class="cf-cols"><div class="win fx" data-in="0"><div class="win-bar"><span>PowerShell</span><span>PS</span></div><pre class="code" data-lang="ps">npx wrangler r2 bucket create personal-files
+# wrangler.jsonc 綁定 BUCKET
+# 以 Workers API 寫入私有 Bucket</pre></div><div class="win fx" data-in="1"><div class="win-bar"><span>Worker Handler 片段</span><span>TS</span></div><pre class="code" data-lang="ts">if (!request.body) {
+  return new Response("Empty", { status: 400 });
+}
+await env.BUCKET.put(
+  "reports/usage.json", request.body
+);
+const file = await env.BUCKET.get("reports/usage.json");
+if (!file) return new Response("404", {status:404});
+return new Response(file.body);</pre></div></div></div><template class="say"><li>正式 Worker 需先設定 BUCKET 的 r2_buckets Binding。</li><li>確認 request.body 不是 null，避免程式型別或執行錯誤。</li></template></section>
+
+<section class="scene" data-title="三台設備，每 15 分鐘同步" data-part="第七部分 · 實務整合" data-dur="7000,7000,7000"><header class="sh"><p class="eyebrow">第七部分 · 實務整合</p><h2>三台設備，每 15 分鐘同步</h2></header><div class="cf-body"><div class="cf-equation"><div class="fx" data-in="0"><small>設備數</small><b>3 台</b></div><strong>×</strong><div class="fx" data-in="1"><small>每台每日</small><b>96 次</b></div><strong>=</strong><div class="fx cf-hi" data-in="2"><small>每日上報</small><b>288 次</b></div></div><div class="cf-tiles"><div class="cf-card fx" data-in="0" data-cur="0"><em>Workers</em><h3>接受上報</h3><p>驗證裝置身份與 HTTP Payload</p></div><div class="cf-card fx" data-in="1" data-cur="1"><em>D1</em><h3>保留歷史</h3><p>每筆時間、裝置、用量</p></div><div class="cf-card fx" data-in="2" data-cur="2"><em>KV</em><h3>存少量設定</h3><p>應用程式偏好與快取</p></div></div><div class="cf-take">288 次／日僅代表上報筆數，不等於全部讀寫或 API 使用量。</div></div><template class="say"><li>一小時四次，一天 96 次；三台裝置每天合計 288 次。</li><li>KV 若採每台獨立 Key，仍有最終一致性限制；若要保留歷史，選 D1。</li></template></section>
+
+<section class="scene" data-title=".NET 10：用 HttpClient 接 API" data-part="第七部分 · 實務整合" data-dur="7000,7000,7000"><header class="sh"><p class="eyebrow">第七部分 · 實務整合</p><h2>.NET 10：用 HttpClient 接 API</h2></header><div class="cf-body"><div class="cf-cols"><div class="win fx" data-in="0"><div class="win-bar"><span>Program.cs</span><span>CS</span></div><pre class="code" data-lang="cs">using System.Net.Http.Json;
+
+using var client = new HttpClient {
+  BaseAddress = new Uri(
+    "https://your-worker.workers.dev")
+};
+var config = await client.GetFromJsonAsync&lt;AppConfig&gt;(
+  "/api/config");
+Console.WriteLine(config?.Theme);
+public sealed record AppConfig(string Theme);</pre></div><div class="cf-tiles"><div class="cf-card fx" data-in="0" data-cur="0"><em>01</em><h3>Worker 路由</h3><p>提供 GET /api/config 且回傳 JSON</p></div><div class="cf-card fx" data-in="1" data-cur="1"><em>02</em><h3>資料封裝</h3><p>Workers 讀取 KV、D1、R2</p></div><div class="cf-card fx" data-in="2" data-cur="2"><em>03</em><h3>安全</h3><p>正式系統勿在用戶端硬編共享 Secret</p></div></div></div></div><template class="say"><li>這是 C# 呼叫方式，前提是 Worker 端另外實作路由及授權。</li><li>公開的桌面用戶端應使用合適的裝置認證，而不是內嵌共用 Secret。</li></template></section>
+
+<section class="scene" data-title="資料選型：從使用目的決定" data-part="第七部分 · 實務整合" data-dur="7000,7000,7000,7000"><header class="sh"><p class="eyebrow">第七部分 · 實務整合</p><h2>資料選型：從使用目的決定</h2></header><div class="cf-body"><div class="cf-choose"><div class="fx" data-in="0"><span>低頻設定</span><strong>KV</strong><span>Key 快速讀取</span></div><div class="fx" data-in="1"><span>歷史用量</span><strong>D1</strong><span>SQL 查詢與索引</span></div><div class="fx" data-in="2"><span>CSV / 圖片 / ZIP</span><strong>R2</strong><span>Object Storage</span></div><div class="fx" data-in="3"><span>儀表板</span><strong>Pages</strong><span>靜態網站</span></div><div class="fx" data-in="3"><span>API / Webhook</span><strong>Workers</strong><span>邏輯與授權</span></div></div></div><template class="say"><li>不要用 KV 代替需要強一致性的關聯式資料庫。</li><li>資料類型可以決定儲存服務，而不是習慣所有資料塞同一種服務。</li></template></section>
+
+<section class="scene" data-title="其他免費服務：按需求加裝" data-part="第八部分 · 延伸推薦" data-dur="7000,7000,7000"><header class="sh"><p class="eyebrow">第八部分 · 延伸推薦</p><h2>其他免費服務：按需求加裝</h2></header><div class="cf-body"><div class="cf-tiles"><div class="cf-card fx" data-in="0" data-cur="0"><em>NETWORK</em><h3>DNS + CDN</h3><p>網域解析、快取、HTTPS</p></div><div class="cf-card fx" data-in="0" data-cur="0"><em>SECURITY</em><h3>WAF + Turnstile</h3><p>流量防護與機器人驗證</p></div><div class="cf-card fx" data-in="1" data-cur="1"><em>LOCAL</em><h3>Cloudflare Tunnel</h3><p>開發時安全連線本機服務</p></div><div class="cf-card fx" data-in="1" data-cur="1"><em>INSIGHTS</em><h3>Web Analytics</h3><p>免費網站流量統計</p></div><div class="cf-card fx" data-in="2" data-cur="2"><em>EMAIL</em><h3>Email Routing</h3><p>網域收件與轉寄</p></div><div class="cf-card fx" data-in="2" data-cur="2"><em>AI / JOBS</em><h3>Cron + Queues + AI</h3><p>排程、訊息、模型推論及 API 管理</p></div></div><div class="cf-take">進階：Durable Objects · Vectorize · Hyperdrive</div></div><template class="say"><li>這些服務有各自限制與收費規則，未在簡報內完整展開。</li><li>Cloudflare Tunnel Quick Tunnel 不等於具授權的正式公開服務。</li></template></section>
+
+<section class="scene" data-title="免費方案的四個實務提醒" data-part="第八部分 · 延伸推薦" data-dur="7000,7000"><header class="sh"><p class="eyebrow">第八部分 · 延伸推薦</p><h2>免費方案的四個實務提醒</h2></header><div class="cf-body"><div class="cf-tiles"><div class="cf-card fx" data-in="0" data-cur="0"><em>01</em><h3>容量與費用</h3><p>R2 儲存與操作超額可能計費</p></div><div class="cf-card fx" data-in="0" data-cur="0"><em>02</em><h3>一致性</h3><p>KV 不是交易型強一致儲存</p></div><div class="cf-card fx" data-in="1" data-cur="1"><em>03</em><h3>憑證管理</h3><p>API Secret 應存 Workers Secret，非公開 SPA 或桌面程式</p></div><div class="cf-card fx" data-in="1" data-cur="1"><em>04</em><h3>分開環境</h3><p>測試與正式資料分離，觀察 Cloudflare Dashboard 用量</p></div></div></div><template class="say"><li>Workers、KV、D1 可能因免費配額耗盡而限制操作，R2 也有帳務風險。</li><li>外部第三方模型 API 的費用不包含在 Cloudflare 免費額度內。</li></template></section>
+
+<section class="scene" data-title="建議的動手順序" data-part="第九部分 · 總結" data-dur="7000,7000,7000,7000"><header class="sh"><p class="eyebrow">第九部分 · 總結</p><h2>建議的動手順序</h2></header><div class="cf-body"><div class="cf-road"><div class="fx" data-in="0"><em>01</em><b>Pages</b><span>部署靜態 SPA</span></div><div class="fx" data-in="1"><em>02</em><b>Workers</b><span>完成 JSON API</span></div><div class="fx" data-in="2"><em>03</em><b>KV</b><span>存取設定</span></div><div class="fx" data-in="3"><em>04</em><b>D1</b><span>建立歷史紀錄</span></div><div class="fx" data-in="3"><em>05</em><b>R2</b><span>上傳報表</span></div></div><div class="cf-take">也可選 Workers Static Assets 代替 Pages 作為新的前端部署方案。</div></div><template class="say"><li>每個服務可獨立學習；先完成 Workers 和 KV／D1 已能實作多裝置同步原型。</li><li>五個核心服務沒有要求一次全部導入。</li></template></section>
+
+<section class="scene" data-title="五種能力，帶走一套雲端基礎" data-part="第九部分 · 總結" data-dur="7000,7000,7000"><header class="sh"><p class="eyebrow">第九部分 · 總結</p><h2>五種能力，帶走一套雲端基礎</h2></header><div class="cf-body"><div class="cf-tiles"><div class="cf-card fx" data-in="0" data-cur="0"><em>01</em><h3>Workers</h3><p>API／運算</p></div><div class="cf-card fx" data-in="0" data-cur="0"><em>02</em><h3>Pages</h3><p>前端網站</p></div><div class="cf-card fx" data-in="1" data-cur="1"><em>03</em><h3>KV</h3><p>設定／快取</p></div><div class="cf-card fx" data-in="1" data-cur="1"><em>04</em><h3>D1</h3><p>SQL 歷史</p></div><div class="cf-card fx" data-in="2" data-cur="2"><em>05</em><h3>R2</h3><p>檔案／備份</p></div></div><div class="cf-source"><b>官方來源</b><span>developers.cloudflare.com/workers/</span><span>developers.cloudflare.com/kv/</span><span>developers.cloudflare.com/d1/</span><span>developers.cloudflare.com/r2/</span></div><div class="cf-take">研究與資料來源詳見 doc/cloudflare-free-stack/research.md。</div></div><template class="say"><li>資料及免費額度查核基準為 2026-11-16，正式導入前請再閱讀官方最新定價與限制。</li><li>此簡報沒有連線帳號、沒有建立任何 Cloudflare 資源。</li></template></section>
+<div class="sfoot" aria-hidden="true"><span id="fPart"></span><span class="brand"></span><span id="fIdx"></span></div>
+    </div>
+  </main>
+
+  <nav class="bar" id="bar" aria-label="播放控制">
+    <div class="btns">
+      <button class="btn" id="bPrev" type="button" aria-label="上一步"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="btn" id="bPlay" type="button" aria-pressed="false" aria-label="自動播放"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg><span class="lbl" id="bPlayL">自動播放</span></button>
+      <button class="btn" id="bNext" type="button" aria-label="下一步"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="where"><span id="wIdx">00 / 00</span><span id="wTitle">封面</span></div>
+    <div class="segs" id="segs"></div>
+    <div class="btns">
+      <button class="btn" id="bReplay" type="button" aria-label="重播這一步"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5"/></svg></button>
+      <button class="btn" id="bNotes" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span class="lbl">講稿</span></button>
+      <button class="btn" id="bFull" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">全螢幕</span></button>
+    </div>
+  </nav>
+
+  <aside class="notes" id="notes" hidden><h3 id="notesH"></h3><ul id="notesL"></ul></aside>
+</div>
+
+<script>
+/* ==================== 播放器引擎（複製時整段保留，不放本主題的內容） ==================== */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const app = $('#app'), vp = $('#viewport'), stage = $('#stage');
+  const scenes = $$('.scene', stage);
+  const st = { s: 0, b: 0, playing: false };
+  const pad = n => String(n).padStart(2, '0');
+  const NOTES_KEY = 'deck-notes:' + document.title;
+
+  /* ---------- 程式碼上色（逐行 tokenizer） ---------- */
+  const RULES = {
+    yaml: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['e', /\$\{\{.*?\}\}/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['v', /\$[A-Za-z_]\w*/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    ps: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['v', /\$[A-Za-z_][\w:]*/y],
+      ['k-ps', /(?<![\w-])[A-Z][a-z]+-[A-Z][A-Za-z]+/y],
+      ['x', /(?<=^\s*)(?:git|dotnet|robocopy)\b/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    sh: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['k', /^\s*(?:\$|>|PS>)(?=\s)/y],
+      ['x', /(?<=^\s*(?:(?:\$|>|PS>)\s+)?)[a-z][\w.-]*/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    ts: [
+      ['c', /\/\/.*/y],
+      ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
+      ['p', /(?<![\w$])(?:import|from|const|async|await)\b/y],
+      ['x', /(?<![\w$.])(?:test|expect)\b/y],
+    ],
+    js: [
+      ['c', /\/\/.*|\/\*.*?\*\//y],
+      ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
+      ['p', /(?<![\w$])(?:import|from|export|default|const|let|var|new|function|return|async|await|class|extends|if|else|for|of|while)\b/y],
+      ['x', /(?<![\w$.])(?:THREE|Math|document|window|requestAnimationFrame)\b/y],
+      ['v', /(?<![\w$.])\d+(?:\.\d+)?(?![\w$])/y],
+    ],
+    cs: [
+      ['c', /\/\/.*/y],
+      ['s', /\$?"(?:[^"\\]|\\.)*"/y],
+      ['p', /(?<![\w$])(?:var|new|using|class|static|void|string)\b/y],
+      ['x', /(?<![\w.])(?:Console|File|DateTime)\b/y],
+    ],
+    md: [
+      ['k', /^#{1,6} .*/y],
+      ['p', /^---\s*$/y],
+      ['e', /^[\w-]+(?=:\s)/y],
+      ['v', /^\s*(?:[-*]|\d+\.)(?=\s)/y],
+      ['s', /`[^`]*`/y],
+      ['c', /<!--.*?-->/y],
+    ],
+    css: [
+      ['c', /\/\*.*?\*\//y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['p', /@[\w-]+/y],
+      ['k', /(?<![\w.:#-])-{0,2}[a-z][\w-]*(?=\s*:(?!:))/y],
+      ['x', /(?<![\w-])[a-z][\w-]*(?=\()/y],
+      ['v', /(?<![\w#.-])-?\.?\d[\d.]*(?:ms|s|px|deg|%|turn|em|fr)?(?![\w])/y],
+    ],
+    html: [
+      ['c', /<!--.*?-->/y],
+      ['s', /"[^"]*"/y],
+      ['k', /<\/?[\w-]+|\/?>/y],
+      ['p', /(?<=\s)[\w-]+(?==)/y],
+    ],
+  };
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  function tokenize(line, lang) {
+    const rules = RULES[lang] || [];
+    let out = '', plain = '', i = 0;
+    if (lang === 'yaml') {
+      const m = /^(\s*(?:-\s+)?)([\w.-]+)(?=:(?:\s|$))/.exec(line);
+      if (m) { out = esc(m[1]) + `<span class="t-k">${esc(m[2])}</span>`; i = m[0].length; }
+    }
+    while (i < line.length) {
+      let hit = null;
+      for (const [cls, re] of rules) {
+        re.lastIndex = i;
+        const m = re.exec(line);
+        if (m && m[0].length) { hit = [cls, m[0]]; break; }
+      }
+      if (hit) { out += esc(plain) + `<span class="t-${hit[0]}">${esc(hit[1])}</span>`; plain = ''; i += hit[1].length; }
+      else plain += line[i++];
+    }
+    return out + esc(plain);
+  }
+  $$('pre.code').forEach(pre => {
+    const lines = pre.textContent.replace(/\s+$/, '').split('\n');
+    pre.innerHTML = lines.map(l => `<span class="ln">${tokenize(l, pre.dataset.lang)}</span>`).join('');
+  });
+
+  /* ---------- 進場設定：打字長度、依序延遲 ---------- */
+  $$('.typed').forEach(el => el.style.setProperty('--n', [...el.textContent].length));
+  $$('[data-stagger]').forEach(box => {
+    const step = +box.dataset.stagger, count = {};
+    $$(':scope > .fx', box).forEach(el => {
+      const k = el.dataset.in || '0';
+      count[k] = (count[k] ?? -1) + 1;
+      el.style.setProperty('--d', count[k] * step + 'ms');
+    });
+  });
+
+  /* ---------- 計時器：換步驟時 flush，換場景時 cancel ---------- */
+  let timers = [];
+  function later(ms, fn) {
+    const t = { fn };
+    t.id = setTimeout(() => { timers = timers.filter(x => x !== t); fn(); }, ms);
+    timers.push(t);
+  }
+  function flush() { const ts = timers; timers = []; ts.forEach(t => { clearTimeout(t.id); t.fn(); }); }
+  function cancel() { timers.forEach(t => clearTimeout(t.id)); timers = []; }
+
+  /* ---------- 自訂動畫（hook）
+     deck.hook(name, fn)                       fn(scene, beat, animate)：每一步重建狀態
+     deck.hook(name, { enter, leave, beat })   enter(scene)／leave(scene)：開始、停止持續動畫 ---------- */
+  const HOOKS = {};
+  let entered = null, booted = false;
+  function callHook(sc, kind, ...args) {
+    const h = sc && HOOKS[sc.dataset.hook];
+    if (!h) return;
+    try {
+      if (typeof h === 'function') { if (kind === 'beat') h(sc, ...args); }
+      else h[kind]?.(sc, ...args);
+    } catch (e) { console.error(`[hook ${sc.dataset.hook}.${kind}]`, e); }
+  }
+  function hook(name, h) {
+    HOOKS[name] = h;
+    const sc = scenes[st.s];
+    if (booted && sc.dataset.hook === name) { callHook(sc, 'enter'); callHook(sc, 'beat', st.b, false); }
+  }
+  // 進場時重播 CSS keyframes；不播動畫（倒退、減少動態）時直接跳到結束狀態
+  function restartCss(sc, animate) {
+    if (!sc.getAnimations || !window.CSSAnimation) return;
+    for (const a of sc.getAnimations({ subtree: true })) {
+      if (!(a instanceof CSSAnimation)) continue;
+      try {
+        if (animate) a.currentTime = 0;
+        else if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish();
+      } catch (e) {}
+    }
+  }
+
+  /* ---------- 步驟（beat）套用 ---------- */
+  function beatsOf(sc) {
+    if (sc.dataset.beats) return +sc.dataset.beats;
+    const ks = $$('[data-in],[data-cur]', sc).map(e => +(e.dataset.in ?? e.dataset.cur));
+    $$('pre.code[data-focus]', sc).forEach(p => ks.push(p.dataset.focus.split('|').length - 1));
+    return Math.max(0, ...ks) + 1;
+  }
+  function ranges(str) {
+    const set = new Set();
+    str.split(',').filter(Boolean).forEach(p => {
+      const [a, z] = p.split('-').map(Number);
+      for (let k = a; k <= (z || a); k++) set.add(k);
+    });
+    return set;
+  }
+  function applyBeat(sc, b, animate) {
+    if (!animate) sc.classList.add('instant');
+    $$('.fx', sc).forEach(el => {
+      const i = +(el.dataset.in || 0), o = el.dataset.out;
+      el.classList.toggle('on', b >= i && !(o !== undefined && b >= +o));
+    });
+    $$('.typed', sc).forEach(el => {
+      const on = el.closest('.fx')?.classList.contains('on');
+      if (!on) el.classList.remove('done');
+      else if (!animate) el.classList.add('done');
+    });
+    $$('[data-cur]', sc).forEach(el => el.classList.toggle('cur', +el.dataset.cur === b));
+    $$('pre.code[data-focus]', sc).forEach(pre => {
+      const list = pre.dataset.focus.split('|');
+      const set = ranges(list[Math.min(b, list.length - 1)]);
+      pre.classList.toggle('focused', set.size > 0);
+      $$('.ln', pre).forEach((ln, i) => ln.classList.toggle('hot', set.has(i + 1)));
+    });
+    sc.dataset.beat = b;
+    callHook(sc, 'beat', b, animate);
+    if (!animate) { void sc.offsetWidth; sc.classList.remove('instant'); }
+  }
+  function resetScene(sc) {
+    sc.classList.add('instant');
+    $$('.fx', sc).forEach(e => e.classList.remove('on'));
+    $$('.typed', sc).forEach(e => e.classList.remove('done'));
+    $$('.cur', sc).forEach(e => e.classList.remove('cur'));
+    void sc.offsetWidth;
+    sc.classList.remove('instant');
+  }
+
+  /* ---------- 導覽 ---------- */
+  function enter(s, b, animate) {
+    cancel();
+    const prev = scenes[st.s], sc = scenes[s];
+    animate = animate && !reduce.matches;
+    if (prev !== sc) prev.classList.remove('active');
+    if (entered !== sc) { callHook(entered, 'leave'); entered = sc; callHook(sc, 'enter'); }
+    if (animate) resetScene(sc);
+    sc.classList.add('active');
+    st.s = s; st.b = b;
+    applyBeat(sc, b, animate);
+    restartCss(sc, animate);
+    sync();
+  }
+  function step(dir) {
+    const sc = scenes[st.s];
+    if (dir > 0) {
+      if (st.b + 1 < beatsOf(sc)) { flush(); st.b++; applyBeat(sc, st.b, !reduce.matches); sync(); return true; }
+      if (st.s + 1 < scenes.length) { enter(st.s + 1, 0, true); return true; }
+      return false;
+    }
+    if (st.b > 0) { cancel(); st.b--; applyBeat(sc, st.b, false); sync(); return true; }
+    if (st.s > 0) { enter(st.s - 1, beatsOf(scenes[st.s - 1]) - 1, false); return true; }
+    return false;
+  }
+  // 重播目前這一步：前面的步驟立即完成，這一步重新播放
+  function replay() {
+    const sc = scenes[st.s], animate = !reduce.matches;
+    cancel();
+    callHook(sc, 'leave');
+    resetScene(sc);
+    callHook(sc, 'enter');
+    if (st.b > 0) applyBeat(sc, st.b - 1, false);
+    applyBeat(sc, st.b, animate);
+    restartCss(sc, animate);
+    if (st.playing) arm();
+  }
+  function nav(dir) { step(dir); if (st.playing) arm(); }
+  function jump(s) { enter(s, 0, true); if (st.playing) arm(); }
+
+  /* ---------- 控制列、進度、講稿 ---------- */
+  const segs = $('#segs');
+  const last = scenes.length - 1;
+  scenes.forEach((sc, i) => {
+    const b = document.createElement('button');
+    b.className = 'seg'; b.type = 'button';
+    b.title = `${pad(i)} ${sc.dataset.title}`;
+    b.setAttribute('aria-label', `跳到 ${pad(i)}：${sc.dataset.title}`);
+    b.addEventListener('click', () => jump(i));
+    segs.append(b);
+  });
+  const segEls = [...segs.children];
+  function sync() {
+    const sc = scenes[st.s], n = beatsOf(sc);
+    stage.dataset.s = st.s;
+    $('#wIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    $('#wTitle').textContent = sc.dataset.title;
+    $('#fPart').textContent = sc.dataset.part;
+    $('#fIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    segEls.forEach((el, i) => el.style.setProperty('--p', i < st.s ? 1 : i > st.s ? 0 : (st.b + 1) / n));
+    $('#notesH').textContent = `講稿 · ${pad(st.s)} ${sc.dataset.title}`;
+    $('#notesL').innerHTML = $('template.say', sc)?.innerHTML ?? '';
+    try { history.replaceState(null, '', '#s' + st.s); } catch (e) {}
+  }
+
+  let playT = 0, wake = null;
+  const bPlay = $('#bPlay');
+  function durOf(sc, b) {
+    const d = (sc.dataset.dur || '').split(',').map(Number);
+    return d[Math.min(b, d.length - 1)] || 5500;
+  }
+  function arm() {
+    clearTimeout(playT);
+    if (!st.playing) return;
+    playT = setTimeout(() => { if (step(1)) arm(); else setPlay(false); }, durOf(scenes[st.s], st.b));
+  }
+  async function setPlay(on) {
+    st.playing = on;
+    bPlay.setAttribute('aria-pressed', on);
+    $('#bPlayL').textContent = on ? '暫停' : '自動播放';
+    if (on) {
+      if (st.s === last && st.b === beatsOf(scenes[last]) - 1) enter(0, 0, true);
+      arm();
+      try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
+    } else {
+      clearTimeout(playT);
+      try { await wake?.release(); } catch (e) {}
+      wake = null;
+    }
+  }
+  const notes = $('#notes'), bNotes = $('#bNotes');
+  function showNotes(on) {
+    notes.hidden = !on;
+    bNotes.setAttribute('aria-pressed', on);
+    try { localStorage.setItem(NOTES_KEY, on ? '1' : '0'); } catch (e) {}
+  }
+  async function toggleFull() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await app.requestFullscreen();
+    } catch (e) {}
+  }
+  document.addEventListener('fullscreenchange', () => $('#bFull').setAttribute('aria-pressed', !!document.fullscreenElement));
+
+  $('#bPrev').addEventListener('click', () => nav(-1));
+  $('#bNext').addEventListener('click', () => nav(1));
+  $('#bReplay').addEventListener('click', replay);
+  bPlay.addEventListener('click', () => setPlay(!st.playing));
+  bNotes.addEventListener('click', () => showNotes(notes.hidden));
+  $('#bFull').addEventListener('click', toggleFull);
+  // 滑鼠點按鈕不搶焦點，空白鍵才會一直是「下一步」
+  $('#bar').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+
+  // 場景自己要用的按鍵：在 capture 階段 preventDefault，引擎就不處理
+  addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if ((k === ' ' || k === 'Enter') && e.target.closest?.('button')) return;
+    if (e.target.closest?.('input,textarea,select,[contenteditable]')) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); nav(1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); nav(-1); }
+    else if (k === 'Home') { e.preventDefault(); jump(0); }
+    else if (k === 'End') { e.preventDefault(); jump(last); }
+    else if (k === 'p' || k === 'P') setPlay(!st.playing);
+    else if (k === 'r' || k === 'R') replay();
+    else if (k === 'n' || k === 'N') showNotes(notes.hidden);
+    else if (k === 'f' || k === 'F') toggleFull();
+  });
+
+  // 點舞台前進；左右滑動切換。加了 data-interactive 的區塊（可拖曳、可操作的展示）不觸發換頁
+  let px = null, py = 0;
+  vp.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('[data-interactive]')) { px = null; return; }
+    px = e.clientX; py = e.clientY;
+  });
+  vp.addEventListener('pointerup', e => {
+    if (px === null) return;
+    const dx = e.clientX - px, dy = e.clientY - py;
+    px = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) nav(dx < 0 ? 1 : -1);
+    else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) nav(1);
+  });
+  vp.addEventListener('pointercancel', () => { px = null; });
+
+  /* ---------- 舞台縮放 ---------- */
+  function fit() {
+    const r = vp.getBoundingClientRect();
+    stage.style.setProperty('--s', Math.max(.05, Math.min(r.width / 1600, r.height / 900)));
+  }
+  new ResizeObserver(fit).observe(vp);
+  fit();
+
+  /* ---------- 對外介面：場景腳本、檢查工具用 ---------- */
+  window.deck = {
+    scenes, beatsOf, hook, later, replay,
+    get index() { return { s: st.s, b: st.b }; },
+    go(s, b = 0, animate = false) {
+      s = Math.min(Math.max(s, 0), last);
+      enter(s, Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1), animate);
+    },
+    next: () => nav(1),
+    prev: () => nav(-1),
+    // 讀主題 token，給 Canvas／WebGL 用，例如 deck.css('--accent')
+    css: name => getComputedStyle(stage).getPropertyValue(name).trim(),
+    get reduced() { return reduce.matches; },
+  };
+
+  /* ---------- 啟動 ---------- */
+  try { if (localStorage.getItem(NOTES_KEY) === '1') showNotes(true); } catch (e) {}
+  function boot(data) {
+    let s = 0, b = 0;
+    const m = /^#s(\d+)$/.exec(location.hash);
+    if (data && Number.isInteger(data.s)) { s = data.s; b = data.b | 0; }
+    else if (m) s = +m[1];
+    s = Math.min(Math.max(s, 0), last);
+    b = Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1);
+    enter(s, b, false);
+    booted = true;
+  }
+  window.claude?.hot?.snapshot?.(() => ({ s: st.s, b: st.b }));
+  window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+})();
+</script>
+
