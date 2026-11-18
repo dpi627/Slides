@@ -48,6 +48,8 @@ Slides/
 | `dotnet-skills` | .NET Agent Skills v2：17 個 Plugin、108 個 Skill，可搜尋 Explorer、行為風險提示、來源檔案總管與原創 SVG 插圖 | AI、開發流程、.NET | [research.md](doc/dotnet-skills/research.md) | [plan.md](doc/dotnet-skills/plan.md) | [index.html](pub/dotnet-skills/index.html) | — | v2 待驗收／未發佈 |
 | `clean-architecture` | 積木拆解軟體架構：可旋轉的 3D 積木小店逐層拆開，Clean Architecture 分層、Request／Response＋Handler（CQRS）、Dapper | 架構、3D | [research.md](doc/clean-architecture/research.md) | [plan.md](doc/clean-architecture/plan.md) | [index.html](pub/clean-architecture/index.html) | [Artifact](https://claude.ai/artifact/KV375Cimcdne2hVNs3qvCh) | v1 完成 |
 
+| `obsidian-ai-brain` | Obsidian × AI 第二大腦：原生功能、工具比較、Repo/docs Vault、AGENTS.md 與 AI Agent 知識管理 | AI、開發流程 | [research.md](doc/obsidian-ai-brain/research.md) | [plan.md](doc/obsidian-ai-brain/plan.md) | [index.html](pub/obsidian-ai-brain/index.html) | — | v1 待驗收／未發佈 |
+
 ## 新增主題
 
 照 [doc/conventions.md](doc/conventions.md) 的「新增主題流程」：
