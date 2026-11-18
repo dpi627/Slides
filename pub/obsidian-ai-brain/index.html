@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Obsidian 第二大腦</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* THEME:BEGIN obsidian-ai-brain
+   官方開發者色盤參考 Obsidian 深色紫色 #a882ff，其他色彩為本主題衍生。
+   此主題為自繪 UI 示意，並非官方 Obsidian 介面截圖。 */
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap");
+:root{
+  color-scheme:dark;
+  --void:#0c0a11;--ink:#15131b;--panel:#211e2b;--raise:#302b3c;
+  --line:rgba(222,207,255,.13);--line-2:rgba(222,207,255,.28);--grid:rgba(210,194,249,.035);
+  --fg:#f3efff;--dim:#b9b2ca;--faint:#817a93;
+  --accent:#a882ff;--on-accent:#181021;
+  --ok:#6cd6ae;--fail:#ff778b;--run:#8aafff;
+  --code:#14121b;--code-fg:#e3dcef;
+  --syn-c:#827a93;--syn-k:#bd9cff;--syn-s:#f1cf95;--syn-e:#ff93a0;--syn-v:#7ce9c5;--syn-p:#a7c4ff;--syn-x:#7acfe1;
+  --ps:#171329;
+  --f-display:"Space Grotesk","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono","Cascadia Mono",Consolas,monospace;
+  --radius:18px;--radius-sm:10px;--brand-logo:none;--brand-w:0px;
+}
+/* THEME:END */
+
+/* ---------- 衍生 token：由主題計算，換主題時自動跟著變 ---------- */
+:root{
+  --accent-soft:color-mix(in srgb,var(--accent) 12%,transparent);
+  --accent-line:color-mix(in srgb,var(--accent) 50%,transparent);
+  --ok-soft:color-mix(in srgb,var(--ok) 12%,transparent);
+  --fail-soft:color-mix(in srgb,var(--fail) 12%,transparent);
+  --run-soft:color-mix(in srgb,var(--run) 12%,transparent);
+  /* 程式碼視窗內的次要文字與分隔線：由視窗自己的顏色算出，淺色主題下深色視窗也看得清楚 */
+  --code-dim:color-mix(in srgb,var(--code-fg) 66%,var(--code));
+  --code-faint:color-mix(in srgb,var(--code-fg) 46%,var(--code));
+  --code-line:color-mix(in srgb,var(--code-fg) 13%,transparent);
+  --ease:cubic-bezier(.2,.75,.2,1);
+}
+/* Layout：1600×900 固定舞台，依視窗等比縮放置中；下方為播放控制列與可收合講稿 */
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--void);color:var(--fg);font-family:var(--f-body);-webkit-font-smoothing:antialiased;overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+p{margin:0}
+code{font-family:var(--f-mono)}
+
+/* ---------- 外框：舞台 + 控制列 + 講稿 ---------- */
+.app{height:100%;box-sizing:border-box;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:10px;padding-block:14px;background:var(--void)}
+.app:fullscreen{padding:14px 16px}
+.viewport{position:relative;min-height:0;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,.5));border-radius:20px;overflow:hidden;
+  background:radial-gradient(1100px 520px at 88% -8%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 62%),radial-gradient(900px 600px at -8% 108%,color-mix(in srgb,var(--run) 8%,transparent),transparent 60%),var(--ink);
+  box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px var(--line)}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%)}
+.sfoot{position:absolute;z-index:5;left:84px;right:84px;bottom:22px;display:flex;justify-content:space-between;align-items:center;font:500 15px var(--f-mono);color:var(--faint);pointer-events:none;transition:opacity .4s}
+.brand{width:var(--brand-w);height:22px;background:var(--brand-logo) center/contain no-repeat}
+.stage[data-s="0"] .sfoot{opacity:0}
+
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}
+.btns{display:flex;gap:8px}
+.btn{appearance:none;background:var(--panel);color:var(--fg);border:1px solid var(--line-2);border-radius:var(--radius-sm);height:40px;min-width:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 14px var(--f-body);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn .i-pause{display:none}
+.btn[aria-pressed="true"] .i-play{display:none}
+.btn[aria-pressed="true"] .i-pause{display:inline}
+.where{display:flex;gap:12px;align-items:baseline;min-width:0;max-width:280px;font-size:14px;color:var(--dim)}
+#wIdx{font:600 14px var(--f-mono);color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+#wTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.segs{flex:1;display:flex;gap:4px;min-width:180px}
+.seg{flex:1;height:24px;padding:0;background:none;border:0;cursor:pointer;position:relative;border-radius:3px}
+.seg::before,.seg::after{content:"";position:absolute;left:0;top:10px;height:4px;border-radius:2px}
+.seg::before{right:0;background:var(--line-2)}
+.seg::after{width:calc(var(--p,0)*100%);background:var(--accent);transition:width .35s var(--ease)}
+.seg:hover::before{background:var(--faint)}
+.notes{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 20px;max-height:26vh;overflow:auto;font-size:15px;line-height:1.75;color:var(--dim)}
+.notes h3{margin:0 0 6px;font:600 13px var(--f-mono);letter-spacing:.1em;color:var(--accent)}
+.notes ul{margin:0;padding-left:1.2em}
+.notes code{color:var(--fg);font-size:.92em}
+@media (max-width:760px){
+  .segs{order:5;flex-basis:100%}
+  #wTitle{display:none}
+  .btn .lbl{display:none}
+}
+
+/* ---------- 場景與進場 ---------- */
+.scene{position:absolute;inset:0;padding:60px 84px 64px;display:flex;flex-direction:column;gap:30px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.scene.active{opacity:1;visibility:visible;transition:opacity .45s ease}
+/* 不在畫面上的場景暫停 CSS 動畫，避免同時跑幾十個循環 */
+.scene:not(.active),.scene:not(.active) *{animation-play-state:paused!important}
+.sh{display:flex;flex-direction:column;gap:12px}
+.eyebrow{font:600 17px/1 var(--f-mono);letter-spacing:.14em;color:var(--accent)}
+.sh h2{margin:0;font:800 52px/1.15 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
+.fx{opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease) var(--d,0ms),transform .6s var(--ease) var(--d,0ms)}
+.fx.fade{transform:none}
+.fx.on{opacity:1;transform:none}
+.scene.instant .fx,.scene.instant .ln,.scene.instant .seg::after{transition:none!important}
+.typed{--w:calc(var(--n)*1ch);display:inline-block;vertical-align:bottom;white-space:nowrap;overflow:hidden;width:0;max-width:100%}
+.typed.em{--w:calc(var(--n)*1em)}
+.fx.on .typed:not(.done){animation:typing calc(var(--n)*26ms + 120ms) steps(var(--n),end) calc(var(--d,0ms) + 250ms) both}
+.typed.done{width:var(--w)}
+@keyframes typing{from{width:0}to{width:var(--w)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.chip{font:500 15px var(--f-body);color:var(--dim);border:1px solid var(--line-2);border-radius:7px;padding:3px 10px;white-space:nowrap}
+.punch{font:700 28px/1.45 var(--f-display);color:var(--fg)}
+.punch em{font-style:normal;color:var(--accent)}
+
+/* ---------- 程式碼視窗 ---------- */
+.win{background:var(--code);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.win-bar{flex:none;height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border-bottom:1px solid var(--code-line);font:500 14px var(--f-mono);color:var(--code-dim)}
+.win-bar span:last-child{color:var(--code-faint)}
+.win.ps{background:var(--ps)}
+.win.ps .win-bar{border-color:rgba(255,255,255,.12);color:#C9D6F2}
+pre.code{margin:0;padding:14px 0;font:400 var(--cfs,16px)/1.55 var(--f-mono);color:var(--code-fg);white-space:pre;overflow:hidden;counter-reset:ln var(--ln0,0);tab-size:2}
+.ln{display:block;padding-right:18px;transition:opacity .35s,background-color .35s,box-shadow .35s}
+.ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2ch;margin-right:2ch;text-align:right;color:var(--code-faint);opacity:.8}
+pre.code.focused .ln{opacity:.3}
+pre.code.focused .ln.hot{opacity:1;background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:inset 3px 0 var(--accent)}
+.t-c{color:var(--syn-c)}
+.t-k{color:var(--syn-k)}
+.t-s{color:var(--syn-s)}
+.t-e{color:var(--syn-e)}
+.t-v{color:var(--syn-v)}
+.t-p{color:var(--syn-p)}
+.t-x{color:var(--syn-x)}
+.win.ps .t-k,.t-k-ps{color:#FFFFFF;font-weight:600}
+
+/* ---------- 封面 ---------- */
+.s-title{justify-content:center;gap:34px;padding-left:110px}
+.s-title .eyebrow{font-size:20px}
+.title{margin:0;font:800 124px/1.04 var(--f-display);letter-spacing:-.02em}
+.title em{font-style:normal;color:var(--accent)}
+.title-sub{font-size:27px;line-height:1.65;color:var(--dim);max-width:31em}
+.keys{display:flex;flex-wrap:wrap;gap:26px;color:var(--faint);font-size:17px}
+kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:6px;padding:2px 8px;margin-right:6px;color:var(--dim)}
+
+/* ==================== 本主題場景：Obsidian AI brain ==================== */
+.scene{background:radial-gradient(circle at 90% 12%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 36%)}
+.scene .content{flex:1;min-height:0;display:flex;gap:28px;align-items:stretch}
+.scene .content.center{align-items:center;justify-content:center}
+.sh{margin-bottom:5px}
+.sh h2{font-size:49px;line-height:1.23}
+.eyebrow{letter-spacing:.13em}
+.hero-grid{display:grid;grid-template-columns:45% 55%;align-items:center;gap:32px;width:100%}
+.hero-copy{display:flex;flex-direction:column;gap:28px;z-index:2}
+.hero-copy h3{font:700 64px/1.13 var(--f-display);letter-spacing:-.035em;margin:0}
+.hero-copy p{font:400 27px/1.55 var(--f-body);color:var(--dim);margin:0;max-width:560px}
+.hero-copy small{font:500 17px var(--f-mono);color:var(--accent)}
+.hero-copy strong{color:var(--accent)}
+.large-visual{width:100%;height:100%;min-height:450px;position:relative;display:grid;place-items:center}
+.large-visual svg{width:100%;height:100%;max-height:610px;overflow:visible}
+.visual-frame{background:linear-gradient(150deg,var(--panel),color-mix(in srgb,var(--raise) 50%,var(--panel)));border:1px solid var(--line-2);border-radius:26px;box-shadow:0 32px 85px color-mix(in srgb,var(--void) 80%,transparent);overflow:hidden}
+.label-pill{border:1px solid var(--line-2);border-radius:100px;padding:9px 17px;color:var(--dim);font:500 17px var(--f-mono)}
+.label-pill.accent{border-color:var(--accent);color:var(--accent)}
+.row-tags{display:flex;gap:11px;flex-wrap:wrap}
+.note{font:500 17px/1.6 var(--f-body);color:var(--faint)}
+.emph{color:var(--accent)}
+.device{height:100%;min-height:520px;display:grid;grid-template-rows:45px 1fr;background:var(--panel);border:1px solid var(--line-2);border-radius:20px;overflow:hidden;box-shadow:0 25px 70px color-mix(in srgb,var(--void) 70%,transparent)}
+.device-head{display:flex;align-items:center;gap:10px;background:var(--raise);padding:0 20px;font:500 15px var(--f-mono);color:var(--dim);border-bottom:1px solid var(--line)}
+.dot{width:11px;height:11px;background:var(--faint);border-radius:50%;opacity:.7}
+.dot.purple{background:var(--accent);opacity:1}
+.device-main{display:grid;grid-template-columns:215px 1fr;min-height:0}
+.device-side{border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:12px;background:color-mix(in srgb,var(--void) 26%,var(--panel))}
+.device-side b{color:var(--fg);font-size:19px;padding:0 8px}
+.file{font:500 18px var(--f-body);color:var(--dim);padding:10px 12px;border-radius:9px;white-space:nowrap}
+.file.sel{background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent)}
+.device-note{padding:33px 42px;display:flex;flex-direction:column;gap:19px}
+.device-note h3{font:700 33px var(--f-display);margin:0}
+.device-note .rule{width:90%;height:9px;border-radius:100px;background:var(--raise)}
+.device-note .rule.short{width:56%}.device-note .rule.med{width:75%}
+.purple-tag{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);padding:9px 13px;border-radius:8px;font-size:18px;width:fit-content}
+.schematic{font:500 15px var(--f-mono);color:var(--faint);position:absolute;right:20px;bottom:14px}
+.feature-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;width:100%;height:100%;align-items:stretch}
+.feature{display:flex;flex-direction:column;gap:19px;justify-content:space-between;padding:31px 26px;border-radius:20px;border:1px solid var(--line);background:var(--panel);min-width:0}
+.feature .iconbox{height:220px;display:grid;place-items:center;border-radius:16px;background:color-mix(in srgb,var(--accent) 8%,var(--ink));overflow:hidden}
+.feature .iconbox svg{width:86%;height:86%}
+.feature b{font:700 28px var(--f-display)}
+.feature p{font-size:19px;line-height:1.55;color:var(--dim)}
+.mini-ui{padding:24px;display:flex;flex-direction:column;gap:12px}
+.mini-ui .line{height:13px;background:var(--raise);border-radius:20px}
+.fan{stroke:var(--line-2);stroke-width:2;fill:none}
+.edge{stroke:var(--line-2);stroke-width:2.5;fill:none;stroke-dasharray:9 7;animation:move-dash 14s linear infinite}
+.edge.main{stroke:var(--accent);stroke-width:4;stroke-dasharray:12 8}
+.node-circle{fill:var(--raise);stroke:var(--line-2);stroke-width:2}
+.node-circle.focus{fill:color-mix(in srgb,var(--accent) 24%,var(--panel));stroke:var(--accent);stroke-width:4}
+.node-label{font:600 19px var(--f-body);fill:var(--fg);text-anchor:middle;dominant-baseline:middle}
+@keyframes move-dash{to{stroke-dashoffset:-170}}
+.split{display:grid;grid-template-columns:1fr 92px 1.15fr;gap:15px;width:100%;align-items:center}
+.split.two{grid-template-columns:1fr 1fr}
+.flow-arrow{align-self:center;justify-self:center;color:var(--accent);font:700 58px var(--f-display)}
+.panel{padding:27px;border-radius:20px;background:var(--panel);border:1px solid var(--line);min-width:0}
+.panel h3{font:700 26px var(--f-display);margin:0 0 17px}
+.panel p{font:400 20px/1.55 var(--f-body);color:var(--dim)}
+.code-panel{border-radius:17px;overflow:hidden;background:var(--code);border:1px solid var(--line-2)}
+.code-panel .code-top{font:500 17px var(--f-mono);color:var(--accent);padding:16px 23px;border-bottom:1px solid var(--line)}
+.code-panel pre{font:500 20px/1.7 var(--f-mono);padding:22px 24px;margin:0;color:var(--code-fg);white-space:pre-wrap}
+.code-panel .yaml-key{color:var(--accent)}
+.mock-table{background:var(--panel);border:1px solid var(--line-2);border-radius:17px;overflow:hidden}
+.mock-table .th,.mock-table .tr{display:grid;align-items:center;gap:10px;padding:17px 25px;border-bottom:1px solid var(--line)}
+.mock-table .th{background:var(--raise);color:var(--dim);font:500 17px var(--f-mono)}
+.mock-table .tr{font:500 21px var(--f-body);color:var(--fg)}
+.mock-table .tr:last-child{border-bottom:0}
+.mock-table .chip-value{width:fit-content;border-radius:8px;padding:5px 11px;background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent);font-size:17px}
+.mock-table.cols3 .th,.mock-table.cols3 .tr{grid-template-columns:1.2fr 1.05fr .85fr}
+.mock-table.cols2 .th,.mock-table.cols2 .tr{grid-template-columns:1.3fr 1fr}
+.graph-shell{height:100%;width:100%;position:relative;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 9%,transparent),transparent 55%);border:1px solid var(--line);border-radius:23px;overflow:hidden}
+.graph-shell svg{width:100%;height:100%}
+.graph-legend{position:absolute;bottom:22px;left:26px;font:500 17px var(--f-mono);color:var(--faint)}
+.explainer-rail{width:360px;flex:none;display:flex;flex-direction:column;gap:18px}
+.explainer-rail .panel{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.explainer-rail b{font:700 29px var(--f-display)}
+.explainer-rail p{font:400 22px/1.55 var(--f-body);color:var(--dim)}
+.folder-tree{font:500 21px/1.45 var(--f-mono);display:flex;flex-direction:column;gap:10px;color:var(--dim);padding:18px 10px}
+.folder-tree .entry{padding:5px 11px;display:flex;align-items:center;gap:13px;white-space:nowrap}
+.folder-tree .entry.indent1{padding-left:45px}.folder-tree .entry.indent2{padding-left:82px}.folder-tree .entry.indent3{padding-left:124px}
+.folder-tree .entry.folder{color:var(--fg)}.folder-tree .entry.ac{color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent);border-radius:10px}
+.folder-icon{width:18px;height:15px;border:2px solid currentColor;border-radius:3px;display:inline-block;position:relative;flex:none}
+.folder-icon:before{content:"";position:absolute;left:0;top:-7px;width:10px;border-top:4px solid currentColor}
+.file-icon{width:17px;height:21px;border:2px solid currentColor;border-radius:3px;display:inline-block;flex:none}
+.boundary{border:2px dashed var(--line-2);border-radius:25px;padding:26px;position:relative}
+.boundary::before{content:attr(data-name);position:absolute;top:-15px;left:32px;background:var(--ink);color:var(--accent);padding:0 13px;font:600 20px var(--f-mono)}
+.vault-layout{display:grid;grid-template-columns:48% 52%;width:100%;gap:24px}
+.vault-layout .panel{display:flex;flex-direction:column;gap:16px}
+.base-row{background:var(--raise);border:1px solid var(--line);border-radius:13px;padding:18px 23px;font:600 21px var(--f-body)}
+.base-row strong{color:var(--accent)}
+.comp-table{display:grid;grid-template-rows:62px repeat(5,1fr);width:100%;height:100%;background:var(--panel);border:1px solid var(--line-2);border-radius:20px;overflow:hidden}
+.comp-row{display:grid;grid-template-columns:220px repeat(4,1fr);align-items:center;border-bottom:1px solid var(--line)}
+.comp-row:last-child{border-bottom:0}
+.comp-row>div{padding:16px 18px;font-size:20px;line-height:1.42}
+.comp-row.head{background:var(--raise);font:700 22px var(--f-display)}
+.comp-row .test{font-weight:600;color:var(--fg)}.comp-row .best{color:var(--accent)}
+.pick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:19px;width:100%;height:100%}
+.pick{padding:32px 27px;display:flex;flex-direction:column;gap:18px;justify-content:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:22px}
+.pick h3{font:700 34px var(--f-display);margin:0}.pick .area{font:700 21px var(--f-body);color:var(--accent)}
+.pick p{font:400 22px/1.6 var(--f-body);color:var(--dim)}
+.pick svg{width:100%;height:160px}
+.arch{width:100%;height:100%;display:grid;grid-template-columns:1fr 1.35fr 1fr;align-items:center;gap:26px}
+.arch-box{height:390px;background:var(--panel);border:1px solid var(--line-2);border-radius:26px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px}
+.arch-box b{font:700 36px var(--f-display)}.arch-box p{font:400 21px var(--f-body);color:var(--dim);text-align:center}
+.arch-box svg{height:115px;width:115px}
+.arch-center{height:480px;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.arch-label{font:600 17px var(--f-mono);color:var(--accent);letter-spacing:.12em}
+.memory-stack{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;width:100%;align-items:stretch}
+.memory{border:1px solid var(--line-2);background:var(--panel);border-radius:23px;padding:32px;display:flex;flex-direction:column;gap:16px}
+.memory .num{font:700 82px var(--f-display);color:var(--accent);opacity:.9}
+.memory h3{font:700 29px var(--f-display);margin:0}
+.memory .path{font:500 19px/1.55 var(--f-mono);color:var(--accent);word-break:break-word}
+.memory p{font:400 21px/1.55 var(--f-body);color:var(--dim)}
+.lifecycle{width:100%;display:flex;align-items:center;gap:10px;justify-content:center}
+.life{flex:1;min-height:350px;display:flex;align-items:center;justify-content:center;flex-direction:column;background:var(--panel);border:1px solid var(--line-2);border-radius:20px;gap:25px;padding:23px}
+.life svg{width:120px;height:120px}.life b{font:700 29px var(--f-display)}.life span{font:500 19px var(--f-mono);color:var(--dim);text-align:center}
+.life-arrow{font:700 44px var(--f-display);color:var(--accent)}
+.guard-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:21px;width:100%;height:100%;align-items:stretch}
+.guard{display:flex;flex-direction:column;gap:18px;padding:32px 27px;border-radius:21px;background:var(--panel);border:1px solid var(--line)}
+.guard b{font:700 28px var(--f-display)}.guard p{font:400 22px/1.55 var(--f-body);color:var(--dim)}
+.guard .index{font:700 64px var(--f-display);color:var(--accent)}
+.roadmap{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;width:100%;align-items:stretch}
+.road{background:var(--panel);border:1px solid var(--line-2);border-radius:24px;padding:35px;display:flex;flex-direction:column;gap:21px}
+.road .num{font:700 78px var(--f-display);color:var(--accent)}
+.road h3{font:700 29px var(--f-display);margin:0}
+.road p{font:400 22px/1.6 var(--f-body);color:var(--dim)}
+.road .path{margin-top:auto;font:600 18px var(--f-mono);color:var(--accent)}
+.reference{font:500 17px/1.7 var(--f-mono);color:var(--faint)}
+.hero-art{position:absolute;width:760px;height:690px;right:28px;top:95px;opacity:.92}
+.hero-art svg{width:100%;height:100%}
+.hero-art .gem{stroke:var(--accent);fill:color-mix(in srgb,var(--accent) 9%,var(--ink));stroke-width:3}
+.hero-art .line{stroke:var(--line-2);stroke-width:2;stroke-dasharray:7 9}
+.hero-art .spark{fill:var(--accent)}
+.scene.s-cover{padding-left:105px;justify-content:center}
+.scene.s-cover .title{font-size:116px;max-width:850px;z-index:2}
+.scene.s-cover .title-sub{max-width:760px;z-index:2}
+.scene.s-cover .eyebrow,.scene.s-cover .keys{position:relative;z-index:2}
+.callout{border:1px solid var(--accent);border-radius:16px;padding:21px 28px;color:var(--fg);background:color-mix(in srgb,var(--accent) 11%,var(--panel));font-size:23px;line-height:1.5}
+@media (prefers-reduced-motion:reduce){.edge{animation:none!important}}
+
+@media (prefers-reduced-motion:reduce){
+  .scene,.fx,.ln,.seg::after{transition:none!important}
+  .typed{width:var(--w)!important;animation:none!important}
+}
+</style>
+
+<div class="app" id="app">
+  <main class="viewport" id="viewport">
+    <div class="stage" id="stage" data-s="0">
+
+      <section class="scene s-title s-cover active" data-title="封面" data-part="" data-dur="6500"><p class="eyebrow">KNOWLEDGE SYSTEMS / ENGINEERING / AI</p><h1 class="title">Obsidian<br><em>第二大腦</em></h1><p class="title-sub">從 Markdown 知識網路，到 AI Agent 與人類共用的專案記憶</p><div class="row-tags"><span class="label-pill">LOCAL FIRST</span><span class="label-pill">GIT NATIVE</span><span class="label-pill">AI READABLE</span></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 760 650" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原創圖解"><path class="line" d="M110 100L275 165"/><path class="line" d="M275 165L505 90"/><path class="line" d="M505 90L650 235"/><path class="line" d="M275 165L460 350"/><path class="line" d="M110 100L170 420"/><path class="line" d="M170 420L460 350"/><path class="line" d="M460 350L650 235"/><path class="line" d="M460 350L620 510"/><path class="line" d="M650 235L620 510"/><path class="gem" d="M420 116L559 217L514 421L375 484L236 387L270 211Z"/><path class="gem" d="M420 116L413 277L375 484M270 211L413 277L559 217M236 387L413 277L514 421" opacity=".75"/><circle class="spark" cx="110" cy="100" r="10"/><circle class="spark" cx="505" cy="90" r="8"/><circle class="spark" cx="650" cy="235" r="10"/><circle class="spark" cx="170" cy="420" r="7"/><circle class="spark" cx="620" cy="510" r="8"/></svg></div><div class="keys"><span><kbd>→</kbd>下一步</span><span><kbd>←</kbd>返回</span><span><kbd>P</kbd>自動播放</span><span><kbd>N</kbd>講稿</span><span><kbd>F</kbd>全螢幕</span></div><template class="say"><li>這份簡報介紹 Obsidian 原生功能、與同類產品的差異，最後示範讓 Obsidian 成為開發專案中人類與 AI 共用的知識介面。所有 UI 均為自繪示意。</li></template></section>
+
+<section class="scene" data-title="一頁認識 Obsidian" data-part="一 · 基本概念" data-dur="6500,6500"><header class="sh"><p class="eyebrow">一 · 基本概念</p><h2>一頁認識 Obsidian</h2></header><div class="content">
+ <div class="hero-grid"><div class="hero-copy"><div class="fx" data-in="0"><small>LOCAL-FIRST KNOWLEDGE BASE</small><h3>Markdown 編輯器<br>＋ 知識庫</h3><p>筆記保存在自己的檔案系統，透過連結與檢視組織成知識網路。</p></div><div class="fx" data-in="1"><div class="row-tags"><span class="label-pill accent">本地優先</span><span class="label-pill">純文字</span><span class="label-pill">可擴充</span></div></div></div><div style="height:100%;position:relative">
+<div class="device visual-frame">
+ <div class="device-head"><span class="dot purple"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:15px">Obsidian · Project Notes</span><span style="margin-left:auto">— □ ×</span></div>
+ <div class="device-main"><aside class="device-side"><b>My Vault</b><span class="file">⌑ 01-product</span><span class="file sel">⌑ Architecture.md</span><span class="file">⌑ ADR-001.md</span><span class="file">⌑ Handoff.md</span><span class="file">▦ Decisions.base</span><span class="file">◇ Diagram.canvas</span></aside>
+ <div class="device-note"><div class="row-tags"><span class="label-pill accent">#architecture</span><span class="label-pill">status: accepted</span></div><h3>系統架構 Overview</h3><div class="rule"></div><div class="rule med"></div><div class="rule short"></div>
+ <div class="panel" style="margin-top:12px;padding:22px"><div style="color:var(--accent);font-size:18px">Linked notes</div><div style="font-size:22px;line-height:2">↗ ADR-001 · GPUI 選型<br>↗ Modules · Git Graph<br>↗ Handoff · 下一步</div></div>
+ <span class="note" style="margin-top:auto">Markdown 存在本地資料夾，畫面為自繪示意</span></div></div>
+ </div><span class="schematic">畫面示意 / 非官方截圖</span></div></div></div><template class="say"><li>Obsidian 是 Markdown 編輯器與知識管理工具。Vault 是本機資料夾；離線工作不必依賴雲端。額外的 Sync 與 Publish 服務另計。來源：obsidian.md/help/obsidian。</li></template></section>
+
+<section class="scene" data-title="常見用法：四種工作模式" data-part="一 · 基本概念" data-dur="6500,6500"><header class="sh"><p class="eyebrow">一 · 基本概念</p><h2>常見用法：四種工作模式</h2></header><div class="content">
+ <div class="feature-grid">
+ <div class="feature fx" data-in="0"><div class="iconbox"><svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原創圖解"><g stroke="var(--accent)" stroke-width="3" fill="none"><path d="M75 43H192L213 69V208H75z"/><path d="M192 43V69H213"/><path d="M99 98h90M99 129h90M99 160h62"/></g><rect x="222" y="111" width="75" height="62" rx="9" stroke="var(--accent)" fill="var(--raise)"/><path d="M239 143h42" stroke="var(--accent)" stroke-width="4"/></svg></div><b>筆記與寫作</b><p>Markdown、標籤、搜尋、範本</p></div>
+ <div class="feature fx" data-in="0"><div class="iconbox"><svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原創圖解"><path class="edge" d="M70 90L220 80"/><path class="edge" d="M70 90L155 205"/><path class="edge" d="M220 80L290 200"/><path class="edge" d="M155 205L290 200"/><circle cx="70" cy="90" r="23" class="node-circle"/><circle cx="220" cy="80" r="26" class="node-circle focus"/><circle cx="155" cy="205" r="24" class="node-circle"/><circle cx="290" cy="200" r="22" class="node-circle"/></svg></div><b>知識研究</b><p>雙向連結、Graph、來源串聯</p></div>
+ <div class="feature fx" data-in="1"><div class="iconbox"><svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原創圖解"><rect x="15" y="34" width="136" height="78" rx="12" fill="var(--raise)" stroke="var(--line-2)"/><rect x="218" y="145" width="122" height="76" rx="12" fill="var(--raise)" stroke="var(--line-2)"/><path d="M151 73Q196 73 218 177" class="edge main"/><rect x="80" y="155" width="113" height="58" rx="12" fill="var(--panel)" stroke="var(--accent)"/></svg></div><b>視覺規劃</b><p>Canvas、概念發想、架構</p></div>
+ <div class="feature fx" data-in="1"><div class="iconbox"><svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原創圖解"><rect x="35" y="46" width="287" height="175" rx="12" fill="var(--panel)" stroke="var(--accent)" stroke-width="2"/><path d="M35 99H322M135 46V221M235 46V221M35 139H322M35 179H322" stroke="var(--line-2)" stroke-width="3"/><rect x="144" y="110" width="80" height="18" rx="9" fill="var(--accent)" opacity=".8"/></svg></div><b>專案索引</b><p>Bases、任務狀態、決策清單</p></div></div></div><template class="say"><li>從一般筆記開始，再視需求使用知識連結、Canvas 和 Bases。Bases 是內建功能，不是額外資料庫。來源：Obsidian Core plugins。</li></template></section>
+
+<section class="scene" data-title="不只是 Markdown Viewer" data-part="二 · 原生功能" data-dur="6500,6500"><header class="sh"><p class="eyebrow">二 · 原生功能</p><h2>不只是 Markdown Viewer</h2></header><div class="content">
+ <div class="split two"><div class="panel fx" data-in="0" style="height:100%;display:flex;flex-direction:column;gap:18px"><h3>一般 Markdown 檢視</h3><div class="code-panel" style="flex:1"><div class="code-top">Architecture.md</div><pre># Architecture
+- Modules
+- Data model
+- Decisions
+
+[ADR-001](ADR-001.md)</pre></div><div class="note">檢視單份檔案及其連結</div></div>
+ <div class="panel fx" data-in="1" style="height:100%;display:flex;flex-direction:column;gap:19px"><h3>Obsidian 知識工作區</h3><div class="graph-shell" style="flex:1;min-height:290px"><svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原創圖解"><path class="edge" d="M70 90L220 80"/><path class="edge" d="M70 90L155 205"/><path class="edge" d="M220 80L290 200"/><path class="edge" d="M155 205L290 200"/><circle cx="70" cy="90" r="23" class="node-circle"/><circle cx="220" cy="80" r="26" class="node-circle focus"/><circle cx="155" cy="205" r="24" class="node-circle"/><circle cx="290" cy="200" r="22" class="node-circle"/></svg></div><div class="row-tags"><span class="label-pill accent">Graph</span><span class="label-pill">Backlinks</span><span class="label-pill">Bases</span><span class="label-pill">Canvas</span><span class="label-pill">Search</span></div><div class="note">索引、關聯、組織、可視化</div></div></div></div><template class="say"><li>Obsidian 具有官方 Core plugins：Graph、Backlinks、Bases、Canvas、Search、Templates、Workspaces 等；多數一般閱讀器沒有如此整合的知識圖譜工作區。來源：obsidian.md/help/plugins。</li></template></section>
+
+<section class="scene" data-title="Graph + Backlinks：看見關係" data-part="二 · 原生功能" data-dur="6500,6500"><header class="sh"><p class="eyebrow">二 · 原生功能</p><h2>Graph + Backlinks：看見關係</h2></header><div class="content">
+ <div class="graph-shell"><svg viewBox="0 0 880 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原創圖解">
+ <g><path class="edge" d="M160 80L430 185"/><path class="edge" d="M160 80L180 285"/><path class="edge" d="M180 285L430 185"/><path class="edge" d="M430 185L665 100"/><path class="edge" d="M430 185L710 338"/><path class="edge" d="M180 285L430 415"/><path class="edge" d="M430 415L710 338"/><path class="edge" d="M665 100L710 338"/><path class="edge" d="M160 80L430 415"/></g>
+ <circle cx="430" cy="185" r="83" class="node-circle focus"/><text x="430" y="185" class="node-label">Architecture</text>
+ <circle cx="160" cy="80" r="50" class="node-circle"/><text x="160" y="80" class="node-label">ADR</text>
+ <circle cx="180" cy="285" r="51" class="node-circle"/><text x="180" y="285" class="node-label">Specs</text>
+ <circle cx="430" cy="415" r="56" class="node-circle"/><text x="430" y="415" class="node-label">Handoff</text>
+ <circle cx="665" cy="100" r="57" class="node-circle"/><text x="665" y="100" class="node-label">Modules</text>
+ <circle cx="710" cy="338" r="49" class="node-circle"/><text x="710" y="338" class="node-label">Tests</text>
+</svg><div class="graph-legend">原創示意圖 · Notes graph</div></div>
+ <div class="explainer-rail"><div class="panel fx" data-in="0"><b>Graph</b><p>檢視文件之間的連結網路。</p></div><div class="panel fx" data-in="1"><b>Backlinks</b><p>回答「哪些文件引用了這份設計？」</p><div class="row-tags"><span class="label-pill accent">ADR</span><span class="label-pill">Tests</span></div></div></div></div><template class="say"><li>左側為原創知識圖譜。Graph 是全域或局部連結視覺化；Backlinks 檢視目前文件被哪些筆記引用。來源：Obsidian Core plugins。</li></template></section>
+
+<section class="scene" data-title="Frontmatter → Base：屬性變欄位" data-part="二 · 原生功能" data-dur="6500,6500"><header class="sh"><p class="eyebrow">二 · 原生功能</p><h2>Frontmatter → Base：屬性變欄位</h2></header><div class="content">
+ <div class="split"><div class="code-panel fx" data-in="0"><div class="code-top">Gitree.md · YAML frontmatter</div><pre>---
+<span class="yaml-key">status:</span> developing
+<span class="yaml-key">language:</span> Rust
+<span class="yaml-key">priority:</span> high
+---
+
+# Gitree
+Git manager for Windows.</pre></div><div class="flow-arrow fx" data-in="1">→</div>
+ <div class="mock-table cols3 fx" data-in="1"><div class="th"><div>檔案</div><div>status</div><div>language</div></div><div class="tr"><div>Gitree</div><div><span class="chip-value">developing</span></div><div>Rust</div></div><div class="tr"><div>QuadR</div><div><span class="chip-value">planning</span></div><div>Rust</div></div><div class="tr"><div>Ophanim</div><div><span class="chip-value">developing</span></div><div>C#</div></div></div></div></div><template class="say"><li>Frontmatter 是 YAML Metadata；Note Properties 能成為 Base 的欄位。Base 的列通常是一個檔案，欄位可來自 Note、File、Formula，不需要另一份資料表。來源：Bases syntax / Table view。</li></template></section>
+
+<section class="scene" data-title="只有檔名，也能建立 Base" data-part="二 · 原生功能" data-dur="6500,6500"><header class="sh"><p class="eyebrow">二 · 原生功能</p><h2>只有檔名，也能建立 Base</h2></header><div class="content">
+ <div class="split"><div class="panel fx" data-in="0"><h3>Projects/</h3><div class="folder-tree"><div class="entry indent0 file "><span class="file-icon"></span>Gitree.md</div><div class="entry indent0 file "><span class="file-icon"></span>QuadR.md</div><div class="entry indent0 file "><span class="file-icon"></span>Ophanim.md</div></div><p class="note">三份 .md 都沒有 Frontmatter</p></div><div class="flow-arrow fx" data-in="1">→</div>
+ <div class="mock-table cols3 fx" data-in="1"><div class="th"><div>file.name</div><div>file.ext</div><div>file.folder</div></div><div class="tr"><div>Gitree</div><div>md</div><div>Projects</div></div><div class="tr"><div>QuadR</div><div>md</div><div>Projects</div></div><div class="tr"><div>Ophanim</div><div>md</div><div>Projects</div></div></div></div></div><template class="say"><li>Base 能使用 file.name、file.ext、file.folder、file.mtime 等內建檔案屬性，因此不必先為每個 Markdown 寫 Frontmatter。來源：Obsidian Bases syntax。</li></template></section>
+
+<section class="scene" data-title="Vault 是範圍；Base 是檢視" data-part="二 · 原生功能" data-dur="6500,6500"><header class="sh"><p class="eyebrow">二 · 原生功能</p><h2>Vault 是範圍；Base 是檢視</h2></header><div class="content">
+ <div class="vault-layout"><div class="boundary fx" data-in="0" data-name="MyVault /"><div class="panel"><div class="folder-tree"><div class="entry indent0 folder "><span class="folder-icon"></span>Projects/</div><div class="entry indent1 file "><span class="file-icon"></span>Gitree.md</div><div class="entry indent1 file "><span class="file-icon"></span>QuadR.md</div><div class="entry indent1 file ac"><span class="file-icon"></span>Projects.base</div><div class="entry indent0 folder "><span class="folder-icon"></span>Notes/</div><div class="entry indent1 file "><span class="file-icon"></span>AI.md</div><div class="entry indent1 file ac"><span class="file-icon"></span>Notes.base</div><div class="entry indent0 file ac"><span class="file-icon"></span>All.base</div></div></div></div>
+ <div class="panel fx" data-in="1"><h3>同一 Vault，多個檢視</h3><div class="base-row"><strong>Projects.base</strong>　→ Projects/</div><div class="base-row"><strong>Notes.base</strong>　→ Notes/</div><div class="base-row"><strong>All.base</strong>　→ 整個 Vault</div>
+ <div class="code-panel"><div class="code-top">Filter example</div><pre>file.inFolder("Projects")</pre></div><p class="note">Base 檔案存放位置 ≠ 查詢邊界</p></div></div></div><template class="say"><li>Vault 是 Obsidian 所開啟的資料夾；Base 可以建立多個，其查詢由 Filters 控制，而非只能查看 Base 所在資料夾。來源：Manage vaults / Bases syntax。</li></template></section>
+
+<section class="scene" data-title="Obsidian 還認識哪些檔案？" data-part="二 · 原生功能" data-dur="6500,6500"><header class="sh"><p class="eyebrow">二 · 原生功能</p><h2>Obsidian 還認識哪些檔案？</h2></header><div class="content">
+ <div class="split two"><div class="panel fx" data-in="0" style="height:100%"><h3>Vault / 檔案總管</h3><div class="folder-tree"><div class="entry indent0 folder "><span class="folder-icon"></span>MyVault/</div><div class="entry indent1 file "><span class="file-icon"></span>Project.md</div><div class="entry indent1 file ac"><span class="file-icon"></span>Decisions.base</div><div class="entry indent1 file ac"><span class="file-icon"></span>Architecture.canvas</div><div class="entry indent1 file "><span class="file-icon"></span>mockup.png</div><div class="entry indent1 file "><span class="file-icon"></span>report.pdf</div><div class="entry indent1 folder "><span class="folder-icon"></span>.obsidian/</div></div></div>
+ <div class="feature-grid fx" data-in="1" style="grid-template-columns:repeat(2,1fr);gap:17px"><div class="feature"><div class="iconbox" style="height:135px"><svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原創圖解"><g stroke="var(--accent)" stroke-width="3" fill="none"><path d="M75 43H192L213 69V208H75z"/><path d="M192 43V69H213"/><path d="M99 98h90M99 129h90M99 160h62"/></g><rect x="222" y="111" width="75" height="62" rx="9" stroke="var(--accent)" fill="var(--raise)"/><path d="M239 143h42" stroke="var(--accent)" stroke-width="4"/></svg></div><b>.md</b><p>Markdown 筆記</p></div><div class="feature"><div class="iconbox" style="height:135px"><svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原創圖解"><rect x="35" y="46" width="287" height="175" rx="12" fill="var(--panel)" stroke="var(--accent)" stroke-width="2"/><path d="M35 99H322M135 46V221M235 46V221M35 139H322M35 179H322" stroke="var(--line-2)" stroke-width="3"/><rect x="144" y="110" width="80" height="18" rx="9" fill="var(--accent)" opacity=".8"/></svg></div><b>.base</b><p>查詢與檢視設定</p></div><div class="feature"><div class="iconbox" style="height:135px"><svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原創圖解"><rect x="15" y="34" width="136" height="78" rx="12" fill="var(--raise)" stroke="var(--line-2)"/><rect x="218" y="145" width="122" height="76" rx="12" fill="var(--raise)" stroke="var(--line-2)"/><path d="M151 73Q196 73 218 177" class="edge main"/><rect x="80" y="155" width="113" height="58" rx="12" fill="var(--panel)" stroke="var(--accent)"/></svg></div><b>.canvas</b><p>JSON Canvas 白板</p></div><div class="feature"><div class="iconbox" style="height:135px"><svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原創圖解"><path class="edge" d="M70 90L220 80"/><path class="edge" d="M70 90L155 205"/><path class="edge" d="M220 80L290 200"/><path class="edge" d="M155 205L290 200"/><circle cx="70" cy="90" r="23" class="node-circle"/><circle cx="220" cy="80" r="26" class="node-circle focus"/><circle cx="155" cy="205" r="24" class="node-circle"/><circle cx="290" cy="200" r="22" class="node-circle"/></svg></div><b>.obsidian/</b><p>Vault 設定資料夾</p></div></div></div></div><template class="say"><li>Obsidian 可以預覽 PDF、圖片、影音等附件；.base 是 YAML 檢視格式、.canvas 使用 JSON Canvas。Vault 根目錄的 .obsidian 存放設定，不是一般筆記。來源：Obsidian Canvas / Data storage。</li></template></section>
+
+<section class="scene" data-title="相似工具：沒有單一勝出者" data-part="三 · 工具比較" data-dur="6500"><header class="sh"><p class="eyebrow">三 · 工具比較</p><h2>相似工具：沒有單一勝出者</h2></header><div class="content">
+ <div class="comp-table fx" data-in="0"><div class="comp-row head"><div>面向</div><div class="best">Obsidian</div><div>Notion</div><div>Logseq</div><div>Joplin</div></div>
+ <div class="comp-row"><div class="test">資料模型</div><div class="best">本機 Markdown</div><div>線上工作區</div><div>大綱／區塊</div><div>離線筆記庫</div></div>
+ <div class="comp-row"><div class="test">核心強項</div><div class="best">知識連結</div><div>團隊協作</div><div>雙向區塊參照</div><div>筆記與同步</div></div>
+ <div class="comp-row"><div class="test">Git 原生檔案</div><div class="best">適合</div><div>需匯出轉換</div><div>依儲存模式</div><div>需匯出／整合</div></div>
+ <div class="comp-row"><div class="test">即時多人編輯</div><div>非核心強項</div><div class="best">強項</div><div>依方案</div><div>非核心強項</div></div>
+ <div class="comp-row"><div class="test">最適合</div><div class="best">開發知識庫</div><div>協作文件</div><div>大綱思考</div><div>個人筆記</div></div>
+ </div></div><template class="say"><li>此表依據各產品的主要使用模型做定性比較，並非完整功能支持清單；Logseq 的儲存模式與產品版本需特別注意。來源：Obsidian 官方、Notion、Logseq、Joplin 官方網站。</li></template></section>
+
+<section class="scene" data-title="選工具：先看你的工作方式" data-part="三 · 工具比較" data-dur="6500,6500"><header class="sh"><p class="eyebrow">三 · 工具比較</p><h2>選工具：先看你的工作方式</h2></header><div class="content">
+ <div class="pick-grid">
+ <div class="pick fx" data-in="0"><svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原創圖解"><g stroke="var(--accent)" stroke-width="3" fill="none"><path d="M75 43H192L213 69V208H75z"/><path d="M192 43V69H213"/><path d="M99 98h90M99 129h90M99 160h62"/></g><rect x="222" y="111" width="75" height="62" rx="9" stroke="var(--accent)" fill="var(--raise)"/><path d="M239 143h42" stroke="var(--accent)" stroke-width="4"/></svg><h3>Obsidian</h3><div class="area">本機檔案＋知識網路</div><p>需要 Markdown、Git、Backlinks、離線可控的資料。</p></div>
+ <div class="pick fx" data-in="0"><svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原創圖解"><rect x="35" y="46" width="287" height="175" rx="12" fill="var(--panel)" stroke="var(--accent)" stroke-width="2"/><path d="M35 99H322M135 46V221M235 46V221M35 139H322M35 179H322" stroke="var(--line-2)" stroke-width="3"/><rect x="144" y="110" width="80" height="18" rx="9" fill="var(--accent)" opacity=".8"/></svg><h3>Notion</h3><div class="area">團隊文件＋資料庫協作</div><p>需要多人同時編輯、指派與分享工作區。</p></div>
+ <div class="pick fx" data-in="1"><svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原創圖解"><path class="edge" d="M70 90L220 80"/><path class="edge" d="M70 90L155 205"/><path class="edge" d="M220 80L290 200"/><path class="edge" d="M155 205L290 200"/><circle cx="70" cy="90" r="23" class="node-circle"/><circle cx="220" cy="80" r="26" class="node-circle focus"/><circle cx="155" cy="205" r="24" class="node-circle"/><circle cx="290" cy="200" r="22" class="node-circle"/></svg><h3>Logseq</h3><div class="area">大綱＋區塊連結</div><p>以 Journal、Outliner、區塊引用為工作重心。</p></div>
+ <div class="pick fx" data-in="1"><svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原創圖解"><rect x="15" y="34" width="136" height="78" rx="12" fill="var(--raise)" stroke="var(--line-2)"/><rect x="218" y="145" width="122" height="76" rx="12" fill="var(--raise)" stroke="var(--line-2)"/><path d="M151 73Q196 73 218 177" class="edge main"/><rect x="80" y="155" width="113" height="58" rx="12" fill="var(--panel)" stroke="var(--accent)"/></svg><h3>Joplin</h3><div class="area">離線筆記＋多端同步</div><p>需要開源筆記工具與彈性的同步目標。</p></div></div></div><template class="say"><li>選型重點是儲存方式、多人協作與 AI 能否直接閱讀。Notion、Logseq、Joplin 各自適合不同團隊，不把所有差異簡化成單一優劣排名。</li></template></section>
+
+<section class="scene" data-title="AI 第二大腦：同一份知識" data-part="四 · AI × Obsidian" data-dur="6500,6500"><header class="sh"><p class="eyebrow">四 · AI × Obsidian</p><h2>AI 第二大腦：同一份知識</h2></header><div class="content">
+ <div class="arch fx" data-in="0"><div class="arch-box"><svg viewBox="0 0 150 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原創圖解"><rect x="25" y="33" width="95" height="82" rx="18" stroke="var(--accent)" stroke-width="4" fill="var(--raise)"/><circle cx="54" cy="71" r="9" fill="var(--accent)"/><circle cx="91" cy="71" r="9" fill="var(--accent)"/><path d="M56 95H90" stroke="var(--accent)" stroke-width="4"/></svg><b>AI Agent</b><p>讀取 · 搜尋 · 更新</p></div>
+ <div class="arch-box arch-center"><div class="arch-label">SINGLE SOURCE OF TRUTH</div><svg viewBox="0 0 195 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原創圖解"><path d="M49 28h63l35 34v99H49z" fill="var(--raise)" stroke="var(--accent)" stroke-width="4"/><path d="M112 28v34h35M65 89h66M65 112h66M65 135h46" stroke="var(--accent)" stroke-width="4"/></svg><b>Markdown + Git</b><p>docs/　·　ADR　·　Handoff</p><div class="label-pill accent">可攜 · 可版本控制</div></div>
+ <div class="arch-box"><svg viewBox="0 0 160 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原創圖解"><rect x="16" y="28" width="125" height="91" rx="12" stroke="var(--accent)" stroke-width="4" fill="var(--raise)"/><path d="M60 60h58M60 85h42M51 28v91M34 60h12M34 84h12" stroke="var(--accent)" stroke-width="3"/></svg><b>Obsidian</b><p>審閱 · 連結 · 視覺化</p></div></div>
+ <div class="callout fx" data-in="1" style="position:absolute;left:580px;bottom:70px">Obsidian 是介面；Agent 不必執行 Obsidian</div></div><template class="say"><li>重點是中間那份共享的 Markdown 與 Git 版本歷史。AI Agent 依檔案存取權讀寫，人類以 Obsidian 審閱；Obsidian 並不自動將所有內容送進 AI Context，也不是原生 RAG。</li></template></section>
+
+<section class="scene" data-title="Vault 放哪裡？推薦 Repo/docs/" data-part="四 · AI × Obsidian" data-dur="6500,6500"><header class="sh"><p class="eyebrow">四 · AI × Obsidian</p><h2>Vault 放哪裡？推薦 Repo/docs/</h2></header><div class="content">
+ <div class="split two">
+ <div class="boundary fx" data-in="0" data-name="Gitree / Git Repository"><div class="panel"><div class="folder-tree"><div class="entry indent0 folder "><span class="folder-icon"></span>src/</div><div class="entry indent0 folder "><span class="folder-icon"></span>tests/</div><div class="entry indent0 folder ac"><span class="folder-icon"></span>docs/  ← Vault</div><div class="entry indent1 folder "><span class="folder-icon"></span>.obsidian/</div><div class="entry indent1 folder "><span class="folder-icon"></span>01-product/</div><div class="entry indent1 folder "><span class="folder-icon"></span>02-architecture/</div><div class="entry indent1 folder "><span class="folder-icon"></span>03-decisions/</div><div class="entry indent1 folder "><span class="folder-icon"></span>05-ai/</div><div class="entry indent1 file "><span class="file-icon"></span>Decisions.base</div><div class="entry indent0 file "><span class="file-icon"></span>AGENTS.md</div><div class="entry indent0 file "><span class="file-icon"></span>README.md</div></div></div></div>
+ <div class="panel fx" data-in="1" style="display:flex;flex-direction:column;gap:25px;justify-content:center"><h3>一份 Repo，兩種視角</h3>
+ <div class="base-row"><strong>Obsidian</strong>　→ 開啟 docs/</div><div class="base-row"><strong>AI Agent</strong>　→ 從 Repo Root 工作</div><div class="base-row"><strong>Git PR</strong>　→ 程式碼與文件一起審閱</div><div class="callout">避免巢狀 Vault；每個 Repo 的 docs/ 獨立管理</div></div></div></div><template class="say"><li>現有資料夾可直接做為 Vault。建議 docs/ 作為文件邊界，而非把整個 src/ 放入 Obsidian；Agent 在 Repo Root 可同時看程式與 docs。另依權限策略決定是否把 .obsidian/ 納入 Git。來源：Manage vaults / Data storage。</li></template></section>
+
+<section class="scene" data-title="把記憶分成三層" data-part="四 · AI × Obsidian" data-dur="6500,6500,6500"><header class="sh"><p class="eyebrow">四 · AI × Obsidian</p><h2>把記憶分成三層</h2></header><div class="content">
+ <div class="memory-stack">
+ <div class="memory fx" data-in="0"><span class="num">01</span><h3>穩定知識</h3><span class="path">architecture/<br>decisions/</span><p>設計邊界、資料模型、已接受的 ADR。</p><div class="label-pill">設計變更時更新</div></div>
+ <div class="memory fx" data-in="1"><span class="num">02</span><h3>工作狀態</h3><span class="path">ai/current-state.md<br>ai/handoff.md</span><p>目前進度、未完成事項、下一步。</p><div class="label-pill accent">交接與任務完成時更新</div></div>
+ <div class="memory fx" data-in="2"><span class="num">03</span><h3>可重用經驗</h3><span class="path">ai/lessons.md</span><p>已驗證的問題處理方法與限制。</p><div class="label-pill">經驗可重複利用時記錄</div></div></div></div><template class="say"><li>記憶分層是建議架構，不是 Obsidian 的內建分類。穩定知識、工作狀態與經驗三種檔案更新頻率不同，讓 Agent 不必讀取大量歷史對話。</li></template></section>
+
+<section class="scene" data-title="ADR 與 Handoff：兩種記憶" data-part="四 · AI × Obsidian" data-dur="6500,6500"><header class="sh"><p class="eyebrow">四 · AI × Obsidian</p><h2>ADR 與 Handoff：兩種記憶</h2></header><div class="content">
+ <div class="split two">
+ <div class="code-panel fx" data-in="0" style="height:95%"><div class="code-top">03-decisions/ADR-001.md</div><pre>---
+<span class="yaml-key">status:</span> accepted
+<span class="yaml-key">topic:</span> ui-framework
+---
+
+# 使用 Rust + GPUI
+
+## Context
+原生 Windows、低記憶體
+
+## Decision
+採用 Rust + GPUI
+
+## Consequences
+驗證 Windows 元件相容性</pre></div>
+ <div class="code-panel fx" data-in="1" style="height:95%"><div class="code-top">05-ai/handoff.md</div><pre>---
+<span class="yaml-key">status:</span> active
+<span class="yaml-key">updated:</span> 2026-11-18
+---
+
+# Development Handoff
+
+## Completed
+- 主視窗 Mock
+- Repository 清單
+
+## Next
+- Git Graph 假資料
+- 動畫與捲動驗收</pre></div></div></div><template class="say"><li>ADR 記錄『為什麼這樣設計』，Handoff 記錄『進度到哪裡』。範例是設計示意並非真實 Gitree 目前狀態。維護 ADR 時保留決策脈絡，不應直接覆寫已接受的歷史。</li></template></section>
+
+<section class="scene" data-title="AI 工作循環：讓知識變成流程" data-part="四 · AI × Obsidian" data-dur="6500,6500,6500"><header class="sh"><p class="eyebrow">四 · AI × Obsidian</p><h2>AI 工作循環：讓知識變成流程</h2></header><div class="content">
+ <div class="lifecycle">
+ <div class="life fx" data-in="0"><svg viewBox="0 0 150 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原創圖解"><path d="M30 30h88v100H30zM49 58h51M49 81h51M49 104h33" stroke="var(--accent)" stroke-width="5" fill="none"/></svg><b>READ</b><span>AGENTS.md<br>相關 docs/</span></div>
+ <span class="life-arrow fx" data-in="0">→</span>
+ <div class="life fx" data-in="0"><svg viewBox="0 0 150 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原創圖解"><path d="M50 45l-30 35 30 35M100 45l30 35-30 35M92 28L60 135" stroke="var(--accent)" stroke-width="6" fill="none"/></svg><b>IMPLEMENT</b><span>程式碼＋測試</span></div>
+ <span class="life-arrow fx" data-in="1">→</span>
+ <div class="life fx" data-in="1"><svg viewBox="0 0 150 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原創圖解"><rect x="28" y="29" width="95" height="105" rx="12" stroke="var(--accent)" stroke-width="5" fill="none"/><path d="M49 71l15 14 35-40M49 110h50" stroke="var(--accent)" stroke-width="5" fill="none"/></svg><b>REVIEW</b><span>PR · 人類審閱</span></div>
+ <span class="life-arrow fx" data-in="2">→</span>
+ <div class="life fx" data-in="2"><svg viewBox="0 0 150 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原創圖解"><path d="M33 39h84v93H33zM49 68h53M49 94h53" stroke="var(--accent)" stroke-width="5" fill="none"/><path d="M96 125l18 20 28-38" stroke="var(--ok)" stroke-width="5" fill="none"/></svg><b>UPDATE</b><span>ADR · Handoff<br>Lessons</span></div></div></div><template class="say"><li>Agent 工作起點由 AGENTS.md 提供讀取順序。確認程式碼、測試與相關知識後實作，透過 PR 進行審閱，最後更新真正有價值的知識。這是提案流程，Agent 各家支援程度不同。</li></template></section>
+
+<section class="scene" data-title="四條安全界線" data-part="四 · AI × Obsidian" data-dur="6500,6500"><header class="sh"><p class="eyebrow">四 · AI × Obsidian</p><h2>四條安全界線</h2></header><div class="content">
+ <div class="guard-grid">
+ <div class="guard fx" data-in="0"><span class="index">01</span><b>內容權威性</b><p>程式碼／測試是已實作功能的依據。文件需標明狀態。</p></div>
+ <div class="guard fx" data-in="0"><span class="index">02</span><b>決策審閱</b><p>重大 ADR 要經 PR，不讓 Agent 靜默覆寫。</p></div>
+ <div class="guard fx" data-in="1"><span class="index">03</span><b>權限與機密</b><p>不把金鑰、私密資料、未授權文件寫進 Vault。</p></div>
+ <div class="guard fx" data-in="1"><span class="index">04</span><b>Markdown 可攜</b><p>標準相對連結優先；Base/Canvas 只做輔助檢視。</p></div></div></div><template class="say"><li>重點是讓 AI 形成可追溯的記憶，而不是自動儲存所有對話。已接受 ADR 有歷史價值，應使用取代關係處理；.base 不能是唯一事實來源。</li></template></section>
+
+<section class="scene" data-title="三步導入，不必先做 RAG" data-part="五 · 開始實作" data-dur="6500,6500,6500"><header class="sh"><p class="eyebrow">五 · 開始實作</p><h2>三步導入，不必先做 RAG</h2></header><div class="content">
+ <div class="roadmap">
+ <div class="road fx" data-in="0"><span class="num">01</span><h3>Repo/docs/</h3><p>建立 Vault、README、架構、ADR 與 Handoff。</p><span class="path">LOCAL FILES + GIT</span></div>
+ <div class="road fx" data-in="1"><span class="num">02</span><h3>AGENTS.md</h3><p>規定讀取順序、任務後更新與 PR 審閱。</p><span class="path">AI-READABLE CONTEXT</span></div>
+ <div class="road fx" data-in="2"><span class="num">03</span><h3>Bases + Graph</h3><p>用 Obsidian 看決策、追蹤文件與知識關係。</p><span class="path">HUMAN-REVIEWABLE</span></div></div></div><template class="say"><li>先採標準 Markdown + Git；再讓 Agent 明確讀取相關 docs，最後利用 Base 和 Graph 改善人類審閱。跨 Repo 共享知識可另建中央 Vault，避免巢狀 Vault；資料量大時才評估進階索引/RAG。</li></template></section>
+
+      <div class="sfoot" aria-hidden="true"><span id="fPart"></span><span class="brand"></span><span id="fIdx"></span></div>
+    </div>
+  </main>
+
+  <nav class="bar" id="bar" aria-label="播放控制">
+    <div class="btns">
+      <button class="btn" id="bPrev" type="button" aria-label="上一步"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="btn" id="bPlay" type="button" aria-pressed="false" aria-label="自動播放"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg><span class="lbl" id="bPlayL">自動播放</span></button>
+      <button class="btn" id="bNext" type="button" aria-label="下一步"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="where"><span id="wIdx">00 / 00</span><span id="wTitle">封面</span></div>
+    <div class="segs" id="segs"></div>
+    <div class="btns">
+      <button class="btn" id="bReplay" type="button" aria-label="重播這一步"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5"/></svg></button>
+      <button class="btn" id="bNotes" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span class="lbl">講稿</span></button>
+      <button class="btn" id="bFull" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">全螢幕</span></button>
+    </div>
+  </nav>
+
+  <aside class="notes" id="notes" hidden><h3 id="notesH"></h3><ul id="notesL"></ul></aside>
+</div>
+
+<script>
+/* ==================== 播放器引擎（複製時整段保留，不放本主題的內容） ==================== */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const app = $('#app'), vp = $('#viewport'), stage = $('#stage');
+  const scenes = $$('.scene', stage);
+  const st = { s: 0, b: 0, playing: false };
+  const pad = n => String(n).padStart(2, '0');
+  const NOTES_KEY = 'deck-notes:' + document.title;
+
+  /* ---------- 程式碼上色（逐行 tokenizer） ---------- */
+  const RULES = {
+    yaml: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['e', /\$\{\{.*?\}\}/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['v', /\$[A-Za-z_]\w*/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    ps: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['v', /\$[A-Za-z_][\w:]*/y],
+      ['k-ps', /(?<![\w-])[A-Z][a-z]+-[A-Z][A-Za-z]+/y],
+      ['x', /(?<=^\s*)(?:git|dotnet|robocopy)\b/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    sh: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['k', /^\s*(?:\$|>|PS>)(?=\s)/y],
+      ['x', /(?<=^\s*(?:(?:\$|>|PS>)\s+)?)[a-z][\w.-]*/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    ts: [
+      ['c', /\/\/.*/y],
+      ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
+      ['p', /(?<![\w$])(?:import|from|const|async|await)\b/y],
+      ['x', /(?<![\w$.])(?:test|expect)\b/y],
+    ],
+    js: [
+      ['c', /\/\/.*|\/\*.*?\*\//y],
+      ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
+      ['p', /(?<![\w$])(?:import|from|export|default|const|let|var|new|function|return|async|await|class|extends|if|else|for|of|while)\b/y],
+      ['x', /(?<![\w$.])(?:THREE|Math|document|window|requestAnimationFrame)\b/y],
+      ['v', /(?<![\w$.])\d+(?:\.\d+)?(?![\w$])/y],
+    ],
+    cs: [
+      ['c', /\/\/.*/y],
+      ['s', /\$?"(?:[^"\\]|\\.)*"/y],
+      ['p', /(?<![\w$])(?:var|new|using|class|static|void|string)\b/y],
+      ['x', /(?<![\w.])(?:Console|File|DateTime)\b/y],
+    ],
+    md: [
+      ['k', /^#{1,6} .*/y],
+      ['p', /^---\s*$/y],
+      ['e', /^[\w-]+(?=:\s)/y],
+      ['v', /^\s*(?:[-*]|\d+\.)(?=\s)/y],
+      ['s', /`[^`]*`/y],
+      ['c', /<!--.*?-->/y],
+    ],
+    css: [
+      ['c', /\/\*.*?\*\//y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['p', /@[\w-]+/y],
+      ['k', /(?<![\w.:#-])-{0,2}[a-z][\w-]*(?=\s*:(?!:))/y],
+      ['x', /(?<![\w-])[a-z][\w-]*(?=\()/y],
+      ['v', /(?<![\w#.-])-?\.?\d[\d.]*(?:ms|s|px|deg|%|turn|em|fr)?(?![\w])/y],
+    ],
+    html: [
+      ['c', /<!--.*?-->/y],
+      ['s', /"[^"]*"/y],
+      ['k', /<\/?[\w-]+|\/?>/y],
+      ['p', /(?<=\s)[\w-]+(?==)/y],
+    ],
+  };
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  function tokenize(line, lang) {
+    const rules = RULES[lang] || [];
+    let out = '', plain = '', i = 0;
+    if (lang === 'yaml') {
+      const m = /^(\s*(?:-\s+)?)([\w.-]+)(?=:(?:\s|$))/.exec(line);
+      if (m) { out = esc(m[1]) + `<span class="t-k">${esc(m[2])}</span>`; i = m[0].length; }
+    }
+    while (i < line.length) {
+      let hit = null;
+      for (const [cls, re] of rules) {
+        re.lastIndex = i;
+        const m = re.exec(line);
+        if (m && m[0].length) { hit = [cls, m[0]]; break; }
+      }
+      if (hit) { out += esc(plain) + `<span class="t-${hit[0]}">${esc(hit[1])}</span>`; plain = ''; i += hit[1].length; }
+      else plain += line[i++];
+    }
+    return out + esc(plain);
+  }
+  $$('pre.code').forEach(pre => {
+    const lines = pre.textContent.replace(/\s+$/, '').split('\n');
+    pre.innerHTML = lines.map(l => `<span class="ln">${tokenize(l, pre.dataset.lang)}</span>`).join('');
+  });
+
+  /* ---------- 進場設定：打字長度、依序延遲 ---------- */
+  $$('.typed').forEach(el => el.style.setProperty('--n', [...el.textContent].length));
+  $$('[data-stagger]').forEach(box => {
+    const step = +box.dataset.stagger, count = {};
+    $$(':scope > .fx', box).forEach(el => {
+      const k = el.dataset.in || '0';
+      count[k] = (count[k] ?? -1) + 1;
+      el.style.setProperty('--d', count[k] * step + 'ms');
+    });
+  });
+
+  /* ---------- 計時器：換步驟時 flush，換場景時 cancel ---------- */
+  let timers = [];
+  function later(ms, fn) {
+    const t = { fn };
+    t.id = setTimeout(() => { timers = timers.filter(x => x !== t); fn(); }, ms);
+    timers.push(t);
+  }
+  function flush() { const ts = timers; timers = []; ts.forEach(t => { clearTimeout(t.id); t.fn(); }); }
+  function cancel() { timers.forEach(t => clearTimeout(t.id)); timers = []; }
+
+  /* ---------- 自訂動畫（hook）
+     deck.hook(name, fn)                       fn(scene, beat, animate)：每一步重建狀態
+     deck.hook(name, { enter, leave, beat })   enter(scene)／leave(scene)：開始、停止持續動畫 ---------- */
+  const HOOKS = {};
+  let entered = null, booted = false;
+  function callHook(sc, kind, ...args) {
+    const h = sc && HOOKS[sc.dataset.hook];
+    if (!h) return;
+    try {
+      if (typeof h === 'function') { if (kind === 'beat') h(sc, ...args); }
+      else h[kind]?.(sc, ...args);
+    } catch (e) { console.error(`[hook ${sc.dataset.hook}.${kind}]`, e); }
+  }
+  function hook(name, h) {
+    HOOKS[name] = h;
+    const sc = scenes[st.s];
+    if (booted && sc.dataset.hook === name) { callHook(sc, 'enter'); callHook(sc, 'beat', st.b, false); }
+  }
+  // 進場時重播 CSS keyframes；不播動畫（倒退、減少動態）時直接跳到結束狀態
+  function restartCss(sc, animate) {
+    if (!sc.getAnimations || !window.CSSAnimation) return;
+    for (const a of sc.getAnimations({ subtree: true })) {
+      if (!(a instanceof CSSAnimation)) continue;
+      try {
+        if (animate) a.currentTime = 0;
+        else if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish();
+      } catch (e) {}
+    }
+  }
+
+  /* ---------- 步驟（beat）套用 ---------- */
+  function beatsOf(sc) {
+    if (sc.dataset.beats) return +sc.dataset.beats;
+    const ks = $$('[data-in],[data-cur]', sc).map(e => +(e.dataset.in ?? e.dataset.cur));
+    $$('pre.code[data-focus]', sc).forEach(p => ks.push(p.dataset.focus.split('|').length - 1));
+    return Math.max(0, ...ks) + 1;
+  }
+  function ranges(str) {
+    const set = new Set();
+    str.split(',').filter(Boolean).forEach(p => {
+      const [a, z] = p.split('-').map(Number);
+      for (let k = a; k <= (z || a); k++) set.add(k);
+    });
+    return set;
+  }
+  function applyBeat(sc, b, animate) {
+    if (!animate) sc.classList.add('instant');
+    $$('.fx', sc).forEach(el => {
+      const i = +(el.dataset.in || 0), o = el.dataset.out;
+      el.classList.toggle('on', b >= i && !(o !== undefined && b >= +o));
+    });
+    $$('.typed', sc).forEach(el => {
+      const on = el.closest('.fx')?.classList.contains('on');
+      if (!on) el.classList.remove('done');
+      else if (!animate) el.classList.add('done');
+    });
+    $$('[data-cur]', sc).forEach(el => el.classList.toggle('cur', +el.dataset.cur === b));
+    $$('pre.code[data-focus]', sc).forEach(pre => {
+      const list = pre.dataset.focus.split('|');
+      const set = ranges(list[Math.min(b, list.length - 1)]);
+      pre.classList.toggle('focused', set.size > 0);
+      $$('.ln', pre).forEach((ln, i) => ln.classList.toggle('hot', set.has(i + 1)));
+    });
+    sc.dataset.beat = b;
+    callHook(sc, 'beat', b, animate);
+    if (!animate) { void sc.offsetWidth; sc.classList.remove('instant'); }
+  }
+  function resetScene(sc) {
+    sc.classList.add('instant');
+    $$('.fx', sc).forEach(e => e.classList.remove('on'));
+    $$('.typed', sc).forEach(e => e.classList.remove('done'));
+    $$('.cur', sc).forEach(e => e.classList.remove('cur'));
+    void sc.offsetWidth;
+    sc.classList.remove('instant');
+  }
+
+  /* ---------- 導覽 ---------- */
+  function enter(s, b, animate) {
+    cancel();
+    const prev = scenes[st.s], sc = scenes[s];
+    animate = animate && !reduce.matches;
+    if (prev !== sc) prev.classList.remove('active');
+    if (entered !== sc) { callHook(entered, 'leave'); entered = sc; callHook(sc, 'enter'); }
+    if (animate) resetScene(sc);
+    sc.classList.add('active');
+    st.s = s; st.b = b;
+    applyBeat(sc, b, animate);
+    restartCss(sc, animate);
+    sync();
+  }
+  function step(dir) {
+    const sc = scenes[st.s];
+    if (dir > 0) {
+      if (st.b + 1 < beatsOf(sc)) { flush(); st.b++; applyBeat(sc, st.b, !reduce.matches); sync(); return true; }
+      if (st.s + 1 < scenes.length) { enter(st.s + 1, 0, true); return true; }
+      return false;
+    }
+    if (st.b > 0) { cancel(); st.b--; applyBeat(sc, st.b, false); sync(); return true; }
+    if (st.s > 0) { enter(st.s - 1, beatsOf(scenes[st.s - 1]) - 1, false); return true; }
+    return false;
+  }
+  // 重播目前這一步：前面的步驟立即完成，這一步重新播放
+  function replay() {
+    const sc = scenes[st.s], animate = !reduce.matches;
+    cancel();
+    callHook(sc, 'leave');
+    resetScene(sc);
+    callHook(sc, 'enter');
+    if (st.b > 0) applyBeat(sc, st.b - 1, false);
+    applyBeat(sc, st.b, animate);
+    restartCss(sc, animate);
+    if (st.playing) arm();
+  }
+  function nav(dir) { step(dir); if (st.playing) arm(); }
+  function jump(s) { enter(s, 0, true); if (st.playing) arm(); }
+
+  /* ---------- 控制列、進度、講稿 ---------- */
+  const segs = $('#segs');
+  const last = scenes.length - 1;
+  scenes.forEach((sc, i) => {
+    const b = document.createElement('button');
+    b.className = 'seg'; b.type = 'button';
+    b.title = `${pad(i)} ${sc.dataset.title}`;
+    b.setAttribute('aria-label', `跳到 ${pad(i)}：${sc.dataset.title}`);
+    b.addEventListener('click', () => jump(i));
+    segs.append(b);
+  });
+  const segEls = [...segs.children];
+  function sync() {
+    const sc = scenes[st.s], n = beatsOf(sc);
+    stage.dataset.s = st.s;
+    $('#wIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    $('#wTitle').textContent = sc.dataset.title;
+    $('#fPart').textContent = sc.dataset.part;
+    $('#fIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    segEls.forEach((el, i) => el.style.setProperty('--p', i < st.s ? 1 : i > st.s ? 0 : (st.b + 1) / n));
+    $('#notesH').textContent = `講稿 · ${pad(st.s)} ${sc.dataset.title}`;
+    $('#notesL').innerHTML = $('template.say', sc)?.innerHTML ?? '';
+    try { history.replaceState(null, '', '#s' + st.s); } catch (e) {}
+  }
+
+  let playT = 0, wake = null;
+  const bPlay = $('#bPlay');
+  function durOf(sc, b) {
+    const d = (sc.dataset.dur || '').split(',').map(Number);
+    return d[Math.min(b, d.length - 1)] || 5500;
+  }
+  function arm() {
+    clearTimeout(playT);
+    if (!st.playing) return;
+    playT = setTimeout(() => { if (step(1)) arm(); else setPlay(false); }, durOf(scenes[st.s], st.b));
+  }
+  async function setPlay(on) {
+    st.playing = on;
+    bPlay.setAttribute('aria-pressed', on);
+    $('#bPlayL').textContent = on ? '暫停' : '自動播放';
+    if (on) {
+      if (st.s === last && st.b === beatsOf(scenes[last]) - 1) enter(0, 0, true);
+      arm();
+      try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
+    } else {
+      clearTimeout(playT);
+      try { await wake?.release(); } catch (e) {}
+      wake = null;
+    }
+  }
+  const notes = $('#notes'), bNotes = $('#bNotes');
+  function showNotes(on) {
+    notes.hidden = !on;
+    bNotes.setAttribute('aria-pressed', on);
+    try { localStorage.setItem(NOTES_KEY, on ? '1' : '0'); } catch (e) {}
+  }
+  async function toggleFull() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await app.requestFullscreen();
+    } catch (e) {}
+  }
+  document.addEventListener('fullscreenchange', () => $('#bFull').setAttribute('aria-pressed', !!document.fullscreenElement));
+
+  $('#bPrev').addEventListener('click', () => nav(-1));
+  $('#bNext').addEventListener('click', () => nav(1));
+  $('#bReplay').addEventListener('click', replay);
+  bPlay.addEventListener('click', () => setPlay(!st.playing));
+  bNotes.addEventListener('click', () => showNotes(notes.hidden));
+  $('#bFull').addEventListener('click', toggleFull);
+  // 滑鼠點按鈕不搶焦點，空白鍵才會一直是「下一步」
+  $('#bar').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+
+  // 場景自己要用的按鍵：在 capture 階段 preventDefault，引擎就不處理
+  addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if ((k === ' ' || k === 'Enter') && e.target.closest?.('button')) return;
+    if (e.target.closest?.('input,textarea,select,[contenteditable]')) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); nav(1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); nav(-1); }
+    else if (k === 'Home') { e.preventDefault(); jump(0); }
+    else if (k === 'End') { e.preventDefault(); jump(last); }
+    else if (k === 'p' || k === 'P') setPlay(!st.playing);
+    else if (k === 'r' || k === 'R') replay();
+    else if (k === 'n' || k === 'N') showNotes(notes.hidden);
+    else if (k === 'f' || k === 'F') toggleFull();
+  });
+
+  // 點舞台前進；左右滑動切換。加了 data-interactive 的區塊（可拖曳、可操作的展示）不觸發換頁
+  let px = null, py = 0;
+  vp.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('[data-interactive]')) { px = null; return; }
+    px = e.clientX; py = e.clientY;
+  });
+  vp.addEventListener('pointerup', e => {
+    if (px === null) return;
+    const dx = e.clientX - px, dy = e.clientY - py;
+    px = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) nav(dx < 0 ? 1 : -1);
+    else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) nav(1);
+  });
+  vp.addEventListener('pointercancel', () => { px = null; });
+
+  /* ---------- 舞台縮放 ---------- */
+  function fit() {
+    const r = vp.getBoundingClientRect();
+    stage.style.setProperty('--s', Math.max(.05, Math.min(r.width / 1600, r.height / 900)));
+  }
+  new ResizeObserver(fit).observe(vp);
+  fit();
+
+  /* ---------- 對外介面：場景腳本、檢查工具用 ---------- */
+  window.deck = {
+    scenes, beatsOf, hook, later, replay,
+    get index() { return { s: st.s, b: st.b }; },
+    go(s, b = 0, animate = false) {
+      s = Math.min(Math.max(s, 0), last);
+      enter(s, Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1), animate);
+    },
+    next: () => nav(1),
+    prev: () => nav(-1),
+    // 讀主題 token，給 Canvas／WebGL 用，例如 deck.css('--accent')
+    css: name => getComputedStyle(stage).getPropertyValue(name).trim(),
+    get reduced() { return reduce.matches; },
+  };
+
+  /* ---------- 啟動 ---------- */
+  try { if (localStorage.getItem(NOTES_KEY) === '1') showNotes(true); } catch (e) {}
+  function boot(data) {
+    let s = 0, b = 0;
+    const m = /^#s(\d+)$/.exec(location.hash);
+    if (data && Number.isInteger(data.s)) { s = data.s; b = data.b | 0; }
+    else if (m) s = +m[1];
+    s = Math.min(Math.max(s, 0), last);
+    b = Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1);
+    enter(s, b, false);
+    booted = true;
+  }
+  window.claude?.hot?.snapshot?.(() => ({ s: st.s, b: st.b }));
+  window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+})();
+</script>
+
