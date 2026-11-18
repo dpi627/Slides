@@ -3,15 +3,15 @@
 | 項目 | 內容 |
 |---|---|
 | slug | `mattpocock-skills` |
-| 狀態 | v1.1 完成（檔案總管視圖） |
+| 狀態 | v1.2 · Greenfield／Brownfield 教學與 Skills Explorer |
 | 資料蒐集 | [research.md](research.md) |
 | 輸出 | `pub/mattpocock-skills/index.html` |
 | 線上版本 | https://claude.ai/artifact/SV11cygcdSJNZpPJjRDYwM |
-| 最後更新 | 2026-11-13 |
+| 最後更新 | 2026-11-18 |
 
 ## 1. 目標
 
-看完後，能說出 mattpocock/skills 裡 27 個 skill 各自什麼時候用、會動到什麼：只對話、寫文件、改程式，還是寫進 issue tracker 或 push。並能看懂 27 個 skill 各自的真實安裝目錄（SKILL.md、agents/、腳本及附屬文件）與執行後可能寫出的檔案／外部物件；也知道哪些 skill 會由 agent 自己觸發，並能照四條工作流（新功能、修 bug、大型改版、非程式）在自己的專案試用。
+看完後，能辨別 Greenfield／Brownfield 的不同起手式、依任務規模跳過非必要的 Spec／Tickets，並能透過離線 Explorer 搜尋 27 個 Skill。另能說出 mattpocock/skills 裡 27 個 skill 各自什麼時候用、會動到什麼：只對話、寫文件、改程式，還是寫進 issue tracker 或 push。並能看懂 27 個 skill 各自的真實安裝目錄（SKILL.md、agents/、腳本及附屬文件）與執行後可能寫出的檔案／外部物件；也知道哪些 skill 會由 agent 自己觸發，並能照四條工作流（新功能、修 bug、大型改版、非程式）在自己的專案試用。
 
 ## 2. 受眾
 
@@ -23,7 +23,7 @@
 ## 3. 形式
 
 - 類型：互動式網頁簡報（逐步解說為主，可自動播放）
-- 規模：44 段、159 步，自動播放約 21 分鐘
+- 規模：47 段、168 步（原有 44 段／159 步全部保留）
 - 講稿：每段附講稿（`N` 鍵開啟），細節、出處、docs 與 SKILL.md 的差異寫在講稿
 - 其他輸出：無
 - 互動：
@@ -104,8 +104,11 @@
 | 36–37 | 八 · 工作流 | 修難纏的 bug | 兩個入口；跨系統產物樹與注意 | 5＋2 |
 | 38–39 | 八 · 工作流 | 大型改版／架構整理 | 流程泳道；跨系統產物樹與注意 | 5＋2 |
 | 40–41 | 八 · 工作流 | 非程式：決策、學習、交接 | 三條短流程；跨系統產物樹與注意 | 3＋2 |
-| 42 | 九 · 收尾 | 風險速查表 | 27 個依層級排列 | 2 |
-| 43 | 九 · 收尾 | 從哪裡開始 | 第一週可以試的事；版本與更新方式 | 2 |
+| 42 | 八 · 工作流 | Greenfield 與 Brownfield | 新專案先建立 Repo；既有專案先盤點原始碼、測試與限制 | 3 |
+| 43 | 八 · 工作流 | 依工作規模決定流程 | 單一 Session 直接 implement；多 Session 才 to-spec／to-tickets | 3 |
+| 44 | 八 · 工作流 | Brownfield 任務入口 | 新功能／Issue／Bug／架構整理／大型遷移的分流 | 3 |
+| 45 | 九 · 收尾 | 風險速查表 | 27 個依層級排列 | 2 |
+| 46 | 九 · 收尾 | 從哪裡開始 | 第一週可以試的事；版本與更新方式 | 2 |
 
 ## 7. 關鍵決策
 
@@ -131,6 +134,17 @@
 - **維護與驗收：**上游更新時需同步刷新 `sourceMap`；`node doc/mattpocock-skills/acceptance.mjs` 驗證 27 個目錄、檔案清單與步數、JS 語法。新檔案樹不得將示意產物寫成上游已存在的檔案。
 - **Portal／Artifact：**本次 GitHub PR 不等於重新發佈既有 Claude Artifact；合併／發佈前依現有流程執行 Playwright 的 `check-deck.mjs`（一般及 reduced）與 `build-portal.mjs`，重新拍封面並更新線上連結。
 
+
+### v1.2：專案流程與搜尋（2026-11-18）
+
+- **設計規格**：新增 [DESIGN.md](DESIGN.md)。全程沿用既有 `skill-band`（黑底、米白字、粉紅色強調、Geist／Noto Sans TC），不套用 .NET Skills 的藍色主題；不修改播放器引擎。
+- **情境補充**：增加 3 段、9 步，依序介紹 Greenfield／Brownfield、單一 Session 與多 Session 分流、Brownfield 的五種任務入口。仍使用 ReportTool 日期篩選情境；舊有 44 段與 159 步保留。
+- **Skills Explorer**：播放器下方「探索 Skills 27」開啟單檔離線搜尋。搜尋支援 Unicode NFKC、大小寫、AND 多詞；可依 engineering／productivity、user／model、L0～L3、scripts／其他附檔篩選。
+- **資料單一來源**：使用現有 `SKILLS` 風險與觸發資料、現有各 Skill 場景中文說明，直接複製 v1.1 已渲染的來源／執行產物樹，不新增第二份手工 Skill 對照表；詳細資訊附 `4ae2317` 固定版本上游連結。
+- **互動安全**：來源資料 ≠ 執行結果；L0～L3 為本簡報分類、非作者官方評級。Modal 開啟暫停播放、Esc 關閉、Tab 焦點循環、關閉後不恢復播放；保留原本的場景與步數位置。
+- **測試**：擴充 `acceptance.mjs` 的 47 段／168 步與 Explorer 結構驗證；新增 `check-explorer.mjs` 做 Playwright E2E，新增 Windows GitHub Actions workflow 驗證全簡報與 reduced-motion。
+- **交付限制**：本 PR 不直接部署／覆寫既有 Claude Artifact，`pub/index.html` 入口頁依專案原有建置程序重新生成。
+
 ## 8. 待辦與後續
 
 - [x] 實作 `riskLevel()`（2026-11-12）：先判 L3 行為、再判 L2、只寫 tracker 回傳 L1／L3、只寫文件 L1；subagent、cred 不影響層級。27 個都和 `expected` 一致，`check-deck` 通過
@@ -141,4 +155,4 @@
 
 | 版本 | 日期 | 變更 | 原因 |
 |---|---|---|---|
-| v1.1 | 2026-11-13 | 27 個 Skill 的真實安裝樹、27 組逐 Skill 執行產物樹、四條工作流的跨系統產物總覽；原本 44 段／159 步與跳段功能保留 | 讓觀眾直接區分 Skill 附檔、真正落地的檔案與 Issue／Git／對話等非實體項目 |
+| v1.2 | 2026-11-18 | 3 個新情境段、27 Skills 搜尋 Explorer、專屬 DESIGN.md、瀏覽器驗收與 Windows CI | 依專案新舊與任務規模選擇流程，讓 27 個 Skills 可以快速檢索 |\n| v1.1 | 2026-11-13 | 27 個 Skill 的真實安裝樹、27 組逐 Skill 執行產物樹、四條工作流的跨系統產物總覽；原本 44 段／159 步與跳段功能保留 | 讓觀眾直接區分 Skill 附檔、真正落地的檔案與 Issue／Git／對話等非實體項目 |
