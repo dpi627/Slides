@@ -1,44 +1,115 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
-<title>Optimized AI Development</title>
+<title>OAD · Optimized AI Development | 2026</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* THEME:BEGIN oad-stone
-   主題區塊：只放字型與 tokens。換公司 CIS 時整塊替換，見 doc/_theme/README.md。
-   這個區塊以外的 CSS 一律用這裡的 token 或由它衍生的顏色，不寫死色碼。
-   oad-stone：帶綠調的石色淺底、深墨綠字、深青綠單一強調色；標題 Bricolage Grotesque，等寬 Red Hat Mono。 */
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Red+Hat+Mono:wght@400..700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap");
-:root{
+/* THEME:BEGIN oad-cis
+   OAD v2 / DESIGN.md：只適用 OAD deck；主題 token + 所有來源色票。
+   Chiron GoRound TC：全頁展示字、UI 字；程式碼/終端機需等寬對齊，使用 Cascadia/Consolas fallback。
+   既有終端機模擬顏色使用局部 --term-* 不變。 */
+@import url("https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;500;600;700;800;900&display=swap");
+:root {
   color-scheme:light;
-  --void:#C6CBC0;
-  --ink:#E7E9E1;
-  --panel:#F6F7F2;
-  --raise:#D8DDD1;
-  --line:rgba(26,38,32,.12);
-  --line-2:rgba(26,38,32,.24);
-  --grid:rgba(26,38,32,.05);
-  --fg:#17201B;
-  --dim:#45514A;
-  --faint:#65706A;
-  --accent:#0B6E66;
-  --on-accent:#FFFFFF;
-  --ok:#3B7A22;
-  --fail:#B63A2D;
-  --run:#2C5BC0;
-  --code:#17201C;
-  --code-fg:#DCE5DF;
-  --syn-c:#7E8C85;
-  --syn-k:#86B8F5;
-  --syn-s:#E6C27A;
-  --syn-e:#F0939B;
-  --syn-v:#9ED8B0;
-  --syn-p:#C6AEFF;
-  --syn-x:#6FD3C7;
+  --color-primary-1-rgb: 202, 67, 0;
+  --color-primary-2-rgb: 246, 249, 252;
+  --color-primary-3-rgb: 60, 81, 91;
+  --color-secondary-1-rgb: 144, 12, 63;
+  --color-secondary-2-rgb: 73, 115, 139;
+  --color-secondary-3-rgb: 121, 158, 175;
+  --color-secondary-4-rgb: 216, 225, 230;
+  --color-base-grey-900-rgb: 37, 37, 37;
+  --color-base-white-rgb: 255, 255, 255;
+
+  --color-primary-1: #ca4300;
+  --color-primary-2: #f6f9fc;
+  --color-primary-3: #3c515b;
+  --color-secondary-1: #900c3f;
+  --color-secondary-2: #49738b;
+  --color-secondary-3: #799eaf;
+  --color-secondary-4: #d8e1e6;
+  --color-base-grey-900: #252525;
+  --color-base-grey-700: #555;
+  --color-base-grey-600: #666;
+  --color-base-grey-500: #999;
+  --color-base-grey-400: #bebebe;
+  --color-base-grey-300: #dcdcdc;
+  --color-base-grey-200: #f2f2f2;
+  --color-base-grey-100: #fafafa;
+  --color-base-white: #fff;
+  --color-base-danger: #f5262e;
+  --color-base-warning: #faa61a;
+  --color-base-success: #57c785;
+  --color-base-focus: #348df7;
+  --color-transparent: rgba(255, 255, 255, 0);
+  --color-scale-orange-200: #ffd0ac;
+  --color-scale-orange-400: #f60;
+  --color-scale-orange-600: #b03500;
+  --color-scale-orange-700: #8e2600;
+  --color-scale-cobalt-100: #e4ecfe;
+  --color-scale-cobalt-400: #599cf9;
+  --color-scale-cobalt-500: #348df7;
+  --color-scale-cobalt-600: #0974e7;
+  --color-scale-cobalt-700: #0869c4;
+  --color-scale-plum-400: #f08298;
+  --color-scale-plum-600: #b81647;
+  --color-scale-charcoal-200: #c7d2da;
+  --color-scale-charcoal-600: #304249;
+  --color-scale-blue-600: #365d81;
+  --color-scale-blue-700: #2e506b;
+  --color-scale-grey-800: #333;
+  --color-scale-red-500: #f5262e;
+  --color-scale-green-500: #57c785;
+  --scale-colors-sgs-green-800: #246436;
+  --scale-colors-sgs-cobalt-800: #064F8A;
+  --color-custom-impactnow-green: #2e7064;
+  --color-custom-digitaltrust-blue: #001f3f;
+  /* OAD semantic tokens: map DESIGN.md to Slides theme contract */
+  --void:var(--color-base-grey-900);
+  --ink:var(--color-primary-2);
+  --panel:var(--color-base-white);
+  --raise:var(--color-base-grey-200);
+  --line:color-mix(in srgb,var(--color-primary-3) 16%,transparent);
+  --line-2:color-mix(in srgb,var(--color-primary-3) 28%,transparent);
+  --grid:color-mix(in srgb,var(--color-secondary-3) 15%,transparent);
+  --fg:var(--color-primary-3);
+  --dim:var(--color-secondary-2);
+  --faint:var(--color-base-grey-700);
+  --accent:var(--color-primary-1);
+  --on-accent:var(--color-base-white);
+  --ok:var(--scale-colors-sgs-green-800);
+  --fail:var(--color-scale-plum-600);
+  --run:var(--scale-colors-sgs-cobalt-800);
+  --plum:var(--color-secondary-1);
+  --slate:var(--color-secondary-2);
+  --soft-slate:var(--color-secondary-4);
+  --cobalt:var(--scale-colors-sgs-cobalt-800);
+  /* New design color for editor / regular code mockups */
+  --code:var(--color-base-grey-900);
+  --code-fg:var(--color-primary-2);
+  --syn-c:var(--color-secondary-3);
+  --syn-k:var(--color-scale-cobalt-400);
+  --syn-s:var(--color-scale-orange-200);
+  --syn-e:var(--color-scale-plum-400);
+  --syn-v:var(--color-base-success);
+  --syn-p:var(--color-secondary-4);
+  --syn-x:var(--color-scale-cobalt-400);
   --ps:#0E2A52;
-  --f-display:"Bricolage Grotesque","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
-  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
-  --f-mono:"Red Hat Mono","Cascadia Mono",Consolas,"Noto Sans TC",monospace;
-  --radius:12px;
+  /* Original terminal emulator palette: values deliberately unchanged */
+  --term-bg:#17201C;
+  --term-fg:#DCE5DF;
+  --term-accent:#0B6E66;
+  --term-syn-c:#7E8C85;
+  --term-syn-k:#86B8F5;
+  --term-syn-s:#E6C27A;
+  --term-syn-e:#F0939B;
+  --term-syn-v:#9ED8B0;
+  --term-syn-p:#C6AEFF;
+  --term-syn-x:#6FD3C7;
+  --f-display:"Chiron GoRound TC","Microsoft JhengHei",sans-serif;
+  --f-body:"Chiron GoRound TC","Microsoft JhengHei",sans-serif;
+  /* Only code / terminal text uses monospace for indentation. All normal slide/UI text uses Chiron. */
+  --f-mono:"Cascadia Mono",Consolas,"Chiron GoRound TC",monospace;
+  --radius:14px;
   --radius-sm:8px;
   --brand-logo:none;
   --brand-w:0px;
@@ -696,6 +767,174 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
   .scene,.fx,.ln,.seg::after{transition:none!important}
   .typed{width:var(--w)!important;animation:none!important}
 }
+
+/* ================ OAD v2 · 專屬視覺系統 ================
+   保留播放器引擎與終端機模擬色票；其餘依 DESIGN.md 重製。
+   字體：UI / 封面 / 圖表文字全面使用 Chiron GoRound TC；
+   僅程式碼與終端機文字保留等寬排版，以免縮排錯位。 */
+:root {
+  --oad-surface-shadow:0 10px 30px -22px color-mix(in srgb,var(--fg) 35%,transparent);
+  --oad-paper:color-mix(in srgb,var(--panel) 96%,var(--ink));
+  --oad-plum-soft:color-mix(in srgb,var(--plum) 8%,var(--panel));
+  --oad-orange-soft:color-mix(in srgb,var(--accent) 7%,var(--panel));
+  --oad-slate-soft:color-mix(in srgb,var(--slate) 9%,var(--panel));
+}
+.stage {
+  border-radius:22px;
+  background:radial-gradient(900px 650px at 100% -2%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 67%),
+    radial-gradient(800px 560px at -12% 108%,color-mix(in srgb,var(--slate) 7%,transparent),transparent 75%),var(--ink);
+  box-shadow:0 20px 65px color-mix(in srgb,var(--color-base-grey-900) 45%,transparent),0 0 0 1px var(--line-2);
+}
+.stage::before{background-size:48px 48px;opacity:.58}
+.scene{padding:64px 84px 70px;gap:28px}
+.sh{gap:12px}
+.sh h2{font:700 51px/1.2 var(--f-display);letter-spacing:-.018em}
+.eyebrow{font:700 17px/1.3 var(--f-body);letter-spacing:.04em;display:flex;align-items:center;gap:11px;color:var(--accent)}
+.eyebrow::before{content:"";width:7px;height:19px;border-radius:8px;background:var(--accent);flex:none}
+.sfoot{font:600 14px var(--f-body);color:var(--faint)}
+.title{font:800 118px/1.05 var(--f-display);letter-spacing:-.03em}
+.title-sub{font:400 26px/1.6 var(--f-body);color:var(--dim)}
+.s-cover{background:radial-gradient(640px 500px at 20% 50%,var(--oad-orange-soft),transparent 85%)}
+.s-cover .eyebrow{font-size:21px}
+.s-cover .oad-word{font:900 280px/.9 var(--f-display);letter-spacing:-.035em;color:var(--accent)}
+.s-cover .blanks{font:600 28px var(--f-body)}
+.s-cover .blanks u{height:4px}
+.s-cover .cover-graph{right:90px;opacity:.9}
+.sh:has(.rail){padding-right:548px}
+.rail{height:80px;top:-2px}
+.r-line{stroke:var(--slate);opacity:.5}
+.r-yr,.r-lab,.cg-lab,.tl-yr{font-family:var(--f-body);font-weight:600}
+.r-ev{stroke:var(--slate)}
+.r-span{stroke:var(--accent)}
+.r-at{stroke:var(--panel)}
+.r-lab{fill:var(--accent);font-size:14px}
+.lede{color:var(--dim);font-size:24px}
+.ann{gap:10px}
+.ann > div{border-left:3px solid var(--line);padding:7px 0 8px 18px;gap:6px}
+.ann > div.dates{border-left:0;padding-left:0}
+.ann > .pain{border-left-color:var(--plum)}
+.ann .pain dt{color:var(--plum)}
+.ann dt{font:700 15px/1.3 var(--f-body);letter-spacing:.07em}
+.ann dd{font-size:20px}
+.date{border-color:var(--line);border-radius:100px;background:var(--panel);font:600 14px var(--f-body);box-shadow:var(--oad-surface-shadow);padding:6px 13px}
+.date time{font-family:var(--f-body);color:var(--accent)}
+.src,.k,.mark time,.tl-card time,.cli-row time,.stp small,.vc code,.pc small,.ss-h{font-family:var(--f-body)}
+.k{font-size:16px}
+.src{font-size:15px}
+.card,.fix,.cmp,.vc,.pc,.pr,.ccard,.appc,.tl-card,.anode,.loop-node,.date,.callout,.fin,.pop,.stp{
+  border-radius:var(--radius);box-shadow:var(--oad-surface-shadow)}
+.card,.fix,.cmp,.vc,.pc,.pr,.ccard,.appc,.tl-card,.anode,.loop-node,.stp{
+  border-color:var(--line);background:var(--panel)}
+.fix,.vc,.pc,.cmp,.pr,.tl-card{position:relative}
+.fix::before,.vc::before,.pc::before,.cmp::before{
+  content:"";display:block;position:absolute;left:0;top:18px;bottom:18px;width:3px;background:var(--soft-slate);border-radius:0 3px 3px 0}
+.punch{font-family:var(--f-body);font-weight:700}
+.punch em{color:var(--accent)}
+.chip,.chips span,.m-tag{font-family:var(--f-body);border-color:var(--line-2)}
+.m{border-radius:var(--radius);box-shadow:var(--oad-surface-shadow),0 0 0 1px var(--line)}
+.m.light{background:var(--panel);color:var(--fg)}
+.m.light .m-bar{background:var(--raise);border-bottom-color:var(--line)}
+.m.light .m-tag{color:var(--slate)}
+.m.dark:not(.terminal-demo){--m-acc:var(--color-scale-orange-200)}
+/* 終端機案例 / VS 錯誤輸出使用舊有配色，且保持不受 OAD 色盤影響 */
+.m.dark.terminal-demo {
+  --code:var(--term-bg);--code-fg:var(--term-fg);
+  --syn-c:var(--term-syn-c);--syn-k:var(--term-syn-k);
+  --syn-s:var(--term-syn-s);--syn-e:var(--term-syn-e);
+  --syn-v:var(--term-syn-v);--syn-p:var(--term-syn-p);--syn-x:var(--term-syn-x);
+  --m-dark:var(--term-bg);
+  --m-dark-2:color-mix(in srgb,var(--term-bg) 91%,var(--term-fg));
+  --m-dark-3:color-mix(in srgb,var(--term-bg) 80%,var(--term-fg));
+  --m-dark-line:color-mix(in srgb,var(--term-fg) 13%,transparent);
+  --m-dark-dim:color-mix(in srgb,var(--term-fg) 62%,var(--term-bg));
+  --m-ghost:color-mix(in srgb,var(--term-fg) 42%,var(--term-bg));
+  --m-acc:color-mix(in srgb,var(--term-accent) 38%,var(--term-fg));
+}
+.terminal-demo .tline.ask{background:color-mix(in srgb,var(--term-accent) 22%,var(--term-bg))}
+.terminal-demo :is(.term-body,.tline,.err pre){font-family:var(--f-mono)}
+.win.ps{--code-fg:var(--term-fg);--syn-c:var(--term-syn-c);--syn-k:var(--term-syn-k);--syn-s:var(--term-syn-s);--syn-e:var(--term-syn-e);--syn-v:var(--term-syn-v);--syn-p:var(--term-syn-p);--syn-x:var(--term-syn-x)}
+.win:not(.ps){border-color:var(--line)}
+/* 日期、清單、元件、工作流程採一致的橘／酒紅／藍灰語意 */
+.tl-card{padding:22px 22px 20px;gap:10px;transition:transform .23s,border-color .23s,box-shadow .23s}
+.tl-card::before{content:"";height:4px;border-radius:4px;background:var(--soft-slate);position:absolute;top:0;left:20px;right:20px}
+.tl-card:hover{transform:translateY(-5px);box-shadow:0 20px 36px -24px color-mix(in srgb,var(--fg) 35%,transparent)}
+.tl-card:last-child::before{background:var(--accent)}
+.tl-card b{font-size:23px}
+.tl-card span{font-size:18px}
+.tl-card time{font-weight:800}
+.tl-yr{fill:var(--dim)}
+.tl-dot{stroke:var(--slate);fill:var(--panel)}
+.tl-line{stroke:var(--slate)}
+.tl-lane{stroke:var(--accent)}
+.loop-node{border-width:1px}
+.loop-node small{font-family:var(--f-body)}
+.loop-node b,.anode b,.cmp b,.cli-row b{font-family:var(--f-body)}
+.pains li{grid-template-columns:36px minmax(0,1fr)}
+.ctx-bar{border-color:var(--slate)}
+.aflow > svg path,.lane-path path.back{stroke:var(--plum)}
+.anode .gate{background:var(--accent)}
+.cli-row{border-color:var(--line);border-left:4px solid var(--soft-slate);box-shadow:var(--oad-surface-shadow)}
+.cli-row time{font-weight:800}
+.why h3{color:var(--fg)}
+.quote blockquote{font:700 42px/1.34 var(--f-display)}
+.quote figcaption{font-family:var(--f-body)}
+.vc code{color:var(--accent);font-size:17px}
+.spec-end b{font-family:var(--f-body);font-size:34px}
+.spec-end.r b{color:var(--plum)}
+.spec-axis::before{background:linear-gradient(90deg,var(--accent),var(--slate))}
+.mark::before{border-color:var(--accent)}
+.mark:nth-child(4)::before{border-color:var(--plum)}
+.role h3,.ql h3,.appc h3{font-family:var(--f-body)}
+.role li::before{background:var(--accent);border-radius:50%}
+.rg circle{stroke:var(--line-2)}
+.core circle{fill:var(--fg)}
+.hbar{background:var(--accent)}
+.hbar.neg,.pdot.act{background:var(--plum)}
+.lb-track i{background:var(--slate)}
+.lb-track i.ai{background:var(--accent)}
+.lb-track i.open{background:repeating-linear-gradient(90deg,var(--accent) 0 8px,var(--color-scale-orange-200) 8px 12px)}
+.pill{background:var(--fg);color:var(--panel)}
+.fin{background:var(--fg);color:var(--panel);border-radius:22px}
+.fin-en{font-family:var(--f-body)}
+.fin-en b{color:var(--color-scale-orange-200)}
+.fin p{opacity:1}
+.pr > span,.todo li > span{font-family:var(--f-body);color:var(--accent)}
+.lane-h{font-family:var(--f-body)}
+.stp.cur{border-color:var(--accent);background:var(--oad-orange-soft)}
+.stp.cur small{color:var(--accent)}
+.btn{height:43px;border-radius:var(--radius-sm);font:600 15px var(--f-body)}
+.btn:hover{background:var(--oad-orange-soft)}
+.btn:focus-visible,.seg:focus-visible,.tl-card:focus-visible{outline:3px solid var(--color-base-focus);outline-offset:3px}
+.notes{border-radius:var(--radius);font:400 16px/1.75 var(--f-body);background:var(--panel)}
+.notes h3{font:700 15px var(--f-body);color:var(--accent)}
+#bPlayL{font-family:var(--f-body)}
+.where,#wIdx{font-family:var(--f-body)}
+/* 新增 Vibe Coding 與產業三軌場景 */
+.vibe-turns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;flex:1;align-content:start}
+.vibe-turn{position:relative;min-height:176px;box-sizing:border-box;border:1px solid var(--line);border-top:5px solid var(--soft-slate);
+  border-radius:var(--radius);background:var(--panel);padding:22px 24px;display:grid;align-content:start;gap:8px;box-shadow:var(--oad-surface-shadow)}
+.vibe-turn:nth-child(3n+1){border-top-color:var(--accent)}
+.vibe-turn:nth-child(3n+2){border-top-color:var(--slate)}
+.vibe-turn:nth-child(3n+3){border-top-color:var(--plum)}
+.vibe-turn time{font:800 17px var(--f-body);color:var(--accent)}
+.vibe-turn b{font:700 25px/1.24 var(--f-body);color:var(--fg)}
+.vibe-turn p{font:400 18px/1.52 var(--f-body);color:var(--dim)}
+.vibe-note{font:600 21px/1.5 var(--f-body);padding:15px 22px;border-radius:var(--radius);background:var(--oad-orange-soft);color:var(--fg)}
+.vibe-note strong{color:var(--accent)}
+.impact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;flex:1;align-content:start}
+.impact-card{border:1px solid var(--line);border-top:6px solid var(--impact-color);border-radius:var(--radius);background:var(--panel);
+  padding:26px 28px;display:grid;align-content:start;gap:16px;min-height:410px;box-sizing:border-box;box-shadow:var(--oad-surface-shadow)}
+.impact-card.invest{--impact-color:var(--accent)}
+.impact-card.security{--impact-color:var(--plum)}
+.impact-card.people{--impact-color:var(--slate)}
+.impact-card small{font:700 16px var(--f-body);letter-spacing:.03em;color:var(--impact-color)}
+.impact-card h3{margin:0;font:800 34px/1.24 var(--f-body);color:var(--fg)}
+.impact-card b{font:800 49px/1.08 var(--f-body);color:var(--impact-color)}
+.impact-card p{font:400 20px/1.54 var(--f-body);color:var(--dim)}
+.impact-card .src{align-self:end;border-top:1px solid var(--line);padding-top:12px;font-size:15px}
+.impact-foot{grid-column:1/-1;font:700 22px/1.5 var(--f-body);color:var(--fg);border-left:5px solid var(--accent);padding:6px 0 6px 20px}
+@media(prefers-reduced-motion:reduce){.tl-card,.vibe-turn,.impact-card{transition:none!important}}
+
 </style>
 
 <div class="app" id="app">
@@ -830,7 +1069,7 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
       <section class="scene" id="s-chat" data-title="複製、貼上、再複製" data-part="一 · 補完與聊天" data-dur="6000,7000,6000">
         <header class="sh"><p class="eyebrow">一 · 補完與聊天 · 2022-11</p><h2>複製、貼上、再複製</h2><div class="rail" data-at="2022.91" data-label="2022-11-30 ChatGPT" aria-hidden="true"></div></header>
         <div class="paste">
-          <div class="m dark err fx" data-in="0">
+          <div class="m dark err terminal-demo fx" data-in="0">
             <div class="m-bar"><i></i><i></i><i></i><span>Visual Studio · 偵錯</span></div>
 <pre><span class="x">System.InvalidOperationException:</span>
 <span class="x">  Sequence contains no elements</span>
@@ -1025,7 +1264,7 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
       <section class="scene" data-title="在終端機做同一個需求" data-part="三 · 終端機 agent" data-dur="6000,6000,7000,8000">
         <header class="sh"><p class="eyebrow">三 · 終端機裡的 agent · 實際操作</p><h2>同一個需求，在終端機做一次</h2><div class="rail" data-at="2025.4" data-label="2025 終端機 agent" aria-hidden="true"></div></header>
         <div class="era">
-          <div class="m dark">
+          <div class="m dark terminal-demo">
             <div class="m-bar"><i></i><i></i><i></i><span>終端機 · ReportTool</span><span class="m-tag">示意</span></div>
             <div class="term-body">
               <div class="tline p fx fade" data-in="0">PS C:\src\ReportTool&gt; claude</div>
@@ -1083,7 +1322,7 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
 
       <!-- 12 光譜 -->
       <section class="scene" data-title="從 vibe coding 到 agentic engineering" data-part="四 · Vibe coding" data-dur="7000,8000,8000">
-        <header class="sh"><p class="eyebrow">四 · Vibe coding 與 pair programming</p><h2>同樣用 AI，兩種做法</h2><div class="rail" data-at="2025.09-2026.3" data-label="2025–2026" aria-hidden="true"></div></header>
+        <header class="sh"><p class="eyebrow">四 · Vibe coding 與 pair programming</p><h2>同樣用 AI，差別在工程責任</h2><div class="rail" data-at="2025.09-2026.3" data-label="2025–2026" aria-hidden="true"></div></header>
         <div class="spec">
           <div class="spec-ends fx" data-in="0">
             <div class="spec-end"><b>Vibe coding</b><p>不讀程式碼，只看結果能不能動。適合週末小工具、原型、展示用的 demo。</p></div>
@@ -1093,7 +1332,7 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
             <div class="mark fx" data-in="0" style="--x:8%"><time>2025-02</time><span>Karpathy 提出 vibe coding</span></div>
             <div class="mark fx" data-in="1" style="--x:55%"><time>2025-03</time><span>Simon Willison：不是所有 AI 輔助寫程式都是 vibe coding</span></div>
             <div class="mark fx" data-in="1" style="--x:72%"><time>2025-10</time><span>Willison 提出 vibe engineering</span></div>
-            <div class="mark fx" data-in="1" style="--x:89%"><time>2026</time><span>Karpathy 改推 agentic engineering</span></div>
+            <div class="mark fx" data-in="1" style="--x:89%"><time>2026</time><span>2026-02 Karpathy：Agentic Engineering</span></div>
           </div>
           <div class="stats fx" data-in="2">
             <div class="stat"><b>84%</b><span>開發者使用或打算使用 AI 工具（Stack Overflow 2025 調查）</span></div>
@@ -1103,9 +1342,32 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
         </div>
         <template class="say">
           <li>把用 AI 寫程式想成一條光譜。左端是 vibe coding：不讀程式碼，只看結果。右端是讀 diff、跑測試、說得出為什麼、為結果負責。</li>
-          <li>2025 年 3 月 Simon Willison 寫了〈Not all AI-assisted programming is vibe coding〉：有審查、有測試、能解釋的，就是軟體開發，不管 AI 幫了多少。10 月他提出 vibe engineering；2026 年 Karpathy 自己也改推 agentic engineering：99% 的時間不直接寫 code，而是指揮 agent、負責監督。</li>
+          <li>2025 年 3 月 Simon Willison 寫了〈Not all AI-assisted programming is vibe coding〉：有審查、有測試、能解釋的，就是軟體開發，不管 AI 幫了多少。10 月他提出 vibe engineering；2026 年 2 月 4 日 Karpathy 提出 Agentic Engineering，更重視編排、審查與品質責任。</li>
           <li>Stack Overflow 2025 調查：84% 的開發者使用或打算使用 AI，但 46% 不信任它輸出的正確性，比前一年的 31% 還高，資深開發者最謹慎。</li>
           <li>結論不是哪一端比較好：做個自己用的小工具，vibe coding 很划算；要上線、要交接的系統，就要往右走。差別在你要不要為這份 code 負責。</li>
+        </template>
+      </section>
+
+      <!-- 12B Vibe Coding 詞彙演進：依 ai-events-timeline-2022-2026.md -->
+      <section class="scene" data-title="Vibe Coding 六個轉折" data-part="四 · Vibe coding" data-dur="6500,6500,6500">
+        <header class="sh"><p class="eyebrow">四 · Vibe coding · 術語演進</p><h2>從一句推文，到 Agentic Engineering</h2><div class="rail" data-at="2025.09-2026.34" data-label="2025–2026 詞彙演變" aria-hidden="true"></div></header>
+        <div class="stack" style="gap:24px;flex:1">
+          <div class="vibe-turns">
+            <div class="vibe-turn fx" data-in="0"><time>2025-02-02</time><b>Vibe Coding</b><p>Karpathy：用自然語言帶著 AI 改程式，甚至不看 diff。</p></div>
+            <div class="vibe-turn fx" data-in="0"><time>2025-03-19</time><b>定義釐清</b><p>Willison：有閱讀、測試與理解成果，不該一概叫 Vibe Coding。</p></div>
+            <div class="vibe-turn fx" data-in="1"><time>2025-10-07</time><b>Vibe Engineering</b><p>強調專業工程師使用 AI 時的測試、審查與維護。</p></div>
+            <div class="vibe-turn fx" data-in="1"><time>2025-11-06</time><b>年度詞彙</b><p>Collins 採較廣義解釋，代表用語走入大眾文化。</p></div>
+            <div class="vibe-turn fx" data-in="2"><time>2026-02-04</time><b>Agentic Engineering</b><p>Karpathy：人類轉為規劃、編排、監督 Agent，仍對品質負責。</p></div>
+            <div class="vibe-turn fx" data-in="2"><time>2026 Q2</time><b>兩種方式並存</b><p>快速原型與專業維運是不同情境，不是單一路線取代。</p></div>
+          </div>
+          <p class="vibe-note fx" data-in="2">同樣使用 AI，差異不是工具名稱，而是 <strong>理解、測試、審查及維運責任</strong>。</p>
+        </div>
+        <template class="say">
+          <li>2025 年 2 月 2 日，Karpathy 用 Vibe Coding 描述一種低門檻的 AI 開發方式：不仔細讀 diff，只看成果再繼續用自然語言調整。</li>
+          <li>同年 3 月 Willison 特別指出，不是所有 AI 輔助開發都算 Vibe Coding。有看程式碼、測試和能解釋成果，就是認真的軟體工程。</li>
+          <li>10 月 7 日 Willison 提出 Vibe Engineering；11 月 6 日 Collins 選 Vibe Coding 為年度詞彙，採用了較廣義的解釋。</li>
+          <li>2026 年 2 月 4 日，Karpathy 回顧一年來的變化，提出 Agentic Engineering。重點轉為人類如何設計規格、監督 Agent 並驗證結果。2026 年第二季他再次說明兩種用法可以並存。</li>
+          <li>完整日期與來源見 doc/oad-ai-dev/ai-events-timeline-2022-2026.md 的 Vibe Coding 專題。</li>
         </template>
       </section>
 
@@ -1401,6 +1663,24 @@ description: |
           <li>每個 session 在自己的 git worktree 裡工作：同一個 repo 開出好幾個資料夾，各自一個 branch，互相不會改到對方的檔案。不熟 git 的同仁可以先記：worktree 就是「同一個專案複製出好幾份工作資料夾，但共用同一個 git 歷史」。</li>
           <li>新問題：同時跑四個，哪個在等我核准？哪個做完了？訂閱的用量還剩多少？</li>
           <li>這正是我們自己做 Ophanim（螢幕頂端顯示每個 session 的狀態）和 QuotAI（各家 AI 工具的用量配額）的原因，第 23 段會看到。</li>
+        </template>
+      </section>
+
+      <!-- 20B 產業事件：投資／資安／就業 -->
+      <section class="scene" data-title="AI 產業衝擊：三條時間軸" data-part="七 · 產業脈動" data-dur="7000,7000,7000">
+        <header class="sh"><p class="eyebrow">七 · 投資 · 資安 · 組織調整</p><h2>AI 的影響，不只在編輯器裡</h2></header>
+        <div class="impact">
+          <article class="impact-card invest fx" data-in="0"><small>投資 · 2026 Q1</small><h3>算力與資本快速集中</h3><b>1,220 億美元</b><p>OpenAI 2026-03 宣布的 committed capital。是承諾資本，<strong>不能等同當日全部入帳</strong>。</p><p class="src">來源：OpenAI · 2026-03-31</p></article>
+          <article class="impact-card security fx" data-in="1"><small>資安 · 2023 Q2</small><h3>原始碼貼進外部 AI</h3><b>資料邊界</b><p>Samsung 員工將內部資料輸入 ChatGPT，企業開始重視機密、授權與可追溯的 AI 使用方式。</p><p class="src">來源：Bloomberg · 2023-05；不是機密已公開外洩的證明</p></article>
+          <article class="impact-card people fx" data-in="2"><small>人力 · 2026 Q2</small><h3>組織與工作方式重整</h3><b>1,100+ 人</b><p>Cloudflare 宣布人力調整，公開將組織設計與 Agentic AI 連結。<strong>個案不代表整個產業因果</strong>。</p><p class="src">來源：Cloudflare 官方聲明 · 2026-05-07</p></article>
+          <p class="impact-foot fx" data-in="2">區分「投資承諾／已完成」、 「資安風險／實際外洩」、 「受影響人數／AI 因果」。</p>
+        </div>
+        <template class="say">
+          <li>除了工具與工作流程，AI 也影響投資、資安與人力配置，這三條產業時間軸要分開看。</li>
+          <li>投資：OpenAI 2026 年 3 月宣布 1,220 億美元承諾資本，但這是 committed capital，不代表所有款項同日入帳，也不應直接和年度支出相加。</li>
+          <li>資安：2023 年 Samsung 員工將內部資料貼到 ChatGPT，引發企業對機密資料送往外部服務的重視。這代表資料使用界線，不是證明模型把資料公開給所有人。</li>
+          <li>組織：Cloudflare 2026 年 5 月宣布裁減超過 1,100 人，將改組與 Agentic AI 連結。這是明確公司個案，但不能直接推論所有科技業裁員都由 AI 造成。</li>
+          <li>OAD 的工程解法：資料分級、權限與 sandbox、測試及人工審查，缺一不可。完整資料與來源見 doc/oad-ai-dev/ai-events-timeline-2022-2026.md。</li>
         </template>
       </section>
 

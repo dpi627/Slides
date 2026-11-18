@@ -1,0 +1,112 @@
+/* THEME:BEGIN oad-cis
+   OAD v2 / DESIGN.md：只適用 OAD deck；主題 token + 所有來源色票。
+   Chiron GoRound TC：全頁展示字、UI 字；程式碼/終端機需等寬對齊，使用 Cascadia/Consolas fallback。
+   既有終端機模擬顏色使用局部 --term-* 不變。 */
+@import url("https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;500;600;700;800;900&display=swap");
+:root {
+  color-scheme:light;
+  --color-primary-1-rgb: 202, 67, 0;
+  --color-primary-2-rgb: 246, 249, 252;
+  --color-primary-3-rgb: 60, 81, 91;
+  --color-secondary-1-rgb: 144, 12, 63;
+  --color-secondary-2-rgb: 73, 115, 139;
+  --color-secondary-3-rgb: 121, 158, 175;
+  --color-secondary-4-rgb: 216, 225, 230;
+  --color-base-grey-900-rgb: 37, 37, 37;
+  --color-base-white-rgb: 255, 255, 255;
+
+  --color-primary-1: #ca4300;
+  --color-primary-2: #f6f9fc;
+  --color-primary-3: #3c515b;
+  --color-secondary-1: #900c3f;
+  --color-secondary-2: #49738b;
+  --color-secondary-3: #799eaf;
+  --color-secondary-4: #d8e1e6;
+  --color-base-grey-900: #252525;
+  --color-base-grey-700: #555;
+  --color-base-grey-600: #666;
+  --color-base-grey-500: #999;
+  --color-base-grey-400: #bebebe;
+  --color-base-grey-300: #dcdcdc;
+  --color-base-grey-200: #f2f2f2;
+  --color-base-grey-100: #fafafa;
+  --color-base-white: #fff;
+  --color-base-danger: #f5262e;
+  --color-base-warning: #faa61a;
+  --color-base-success: #57c785;
+  --color-base-focus: #348df7;
+  --color-transparent: rgba(255, 255, 255, 0);
+  --color-scale-orange-200: #ffd0ac;
+  --color-scale-orange-400: #f60;
+  --color-scale-orange-600: #b03500;
+  --color-scale-orange-700: #8e2600;
+  --color-scale-cobalt-100: #e4ecfe;
+  --color-scale-cobalt-400: #599cf9;
+  --color-scale-cobalt-500: #348df7;
+  --color-scale-cobalt-600: #0974e7;
+  --color-scale-cobalt-700: #0869c4;
+  --color-scale-plum-400: #f08298;
+  --color-scale-plum-600: #b81647;
+  --color-scale-charcoal-200: #c7d2da;
+  --color-scale-charcoal-600: #304249;
+  --color-scale-blue-600: #365d81;
+  --color-scale-blue-700: #2e506b;
+  --color-scale-grey-800: #333;
+  --color-scale-red-500: #f5262e;
+  --color-scale-green-500: #57c785;
+  --scale-colors-sgs-green-800: #246436;
+  --scale-colors-sgs-cobalt-800: #064F8A;
+  --color-custom-impactnow-green: #2e7064;
+  --color-custom-digitaltrust-blue: #001f3f;
+  /* OAD semantic tokens: map DESIGN.md to Slides theme contract */
+  --void:var(--color-base-grey-900);
+  --ink:var(--color-primary-2);
+  --panel:var(--color-base-white);
+  --raise:var(--color-base-grey-200);
+  --line:color-mix(in srgb,var(--color-primary-3) 16%,transparent);
+  --line-2:color-mix(in srgb,var(--color-primary-3) 28%,transparent);
+  --grid:color-mix(in srgb,var(--color-secondary-3) 15%,transparent);
+  --fg:var(--color-primary-3);
+  --dim:var(--color-secondary-2);
+  --faint:var(--color-base-grey-700);
+  --accent:var(--color-primary-1);
+  --on-accent:var(--color-base-white);
+  --ok:var(--scale-colors-sgs-green-800);
+  --fail:var(--color-scale-plum-600);
+  --run:var(--scale-colors-sgs-cobalt-800);
+  --plum:var(--color-secondary-1);
+  --slate:var(--color-secondary-2);
+  --soft-slate:var(--color-secondary-4);
+  --cobalt:var(--scale-colors-sgs-cobalt-800);
+  /* New design color for editor / regular code mockups */
+  --code:var(--color-base-grey-900);
+  --code-fg:var(--color-primary-2);
+  --syn-c:var(--color-secondary-3);
+  --syn-k:var(--color-scale-cobalt-400);
+  --syn-s:var(--color-scale-orange-200);
+  --syn-e:var(--color-scale-plum-400);
+  --syn-v:var(--color-base-success);
+  --syn-p:var(--color-secondary-4);
+  --syn-x:var(--color-scale-cobalt-400);
+  --ps:#0E2A52;
+  /* Original terminal emulator palette: values deliberately unchanged */
+  --term-bg:#17201C;
+  --term-fg:#DCE5DF;
+  --term-accent:#0B6E66;
+  --term-syn-c:#7E8C85;
+  --term-syn-k:#86B8F5;
+  --term-syn-s:#E6C27A;
+  --term-syn-e:#F0939B;
+  --term-syn-v:#9ED8B0;
+  --term-syn-p:#C6AEFF;
+  --term-syn-x:#6FD3C7;
+  --f-display:"Chiron GoRound TC","Microsoft JhengHei",sans-serif;
+  --f-body:"Chiron GoRound TC","Microsoft JhengHei",sans-serif;
+  /* Only code / terminal text uses monospace for indentation. All normal slide/UI text uses Chiron. */
+  --f-mono:"Cascadia Mono",Consolas,"Chiron GoRound TC",monospace;
+  --radius:14px;
+  --radius-sm:8px;
+  --brand-logo:none;
+  --brand-w:0px;
+}
+/* THEME:END */
