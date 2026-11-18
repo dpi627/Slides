@@ -538,6 +538,21 @@ kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-wid
   .scene,.fx,.ln,.seg::after{transition:none!important}
   .typed{width:var(--w)!important;animation:none!important}
 }
+
+/* Project-flow addendum — inherit the existing skill-band design tokens */
+.mpf-columns{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.mpf-card{border:1px solid var(--line-2);background:var(--panel);border-radius:var(--radius);padding:27px 31px;display:flex;flex-direction:column;gap:17px;min-height:0;overflow:hidden}
+.mpf-card h3{font:800 34px/1.25 var(--f-display);margin:0}.mpf-card h3 small{font:600 19px var(--f-body);color:var(--dim)}
+.mpf-card p{font-size:20px;line-height:1.55;color:var(--dim)}.mpf-card .mpf-k{font:700 16px var(--f-mono);color:var(--accent);letter-spacing:.08em}
+.mpf-chain{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.mpf-step{padding:12px 14px;border:1px solid var(--line-2);background:var(--raise);border-radius:9px;color:var(--fg);font:600 17px/1.3 var(--f-mono)}
+.mpf-step.em{color:var(--accent);border-color:var(--accent-line)}.mpf-arrow{color:var(--accent);font-size:24px}.mpf-small{margin-top:auto;padding-top:15px;border-top:1px solid var(--line);font-size:18px!important}
+.mpf-note{border:1px solid var(--line-2);background:var(--raise);border-radius:10px;padding:14px 19px;color:var(--dim);font-size:18px;line-height:1.5}.mpf-note b{color:var(--fg)}
+.mpf-cases{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:20px;flex:1;min-height:0}
+.mpf-case{border:1px solid var(--line-2);background:var(--panel);border-radius:var(--radius);padding:21px 25px;display:flex;flex-direction:column;gap:10px}
+.mpf-case h3{margin:0;font:700 25px var(--f-display)}.mpf-case p{color:var(--dim);font-size:18px;line-height:1.5}
+.mpf-buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:auto}.mpf-buttons button{border:1px solid var(--accent-line);border-radius:8px;background:var(--accent-soft);color:var(--accent);padding:9px 13px;font:600 16px var(--f-mono);cursor:pointer}
+.mpf-buttons button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
 </style>
 
 <div class="app" id="app">
@@ -2012,7 +2027,53 @@ Top recommendation：第 1 張</div>
         </template>
       </section>
 
-      <!-- 42 風險速查表（由 SKILLS 產生） -->
+
+      <!-- 42–44: Greenfield / Brownfield routing examples -->
+      <section class="scene" data-title="Greenfield 與 Brownfield" data-part="八 · 工作流" data-dur="8000,8000,8500">
+        <header class="sh"><p class="eyebrow">八 · 工作流 · 實戰 1／3</p><h2>Greenfield 與 Brownfield：第一步不同</h2></header>
+        <div class="mpf-columns">
+          <div class="mpf-card fx" data-in="0"><span class="mpf-k">01 / GREENFIELD · 新專案</span><h3>從零建立 <small>例如：新 ReportTool</small></h3>
+            <p>先確定用途、輸入輸出與技術邊界。</p>
+            <div class="mpf-chain"><span class="mpf-step em">建立 Repo</span><span class="mpf-arrow">→</span><span class="mpf-step">/setup-matt-pocock-skills</span></div>
+            <div class="mpf-chain"><span class="mpf-step em">/grill-with-docs</span><span class="mpf-arrow">→</span><span class="mpf-step">依規模選路線</span></div>
+            <p class="mpf-small">還沒有工作目錄？先用 <code>/grill-me</code> 討論；建立 Repo 後，再延續決策。</p>
+          </div>
+          <div class="mpf-card fx" data-in="1"><span class="mpf-k">02 / BROWNFIELD · 既有專案</span><h3>延續開發 <small>例如：增加日期區間</small></h3>
+            <p>先理解既有實作、相依與回歸測試。</p>
+            <div class="mpf-chain"><span class="mpf-step em">讀現有程式與測試</span><span class="mpf-arrow">→</span><span class="mpf-step">確認限制</span></div>
+            <div class="mpf-chain"><span class="mpf-step">首次：setup 一次</span><span class="mpf-arrow">→</span><span class="mpf-step em">依任務選 Skill</span></div>
+            <p class="mpf-small">不用重新設計整個系統。程式碼盤點是工程建議，不是另一個必跑 Skill。</p>
+          </div>
+        </div>
+        <div class="mpf-note fx" data-in="2">共同原則：<b>Setup 每個 Repo 一次</b>；有工作目錄時，以 <code>/grill-with-docs</code> 代替只有對話紀錄的 <code>/grill-me</code>。</div>
+        <template class="say"><li>兩種專案都適用這套 Skills。差異在 Greenfield 沒有既有約束，Brownfield 要先保護已存在的系統行為。</li><li>setup 僅設定 issue tracker、triage labels 與 domain docs，每個 repo 只需要第一次做；變更 tracker 才需要重跑。</li><li>有 repo 時選 grill-with-docs，它會維護 GLOSSARY.md 與 ADR；沒 repo 才用 grill-me。這不是兩個必須連跑的步驟。</li></template>
+      </section>
+      <section class="scene" data-title="依工作規模決定流程" data-part="八 · 工作流" data-dur="8000,8500,9000">
+        <header class="sh"><p class="eyebrow">八 · 工作流 · 實戰 2／3</p><h2>不是固定六步驟：看工作能否一次完成</h2></header>
+        <div class="mpf-columns">
+          <div class="mpf-card fx" data-in="0"><span class="mpf-k">SMALL · ONE SESSION</span><h3>需求明確：直接做</h3><p>ReportTool 修正「結束日當天漏資料」。</p>
+            <div class="mpf-chain"><span class="mpf-step em">確認預期行為</span><span class="mpf-arrow">→</span><span class="mpf-step">/implement</span></div>
+            <div class="mpf-note"><b>TDD + Code Review</b> 已內建在 implement 流程中，不需要為小改動先建立 Spec 與多張 Ticket。</div></div>
+          <div class="mpf-card fx" data-in="1"><span class="mpf-k">LARGE · MULTI SESSION</span><h3>跨模組：先切可交付任務</h3><p>ReportTool 新增排程、資料匯入與網頁下載。</p>
+            <div class="mpf-chain"><span class="mpf-step em">/grill-with-docs</span><span class="mpf-arrow">→</span><span class="mpf-step">/to-spec</span></div>
+            <div class="mpf-chain"><span class="mpf-step">/to-tickets</span><span class="mpf-arrow">→</span><span class="mpf-step em">/implement(-spec)</span></div>
+            <div class="mpf-note">Ticket 要可獨立驗收；<b>/to-tickets</b> 也可直接把既有 Plan 或已釐清的對話切成工作項目。</div></div>
+        </div>
+        <div class="mpf-note fx" data-in="2"><b>仍有重大未知？</b> 用 <code>/wayfinder</code> 先拆解決策問題；決策收斂後，再進 <code>/to-spec</code>。</div>
+        <template class="say"><li>官方 ask-matt 的主要分支不是專案新舊，而是能否在一個 session 完成。不需把每次開發都當大型專案。</li><li>to-spec 不再次訪談；它整理既有討論。to-tickets 接受 spec、plan 或 conversation，並產出有依賴關係的垂直切片。</li><li>implement 會進行 tdd 與 code-review。若想由多個 Agent 依任務依賴平行處理，可以選 implement-spec。</li></template>
+      </section>
+      <section class="scene" data-title="Brownfield 任務入口" data-part="八 · 工作流" data-dur="8000,8500,8500">
+        <header class="sh"><p class="eyebrow">八 · 工作流 · 實戰 3／3</p><h2>Brownfield：不同問題，不同入口</h2></header>
+        <div class="mpf-cases">
+          <div class="mpf-case fx" data-in="0"><h3>新增功能</h3><p>核對現有資料表與回歸測試。小功能直接實作，大功能才規格化。</p><div class="mpf-buttons"><button data-interactive data-go="grill-with-docs">/grill-with-docs</button><button data-interactive data-go="implement">/implement</button></div></div>
+          <div class="mpf-case fx" data-in="1"><h3>Incoming Issue / Bug</h3><p>別人提的 Issue 先 triage；難重現的 Bug 先建立會變紅的重現迴圈。</p><div class="mpf-buttons"><button data-interactive data-go="triage">/triage</button><button data-interactive data-go="diagnosing-bugs">diagnosing-bugs</button></div></div>
+          <div class="mpf-case fx" data-in="1"><h3>改善既有架構</h3><p>先找出候選模組、測試邊界和耦合問題，再決定要修改什麼。</p><div class="mpf-buttons"><button data-interactive data-go="improve-codebase-architecture">/improve-codebase-architecture</button></div></div>
+          <div class="mpf-case fx" data-in="2"><h3>大型遷移，路線未定</h3><p>跨系統重整先解決未定的架構決策；路線清楚後才轉規格與工單。</p><div class="mpf-buttons"><button data-interactive data-go="wayfinder">/wayfinder</button><button data-interactive data-go="to-spec">/to-spec</button></div></div>
+        </div>
+        <template class="say"><li>按任務類型選入口而非重跑 setup。新增功能、外部 Issue、難纏 Bug、架構健康與大型遷移各有不同路徑。</li><li>這些按鈕可點回對應 Skill 的介紹頁。若不知道選哪個，使用 /ask-matt。</li><li>triage 是整理他人送來的 Issue；to-tickets 產生的工單已是 agent-ready，不必重新 triage。</li></template>
+      </section>
+
+      <!-- 45 風險速查表（由 SKILLS 產生） -->
       <section class="scene" data-title="風險速查表" data-part="九 · 收尾" data-dur="8000,9000">
         <header class="sh"><p class="eyebrow">九 · 收尾</p><h2>風險速查表：點一下回到該段</h2></header>
         <div class="cheat"></div>
