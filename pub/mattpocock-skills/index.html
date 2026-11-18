@@ -2963,5 +2963,137 @@ Top recommendation：第 1 張</div>
   });
   // 工作流節點的 data-go 都要有對應的段落
   document.querySelectorAll('[data-go]').forEach(el => { if (sceneOf(el.dataset.go) < 0) console.error(`[data-go] 沒有這個 skill 的段落：${el.dataset.go}`); });
+
+  // Explorer: use existing SKILLS, the Skill scenes, and already-mounted source/output trees.
+  (function initMattSkillsExplorer(){
+    const $=id=>document.getElementById(id);
+    const modal=$('mseExplorer'),launch=$('mseOpen'),query=$('mseQuery');
+    const category=$('mseCategory'),invocation=$('mseInvocation'),level=$('mseLevel');
+    const scripts=$('mseScripts'),extras=$('mseExtras');
+    const results=$('mseResults'),count=$('mseCount'),body=$('mseBody');
+    const title=$('mseDetailTitle'),desc=$('mseDetailDesc'),tags=$('mseTags');
+    const source=$('mseSource'),jump=$('mseJump');
+    const tabs=[...modal.querySelectorAll('[data-mse-tab]')];
+    const norm=v=>String(v??'').normalize('NFKC').toLocaleLowerCase();
+    const textNode=(tag,cls,text)=>{
+      const el=document.createElement(tag);
+      if(cls)el.className=cls;
+      if(text!==undefined)el.textContent=text;
+      return el;
+    };
+    const items=SKILLS.map(skill=>{
+      const scene=document.querySelector('.scene.sk[data-skill="'+skill.id+'"]');
+      const lede=scene?.querySelector('.sk-what .lede')?.textContent.trim()||skill.id;
+      const fileNodes=[...(scene?.querySelectorAll('.fe-panel.sx .fe-name')||[])];
+      const files=fileNodes.map(el=>el.textContent.trim());
+      const group=scene?.querySelector('.fe-path')?.textContent.includes('productivity')?'productivity':'engineering';
+      return {skill,scene,lede,files,group};
+    });
+    const state={selected:items[0]?.skill.id||null,tab:'learn',visible:[],lastFocus:null};
+    const searchable=item=>norm([item.skill.id,item.skill.part,item.group,item.lede,item.skill.inv,item.skill.level,...item.files].join(' '));
+    const filter=item=>{
+      if(category.value && item.group!==category.value)return false;
+      if(invocation.value && item.skill.inv!==invocation.value)return false;
+      if(level.value && !item.skill.level.split('/').includes(level.value))return false;
+      if(scripts.checked && !item.files.some(file=>file==='scripts/'))return false;
+      if(extras.checked && !item.files.some(file=>!['SKILL.md','agents/','openai.yaml',item.skill.id+'/'].includes(file)))return false;
+      return norm(query.value).trim().split(/\s+/).filter(Boolean).every(word=>searchable(item).includes(word));
+    };
+    function showDetail(){
+      const item=items.find(x=>x.skill.id===state.selected);
+      body.replaceChildren();tags.replaceChildren();
+      title.textContent=item?.skill.id||'尚未選取';
+      desc.textContent=item?.lede||'找不到符合條件的 Skill。';
+      jump.disabled=!item;
+      tabs.forEach(tab=>tab.setAttribute('aria-selected',String(tab.dataset.mseTab===state.tab)));
+      if(!item){source.removeAttribute('href');return;}
+      const sk=item.skill;
+      for(const value of [item.group,sk.inv==='model'?'Model-invoked':'User-invoked',sk.level,item.files.length-1+' 個來源檔案']){
+        tags.append(textNode('span',value===sk.level?'em':'',value));
+      }
+      source.href='https://github.com/mattpocock/skills/blob/4ae2317ddb22b046e26455e4f9c9b3aaaf62212d/skills/'+item.group+'/'+sk.id+'/SKILL.md';
+      if(state.tab==='source'||state.tab==='output'){
+        const panel=item.scene?.querySelector(state.tab==='source'?'.fe-panel.sx':'.fe-panel.ox');
+        if(panel)body.append(panel.cloneNode(true));
+        else body.append(textNode('p','mse-none','目前沒有可顯示的檔案樹。'));
+      }else{
+        const div=textNode('div','mse-learn');
+        div.append(textNode('p','',item.lede));
+        div.append(textNode('p','',sk.inv==='model'?'Model-invoked：Agent 可能自行選用，仍須符合專案權限。':'User-invoked：需要你主動打指令觸發。'));
+        div.append(textNode('p','','L0–L3 是本簡報依潛在行為整理的影響分類，不是 Matt 的官方風險評等。'));
+        div.append(textNode('p','','來源目錄是上游真實檔案；執行產物是 ReportTool 範例的可能結果，兩者不能混為一談。'));
+        body.append(div);
+      }
+    }
+    function render(){
+      state.visible=items.filter(filter);
+      if(!state.visible.some(x=>x.skill.id===state.selected))state.selected=state.visible[0]?.skill.id||null;
+      count.textContent=state.visible.length+' / '+items.length;
+      results.replaceChildren();
+      if(!state.visible.length)results.append(textNode('p','mse-none','沒有符合條件的 Skill。請修改關鍵字或清除篩選。'));
+      for(const item of state.visible){
+        const s=item.skill,btn=textNode('button','mse-item');
+        btn.type='button';btn.dataset.skillId=s.id;
+        btn.setAttribute('aria-selected',String(s.id===state.selected));
+        btn.append(textNode('b','',s.id));
+        btn.append(textNode('small','',item.group+' · '+s.level+' · '+(s.inv==='model'?'AUTO':'USER')));
+        btn.append(textNode('span','',item.lede));
+        btn.addEventListener('click',()=>{
+          state.selected=s.id;
+          results.querySelectorAll('[data-skill-id]').forEach(el=>el.setAttribute('aria-selected',String(el.dataset.skillId===s.id)));
+          showDetail();
+        });
+        results.append(btn);
+      }
+      showDetail();
+    }
+    function open(){
+      if(!modal.hidden)return;
+      const play=$('bPlay');
+      if(play.getAttribute('aria-pressed')==='true')play.click(); // pause; do not auto-resume
+      state.lastFocus=document.activeElement;
+      modal.hidden=false;render();query.focus();
+    }
+    function close(){
+      if(modal.hidden)return;
+      modal.hidden=true;
+      if(state.lastFocus?.isConnected&&typeof state.lastFocus.focus==='function')state.lastFocus.focus();
+      else launch.focus();
+    }
+    launch.addEventListener('click',open);
+    $('mseClose').addEventListener('click',close);
+    $('mseClear').addEventListener('click',()=>{
+      query.value='';category.value='';invocation.value='';level.value='';scripts.checked=false;extras.checked=false;
+      render();query.focus();
+    });
+    query.addEventListener('input',render);
+    for(const el of [category,invocation,level,scripts,extras])el.addEventListener('change',render);
+    tabs.forEach(tab=>tab.addEventListener('click',()=>{state.tab=tab.dataset.mseTab;showDetail();}));
+    jump.addEventListener('click',()=>{
+      const id=state.selected;close();
+      const idx=scenes.findIndex(sc=>sc.dataset.skill===id);
+      if(idx>=0)deck.go(idx,0,true);
+    });
+    // Prevent keyboard shortcuts leaking to the player while the dialog is open.
+    window.addEventListener('keydown',event=>{
+      if(modal.hidden)return;
+      if(event.key==='Escape'){event.preventDefault();close();return;}
+      if(event.key==='Tab'){
+        const nodes=[...modal.querySelectorAll('button:not(:disabled),input,select,a[href]')].filter(el=>el.getClientRects().length);
+        const first=nodes[0],last=nodes.at(-1);
+        if(!first)return;
+        if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+        else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+        return;
+      }
+      if(event.target.closest?.('input,textarea,select'))return;
+      if(['ArrowRight','ArrowLeft','PageUp','PageDown','Home','End','Backspace','n','N','p','P','r','R','f','F'].includes(event.key)){
+        event.preventDefault();
+      }
+    },true);
+    window.mattSkillsExplorer={open,close,render,get count(){return items.length;}};
+    if(items.length!==27)console.error('[matt explorer] Expected 27 Skills; found '+items.length);
+  })();
+
 })();
 </script>
