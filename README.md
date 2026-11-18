@@ -49,6 +49,8 @@ Slides/
 | `clean-architecture` | 積木拆解軟體架構：可旋轉的 3D 積木小店逐層拆開，Clean Architecture 分層、Request／Response＋Handler（CQRS）、Dapper | 架構、3D | [research.md](doc/clean-architecture/research.md) | [plan.md](doc/clean-architecture/plan.md) | [index.html](pub/clean-architecture/index.html) | [Artifact](https://claude.ai/artifact/KV375Cimcdne2hVNs3qvCh) | v1 完成 |
 | `cloudflare-free-stack` | Cloudflare 免費服務入門：Workers／Pages／KV／D1／R2、免費額度、Win PowerShell 實作及 .NET 10 API | 雲端、開發流程 | [research.md](doc/cloudflare-free-stack/research.md) | [plan.md](doc/cloudflare-free-stack/plan.md) | [index.html](pub/cloudflare-free-stack/index.html) | — | v1.0 待合併／未發佈 |
 
+| `obsidian-ai-brain` | Obsidian × AI 第二大腦：原生功能、工具比較、Repo/docs Vault、AGENTS.md 與 AI Agent 知識管理 | AI、開發流程 | [research.md](doc/obsidian-ai-brain/research.md) | [plan.md](doc/obsidian-ai-brain/plan.md) | [index.html](pub/obsidian-ai-brain/index.html) | — | v1 待驗收／未發佈 |
+
 ## 新增主題
 
 照 [doc/conventions.md](doc/conventions.md) 的「新增主題流程」：
