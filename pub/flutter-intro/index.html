@@ -1807,34 +1807,46 @@ class _MyHomePageState extends State&lt;MyHomePage&gt; {
       </section>
 
       <!-- 23 Step 5 達標提示 -->
-      <section class="scene" data-title="Step 5 達標提示" data-part="四 · 喝水紀錄" data-hook="seq" data-dur="6500,6000,7000">
-        <header class="sh"><p class="eyebrow">四 · 喝水紀錄 · Step 5</p><h2>喝滿 2000 ml，顯示一行字</h2></header>
+      <section class="scene" data-title="Step 5 達標提示" data-part="四 · 喝水紀錄" data-hook="seq" data-dur="6500,6000,6000,7500">
+        <header class="sh"><p class="eyebrow">四 · 喝水紀錄 · Step 5</p><h2>喝滿 2000 ml 顯示達成，超過也告訴你</h2></header>
         <div class="stepx">
           <div class="codes">
             <div class="win"><div class="win-bar"><span>lib/main.dart</span><span>70–78</span></div>
-<pre class="code" data-lang="dart" style="--ln0:69" data-add="3-7">            const SizedBox(height: 8),
+<pre class="code" data-lang="dart" style="--ln0:69;--cfs:14px" data-add="3-7">            const SizedBox(height: 8),
             Text('目標 $_goal ml'),
             if (_ml &gt;= _goal)
               Text(
-                '今天的目標達成了！',
+                _ml == _goal ? '今天的目標達成了！' : '目標達成！多喝了 ${_ml - _goal} ml',
                 style: TextStyle(color: Theme.of(context).colorScheme.primary),
               ),
           ],
         ),</pre>
             </div>
-            <div class="nd pop fx" data-in="2"><b style="font-size:21px">想一想：超過 2000 ml 呢？</b><span>現在會繼續累加，進度條停在滿格。要停止累加、改文字、或換顏色，都在這幾行決定。</span></div>
+            <table class="cmp fx" data-in="2">
+              <thead><tr><th>喝了</th><th>if (_ml &gt;= _goal)</th><th>顯示</th></tr></thead>
+              <tbody>
+                <tr><td>1750 ml</td><td class="n">不成立</td><td>（沒有這一行）</td></tr>
+                <tr data-cur="2"><td>2000 ml</td><td class="y">成立，_ml == _goal</td><td>今天的目標達成了！</td></tr>
+                <tr data-cur="3"><td>2250 ml</td><td class="y">成立，超過 250</td><td>目標達成！多喝了 250 ml</td></tr>
+              </tbody>
+            </table>
+            <div class="nd pop fx" data-in="3"><b style="font-size:21px">超過目標：照樣記錄</b><span>喝水量繼續累加，保留實際數字。進度條最多畫滿格，超過多少由文字告訴使用者。</span></div>
           </div>
           <div class="side">
-            <div data-interactive><div class="phone" data-seq="4:7|5:7|5:8" data-dbg data-tap></div></div>
-            <p class="keyhint fx" data-in="1" data-out="2"><span class="badge">✓</span>存檔後再喝一杯</p>
-            <p class="keyhint fx" data-in="2" style="margin-top:-52px"><span class="badge">✓</span>2000 ml：出現提示</p>
+            <div data-interactive><div class="phone" data-seq="4:7|5:7|5:8|5:9" data-dbg data-tap></div></div>
+            <div class="stack">
+              <p class="keyhint fx" data-in="1" data-out="2"><span class="badge">✓</span>存檔後再喝一杯</p>
+              <p class="keyhint fx" data-in="2" data-out="3"><span class="badge">✓</span>2000 ml：目標達成</p>
+              <p class="keyhint fx" data-in="3"><span class="badge">+</span>再喝一杯：顯示多喝了多少</p>
+            </div>
           </div>
         </div>
         <template class="say">
           <li>`children` 清單裡可以寫 `if`（collection if）：條件成立才放進這個 Widget，不成立就像沒寫一樣。</li>
+          <li>`條件 ? A : B` 是條件運算子：剛好 2000 ml 顯示「今天的目標達成了！」，超過時顯示多喝的量。`${_ml - _goal}` 是字串插值，放運算式要加大括號；只有變數時可以省略，例如 `$_goal`。</li>
+          <li>設計決定：超過目標照樣累加，保留實際喝水量。`LinearProgressIndicator` 的 value 超過 1.0 只會畫滿格，所以超過多少由文字說明。</li>
           <li>`Theme.of(context).colorScheme.primary` 取主題的主色，換 seedColor 時提示文字跟著換。</li>
-          <li>超過 2000 ml 時的行為（繼續累加、停止、改提示）是產品決定，請依需求修改這幾行；例如把 `_drink()` 改成到目標就不再加。</li>
-          <li>這一步之後的完整程式 87 行，已在本機 `flutter analyze` 與 `flutter test` 通過。</li>
+          <li>完整程式 87 行，本機 `flutter analyze` 沒有問題；另外加了一個測試驗證 2000 ml 與 2250 ml 兩種文字，`flutter test` 通過。手機畫面和本機實際執行的 2250 ml 畫面比對過。</li>
         </template>
       </section>
 
@@ -2572,6 +2584,7 @@ to open settings.</div>
     $('.ph-prog', el).hidden = $('.ph-goal', el).hidden = step < 3;
     $('.ph-prog', el).style.setProperty('--p', Math.min(ml / GOAL, 1));
     $('.ph-done', el).hidden = !(step >= 5 && ml >= GOAL);
+    $('.ph-done', el).textContent = ml > GOAL ? `目標達成！多喝了 ${ml - GOAL} ml` : '今天的目標達成了！';
     const fab = $('.ph-fab', el), ic = step >= 2 ? 'm-drink' : 'm-add';
     if (fab.dataset.icon !== ic) { fab.innerHTML = icon(ic); fab.dataset.icon = ic; }
     fab.setAttribute('aria-label', step >= 2 ? '喝一杯' : 'Increment');

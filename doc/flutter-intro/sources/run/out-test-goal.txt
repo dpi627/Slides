@@ -1,0 +1,3 @@
+00:00 +0: loading C:/dev/water_log/test/goal_test.dart
+00:00 +0: 滿 2000 ml 顯示達成，超過顯示多喝多少
+00:00 +1: All tests passed!

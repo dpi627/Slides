@@ -3,7 +3,7 @@
 | 項目 | 內容 |
 |---|---|
 | slug | `flutter-intro` |
-| 狀態 | v1 完成 |
+| 狀態 | v1.1 完成 |
 | 資料蒐集 | [research.md](research.md) |
 | 輸出 | `pub/flutter-intro/index.html` |
 | 線上版本 | [Artifact](https://claude.ai/artifact/8VaBpYXA8jjZQHhSFrgtry) |
@@ -23,7 +23,7 @@
 ## 3. 形式
 
 - 類型：互動式網頁簡報（逐步解說為主，可自動播放）
-- 規模：31 段、99 步，自動播放約 11 分鐘
+- 規模：31 段、100 步，自動播放約 11 分鐘
 - 講稿：每段附講稿（`N` 鍵開啟）
 - 其他輸出：無
 
@@ -94,6 +94,7 @@
 | logo | 不畫 Flutter logo，用文字與抽象積木 | 品牌規定不可修改、不能是頁面主角 |
 | 字型 | 標題 Google Sans Flex、內文 Noto Sans TC、程式碼 Google Sans Code | Google 的字型家族，Google Fonts 可載入 |
 | 動畫技術 | 不載入函式庫：CSS transition、keyframes、Web Animations API、SVG | 規範：CDN 失敗會空白 |
+| Step 5 超過目標 | 照樣累加，提示改成「目標達成！多喝了 N ml」 | 需求方決定（2026-12-16）：保留實際喝水量；進度條最多畫滿格，超過多少由文字說明 |
 | 範例名稱 | `C:\dev\water_log`、`C:\Users\A\develop\flutter` | 規範：範例用明顯代稱 |
 
 ## 7. 待辦與後續
@@ -103,7 +104,7 @@
 - [x] 製作 31 段
 - [x] `check-deck`（含 `--reduced`）通過，看總覽圖；互動段（03、13、17、18、19～23）以 Playwright 點擊測試
 - [x] 發佈到 claude.ai Artifact，更新 README 主題索引與入口頁
-- [ ] 後續：Step 5 超過目標的行為（繼續累加或停止）由需求方決定，改 `main.dart` 第 72～76 行與 `_drink()`
+- [x] Step 5 超過目標的行為：需求方決定照樣累加、提示改成多喝了多少
 - [ ] 後續：之後可接 `flutter-state`（多畫面、資料保存、呼叫 API）
 
 ## 8. 版本紀錄
@@ -111,3 +112,4 @@
 | 版本 | 日期 | 變更 | 原因 |
 |---|---|---|---|
 | v1 | 2026-12-16 | 首版：31 段、99 步；Flutter 3.50.3 實跑輸出、喝水紀錄五步、03／13／17／18 段互動，19～23 段手機可操作 | 新主題 |
+| v1.1 | 2026-12-16 | 23 段多一步（共 100 步）：超過 2000 ml 顯示「目標達成！多喝了 N ml」，加對照表與第 4 步；18、19～23 段的手機同步；本機加測試驗證 | 需求方決定超過目標的行為 |

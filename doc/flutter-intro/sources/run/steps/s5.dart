@@ -71,7 +71,7 @@ class _MyHomePageState extends State<MyHomePage> {
             Text('目標 $_goal ml'),
             if (_ml >= _goal)
               Text(
-                '今天的目標達成了！',
+                _ml == _goal ? '今天的目標達成了！' : '目標達成！多喝了 ${_ml - _goal} ml',
                 style: TextStyle(color: Theme.of(context).colorScheme.primary),
               ),
           ],
