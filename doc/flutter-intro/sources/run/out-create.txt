@@ -1,0 +1,16 @@
+Creating project water_log...
+Got dependencies in `water_log`.
+Wrote 131 files.
+
+All done!
+You can find general documentation for Flutter at: https://docs.flutter.dev/
+Detailed API documentation is available at: https://api.flutter.dev/
+If you prefer video documentation, consider: https://www.youtube.com/c/flutterdev
+
+In order to run your application, type:
+
+  $ cd water_log
+  $ flutter run
+
+Your application code is in water_log\lib\main.dart.
+

@@ -1,0 +1,4 @@
+deepPurple: primary=#68548E onPrimary=#FFFFFF primaryContainer=#EBDDFF onPrimaryContainer=#4F3D74 inversePrimary=#D3BCFD surface=#FEF7FF onSurface=#1D1B20 onSurfaceVariant=#49454E secondaryContainer=#E9DEF8 surfaceContainerHighest=#E7E0E8 surfaceContainer=#F2ECF4 surfaceContainerLow=#F8F1FA outlineVariant=#CBC4CF
+blue: primary=#36618E onPrimary=#FFFFFF primaryContainer=#D1E4FF onPrimaryContainer=#194975 inversePrimary=#A0CAFD surface=#F8F9FF onSurface=#191C20 onSurfaceVariant=#43474E secondaryContainer=#D7E3F7 surfaceContainerHighest=#E1E2E8 surfaceContainer=#ECEEF4 surfaceContainerLow=#F2F3FA outlineVariant=#C3C7CF
+green: primary=#3B6939 onPrimary=#FFFFFF primaryContainer=#BCF0B4 onPrimaryContainer=#235024 inversePrimary=#A1D39A surface=#F7FBF1 onSurface=#191D17 onSurfaceVariant=#424940 secondaryContainer=#D5E8CF surfaceContainerHighest=#E0E4DB surfaceContainer=#ECEFE6 surfaceContainerLow=#F1F5EC outlineVariant=#C2C9BD
+00:00 +1: All tests passed!

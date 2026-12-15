@@ -1,0 +1,2711 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Flutter 入門</title>
+<meta name="claude:search" content="互動式網頁簡報：Flutter 入門，在 Windows 11 用 VS Code 建立第一個 Android 手機 App。31 段逐步播放，涵蓋環境安裝、Widget 樹、Hot Reload 示範、Git 與建置，並附可以直接點按的喝水紀錄 App。深藍底色、珊瑚紅點綴，類似投影片播放器，可自動播放與查看講稿。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* THEME:BEGIN flutter-navy
+   色票取自 flutter.dev/brand：Flutter Navy #042B59、Flutter Blue #0553B1、Flutter Sky #027DFD；
+   --accent 由 Sky 提亮（對 --ink 約 7.6:1）。點綴色 #F25D50 放在簡報的 TOPIC tokens（--pop）。
+   僅適用於 flutter-intro，不要用 apply-theme 套到其他簡報。Roboto 是手機畫面（Material 3）用的字型。 */
+@import url("https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500;600;700&family=Google+Sans+Flex:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Roboto:wght@400;500&display=swap");
+:root{
+  color-scheme:dark;
+  --void:#010B19;
+  --ink:#03193A;
+  --panel:#072852;
+  --raise:#0D3668;
+  --line:rgba(122,172,240,.15);
+  --line-2:rgba(122,172,240,.3);
+  --grid:rgba(122,172,240,.05);
+  --fg:#EAF2FF;
+  --dim:#AFC3E2;
+  --faint:#7A92B8;
+  --accent:#5CB0FF;
+  --on-accent:#03193A;
+  --ok:#43D9A0;
+  --fail:#FF8FB1;
+  --run:#7FE3F2;
+  --code:#021330;
+  --code-fg:#DCE8FA;
+  --syn-c:#7F95BA;
+  --syn-k:#8CC4FF;
+  --syn-s:#FFCF8A;
+  --syn-e:#F7A6C9;
+  --syn-v:#A6E8A9;
+  --syn-p:#C6B2FF;
+  --syn-x:#6FE0D2;
+  --ps:#0C1B33;
+  --f-display:"Google Sans Flex","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"Google Sans Code","Cascadia Mono",Consolas,"Noto Sans TC",monospace;
+  --radius:18px;
+  --radius-sm:10px;
+  --brand-logo:none;
+  --brand-w:0px;
+}
+/* THEME:END */
+
+/* ---------- 衍生 token：由主題計算，換主題時自動跟著變 ---------- */
+:root{
+  --accent-soft:color-mix(in srgb,var(--accent) 12%,transparent);
+  --accent-line:color-mix(in srgb,var(--accent) 50%,transparent);
+  --ok-soft:color-mix(in srgb,var(--ok) 12%,transparent);
+  --fail-soft:color-mix(in srgb,var(--fail) 12%,transparent);
+  --run-soft:color-mix(in srgb,var(--run) 12%,transparent);
+  /* 程式碼視窗內的次要文字與分隔線：由視窗自己的顏色算出，淺色主題下深色視窗也看得清楚 */
+  --code-dim:color-mix(in srgb,var(--code-fg) 66%,var(--code));
+  --code-faint:color-mix(in srgb,var(--code-fg) 46%,var(--code));
+  --code-line:color-mix(in srgb,var(--code-fg) 13%,transparent);
+  --ease:cubic-bezier(.2,.75,.2,1);
+}
+/* Layout：1600×900 固定舞台，依視窗等比縮放置中；下方為播放控制列與可收合講稿 */
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--void);color:var(--fg);font-family:var(--f-body);-webkit-font-smoothing:antialiased;overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+p{margin:0}
+code{font-family:var(--f-mono)}
+
+/* ---------- 外框：舞台 + 控制列 + 講稿 ---------- */
+.app{height:100%;box-sizing:border-box;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:10px;padding-block:14px;background:var(--void)}
+.app:fullscreen{padding:14px 16px}
+.viewport{position:relative;min-height:0;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,.5));border-radius:20px;overflow:hidden;
+  background:radial-gradient(1100px 520px at 88% -8%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 62%),radial-gradient(900px 600px at -8% 108%,color-mix(in srgb,var(--run) 8%,transparent),transparent 60%),var(--ink);
+  box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px var(--line)}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%)}
+.sfoot{position:absolute;z-index:5;left:84px;right:84px;bottom:22px;display:flex;justify-content:space-between;align-items:center;font:500 15px var(--f-mono);color:var(--faint);pointer-events:none;transition:opacity .4s}
+.brand{width:var(--brand-w);height:22px;background:var(--brand-logo) center/contain no-repeat}
+.stage[data-s="0"] .sfoot{opacity:0}
+
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}
+.btns{display:flex;gap:8px}
+.btn{appearance:none;background:var(--panel);color:var(--fg);border:1px solid var(--line-2);border-radius:var(--radius-sm);height:40px;min-width:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 14px var(--f-body);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn .i-pause{display:none}
+.btn[aria-pressed="true"] .i-play{display:none}
+.btn[aria-pressed="true"] .i-pause{display:inline}
+.where{display:flex;gap:12px;align-items:baseline;min-width:0;max-width:280px;font-size:14px;color:var(--dim)}
+#wIdx{font:600 14px var(--f-mono);color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+#wTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.segs{flex:1;display:flex;gap:4px;min-width:180px}
+.seg{flex:1;height:24px;padding:0;background:none;border:0;cursor:pointer;position:relative;border-radius:3px}
+.seg::before,.seg::after{content:"";position:absolute;left:0;top:10px;height:4px;border-radius:2px}
+.seg::before{right:0;background:var(--line-2)}
+.seg::after{width:calc(var(--p,0)*100%);background:var(--accent);transition:width .35s var(--ease)}
+.seg:hover::before{background:var(--faint)}
+.notes{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 20px;max-height:26vh;overflow:auto;font-size:15px;line-height:1.75;color:var(--dim)}
+.notes h3{margin:0 0 6px;font:600 13px var(--f-mono);letter-spacing:.1em;color:var(--accent)}
+.notes ul{margin:0;padding-left:1.2em}
+.notes code{color:var(--fg);font-size:.92em}
+@media (max-width:760px){
+  .segs{order:5;flex-basis:100%}
+  #wTitle{display:none}
+  .btn .lbl{display:none}
+}
+
+/* ---------- 場景與進場 ---------- */
+.scene{position:absolute;inset:0;padding:60px 84px 64px;display:flex;flex-direction:column;gap:30px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.scene.active{opacity:1;visibility:visible;transition:opacity .45s ease}
+/* 不在畫面上的場景暫停 CSS 動畫，避免同時跑幾十個循環 */
+.scene:not(.active),.scene:not(.active) *{animation-play-state:paused!important}
+.sh{display:flex;flex-direction:column;gap:12px}
+.eyebrow{font:600 17px/1 var(--f-mono);letter-spacing:.14em;color:var(--accent)}
+.sh h2{margin:0;font:800 52px/1.15 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
+.fx{opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease) var(--d,0ms),transform .6s var(--ease) var(--d,0ms)}
+.fx.fade{transform:none}
+.fx.on{opacity:1;transform:none}
+.scene.instant .fx,.scene.instant .ln,.scene.instant .seg::after{transition:none!important}
+.typed{--w:calc(var(--n)*1ch);display:inline-block;vertical-align:bottom;white-space:nowrap;overflow:hidden;width:0;max-width:100%}
+.typed.em{--w:calc(var(--n)*1em)}
+.fx.on .typed:not(.done){animation:typing calc(var(--n)*26ms + 120ms) steps(var(--n),end) calc(var(--d,0ms) + 250ms) both}
+.typed.done{width:var(--w)}
+@keyframes typing{from{width:0}to{width:var(--w)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.chip{font:500 15px var(--f-body);color:var(--dim);border:1px solid var(--line-2);border-radius:7px;padding:3px 10px;white-space:nowrap}
+.punch{font:700 28px/1.45 var(--f-display);color:var(--fg)}
+.punch em{font-style:normal;color:var(--accent)}
+
+/* ---------- 程式碼視窗 ---------- */
+.win{background:var(--code);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.win-bar{flex:none;height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border-bottom:1px solid var(--code-line);font:500 14px var(--f-mono);color:var(--code-dim)}
+.win-bar span:last-child{color:var(--code-faint)}
+.win.ps{background:var(--ps)}
+.win.ps .win-bar{border-color:rgba(255,255,255,.12);color:#C9D6F2}
+pre.code{margin:0;padding:14px 0;font:400 var(--cfs,16px)/1.55 var(--f-mono);color:var(--code-fg);white-space:pre;overflow:hidden;counter-reset:ln var(--ln0,0);tab-size:2}
+.ln{display:block;padding-right:18px;transition:opacity .35s,background-color .35s,box-shadow .35s}
+.ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3.2ch;margin-right:2ch;text-align:right;color:var(--code-faint);opacity:.8}
+pre.code.focused .ln{opacity:.3}
+pre.code.focused .ln.hot{opacity:1;background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:inset 3px 0 var(--accent)}
+.t-c{color:var(--syn-c)}
+.t-k{color:var(--syn-k)}
+.t-s{color:var(--syn-s)}
+.t-e{color:var(--syn-e)}
+.t-v{color:var(--syn-v)}
+.t-p{color:var(--syn-p)}
+.t-x{color:var(--syn-x)}
+.win.ps .t-k,.t-k-ps{color:#FFFFFF;font-weight:600}
+
+/* ---------- 封面 ---------- */
+.s-title{justify-content:center;gap:34px;padding-left:110px}
+.s-title .eyebrow{font-size:20px}
+.title{margin:0;font:800 124px/1.04 var(--f-display);letter-spacing:-.02em}
+.title em{font-style:normal;color:var(--accent)}
+.title-sub{font-size:27px;line-height:1.65;color:var(--dim);max-width:31em}
+.keys{display:flex;flex-wrap:wrap;gap:26px;color:var(--faint);font-size:17px}
+kbd{font:500 15px var(--f-mono);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:6px;padding:2px 8px;margin-right:6px;color:var(--dim)}
+
+/* ===================== 以下是本主題的場景 CSS ===================== */
+/* TOPIC tokens：點綴色、Flutter 品牌色、模擬的 VS Code／Android Studio／Windows／終端機畫面，
+   以及手機畫面的 Material 3 色碼（ColorScheme.fromSeed 實算，見 doc/flutter-intro/research.md）。展示內容，換 CIS 時不替換。 */
+:root{
+  --pop:#F25D50;
+  --fl-navy:#042B59;
+  --fl-blue:#0553B1;
+  --fl-sky:#027DFD;
+  --shade:#000000;
+  --vs-bg:#1F1F1F;
+  --vs-side:#181818;
+  --vs-line:#2B2B2B;
+  --vs-fg:#CCCCCC;
+  --vs-dim:#9D9D9D;
+  --vs-blue:#0078D4;
+  --vs-on-blue:#FFFFFF;
+  --vs-sel:#04395E;
+  --vs-input:#313131;
+  --vs-debug:#CC6633;
+  --as-bg:#2B2D30;
+  --as-panel:#1E1F22;
+  --as-line:#393B40;
+  --as-fg:#DFE1E5;
+  --as-dim:#9DA0A8;
+  --as-blue:#3574F0;
+  --w-bg:#202020;
+  --w-panel:#2C2C2C;
+  --w-line:#3A3A3A;
+  --w-fg:#FFFFFF;
+  --w-dim:#C5C5C5;
+  --w-accent:#4CC2FF;
+  --w-on-accent:#000000;
+  --term-bg:#0C0C0C;
+  --term-tab:#1F1F1F;
+  --term-fg:#CCCCCC;
+  --term-dim:#8C8C8C;
+  --term-green:#16C60C;
+  --term-red:#E74856;
+  --term-yellow:#F9F1A5;
+  --term-cyan:#61D6D6;
+  --phone-frame:#0B0F17;
+  --m-text:#1D1B20;
+  --m-icon:#44474E;
+  --m-debug:#B71C1C;
+  --m-debug-fg:#FFFFFF;
+  --m-purple-bar:#D3BCFD;
+  --m-purple-fab:#EBDDFF;
+  --m-purple-on:#4F3D74;
+  --m-purple-bg:#FEF7FF;
+  --m-purple-pri:#68548E;
+  --m-purple-track:#E9DEF8;
+  --m-blue-bar:#A0CAFD;
+  --m-blue-fab:#D1E4FF;
+  --m-blue-on:#194975;
+  --m-blue-bg:#F8F9FF;
+  --m-blue-pri:#36618E;
+  --m-blue-track:#D7E3F7;
+  --m-green-bar:#A1D39A;
+  --m-green-fab:#BCF0B4;
+  --m-green-on:#235024;
+  --m-green-bg:#F7FBF1;
+  --m-green-pri:#3B6939;
+  --m-green-track:#D5E8CF;
+  --f-phone:"Roboto","Noto Sans TC",system-ui,sans-serif;
+  --f-win:"Segoe UI Variable Text","Segoe UI","Microsoft JhengHei UI","Microsoft JhengHei",var(--f-body);
+  --pop-soft:color-mix(in srgb,var(--pop) 16%,transparent);
+}
+.g-defs{position:absolute;width:0;height:0;overflow:hidden}
+
+/* ---------- 共用 ---------- */
+.sh h2 code{font:600 .84em var(--f-mono);color:var(--accent)}
+.sh h2 .pop{color:var(--pop)}
+.lead{font-size:24px;line-height:1.6;color:var(--dim)}
+.small{font-size:17px;line-height:1.55;color:var(--faint)}
+.mono{font-family:var(--f-mono)}
+.hint{display:inline-flex;align-items:center;gap:10px;font-size:17px;color:var(--faint)}
+.hint::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--pop);flex:none}
+.badge{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--pop);color:var(--ink);font:800 19px/1 var(--f-display)}
+.tag{display:inline-block;font:600 15px/1 var(--f-mono);padding:6px 10px;border-radius:7px;background:var(--raise);color:var(--dim);white-space:nowrap}
+.tag.pop{background:var(--pop-soft);color:var(--pop)}
+.tag.acc{background:var(--accent-soft);color:var(--accent)}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.ico{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ico.fill{fill:currentColor;stroke:none}
+.arr{flex:none;position:relative;width:var(--aw,56px);height:2px;background:currentColor;color:var(--line-2)}
+.arr::after{content:"";position:absolute;right:-2px;top:-6px;border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent currentColor}
+.arr.dash{background:repeating-linear-gradient(90deg,currentColor 0 7px,transparent 7px 12px)}
+.arr.v{width:2px;height:var(--aw,34px)}
+.arr.v::after{right:auto;top:auto;left:-6px;bottom:-2px;border-width:11px 7px 0 7px;border-color:currentColor transparent transparent transparent}
+.arr.acc{color:var(--accent)}
+.nd{background:var(--panel);border:1px solid var(--line-2);border-radius:var(--radius);padding:18px 22px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.nd b{font:700 24px/1.25 var(--f-display)}
+.nd span{font-size:17px;color:var(--dim);line-height:1.45}
+.nd.acc{border-color:var(--accent-line);background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
+.nd.pop{border-color:color-mix(in srgb,var(--pop) 55%,transparent)}
+kbd.k{font-size:19px;padding:4px 12px;margin:0;color:var(--fg);background:var(--raise);white-space:nowrap}
+
+/* ---------- 手機（Material 3 畫面，1dp = var(--u)） ---------- */
+.phone{--u:.82px;position:relative;flex:none;width:calc(432*var(--u));height:calc(800*var(--u));box-sizing:border-box;padding:calc(10*var(--u));border-radius:calc(46*var(--u));background:var(--phone-frame);box-shadow:0 28px 60px color-mix(in srgb,var(--shade) 50%,transparent),0 0 0 1px var(--line-2)}
+.phone[data-seed="purple"]{--m-bar:var(--m-purple-bar);--m-fab:var(--m-purple-fab);--m-on:var(--m-purple-on);--m-bg:var(--m-purple-bg);--m-pri:var(--m-purple-pri);--m-track:var(--m-purple-track)}
+.phone[data-seed="blue"]{--m-bar:var(--m-blue-bar);--m-fab:var(--m-blue-fab);--m-on:var(--m-blue-on);--m-bg:var(--m-blue-bg);--m-pri:var(--m-blue-pri);--m-track:var(--m-blue-track)}
+.phone[data-seed="green"]{--m-bar:var(--m-green-bar);--m-fab:var(--m-green-fab);--m-on:var(--m-green-on);--m-bg:var(--m-green-bg);--m-pri:var(--m-green-pri);--m-track:var(--m-green-track)}
+.ph-scr{position:relative;height:100%;border-radius:calc(36*var(--u));overflow:hidden;display:flex;flex-direction:column;background:var(--m-bg);color:var(--m-text);font-family:var(--f-phone);transition:background .5s}
+.ph-stat{flex:none;height:calc(28*var(--u));display:flex;align-items:center;justify-content:space-between;padding:0 calc(20*var(--u));background:var(--m-bar);font:500 calc(12*var(--u))/1 var(--f-phone);transition:background .5s}
+.ph-cam{width:calc(11*var(--u));height:calc(11*var(--u));border-radius:50%;background:var(--phone-frame)}
+.ph-sig{display:flex;gap:calc(3*var(--u));align-items:flex-end}
+.ph-sig i{display:block;width:calc(4*var(--u));background:var(--m-text);border-radius:1px}
+.ph-sig i:nth-child(1){height:calc(5*var(--u))}
+.ph-sig i:nth-child(2){height:calc(8*var(--u))}
+.ph-sig i:nth-child(3){height:calc(11*var(--u))}
+.ph-bar{flex:none;height:calc(56*var(--u));display:flex;align-items:center;justify-content:space-between;gap:calc(8*var(--u));padding:0 calc(8*var(--u)) 0 calc(16*var(--u));background:var(--m-bar);transition:background .5s}
+.ph-title{font:400 calc(22*var(--u))/1.2 var(--f-phone);white-space:nowrap}
+.ph-act{display:grid;place-items:center;width:calc(48*var(--u));height:calc(48*var(--u));border:0;padding:0;background:none;cursor:pointer;border-radius:50%}
+.ph-act svg{width:calc(24*var(--u));height:calc(24*var(--u));fill:var(--m-icon)}
+.ph-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 calc(12*var(--u))}
+.ph-t{font:400 calc(14*var(--u))/1.43 var(--f-phone);letter-spacing:.02em}
+.ph-num{font:400 calc(28*var(--u))/1.3 var(--f-phone);font-variant-numeric:tabular-nums}
+.ph-prog{position:relative;width:calc(240*var(--u));height:calc(4*var(--u));margin-top:calc(16*var(--u));background:var(--m-track)}
+.ph-prog i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,0)*100%);background:var(--m-pri);transition:width .45s var(--ease)}
+.ph-goal{margin-top:calc(8*var(--u));font:400 calc(14*var(--u))/1.43 var(--f-phone)}
+.ph-done{font:400 calc(14*var(--u))/1.43 var(--f-phone);color:var(--m-pri)}
+.ph-fab{position:absolute;right:calc(16*var(--u));bottom:calc(16*var(--u));width:calc(56*var(--u));height:calc(56*var(--u));border:0;padding:0;border-radius:calc(16*var(--u));background:var(--m-fab);display:grid;place-items:center;cursor:pointer;box-shadow:0 calc(3*var(--u)) calc(8*var(--u)) color-mix(in srgb,var(--shade) 28%,transparent);transition:background .5s,transform .12s}
+.ph-fab svg{width:calc(24*var(--u));height:calc(24*var(--u));fill:var(--m-on)}
+.ph-fab:active{transform:scale(.94)}
+.ph-dbg{position:absolute;top:calc(14*var(--u));right:calc(-34*var(--u));width:calc(120*var(--u));transform:rotate(45deg);background:var(--m-debug);color:var(--m-debug-fg);font:700 calc(10*var(--u))/calc(16*var(--u)) var(--f-phone);letter-spacing:.06em;text-align:center;display:none}
+.phone[data-dbg] .ph-dbg{display:block}
+.ph-home{flex:1;display:grid;place-items:center;background:linear-gradient(160deg,var(--fl-blue),var(--fl-navy))}
+.ph-home i{width:calc(60*var(--u));height:calc(6*var(--u));border-radius:9px;background:color-mix(in srgb,var(--fg) 60%,transparent)}
+/* 被點選、被標示的區塊 */
+.phone .mark{outline:calc(3*var(--u)) solid var(--pop);outline-offset:calc(-3*var(--u))}
+.wx .phone [data-w]{cursor:pointer}
+.phone.zap::after{content:"";position:absolute;inset:-8px;border-radius:calc(52*var(--u));border:3px solid var(--pop);animation:zap .9s var(--ease) both;pointer-events:none}
+@keyframes zap{from{opacity:1;transform:scale(.97)}to{opacity:0;transform:scale(1.06)}}
+
+/* ---------- VS Code（抽象繪製，不是實際截圖） ---------- */
+.vsc{position:relative;display:grid;grid-template-columns:48px var(--sw,236px) minmax(0,1fr);grid-template-rows:34px minmax(0,1fr) var(--pnl,150px) 26px;background:var(--vs-bg);border:1px solid var(--vs-line);border-radius:12px;overflow:hidden;font:14px/1.45 var(--f-win);color:var(--vs-fg);box-shadow:0 24px 60px color-mix(in srgb,var(--shade) 45%,transparent)}
+.vs-top{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--vs-side);border-bottom:1px solid var(--vs-line);color:var(--vs-dim);font-size:13px;white-space:nowrap}
+.vs-q{flex:0 1 330px;margin:0 auto;height:22px;border:1px solid var(--vs-line);border-radius:6px;background:var(--vs-input);display:grid;place-items:center;font-size:12.5px}
+.vs-act{grid-row:2/4;background:var(--vs-side);border-right:1px solid var(--vs-line);display:flex;flex-direction:column;align-items:center;padding-top:4px}
+.vs-act i{width:48px;height:46px;display:grid;place-items:center;color:var(--vs-dim);border-left:2px solid transparent;box-sizing:border-box}
+.vs-act i svg{width:24px;height:24px}
+.vs-act i.sel{color:var(--vs-fg);border-left-color:var(--vs-fg)}
+.vs-side{grid-row:2/4;background:var(--vs-side);border-right:1px solid var(--vs-line);padding:6px 0;min-width:0;overflow:hidden}
+.vs-side h5{margin:0;padding:4px 16px 8px;font:600 11.5px var(--f-win);letter-spacing:.06em;color:var(--vs-dim)}
+.vs-row{display:flex;align-items:center;gap:6px;padding:2px 12px 2px calc(12px + var(--lv,0)*16px);white-space:nowrap}
+.vs-row.sel{background:var(--vs-sel)}
+.vs-row .dir{color:var(--vs-dim);width:10px;font-size:11px}
+.vs-row .dt{width:12px;height:12px;border-radius:3px;background:var(--fl-sky);flex:none}
+.vs-row .yt{width:12px;height:12px;border-radius:3px;background:var(--vs-dim);flex:none}
+.vs-ed{grid-row:2;grid-column:3;display:flex;flex-direction:column;min-width:0;min-height:0}
+.vs-tabs{flex:none;height:34px;display:flex;background:var(--vs-side);border-bottom:1px solid var(--vs-line)}
+.vs-tabs span{padding:0 16px;display:flex;align-items:center;gap:6px;border-right:1px solid var(--vs-line);color:var(--vs-dim);white-space:nowrap}
+.vs-tabs span.sel{background:var(--vs-bg);color:var(--vs-fg);box-shadow:inset 0 1px var(--vs-blue)}
+.vs-ed pre.code{--cfs:14px;padding:8px 0;flex:1;min-height:0}
+.vs-blank{flex:1;display:grid;place-items:center;color:var(--vs-dim);font-size:15px}
+.vs-panel{grid-row:3;grid-column:3;border-top:1px solid var(--vs-line);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.vs-ptabs{flex:none;display:flex;gap:18px;padding:6px 16px 0;font:600 11.5px var(--f-win);letter-spacing:.05em;color:var(--vs-dim)}
+.vs-ptabs span.sel{color:var(--vs-fg);box-shadow:inset 0 -1px var(--vs-fg);padding-bottom:4px}
+.vs-pbody{flex:1;padding:8px 16px;font:13px/1.6 var(--f-mono);color:var(--vs-fg);white-space:pre;overflow:hidden}
+.vs-pbody .ok{color:var(--term-green)}
+.vs-pbody .dim{color:var(--vs-dim)}
+.vs-status{grid-column:1/-1;grid-row:4;display:flex;align-items:center;gap:16px;padding:0 12px;background:var(--vs-side);border-top:1px solid var(--vs-line);font-size:12.5px;color:var(--vs-dim);white-space:nowrap;transition:background .4s,color .4s}
+.vs-status .sp{flex:1}
+.vs-status.dbg{background:var(--vs-debug);color:var(--vs-on-blue)}
+.vs-dev{padding:0 6px;border-radius:3px}
+.vs-dev.mark{outline:2px solid var(--pop);outline-offset:1px;color:var(--vs-fg)}
+/* 浮在 VS Code 上的元件：Command Palette、Quick Pick、通知、輸入框 */
+.vs-pal{position:absolute;z-index:4;left:20%;right:20%;top:40px;background:var(--vs-side);border:1px solid var(--vs-line);border-radius:8px;padding:6px;box-shadow:0 14px 34px color-mix(in srgb,var(--shade) 55%,transparent)}
+.vs-pal .in{height:28px;display:flex;align-items:center;gap:2px;padding:0 8px;border:1px solid var(--vs-blue);border-radius:4px;background:var(--vs-input);font:13.5px var(--f-mono)}
+.vs-pal .ttl{padding:2px 8px 6px;font-size:12.5px;color:var(--vs-dim)}
+.vs-pal ul{list-style:none;margin:6px 0 0;padding:0}
+.vs-pal li{display:flex;justify-content:space-between;gap:12px;padding:4px 8px;border-radius:4px;white-space:nowrap}
+.vs-pal li small{color:var(--vs-dim);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+.vs-pal li.sel{background:var(--vs-sel);outline:1px solid var(--vs-blue)}
+.vs-pal li.sep{color:var(--vs-dim);font-size:12px;padding-top:8px;border-top:1px solid var(--vs-line);margin-top:4px;border-radius:0}
+.vs-pal li b{font-weight:600;color:var(--fg)}
+.vs-toast{position:absolute;z-index:4;right:12px;bottom:38px;width:440px;background:var(--vs-side);border:1px solid var(--vs-line);border-radius:6px;padding:12px 14px;box-shadow:0 10px 26px color-mix(in srgb,var(--shade) 55%,transparent);font-size:13.5px;line-height:1.5}
+.vs-toast .bt{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.vs-toast .ie{color:var(--fail);font-weight:700;margin-right:6px}
+.vs-toast .ii{color:var(--vs-blue);font-weight:700;margin-right:6px}
+.vbtn{display:inline-block;padding:4px 11px;border-radius:3px;background:var(--vs-input);color:var(--vs-fg);font-size:12.5px;white-space:nowrap}
+.vbtn.pri{background:var(--vs-blue);color:var(--vs-on-blue)}
+.vbtn.mark{outline:2px solid var(--pop);outline-offset:2px}
+.vs-ext{padding:8px 12px;display:flex;flex-direction:column;gap:10px}
+.vs-ext .srch{height:26px;display:flex;align-items:center;padding:0 8px;border:1px solid var(--vs-blue);background:var(--vs-input);border-radius:3px;font-family:var(--f-mono);font-size:13px}
+.vs-ext .it{display:grid;grid-template-columns:38px 1fr;gap:4px 10px;padding:8px;border-radius:4px}
+.vs-ext .it.sel{background:var(--vs-sel)}
+.vs-ext .lg{grid-row:1/3;width:38px;height:38px;border-radius:8px;display:grid;place-items:center;font:700 15px var(--f-display);color:var(--vs-on-blue);background:var(--fl-blue)}
+.vs-ext .it p{font-size:12.5px;color:var(--vs-dim)}
+.vs-ext .it b{font-weight:600}
+.vs-ext .act{justify-self:start;margin-top:4px}
+/* 區塊標示：其他地方變暗 */
+.zn{position:absolute;z-index:5;border:3px solid var(--accent);border-radius:8px;box-shadow:0 0 0 2000px color-mix(in srgb,var(--void) 58%,transparent);opacity:0;transition:opacity .35s;pointer-events:none}
+.zn.cur{opacity:1}
+
+/* ---------- Windows 11 對話框（抽象繪製） ---------- */
+.wdlg{position:absolute;z-index:6;background:var(--w-bg);border:1px solid var(--w-line);border-radius:8px;overflow:hidden;color:var(--w-fg);font:13.5px/1.45 var(--f-win);box-shadow:0 22px 50px color-mix(in srgb,var(--shade) 60%,transparent)}
+.wd-tt{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:12.5px}
+.wd-tt span:last-child{color:var(--w-dim);letter-spacing:.4em}
+.wd-addr{margin:0 12px 8px;height:30px;display:flex;align-items:center;padding:0 10px;background:var(--w-panel);border-radius:4px;font-size:13px}
+.wd-list{margin:0 12px;padding:6px 0;border-top:1px solid var(--w-line);border-bottom:1px solid var(--w-line)}
+.wd-list p{display:flex;align-items:center;gap:8px;padding:3px 8px;border-radius:4px}
+.wd-list p.sel{background:color-mix(in srgb,var(--w-accent) 22%,transparent)}
+.wd-list .fd{width:16px;height:12px;border-radius:2px;background:var(--fl-sky);opacity:.85}
+.wd-ft{display:flex;justify-content:flex-end;gap:8px;padding:10px 12px}
+.wbtn{padding:5px 18px;border-radius:4px;background:var(--w-panel);border:1px solid var(--w-line);font-size:13px;white-space:nowrap}
+.wbtn.pri{background:var(--w-accent);border-color:var(--w-accent);color:var(--w-on-accent)}
+.wbtn.mark{outline:2px solid var(--pop);outline-offset:2px}
+
+/* ---------- 終端機（Windows Terminal 風格） ---------- */
+.term{background:var(--term-bg);border:1px solid var(--line-2);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0;color:var(--term-fg);box-shadow:0 20px 50px color-mix(in srgb,var(--shade) 40%,transparent)}
+.term-bar{flex:none;height:38px;display:flex;align-items:center;gap:10px;padding:0 16px;background:var(--term-tab);font:13px var(--f-win);color:var(--term-dim);border-bottom:1px solid color-mix(in srgb,var(--term-fg) 10%,transparent)}
+.term-bar b{font-weight:500;color:var(--term-fg)}
+.term-body{padding:14px 18px;font:var(--tfs,16px)/1.6 var(--f-mono);white-space:pre}
+.term-body p{white-space:pre}
+.term .pr{color:var(--term-dim)}
+.term .cm{color:var(--term-yellow)}
+.term .ok{color:var(--term-green)}
+.term .ng{color:var(--term-red)}
+.term .wn{color:var(--term-yellow)}
+.term .cy{color:var(--term-cyan)}
+.term .dm{color:var(--term-dim)}
+
+/* ---------- Android Studio 視窗（抽象繪製） ---------- */
+.asw{background:var(--as-bg);border:1px solid var(--as-line);border-radius:10px;overflow:hidden;color:var(--as-fg);font:14.5px/1.45 var(--f-win);box-shadow:0 20px 50px color-mix(in srgb,var(--shade) 45%,transparent);display:flex;flex-direction:column;min-width:0}
+.as-hd{flex:none;height:38px;display:flex;align-items:center;gap:10px;padding:0 16px;background:var(--as-panel);border-bottom:1px solid var(--as-line);color:var(--as-dim);font-size:13.5px}
+.as-hd b{color:var(--as-fg);font-weight:600}
+.as-tabs{flex:none;display:flex;gap:4px;padding:10px 16px 0;border-bottom:1px solid var(--as-line)}
+.as-tabs span{padding:6px 14px;color:var(--as-dim);border-bottom:2px solid transparent}
+.as-tabs span.sel{color:var(--as-fg);border-bottom-color:var(--as-blue)}
+.as-rows{padding:8px 16px;display:flex;flex-direction:column}
+.as-row{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:4px}
+.as-row span:last-child{color:var(--as-dim);font-size:13px}
+.as-row.mark{background:color-mix(in srgb,var(--as-blue) 18%,transparent)}
+.cbx{width:16px;height:16px;box-sizing:border-box;border:1.5px solid var(--as-dim);border-radius:3px;position:relative}
+.cbx.ck{background:var(--as-blue);border-color:var(--as-blue)}
+.cbx.ck::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid var(--as-fg);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.as-ft{margin-top:auto;display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--as-line)}
+.asbtn{padding:5px 16px;border-radius:4px;border:1px solid var(--as-line);font-size:13px}
+.asbtn.pri{background:var(--as-blue);border-color:var(--as-blue)}
+
+/* ---------- 封面 ---------- */
+.cv .title{font-weight:800}
+.cv .title-sub{max-width:17em}
+.cv-art{position:absolute;right:120px;top:100px;width:520px;height:700px;pointer-events:none}
+.cv-art .phone{--u:.74px;position:absolute;left:110px;top:30px}
+.cv-chip{position:absolute;display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--accent-line);font:600 17px var(--f-mono);color:var(--fg);white-space:nowrap;animation:bob var(--t,6s) ease-in-out var(--dl,0s) infinite}
+.cv-chip::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--accent)}
+.cv-chip.pp::before{background:var(--pop)}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -9px}}
+
+/* ---------- 01 多平台 ---------- */
+.plat{position:relative;flex:1;min-height:0}
+.plat svg.lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.plat .ln-p{fill:none;stroke:var(--accent-line);stroke-width:2.5;stroke-dasharray:900;stroke-dashoffset:900;transition:stroke-dashoffset 1.1s var(--ease) var(--d,0ms)}
+.plat .fx.on .ln-p,.plat svg.on .ln-p{stroke-dashoffset:0}
+.src{position:absolute;left:40px;top:220px;width:330px;padding:24px 26px;display:flex;flex-direction:column;gap:10px}
+.src .fn{font:700 30px var(--f-mono);color:var(--fg)}
+.pill{position:absolute;left:760px;width:330px;height:66px;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:0 20px;border-radius:14px;background:var(--panel);border:1px solid var(--line-2);font:700 24px var(--f-display);transition:border-color .4s,background .4s}
+.pill small{margin-left:auto;font:500 16px var(--f-body);color:var(--faint)}
+.pill .ico{font-size:26px;color:var(--accent)}
+.scene[data-beat="1"] .pill.mob,.scene[data-beat="2"] .pill.mob{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+.brk{position:absolute;left:1110px;width:22px;border:3px solid var(--accent);border-left:0;border-radius:0 12px 12px 0}
+.brk-l{position:absolute;left:1150px;font:700 26px var(--f-display);color:var(--accent)}
+.can{position:absolute;left:1180px;display:flex;align-items:center;gap:10px;font-size:19px;color:var(--dim);white-space:nowrap}
+.can b{font:700 20px var(--f-display);color:var(--ok)}
+.can.no b{color:var(--pop)}
+
+/* ---------- 02 自己畫畫面 ---------- */
+.draw{flex:1;display:grid;grid-template-columns:1fr 1.25fr;gap:40px;min-height:0}
+.draw .col{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:24px 30px;border-radius:var(--radius);background:color-mix(in srgb,var(--panel) 60%,transparent);border:1px solid var(--line)}
+.draw h3{margin:0 0 16px;font:700 26px var(--f-display);color:var(--dim)}
+.draw .col.fl h3{color:var(--accent)}
+.lay{display:flex;flex-direction:column;align-items:center}
+.lay .nd{width:100%;box-sizing:border-box;padding:14px 20px;flex-direction:row;align-items:baseline;justify-content:space-between;gap:16px}
+.lay .nd b{font-size:22px}
+.lay .nd span{font-size:16px;text-align:right}
+.lay .arr.v{margin:6px 0}
+.lay .px{width:100%;box-sizing:border-box;padding:14px 20px;border-radius:var(--radius);border:2px dashed var(--accent-line);text-align:center;font:700 22px var(--f-display);color:var(--accent)}
+.lay .px.sys{border-color:var(--line-2);color:var(--dim)}
+
+/* ---------- 03 Widget 樹 ---------- */
+.wx{flex:1;display:grid;grid-template-columns:auto 330px minmax(0,1fr);gap:34px;align-items:start;min-height:0}
+.wx .phone{--u:.8px}
+.tree{display:flex;flex-direction:column;gap:6px;padding-top:4px}
+.tn{display:flex;align-items:center;gap:10px;padding:7px 12px;margin-left:calc(var(--lv,0)*22px);border-radius:9px;border:1px solid var(--line);background:var(--panel);font:600 17px var(--f-mono);color:var(--dim);cursor:pointer;transition:background .3s,border-color .3s,color .3s;white-space:nowrap}
+.tn::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--faint)}
+.tn.mark{border-color:var(--pop);background:var(--pop-soft);color:var(--fg)}
+.tn.mark::before{background:var(--pop)}
+.tn small{font:400 14px var(--f-body);color:var(--faint);margin-left:auto}
+.wx pre.code{--cfs:14px}
+pre.code.picking .ln{opacity:.32;transition:opacity .3s,background-color .3s,box-shadow .3s}
+pre.code.picking .ln.pick{opacity:1;background:var(--pop-soft);box-shadow:inset 3px 0 var(--pop)}
+
+/* ---------- 04 工具關係 ---------- */
+.tools{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto 70px auto;column-gap:56px;min-height:0;align-content:center}
+.tools .nd{position:relative}
+.tools .nd .ico{font-size:34px;color:var(--accent);margin-bottom:4px}
+.tools .main + .main::before{content:"";position:absolute;left:-50px;top:50%;width:40px;height:2px;background:var(--accent)}
+.tools .main + .main::after{content:"";position:absolute;left:-14px;top:calc(50% - 6px);border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent var(--accent)}
+.tools .sub{grid-row:3}
+.tools .up{grid-row:2;justify-self:center;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:16px;color:var(--faint)}
+.tools .up .arr.v{transform:rotate(180deg)}
+.tools .you{grid-column:1;grid-row:3;align-self:start;padding:16px 20px;border-radius:var(--radius);border:2px solid var(--pop);color:var(--fg);font:700 22px/1.4 var(--f-display)}
+.tools .you span{display:block;font:400 16px var(--f-body);color:var(--dim)}
+
+/* ---------- 05 安裝清單 ---------- */
+.inst{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;min-height:0;align-content:start}
+.inst .nd{gap:12px;padding:22px 22px 20px;height:100%;box-sizing:border-box}
+.inst .hd{display:flex;align-items:center;gap:12px}
+.inst .hd b{font-size:23px}
+.inst .ver{font:600 16px var(--f-mono);color:var(--accent)}
+.inst p{font-size:17px;color:var(--dim);line-height:1.5}
+.inst code{display:block;padding:8px 10px;border-radius:8px;background:var(--code);font:500 14px var(--f-mono);color:var(--code-fg);white-space:nowrap}
+.inst .dn{margin-top:auto;display:flex;align-items:center;gap:8px;font:700 18px var(--f-display);color:var(--ok)}
+.inst .dn .ico{font-size:22px}
+.inst ul{margin:0;padding-left:1.1em;font-size:17px;color:var(--dim);line-height:1.55}
+.inst-foot{display:flex;align-items:center;gap:14px;font-size:19px;color:var(--dim)}
+
+/* ---------- 06 VS Code 介面 ---------- */
+.ui6{flex:1;display:grid;grid-template-columns:1010px minmax(0,1fr);gap:40px;min-height:0}
+.ui6 .vsc{height:640px}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.legend li{display:grid;grid-template-columns:36px 1fr;gap:4px 14px;align-items:center;padding:12px 14px;border-radius:12px;border:1px solid transparent;transition:background .3s,border-color .3s,opacity .3s;opacity:.55}
+.legend li .badge{grid-row:1/3;background:var(--raise);color:var(--dim)}
+.legend li b{font:700 21px var(--f-display)}
+.legend li span{font-size:16px;color:var(--dim)}
+.legend li.cur{opacity:1;background:var(--accent-soft);border-color:var(--accent-line)}
+.legend li.cur .badge{background:var(--pop);color:var(--ink)}
+.legend kbd{font-size:14px}
+
+/* ---------- 07、12、14、25 VS Code 操作 ---------- */
+.ops{flex:1;display:grid;grid-template-columns:360px minmax(0,1fr);gap:36px;min-height:0}
+.ops .vsc{height:640px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.steps li{display:grid;grid-template-columns:36px 1fr;gap:4px 14px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 50%,transparent);transition:background .3s,border-color .3s,opacity .3s}
+.steps li .badge{grid-row:1/3;background:var(--raise);color:var(--dim)}
+.steps li b{font:700 20px/1.3 var(--f-display)}
+.steps li span{font-size:15.5px;color:var(--dim);line-height:1.45}
+.steps li.cur{background:var(--accent-soft);border-color:var(--accent-line)}
+.steps li.cur .badge{background:var(--pop);color:var(--ink)}
+.steps li kbd{font-size:13.5px;margin-right:2px}
+
+/* ---------- 08、09 Android Studio ---------- */
+.as8{flex:1;display:grid;grid-template-columns:820px minmax(0,1fr);gap:36px;min-height:0;align-items:start}
+.as8 .asw{height:600px}
+.as8 .term{align-self:stretch}
+.wiz{flex:1;display:flex;align-items:center;gap:18px;min-height:0}
+.wiz .asw{width:330px;height:430px;flex:none}
+.wiz .as-rows{gap:2px}
+.wiz .cap{padding:12px 16px 0;font:700 17px var(--f-display);color:var(--as-fg)}
+.wiz .dev{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 16px}
+.wiz .dev span{padding:10px 8px;border-radius:6px;border:1px solid var(--as-line);text-align:center;font-size:13px;color:var(--as-dim)}
+.wiz .dev span.mark{border-color:var(--as-blue);color:var(--as-fg);background:color-mix(in srgb,var(--as-blue) 18%,transparent)}
+.wiz .sel-box{margin:8px 16px;padding:8px 10px;border:1px solid var(--as-blue);border-radius:6px;font-size:13.5px}
+.wiz .phone{--u:.6px}
+.wiz .arr{color:var(--accent)}
+
+/* ---------- 10 doctor ---------- */
+.doc10{flex:1;display:grid;grid-template-columns:1040px minmax(0,1fr);gap:34px;min-height:0;align-items:start}
+.doc10 .term-body{--tfs:15px}
+.verd{display:flex;flex-direction:column;gap:14px}
+.verd .nd{padding:16px 18px}
+.verd .nd b{font-size:21px;display:flex;align-items:center;gap:10px}
+.verd .nd span{font-size:16px}
+.mk{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;font:700 18px var(--f-mono)}
+.mk.ok{background:var(--ok-soft);color:var(--ok)}
+.mk.ng{background:var(--fail-soft);color:var(--fail)}
+.mk.wn{background:var(--pop-soft);color:var(--pop)}
+.term p.lit{background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 3px 0 var(--accent)}
+.term p.dimd{opacity:.45}
+
+/* ---------- 11 實機 ---------- */
+.dev11{flex:1;display:flex;flex-direction:column;gap:26px;min-height:0}
+.flow{display:flex;align-items:center;gap:18px}
+.flow .phone{--u:.54px}
+.flow .arr{color:var(--accent);--aw:46px}
+.set{flex:1;background:var(--m-blue-bg);display:flex;flex-direction:column;font-family:var(--f-phone);color:var(--m-text)}
+.set .st{padding:calc(16*var(--u)) calc(18*var(--u)) calc(10*var(--u));font:400 calc(26*var(--u))/1.2 var(--f-phone)}
+.set p{display:flex;justify-content:space-between;align-items:center;padding:calc(12*var(--u)) calc(18*var(--u));font:400 calc(17*var(--u))/1.3 var(--f-phone)}
+.set p small{display:block;font-size:calc(13*var(--u));color:var(--m-icon)}
+.set p.mark{background:var(--m-blue-fab)}
+.sw{width:calc(44*var(--u));height:calc(24*var(--u));border-radius:99px;background:var(--m-blue-pri);position:relative;flex:none}
+.sw::after{content:"";position:absolute;right:calc(3*var(--u));top:calc(3*var(--u));width:calc(18*var(--u));height:calc(18*var(--u));border-radius:50%;background:var(--m-blue-bg)}
+.toast{margin:auto calc(16*var(--u)) calc(24*var(--u));padding:calc(10*var(--u)) calc(14*var(--u));border-radius:calc(18*var(--u));background:var(--m-text);color:var(--m-blue-bg);font-size:calc(14*var(--u));text-align:center}
+.dlg{margin:auto calc(18*var(--u));padding:calc(18*var(--u));border-radius:calc(22*var(--u));background:var(--m-blue-fab);font-size:calc(15*var(--u));line-height:1.45}
+.dlg b{display:block;font:500 calc(19*var(--u))/1.3 var(--f-phone);margin-bottom:calc(8*var(--u))}
+.dlg .bt{display:flex;justify-content:flex-end;gap:calc(18*var(--u));margin-top:calc(14*var(--u));color:var(--m-blue-pri);font-weight:500}
+.cap11{font:600 17px var(--f-body);color:var(--dim);text-align:center;margin-top:10px}
+.cap11 b{display:block;font:700 19px var(--f-display);color:var(--fg)}
+.flow .stp{display:flex;flex-direction:column;align-items:center}
+.dev11 .term-body{--tfs:15px}
+
+/* ---------- 13 專案結構 ---------- */
+.prj{flex:1;display:grid;grid-template-columns:420px minmax(0,1fr);gap:40px;min-height:0}
+.ftree{background:var(--vs-side);border:1px solid var(--vs-line);border-radius:12px;padding:12px 0;font:15.5px/1.5 var(--f-win);color:var(--vs-fg);align-self:start}
+.ftree h5{margin:0;padding:2px 18px 8px;font:600 12px var(--f-win);letter-spacing:.06em;color:var(--vs-dim)}
+.fi{display:flex;align-items:center;gap:8px;padding:3px 18px 3px calc(18px + var(--lv,0)*18px);cursor:pointer;transition:background .25s,opacity .3s,color .3s}
+.fi .dir{width:10px;color:var(--vs-dim);font-size:12px}
+.fi .ft{width:12px;height:12px;border-radius:3px;background:var(--vs-dim);flex:none}
+.fi .ft.d{background:var(--fl-sky)}
+.fi .ft.y{background:var(--syn-s)}
+.fi:hover{background:var(--vs-input)}
+.fi.sel{background:var(--vs-sel)}
+.scene[data-beat="1"] .prj .fi:not([data-grp="daily"]),.scene[data-beat="2"] .prj .fi:not([data-grp="plat"]),.scene[data-beat="3"] .prj .fi:not([data-grp="gen"]){opacity:.35}
+.prj .fi[data-grp="daily"] .nm{color:var(--fg)}
+.fdesc{display:flex;flex-direction:column;gap:18px}
+.grp{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:start;padding:18px 22px;border-radius:var(--radius);border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 55%,transparent);transition:border-color .3s,background .3s,opacity .3s}
+.grp .tag{grid-row:1/3}
+.grp b{font:700 23px var(--f-display)}
+.grp span{font-size:17px;color:var(--dim);line-height:1.5}
+.grp.cur{border-color:var(--accent-line);background:var(--accent-soft)}
+.pick-box{padding:18px 22px;border-radius:var(--radius);border:2px solid var(--pop);display:flex;flex-direction:column;gap:6px}
+.pick-box b{font:700 22px var(--f-mono);color:var(--fg)}
+.pick-box span{font-size:18px;color:var(--dim);line-height:1.5}
+
+/* ---------- 14 執行 ---------- */
+.run14{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;min-height:0;align-items:center}
+.run14 .vsc{height:640px;--pnl:200px}
+.run14 .phone{--u:.76px}
+.ph-slot{position:relative;width:calc(432*.76px);height:calc(800*.76px)}
+.ph-slot .phone,.ph-slot .ph-off{position:absolute;inset:0}
+.ph-off{border-radius:35px;border:2px dashed var(--line-2);display:grid;place-items:center;color:var(--faint);font-size:18px}
+.dbgbar{position:absolute;z-index:4;top:42px;left:50%;margin-left:-110px;width:220px;height:30px;display:flex;align-items:center;justify-content:space-around;background:var(--vs-input);border:1px solid var(--vs-line);border-radius:6px;box-shadow:0 8px 20px color-mix(in srgb,var(--shade) 50%,transparent);color:var(--vs-fg)}
+.dbgbar i{font-style:normal;font-size:15px;width:24px;text-align:center}
+.dbgbar i.hr{color:var(--term-yellow)}
+.dbgbar i.rs{color:var(--term-green)}
+.dbgbar i.st{color:var(--term-red)}
+
+/* ---------- 15、16 讀程式 ---------- */
+.read{flex:1;display:grid;grid-template-columns:860px minmax(0,1fr);gap:40px;min-height:0;align-items:start}
+.read pre.code{--cfs:16px}
+.read .side{display:flex;flex-direction:column;align-items:center;gap:18px}
+.read .phone{--u:.72px}
+.read .callout{align-self:stretch;display:flex;flex-direction:column;gap:10px}
+.co{display:none;padding:14px 18px;border-radius:12px;border:1px solid var(--accent-line);background:var(--accent-soft);font-size:18px;line-height:1.5;color:var(--fg)}
+.co b{font-family:var(--f-mono);color:var(--accent)}
+.co.cur{display:block}
+.cyc{position:relative;width:520px;height:520px}
+.cyc .nd{position:absolute;width:210px;box-sizing:border-box;padding:12px 16px;text-align:center;align-items:center;transition:border-color .3s,background .3s}
+.cyc .nd b{font-size:20px}
+.cyc .nd span{font-size:15px}
+.cyc .nd.cur{border-color:var(--pop);background:color-mix(in srgb,var(--pop) 14%,var(--panel))}
+.cyc svg{position:absolute;inset:0;width:100%;height:100%}
+.cyc circle.ring{fill:none;stroke:var(--line-2);stroke-width:2;stroke-dasharray:6 8}
+.cyc .dot{fill:var(--pop)}
+
+/* ---------- 17 Hot Reload ---------- */
+.hr17{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;min-height:0;align-items:start}
+.hr17 .phone{--u:.76px}
+.hr17 pre.code{--cfs:16px}
+.hr-ctl{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.hr-ctl button{appearance:none;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;border:1px solid var(--line-2);background:var(--panel);color:var(--fg);font:600 18px var(--f-body);cursor:pointer;text-align:left}
+.hr-ctl button:hover{border-color:var(--accent)}
+.hr-ctl button kbd{font-size:14px;margin:0 0 0 auto}
+.cmp{width:100%;border-collapse:collapse;font-size:18px}
+.cmp th,.cmp td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left}
+.cmp th{font:600 15px var(--f-mono);color:var(--faint)}
+.cmp td:first-child{font-weight:700}
+.cmp tr.cur td{background:var(--accent-soft)}
+.cmp .y{color:var(--ok)}
+.cmp .n{color:var(--pop)}
+.save-k{position:absolute;z-index:3;padding:8px 14px;border-radius:12px;background:var(--pop);color:var(--ink);font:700 20px var(--f-mono);white-space:nowrap;box-shadow:0 10px 24px color-mix(in srgb,var(--shade) 40%,transparent)}
+
+/* ---------- 18 目標畫面 ---------- */
+.goal18{flex:1;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:44px;min-height:0;align-items:start}
+.goal18 .phone{--u:.76px}
+.real{display:flex;flex-direction:column;align-items:center;gap:12px}
+.real .shot{width:calc(432*.62px);height:calc(800*.62px);box-sizing:border-box;padding:calc(10*.62px);border-radius:calc(46*.62px);background:var(--phone-frame);box-shadow:0 0 0 1px var(--line-2)}
+.real .shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:calc(36*.62px)}
+.real figcaption{font-size:15px;color:var(--faint);text-align:center}
+.road{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.road li{display:grid;grid-template-columns:36px 1fr;gap:2px 14px;align-items:center;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 50%,transparent)}
+.road li .badge{grid-row:1/3}
+.road li b{font:700 20px var(--f-display)}
+.road li span{font-size:15.5px;color:var(--dim)}
+.road .loop{margin-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:18px;color:var(--dim)}
+
+/* ---------- 19～23 每一步 ---------- */
+.stepx{flex:1;display:grid;grid-template-columns:870px minmax(0,1fr);gap:40px;min-height:0;align-items:start}
+.stepx .codes{display:flex;flex-direction:column;gap:14px}
+.stepx pre.code{--cfs:15px}
+.stepx .side{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px}
+.stepx .phone{--u:.72px}
+.stepx .keyhint{display:flex;align-items:center;gap:10px;font-size:18px;color:var(--dim)}
+.ln.add{background:var(--ok-soft);box-shadow:inset 3px 0 var(--ok)}
+.ln.chg{background:var(--pop-soft);box-shadow:inset 3px 0 var(--pop)}
+.ratio{display:flex;flex-direction:column;gap:10px;width:100%;padding:14px 18px;box-sizing:border-box;border-radius:12px;background:var(--panel);border:1px solid var(--line-2)}
+.ratio .bar2{position:relative;height:14px;border-radius:7px;background:var(--raise);overflow:hidden}
+.ratio .bar2 i{position:absolute;left:0;top:0;bottom:0;width:37.5%;background:var(--accent)}
+.ratio p{display:flex;justify-content:space-between;font:500 16px var(--f-mono);color:var(--dim)}
+.ratio p b{color:var(--fg)}
+
+/* ---------- 24 測試 ---------- */
+.t24{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;gap:22px 30px;min-height:0;align-content:start}
+.t24 .term-body{--tfs:14.5px}
+.t24 pre.code{--cfs:15px}
+.t24 .full{grid-column:1/-1}
+
+/* ---------- 25 Git ---------- */
+.git25{flex:1;display:grid;grid-template-columns:1000px minmax(0,1fr);gap:36px;min-height:0}
+.git25 .vsc{height:640px;--sw:330px;--pnl:0px}
+.scm{padding:6px 12px;display:flex;flex-direction:column;gap:10px}
+.scm .msg{min-height:30px;padding:6px 8px;border:1px solid var(--vs-blue);border-radius:3px;background:var(--vs-input);font-size:13.5px}
+.scm .msg.ph{color:var(--vs-dim)}
+.scm .cbtn{padding:6px;border-radius:3px;background:var(--vs-blue);color:var(--vs-on-blue);text-align:center;font-size:13.5px}
+.scm .init{padding:6px;border-radius:3px;background:var(--vs-blue);color:var(--vs-on-blue);text-align:center;font-size:13.5px}
+.scm p.tip{font-size:13px;color:var(--vs-dim);line-height:1.5}
+.scm .grp-h{font:600 11.5px var(--f-win);letter-spacing:.05em;color:var(--vs-dim);display:flex;justify-content:space-between}
+.scm .fl{display:flex;align-items:center;gap:8px;padding:2px 4px;font-size:13.5px}
+.scm .fl i{margin-left:auto;font-style:normal;font:600 12px var(--f-mono);color:var(--term-green)}
+.scm .fl .plus{margin-left:6px;color:var(--vs-fg);font-weight:700}
+.vs-hist{padding:10px 16px;display:flex;flex-direction:column;gap:6px;font:13px var(--f-mono)}
+.vs-hist p{display:flex;gap:10px;align-items:center}
+.vs-hist .dotc{width:11px;height:11px;border-radius:50%;background:var(--vs-blue);flex:none}
+
+/* ---------- 26～28 維護 ---------- */
+.m26{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 500px;gap:30px;min-height:0;align-content:start}
+.m26 .term-body{--tfs:14.5px}
+.m26 pre.code{--cfs:15px}
+.m26 .rcol{display:flex;flex-direction:column;gap:18px}
+.err{padding:16px 18px;border-radius:12px;border:2px solid var(--pop);background:var(--pop-soft);font:500 15.5px/1.55 var(--f-mono);color:var(--fg);white-space:pre}
+.devmode{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-radius:10px;background:var(--w-bg);border:1px solid var(--w-line);color:var(--w-fg);font:15px var(--f-win)}
+.devmode small{display:block;color:var(--w-dim);font-size:13px}
+.wsw{width:40px;height:20px;border-radius:99px;background:var(--w-accent);position:relative;flex:none}
+.wsw::after{content:"";position:absolute;right:4px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--w-on-accent)}
+.m27{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;min-height:0;align-content:start}
+.m27 .term-body{--tfs:14px}
+.chain{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.chain .tag{font-size:16px;padding:9px 13px}
+.chain .arr{--aw:30px;color:var(--accent)}
+.ba{display:grid;grid-template-columns:1fr;gap:10px}
+.ba pre.code{--cfs:15px}
+.ba .lbl{font:600 15px var(--f-mono);color:var(--faint)}
+.m28{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;min-height:0;align-content:start}
+.ver{display:flex;flex-direction:column;align-items:center;gap:16px;padding:26px 24px;border-radius:var(--radius);background:color-mix(in srgb,var(--panel) 60%,transparent);border:1px solid var(--line)}
+.ver .big{font:700 54px var(--f-mono);letter-spacing:.02em}
+.ver .big .a{color:var(--accent)}
+.ver .big .b{color:var(--pop)}
+.ver .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%}
+.ver .two .nd{padding:14px 16px;align-items:center;text-align:center}
+.ver .two .nd b{font-size:21px}
+.ver .two .nd span{font-size:15.5px}
+.ver .two .nd.acc b{color:var(--accent)}
+.ver .two .nd.pop b{color:var(--pop)}
+.outs{display:flex;flex-direction:column;gap:16px}
+.out{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:14px;border:1px solid var(--line-2);background:var(--panel)}
+.out .cmd{font:600 19px var(--f-mono);color:var(--fg)}
+.out .cmd::before{content:"> ";color:var(--faint)}
+.out .path{font:500 14.5px var(--f-mono);color:var(--accent);word-break:break-all}
+.out span{font-size:16px;color:var(--dim)}
+
+/* ---------- 29 循環 ---------- */
+.loop29{flex:1;display:grid;grid-template-columns:640px minmax(0,1fr);gap:50px;min-height:0;align-items:center}
+.lp{position:relative;width:640px;height:600px}
+.lp svg{position:absolute;inset:0;width:100%;height:100%}
+.lp .ring{fill:none;stroke:var(--line-2);stroke-width:2}
+.lp .inner{fill:none;stroke:var(--pop);stroke-width:3;stroke-dasharray:8 8;opacity:0;transition:opacity .4s}
+.scene[data-beat="1"] .lp .inner{opacity:1}
+.lp .nd{position:absolute;width:190px;box-sizing:border-box;padding:12px 14px;align-items:center;text-align:center;gap:4px}
+.lp .nd b{font-size:20px}
+.lp .nd span{font-size:14.5px;font-family:var(--f-mono)}
+.scene[data-beat="1"] .lp .nd.in{border-color:var(--pop);background:color-mix(in srgb,var(--pop) 12%,var(--panel))}
+.lp .ctr{position:absolute;left:200px;top:250px;width:240px;text-align:center;font:700 22px/1.4 var(--f-display);color:var(--dim)}
+.lp .ctr b{display:block;font-size:34px;color:var(--fg)}
+
+/* ---------- 30 速查 ---------- */
+.ref{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;min-height:0;align-content:start}
+.ref table{width:100%;border-collapse:collapse}
+.ref caption{text-align:left;font:700 22px var(--f-display);padding-bottom:10px;color:var(--accent)}
+.ref td{padding:8px 10px;border-bottom:1px solid var(--line);font-size:17px;color:var(--dim);vertical-align:top}
+.ref td:first-child{white-space:nowrap;color:var(--fg);font:600 16px var(--f-mono)}
+.ref td kbd{font-size:14px}
+.links{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 26px;font-size:16px;color:var(--faint)}
+.links b{color:var(--dim);font-weight:500}
+
+/* 完整程式碼：可以捲動、選取 */
+.scroll-code{overflow:auto;user-select:text;-webkit-user-select:text;cursor:text}
+.scroll-code::-webkit-scrollbar{width:10px}
+.scroll-code::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:5px}
+
+/* ---------- 共用補充 ---------- */
+.stack{display:grid}
+.stack>*{grid-area:1/1}
+.lcol{display:flex;flex-direction:column;gap:16px;min-width:0}
+.read .callout{min-height:64px}
+.s14 .vs-status .stack{align-items:center}
+.s14[data-beat="2"] .vs-status,.s14[data-beat="3"] .vs-status{background:var(--vs-debug);color:var(--vs-on-blue)}
+/* 09 精靈：四格加手機要放進一排 */
+.wiz{gap:14px}
+.wiz .arr{--aw:34px}
+.wiz .phone{--u:.46px}
+/* 10 doctor：依步驟標亮要處理、可忽略的行 */
+.term-body p{transition:background-color .35s,box-shadow .35s}
+.s10[data-beat="1"] .term p.need{background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 3px 0 var(--accent)}
+.s10[data-beat="2"] .term p.skip{background:var(--pop-soft);box-shadow:inset 3px 0 var(--pop)}
+/* 15：手機上和程式碼對應的區塊 */
+.s15[data-beat="2"] .ph-title,.s15[data-beat="3"] .ph-bar,.s15[data-beat="3"] .ph-fab{outline:calc(3*var(--u)) solid var(--pop);outline-offset:calc(-3*var(--u))}
+/* 16：setState 循環，依序亮起 */
+.s16 .cyc .nd{animation:cycHi 4s linear infinite}
+.s16 .cyc .nd:nth-of-type(2){animation-delay:1s}
+.s16 .cyc .nd:nth-of-type(3){animation-delay:2s}
+.s16 .cyc .nd:nth-of-type(4){animation-delay:3s}
+@keyframes cycHi{0%,22%{border-color:var(--pop);background:color-mix(in srgb,var(--pop) 14%,var(--panel))}26%,100%{border-color:var(--line-2);background:var(--panel)}}
+/* 17 Hot Reload */
+.s17 .side{display:flex;flex-direction:column;align-items:center;gap:10px}
+.s17 .hr-ctl{flex-direction:row;margin-top:0}
+.s17 .hr-ctl button{flex:1}
+.s17 .hr-ctl code{color:var(--accent)}
+/* 25 Git */
+.scm .skel{display:block;height:8px;border-radius:4px;background:var(--vs-line);margin:7px 0}
+.scm .init.mark{outline:2px solid var(--pop);outline-offset:2px}
+.scm .fl i{display:grid}
+.s25[data-beat="1"] [data-mk="1"],.s25[data-beat="2"] [data-mk="2"]{outline:2px solid var(--pop);outline-offset:2px;border-radius:3px}
+/* 27 */
+.ba pre.code{--cfs:14px;padding:10px 0}
+/* ---------- 第一輪檢查後的修正 ---------- */
+.sh h2 kbd.k{font:600 .5em/1 var(--f-mono);padding:6px 16px;vertical-align:.18em;color:var(--fg)}
+.nw{white-space:nowrap}
+.stepx .keyhint{flex-wrap:wrap;justify-content:center;text-align:center}
+/* 18：底部操作列、實際截圖保持原比例 */
+.road-loop{margin-top:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:18px;color:var(--dim)}
+.real .shot{height:auto}
+.real .shot img{height:auto;object-fit:fill}
+/* 09 */
+.wiz .phone{--u:.52px}
+/* 10：字放大、標亮整行 */
+.doc10 .term-body{--tfs:17px}
+.term-body p{margin:0 -18px;padding:0 18px}
+/* 11：設定畫面的字放大，縮小後還讀得到 */
+.set .st{font-size:calc(34*var(--u))}
+.set p{font-size:calc(24*var(--u));padding:calc(14*var(--u)) calc(20*var(--u))}
+.set p small{font-size:calc(18*var(--u))}
+.toast{font-size:calc(20*var(--u))}
+.dlg{font-size:calc(20*var(--u))}
+.dlg b{font-size:calc(25*var(--u))}
+/* 16：節點加寬，紅點沿著圈移動表示順序 */
+.cyc .nd{width:230px}
+.cyc .dot{position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:var(--pop);box-shadow:0 0 0 5px var(--pop-soft);offset-path:path("M260 70 A190 190 0 1 1 259.99 70");offset-rotate:0deg;animation:orbit 4s linear infinite;z-index:1}
+@keyframes orbit{from{offset-distance:0%}to{offset-distance:100%}}
+/* 26 */
+.m26{grid-template-columns:minmax(0,1fr) 600px}
+.err{font-size:14px}
+/* 27、28：內容少，垂直置中並放大 */
+.m27,.m28{align-content:center}
+.ver .big{font-size:64px}
+.ver .two .nd b{font-size:24px}
+.ver .two .nd span{font-size:18px}
+.out{padding:20px 22px;gap:10px}
+.out .cmd{font-size:23px}
+.out .path{font-size:16.5px}
+.out span{font-size:18px}
+/* 30 */
+.ref td:first-child{width:1%;padding-right:28px}
+.ref td{font-size:19px;padding:9px 10px}
+.ref td:first-child{font-size:17px}
+.links{font-size:17px}
+.cyc .nd{width:240px;z-index:1}
+.cyc .nd b{font-size:19px}
+.cyc .dot{z-index:0}
+
+@media (prefers-reduced-motion:reduce){
+  .scene,.fx,.ln,.seg::after{transition:none!important}
+  .typed{width:var(--w)!important;animation:none!important}
+  .cv-chip,.phone.zap::after,.cyc .dot,.s16 .cyc .nd{animation:none!important}
+  .plat .ln-p,.ph-prog i{transition:none!important}
+}
+</style>
+
+<div class="app" id="app">
+  <main class="viewport" id="viewport">
+    <div class="stage" id="stage" data-s="0">
+
+      <svg class="g-defs" aria-hidden="true">
+        <symbol id="i-files" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+        <symbol id="i-scm" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10"/><path d="M18 9c0 5-7 4-11 8"/></symbol>
+        <symbol id="i-run" viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/><path d="M4 20h4"/></symbol>
+        <symbol id="i-ext" viewBox="0 0 24 24"><rect x="4" y="11" width="6" height="6"/><rect x="10" y="11" width="6" height="6"/><rect x="4" y="5" width="6" height="6"/><rect x="13.5" y="3.5" width="6" height="6" transform="rotate(12 16.5 6.5)"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+        <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3.2 3 14.8 0 18"/><path d="M12 3c-3 3.2-3 14.8 0 18"/></symbol>
+        <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/><path d="M12 16v4"/></symbol>
+        <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 19h18"/></symbol>
+        <symbol id="i-code" viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5"/><path d="M15 7l5 5-5 5"/></symbol>
+        <symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/></symbol>
+        <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></symbol>
+        <symbol id="m-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+        <symbol id="m-drink" viewBox="0 0 24 24"><path d="M3 2l2.01 18.23C5.13 21.23 5.97 22 7 22h10c1.03 0 1.87-.77 1.99-1.77L21 2H3zm9 17c-1.66 0-3-1.34-3-3 0-2 3-5.4 3-5.4s3 3.4 3 5.4c0 1.66-1.34 3-3 3zm6.33-11H5.67l-.44-4h13.53l-.43 4z"/></symbol>
+        <symbol id="m-refresh" viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></symbol>
+      </svg>
+
+      <!-- 00 封面：不放 .fx，靜止時內容完整 -->
+      <section class="scene s-title cv active" data-title="封面" data-part="" data-dur="6000">
+        <p class="eyebrow">Windows 11 · VS Code · Flutter 3.50</p>
+        <h1 class="title">Flutter<br><em>入門</em></h1>
+        <p class="title-sub">從裝好環境到第一個手機 App：在 VS Code 一步步做出「喝水紀錄」。</p>
+        <div class="keys"><span><kbd>→</kbd>下一步</span><span><kbd>←</kbd>上一步</span><span><kbd>P</kbd>自動播放</span><span><kbd>R</kbd>重播</span><span><kbd>N</kbd>講稿</span><span><kbd>F</kbd>全螢幕</span></div>
+        <div class="cv-art" aria-hidden="true">
+          <div class="phone" data-step="5" data-n="3"></div>
+          <span class="cv-chip" style="left:-40px;top:78px;--t:6.5s">AppBar</span>
+          <span class="cv-chip pp" style="left:-70px;top:318px;--t:7s;--dl:-2s">Text</span>
+          <span class="cv-chip" style="left:250px;top:430px;--t:6s;--dl:-4s">LinearProgressIndicator</span>
+          <span class="cv-chip" style="left:150px;top:640px;--t:7.5s;--dl:-1s">FloatingActionButton</span>
+        </div>
+        <template class="say">
+          <li>操作：→ 或空白鍵下一步、← 上一步、P 自動播放、R 重播這一步、N 開關講稿、F 全螢幕；也可以直接點舞台。有些段落的手機可以直接點。</li>
+          <li>對象：沒寫過 Flutter、很少用 VS Code 和 git 的同仁。目標是之後能開發、維護公司的手機 App。</li>
+          <li>全程照 Flutter 3.50.3（2026-12-10 的穩定版）的官方文件與實際執行結果；右邊就是最後要做出來的「喝水紀錄」。</li>
+        </template>
+      </section>
+
+      <!-- 01 一份程式碼、多個平台 -->
+      <section class="scene" data-title="一份程式碼、多個平台" data-part="一 · Flutter 是什麼" data-dur="6000,6500,7500">
+        <header class="sh"><p class="eyebrow">一 · Flutter 是什麼</p><h2>一份 Dart 程式碼，建出多個平台的 App</h2></header>
+        <div class="plat" style="flex:none;height:600px">
+          <svg class="lines fx fade" data-in="0" viewBox="0 0 1432 600" aria-hidden="true">
+            <path class="ln-p" style="--d:0ms" d="M370 300 C 565 300 565 53 760 53"/>
+            <path class="ln-p" style="--d:80ms" d="M370 300 C 565 300 565 153 760 153"/>
+            <path class="ln-p" style="--d:160ms" d="M370 300 C 565 300 565 253 760 253"/>
+            <path class="ln-p" style="--d:240ms" d="M370 300 C 565 300 565 353 760 353"/>
+            <path class="ln-p" style="--d:320ms" d="M370 300 C 565 300 565 453 760 453"/>
+            <path class="ln-p" style="--d:400ms" d="M370 300 C 565 300 565 553 760 553"/>
+          </svg>
+          <div class="card src fx" data-in="0"><span class="tag acc">Dart</span><span class="fn">lib/main.dart</span><span class="small">畫面和邏輯都寫在這裡</span></div>
+          <div class="pill mob fx" data-in="0" style="top:20px;--d:200ms"><svg class="ico"><use href="#i-phone"/></svg>Android<small>手機</small></div>
+          <div class="pill mob fx" data-in="0" style="top:120px;--d:280ms"><svg class="ico"><use href="#i-phone"/></svg>iOS<small>手機</small></div>
+          <div class="pill fx" data-in="0" style="top:220px;--d:360ms"><svg class="ico"><use href="#i-globe"/></svg>Web<small>瀏覽器</small></div>
+          <div class="pill fx" data-in="0" style="top:320px;--d:440ms"><svg class="ico"><use href="#i-monitor"/></svg>Windows<small>桌面</small></div>
+          <div class="pill fx" data-in="0" style="top:420px;--d:520ms"><svg class="ico"><use href="#i-laptop"/></svg>macOS<small>桌面</small></div>
+          <div class="pill fx" data-in="0" style="top:520px;--d:600ms"><svg class="ico"><use href="#i-monitor"/></svg>Linux<small>桌面</small></div>
+          <div class="brk fx fade" data-in="1" data-out="2" style="top:20px;height:166px"></div>
+          <div class="brk-l fx" data-in="1" data-out="2" style="top:80px">這次的目標：手機 App</div>
+          <div class="can fx" data-in="2" style="top:38px"><b>✓</b>這台 Windows 就能建置</div>
+          <div class="can no fx" data-in="2" style="top:138px"><svg class="ico" style="color:var(--pop);font-size:22px"><use href="#i-lock"/></svg>需要 Mac＋Xcode</div>
+          <div class="can fx" data-in="2" style="top:238px"><b>✓</b>可以建置</div>
+          <div class="can fx" data-in="2" style="top:338px"><b>✓</b>需 Visual Studio C++</div>
+          <div class="can no fx" data-in="2" style="top:438px"><svg class="ico" style="color:var(--pop);font-size:22px"><use href="#i-lock"/></svg>需要 Mac</div>
+          <div class="can no fx" data-in="2" style="top:538px"><svg class="ico" style="color:var(--pop);font-size:22px"><use href="#i-lock"/></svg>需要 Linux</div>
+        </div>
+        <template class="say">
+          <li>Flutter 是 Google 的 UI 工具組，用 Dart 語言寫一份程式碼，建出 Android、iOS、Web、Windows、macOS、Linux 的 App。</li>
+          <li>這次的目標是手機 App。Windows 電腦可以建置、測試 Android；iOS 的模擬器與實機都要 Xcode，只能在 Mac 上做（docs.flutter.dev/platform-integration/ios/setup）。</li>
+          <li>同一份程式碼之後要出 iOS 版時，把專案拿到 Mac 上建置即可，程式不用重寫。</li>
+          <li>Windows 桌面 App 需要另外裝 Visual Studio 的「Desktop development with C++」，這次用不到。</li>
+        </template>
+      </section>
+
+      <!-- 02 畫面由 Flutter 自己畫 -->
+      <section class="scene" data-title="畫面由 Flutter 自己畫" data-part="一 · Flutter 是什麼" data-dur="5500,7000,6000">
+        <header class="sh"><p class="eyebrow">一 · Flutter 是什麼</p><h2>畫面不借用系統元件，由 Flutter 自己畫</h2></header>
+        <div class="draw">
+          <div class="col fx" data-in="0">
+            <h3>一般 Android App</h3>
+            <div class="lay">
+              <div class="nd"><b>你的程式</b><span>Kotlin／Java</span></div>
+              <i class="arr v"></i>
+              <div class="nd"><b>系統元件</b><span>Android 的 Button、TextView</span></div>
+              <i class="arr v"></i>
+              <div class="px sys">手機螢幕</div>
+            </div>
+          </div>
+          <div class="col fl fx" data-in="1">
+            <h3>Flutter App</h3>
+            <div class="lay">
+              <div class="nd acc"><b>你的程式</b><span>Dart：lib/main.dart</span></div>
+              <i class="arr v acc"></i>
+              <div class="nd"><b>Framework</b><span>Widget、Material 元件</span></div>
+              <i class="arr v acc"></i>
+              <div class="nd"><b>Engine</b><span>Impeller 算繪引擎</span></div>
+              <i class="arr v acc"></i>
+              <div class="px">每個像素都由 Flutter 畫</div>
+            </div>
+          </div>
+        </div>
+        <p class="punch fx" data-in="2">按鈕、文字都是 Flutter 畫的 → Android、iOS 上<em>長得一樣</em>，換平台不用改畫面。</p>
+        <template class="say">
+          <li>一般 Android App 呼叫系統內建的元件；Flutter 自己實作每一個 UI 元件，再由引擎畫到螢幕上（docs.flutter.dev/resources/architectural-overview：「Flutter has its own implementations of each UI control」）。</li>
+          <li>分層：Framework（Dart，Widget、Material 等）→ Engine（主要是 C++，負責算繪）→ Embedder（各平台的進入點）。</li>
+          <li>Impeller 是 iOS 唯一的算繪引擎；Android API 29 以上預設 Impeller，較舊的裝置退回 OpenGL（docs.flutter.dev/perf/impeller）。</li>
+          <li>好處是各平台畫面一致；代價是 App 裡多帶一個引擎，安裝檔比原生 App 大一些。</li>
+        </template>
+      </section>
+
+      <!-- 03 一切都是 Widget（互動） -->
+      <section class="scene" data-title="一切都是 Widget" data-part="一 · Flutter 是什麼" data-hook="widgets" data-beats="4" data-dur="6000,6000,6000,6000">
+        <header class="sh"><p class="eyebrow">一 · Flutter 是什麼</p><h2>畫面上的每一塊都是 <code>Widget</code>，一層包一層</h2></header>
+        <div class="wx" data-interactive>
+          <div class="phone" data-step="0" data-n="3"></div>
+          <div class="tree">
+            <span class="tn" style="--lv:0" data-w="app">MaterialApp</span>
+            <span class="tn" style="--lv:1" data-w="page">MyHomePage</span>
+            <span class="tn" style="--lv:2" data-w="scaffold">Scaffold <small>頁面骨架</small></span>
+            <span class="tn" style="--lv:3" data-w="appbar">AppBar</span>
+            <span class="tn" style="--lv:4" data-w="title">Text <small>標題</small></span>
+            <span class="tn" style="--lv:3" data-w="center">Center</span>
+            <span class="tn" style="--lv:4" data-w="col">Column <small>直排</small></span>
+            <span class="tn" style="--lv:5" data-w="label">Text</span>
+            <span class="tn" style="--lv:5" data-w="num">Text <small>數字</small></span>
+            <span class="tn" style="--lv:3" data-w="fab">FloatingActionButton</span>
+            <span class="tn" style="--lv:4" data-w="icon">Icon</span>
+            <p class="hint" style="margin-top:10px">點手機、樹或程式碼的任一處</p>
+          </div>
+          <div class="win"><div class="win-bar"><span>lib/main.dart</span><span>build()</span></div>
+<pre class="code" data-lang="dart" style="--ln0:38">  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        title: Text(widget.title),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: .center,
+          children: [
+            const Text('You have pushed the button this many times:'),
+            Text(
+              '$_counter',
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+          ],
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _incrementCounter,
+        tooltip: 'Increment',
+        child: const Icon(Icons.add),
+      ),</pre>
+          </div>
+        </div>
+        <template class="say">
+          <li>這是 `flutter create` 產生的範本 App（計數器）。畫面上的每一塊都是一個 Widget：Scaffold 是頁面骨架，AppBar 是上方標題列，Column 把文字直排，FloatingActionButton 是右下角的圓角按鈕。</li>
+          <li>Widget 一層包一層，形成一棵樹。程式碼的縮排就是樹的層次：`Scaffold(appBar: AppBar(...), body: Center(child: Column(...)))`。</li>
+          <li>點手機、樹或右邊的程式碼都可以，三邊會一起標出對應的部分。</li>
+          <li>程式碼取自 Flutter 3.50.3 的範本，去掉英文註解後的第 40～62 行。</li>
+        </template>
+      </section>
+
+      <!-- 04 要裝哪些工具 -->
+      <section class="scene" data-title="要裝哪些工具" data-part="一 · Flutter 是什麼" data-dur="6500,6000,7000">
+        <header class="sh"><p class="eyebrow">一 · Flutter 是什麼</p><h2>四樣工具，各做一件事</h2></header>
+        <div class="tools">
+          <div class="nd main acc fx" data-in="0"><svg class="ico"><use href="#i-code"/></svg><b>VS Code</b><span>＋Flutter 擴充<br>寫程式、按 F5 執行</span></div>
+          <div class="nd main fx" data-in="0" style="--d:150ms"><svg class="ico"><use href="#i-box"/></svg><b>Flutter SDK</b><span>含 Dart<br><code>flutter</code> 指令</span></div>
+          <div class="nd main fx" data-in="0" style="--d:300ms"><svg class="ico"><use href="#i-box"/></svg><b>Android SDK</b><span>把程式建置成<br>Android App</span></div>
+          <div class="nd main fx" data-in="0" style="--d:450ms"><svg class="ico"><use href="#i-phone"/></svg><b>模擬器／手機</b><span>App 跑在這裡</span></div>
+          <div class="up fx" data-in="1" style="grid-column:2"><i class="arr v"></i>下載</div>
+          <div class="nd sub fx" data-in="1" style="grid-column:2"><svg class="ico"><use href="#i-scm"/></svg><b>Git for Windows</b><span>下載 Flutter SDK；<br>之後做版本控制</span></div>
+          <div class="up fx" data-in="2" style="grid-column:3/5"><i class="arr v"></i>安裝、建立模擬器</div>
+          <div class="nd sub fx" data-in="2" style="grid-column:3/5"><svg class="ico"><use href="#i-tool"/></svg><b>Android Studio</b><span>只當工具箱：用 SDK Manager 裝 Android SDK，用 Device Manager 建模擬器</span></div>
+          <div class="you fx" data-in="2">每天打開的只有 VS Code<span>其他三樣裝好就不太碰</span></div>
+        </div>
+        <template class="say">
+          <li>VS Code 是編輯器；Flutter 擴充（會一起裝 Dart 擴充）讓 VS Code 看得懂 Flutter 專案，提供執行、Hot Reload、除錯。</li>
+          <li>Flutter SDK 裡有 Dart、`flutter` 指令和 Framework。官方推薦由 VS Code 的 Flutter 擴充下載 SDK，下載方式是 `git clone`，所以要先裝 Git（docs.flutter.dev/install/with-vs-code）。</li>
+          <li>Android SDK 負責把程式建置成 Android App；最簡單的安裝方式是 Android Studio 的 Setup Wizard。之後 Android Studio 只用來管理 SDK、建立模擬器，寫程式還是在 VS Code。</li>
+        </template>
+      </section>
+
+      <!-- 05 安裝清單 -->
+      <section class="scene" data-title="安裝清單" data-part="二 · 準備環境" data-dur="6000,6000,6000,7000">
+        <header class="sh"><p class="eyebrow">二 · 準備環境</p><h2>Windows 11 安裝清單：照順序裝</h2></header>
+        <div class="inst">
+          <div class="nd fx" data-in="0" data-cur="0">
+            <div class="hd"><span class="badge">1</span><b>Git for Windows</b></div>
+            <span class="ver">2.56.1</span>
+            <p>下載 Flutter SDK 時要用；之後也用來做版本控制。</p>
+            <code>winget install Git.Git</code>
+            <span class="dn"><svg class="ico"><use href="#i-check"/></svg>裝完</span>
+          </div>
+          <div class="nd fx" data-in="1" data-cur="1">
+            <div class="hd"><span class="badge">2</span><b>VS Code</b></div>
+            <span class="ver">1.149</span>
+            <p>選 User setup，勾選「Add to PATH」。</p>
+            <code>winget install Microsoft.VisualStudioCode</code>
+            <span class="dn"><svg class="ico"><use href="#i-check"/></svg>裝完</span>
+          </div>
+          <div class="nd fx" data-in="2" data-cur="2">
+            <div class="hd"><span class="badge">3</span><b>Android Studio</b></div>
+            <span class="ver">2026.2.3</span>
+            <p>第一次開啟跑完 Setup Wizard，會裝好 Android SDK。</p>
+            <code>winget install Google.AndroidStudio</code>
+            <span class="dn"><svg class="ico"><use href="#i-check"/></svg>裝完</span>
+          </div>
+          <div class="nd fx" data-in="3" data-cur="3">
+            <div class="hd"><span class="badge">4</span><b>Windows 設定</b></div>
+            <ul>
+              <li>開發人員模式：加套件時要用<br><code>start ms-settings:developers</code></li>
+              <li style="margin-top:8px">開啟或關閉 Windows 功能 → 勾 Windows Hypervisor Platform，重開機：模擬器加速</li>
+            </ul>
+            <span class="dn"><svg class="ico"><use href="#i-check"/></svg>設定完</span>
+          </div>
+        </div>
+        <p class="inst-foot fx" data-in="3"><span class="tag acc">下一段</span>Flutter SDK 不用自己下載：交給 VS Code 的 Flutter 擴充。</p>
+        <template class="say">
+          <li>版本是 2026-12-16 查到的最新版：Git for Windows 2.56.1、VS Code 1.149.1、Android Studio 2026.2.3（winget show）。也可以到各自官網下載安裝檔。</li>
+          <li>VS Code 的 User setup 不需要系統管理員權限；安裝畫面的 Select Additional Tasks 有「Add to PATH」（code.visualstudio.com/docs/setup/windows）。</li>
+          <li>開發人員模式：Flutter 專案預設包含 `windows/` 資料夾，加入有原生程式的套件（plugin）時要建立 symlink，沒開會出現「Building with plugins requires symlink support.」，後面加套件那段會看到實際畫面。</li>
+          <li>模擬器加速：官方建議 Windows Hypervisor Platform（WHPX）；另一個 Android Emulator hypervisor driver（AEHD）2026-12-31 停止支援。BIOS 也要開虛擬化（Intel VT-x、AMD SVM）（developer.android.com/studio/run/emulator-acceleration）。</li>
+        </template>
+      </section>
+
+      <!-- 06 VS Code 介面 -->
+      <section class="scene" data-title="VS Code 介面" data-part="二 · 準備環境" data-dur="5000,5000,5000,5000,5000,6500">
+        <header class="sh"><p class="eyebrow">二 · 準備環境</p><h2>VS Code：先認得這幾個區域</h2></header>
+        <div class="ui6">
+          <div class="vsc fx" data-in="0">
+            <div class="vs-top"><span>File　Edit　Selection　View　Go　Run　Terminal　Help</span><span class="vs-q">water_log</span></div>
+            <nav class="vs-act"><i class="sel"><svg class="ico"><use href="#i-files"/></svg></i><i><svg class="ico"><use href="#i-search"/></svg></i><i><svg class="ico"><use href="#i-scm"/></svg></i><i><svg class="ico"><use href="#i-run"/></svg></i><i><svg class="ico"><use href="#i-ext"/></svg></i></nav>
+            <aside class="vs-side"><h5>EXPLORER</h5>
+              <p class="vs-row"><span class="dir">∨</span><b>WATER_LOG</b></p>
+              <p class="vs-row" style="--lv:1"><span class="dir">›</span>.dart_tool</p>
+              <p class="vs-row" style="--lv:1"><span class="dir">›</span>android</p>
+              <p class="vs-row" style="--lv:1"><span class="dir">›</span>ios</p>
+              <p class="vs-row" style="--lv:1"><span class="dir">∨</span>lib</p>
+              <p class="vs-row sel" style="--lv:2"><span class="dt"></span>main.dart</p>
+              <p class="vs-row" style="--lv:1"><span class="dir">›</span>linux</p>
+              <p class="vs-row" style="--lv:1"><span class="dir">›</span>macos</p>
+              <p class="vs-row" style="--lv:1"><span class="dir">›</span>test</p>
+              <p class="vs-row" style="--lv:1"><span class="dir">›</span>web</p>
+              <p class="vs-row" style="--lv:1"><span class="dir">›</span>windows</p>
+              <p class="vs-row" style="--lv:1"><span class="yt"></span>analysis_options.yaml</p>
+              <p class="vs-row" style="--lv:1"><span class="yt"></span>pubspec.yaml</p>
+              <p class="vs-row" style="--lv:1"><span class="yt"></span>README.md</p>
+            </aside>
+            <section class="vs-ed"><div class="vs-tabs"><span class="sel">main.dart</span></div>
+<pre class="code" data-lang="dart">import 'package:material_ui/material_ui.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Flutter Demo',
+      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
+      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+    );
+  }</pre>
+            </section>
+            <section class="vs-panel"><div class="vs-ptabs"><span>PROBLEMS</span><span>OUTPUT</span><span>DEBUG CONSOLE</span><span class="sel">TERMINAL</span></div>
+<div class="vs-pbody"><span class="dim">PS C:\dev\water_log&gt;</span> flutter --version
+Flutter 3.50.3 • channel stable • https://github.com/flutter/flutter.git
+Tools • Dart 3.14.3 • DevTools 2.61.0</div></section>
+            <footer class="vs-status"><span>⎇ main</span><span>⊗ 0　⚠ 0</span><span class="sp"></span><span>Dart</span><span>Flutter: 3.50.3</span><span class="vs-dev">No Devices</span></footer>
+            <i class="zn" data-cur="0" style="left:-1px;top:33px;width:50px;height:582px"></i>
+            <i class="zn" data-cur="1" style="left:47px;top:33px;width:238px;height:582px"></i>
+            <i class="zn" data-cur="2" style="left:283px;top:33px;right:-1px;height:432px"></i>
+            <i class="zn" data-cur="3" style="left:283px;top:463px;right:-1px;height:152px"></i>
+            <i class="zn" data-cur="4" style="left:-1px;right:-1px;bottom:-1px;height:28px"></i>
+            <div class="vs-pal fx fade" data-in="5">
+              <div class="in">&gt;<span class="typed">flutter</span></div>
+              <ul>
+                <li class="sel"><span><b>Flutter</b>: Create New Project</span></li>
+                <li><span><b>Flutter</b>: Run Flutter Doctor</span></li>
+                <li><span><b>Flutter</b>: Select Device</span></li>
+                <li><span><b>Flutter</b>: Launch Emulator</span></li>
+                <li><span><b>Flutter</b>: Get Packages</span></li>
+              </ul>
+            </div>
+          </div>
+          <ol class="legend">
+            <li data-cur="0"><span class="badge">1</span><b>Activity Bar</b><span>切換檔案、搜尋、原始檔控制、擴充</span></li>
+            <li data-cur="1"><span class="badge">2</span><b>Side Bar · Explorer</b><span>專案的檔案樹　<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd></span></li>
+            <li data-cur="2"><span class="badge">3</span><b>Editor</b><span>寫程式；存檔　<kbd>Ctrl</kbd>+<kbd>S</kbd></span></li>
+            <li data-cur="3"><span class="badge">4</span><b>Panel · Terminal</b><span>終端機、偵錯輸出　<kbd>Ctrl</kbd>+<kbd>`</kbd></span></li>
+            <li data-cur="4"><span class="badge">5</span><b>Status Bar</b><span>Flutter 版本、目前的裝置</span></li>
+            <li data-cur="5"><span class="badge">6</span><b>Command Palette</b><span>所有功能都能打字找　<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></span></li>
+          </ol>
+        </div>
+        <template class="say">
+          <li>VS Code 的介面：左邊 Activity Bar 切換 Side Bar 的內容（檔案總管、搜尋、原始檔控制、執行、擴充），中間是編輯器，下面的 Panel 放終端機與偵錯輸出，最下面是狀態列（code.visualstudio.com/docs/getstarted/userinterface）。</li>
+          <li>狀態列右邊會顯示 Flutter 版本和目前選的裝置；還沒開模擬器時顯示 No Devices。</li>
+          <li>記一個快捷鍵就好：Ctrl+Shift+P 開 Command Palette，Flutter 的功能都以「Flutter:」開頭，打字就找得到。</li>
+          <li>終端機也可以從選單 Terminal › New Terminal 開；Ctrl+` 是開關終端機。</li>
+        </template>
+      </section>
+
+      <!-- 07 用 VS Code 裝 Flutter SDK -->
+      <section class="scene" data-title="用 VS Code 裝 Flutter SDK" data-part="二 · 準備環境" data-dur="6500,6500,7500,7500">
+        <header class="sh"><p class="eyebrow">二 · 準備環境</p><h2>Flutter SDK 交給 VS Code 下載</h2></header>
+        <div class="ops">
+          <ol class="steps">
+            <li data-cur="0"><span class="badge">1</span><b>裝 Flutter 擴充</b><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> 搜 Flutter → Install（Dart 擴充一起裝）</span></li>
+            <li data-cur="1"><span class="badge">2</span><b>執行建立專案指令</b><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> 輸入 flutter new → Flutter: Create New Project</span></li>
+            <li data-cur="2"><span class="badge">3</span><b>Download SDK</b><span>選 <code>C:\Users\A\develop</code> → Clone Flutter；等幾分鐘</span></li>
+            <li data-cur="3"><span class="badge">4</span><b>Add SDK to PATH</b><span>完成後關掉所有終端機，重開 VS Code</span></li>
+          </ol>
+          <div class="vsc" style="--pnl:0px">
+            <div class="vs-top"><span>File　Edit　Selection　View　Go　Run　Terminal　Help</span><span class="vs-q">Visual Studio Code</span></div>
+            <nav class="vs-act"><i><svg class="ico"><use href="#i-files"/></svg></i><i><svg class="ico"><use href="#i-search"/></svg></i><i><svg class="ico"><use href="#i-scm"/></svg></i><i><svg class="ico"><use href="#i-run"/></svg></i><i class="sel"><svg class="ico"><use href="#i-ext"/></svg></i></nav>
+            <aside class="vs-side"><h5>EXTENSIONS: MARKETPLACE</h5>
+              <div class="vs-ext">
+                <div class="srch">flutter</div>
+                <div class="it sel"><span class="lg">F</span><b>Flutter</b><p>Dart Code · Flutter support and debugger</p><span class="vbtn pri act" style="grid-column:2">Install</span></div>
+                <div class="it"><span class="lg" style="background:var(--fl-sky)">D</span><b>Dart</b><p>Dart Code · 跟著 Flutter 一起安裝</p></div>
+              </div>
+            </aside>
+            <section class="vs-ed"><div class="vs-tabs"><span class="sel">Welcome</span></div><div class="vs-blank"></div></section>
+            <footer class="vs-status"><span class="sp"></span><span>Ln 1, Col 1</span></footer>
+            <i class="zn" data-cur="0" style="left:47px;top:33px;width:238px;height:182px"></i>
+            <div class="vs-pal fx fade" data-in="1" data-out="2">
+              <div class="in">&gt;<span class="typed">flutter new</span></div>
+              <ul>
+                <li class="sel"><span><b>Flutter</b>: Create New Project</span></li>
+                <li><span>Dart: Create New Project</span></li>
+              </ul>
+            </div>
+            <div class="vs-toast fx fade" data-in="2" data-out="3"><span class="ie">⊗</span>Could not find a Flutter SDK. Please download, or, if already downloaded, click 'Locate SDK'.
+              <div class="bt"><span class="vbtn pri mark">Download SDK</span><span class="vbtn">Locate SDK</span><span class="vbtn">Show Log</span></div></div>
+            <div class="wdlg fx fade" data-in="2" data-out="3" style="left:300px;top:70px;width:500px;--d:500ms">
+              <div class="wd-tt"><span>Select Folder for Flutter SDK</span><span>— ▢ ✕</span></div>
+              <div class="wd-addr">C:\Users\A\develop</div>
+              <div class="wd-list"><p class="sel"><i class="fd"></i>develop</p><p><i class="fd"></i>source</p></div>
+              <div class="wd-ft"><span class="wbtn pri mark">Clone Flutter</span><span class="wbtn">Cancel</span></div>
+            </div>
+            <div class="vs-toast fx fade" data-in="3" style="bottom:214px;filter:brightness(.7)"><span class="ii">ⓘ</span>Downloading the Flutter SDK. This could take a few minutes.</div>
+            <div class="vs-toast fx fade" data-in="3" style="bottom:96px;--d:300ms"><span class="ii">ⓘ</span>Do you want to add the Flutter SDK to PATH so it's accessible in external terminals?
+              <div class="bt"><span class="vbtn pri mark">Add SDK to PATH</span><span class="vbtn">No</span></div></div>
+            <div class="vs-toast fx fade" data-in="3" style="bottom:38px;--d:900ms;padding:9px 14px"><span class="ii">ⓘ</span>The Flutter SDK was added to your PATH</div>
+          </div>
+        </div>
+        <template class="say">
+          <li>這是官方推薦的「Install with VS Code」：裝 Flutter 擴充（會一起裝 Dart 擴充）→ Command Palette 執行建立專案的指令 → 擴充發現沒有 SDK，按 Download SDK（docs.flutter.dev/install/with-vs-code）。</li>
+          <li>擴充 v3.148.0 的指令名稱是「Flutter: Create New Project」；官方文件寫「Flutter: New Project」。輸入 flutter new 兩個都找得到。</li>
+          <li>SDK 建議放 `%USERPROFILE%\develop`；路徑不要有空白、特殊字元，也不要放在需要系統管理員權限的地方（例如 Program Files）（docs.flutter.dev/install/manual）。</li>
+          <li>Clone Flutter 是用 Git 下載，所以要先裝 Git。下載完按 Add SDK to PATH，再關掉所有終端機、重開 VS Code，其他終端機才找得到 `flutter` 指令。</li>
+          <li>下載完擴充會接著問要建立哪種專案，可以直接做（第三部分的步驟），也可以按 Esc 之後再建。</li>
+        </template>
+      </section>
+
+      <!-- 08 Android Studio 只用來裝 SDK -->
+      <section class="scene" data-title="Android Studio 裝 SDK" data-part="二 · 準備環境" data-dur="6500,7000,7000">
+        <header class="sh"><p class="eyebrow">二 · 準備環境</p><h2>Android Studio：用 SDK Manager 補齊 Android SDK</h2></header>
+        <div class="as8">
+          <div class="asw fx" data-in="0">
+            <div class="as-hd">Settings › Languages &amp; Frameworks › <b>Android SDK</b></div>
+            <div class="stack">
+              <div class="as-tabs fx fade" data-out="1"><span class="sel">SDK Platforms</span><span>SDK Tools</span><span>SDK Update Sites</span></div>
+              <div class="as-tabs fx fade" data-in="1"><span>SDK Platforms</span><span class="sel">SDK Tools</span><span>SDK Update Sites</span></div>
+            </div>
+            <div class="stack">
+              <div class="as-rows fx fade" data-out="1">
+                <p class="as-row mark"><i class="cbx ck"></i><span>Android 16.0 (Baklava)</span><span>API Level 36</span></p>
+                <p class="as-row"><i class="cbx"></i><span>Android 15.0 (VanillaIceCream)</span><span>API Level 35</span></p>
+                <p class="as-row"><i class="cbx"></i><span>Android 14.0 (UpsideDownCake)</span><span>API Level 34</span></p>
+              </div>
+              <div class="as-rows fx fade" data-in="1">
+                <p class="as-row mark"><i class="cbx ck"></i><span>Android SDK Build-Tools</span><span>36.1.0</span></p>
+                <p class="as-row mark"><i class="cbx ck"></i><span>Android SDK Command-line Tools (latest)</span><span></span></p>
+                <p class="as-row mark"><i class="cbx ck"></i><span>Android Emulator</span><span></span></p>
+                <p class="as-row mark"><i class="cbx ck"></i><span>Android SDK Platform-Tools</span><span></span></p>
+                <p class="as-row mark"><i class="cbx ck"></i><span>CMake</span><span></span></p>
+                <p class="as-row mark"><i class="cbx ck"></i><span>NDK (Side by side)</span><span></span></p>
+                <p class="as-row"><i class="cbx"></i><span>Android Emulator hypervisor driver (installer)</span><span>不用勾</span></p>
+              </div>
+            </div>
+            <div class="as-ft"><span class="asbtn">Cancel</span><span class="asbtn pri">Apply</span><span class="asbtn">OK</span></div>
+          </div>
+          <div class="term fx" data-in="2">
+            <div class="term-bar"><b>PowerShell</b></div>
+            <div class="term-body" style="--tfs:15px"><p><span class="pr">PS C:\dev&gt;</span> <span class="cm">flutter</span> doctor --android-licenses</p><p class="dm">…</p><p>Review licenses that have</p><p>not been accepted (y/N)? <span class="cm">y</span></p><p class="dm">…（授權條款全文）</p><p>Accept? (y/N): <span class="cm">y</span></p><p class="dm">…（每份授權各問一次）</p><p class="ok">All SDK package licenses accepted.</p></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>第一次開 Android Studio 會跑 Setup Wizard，裝好最新的 Android SDK。之後打開 Tools › SDK Manager（歡迎畫面是 More Actions › SDK Manager）補齊（docs.flutter.dev/platform-integration/android/setup）。</li>
+          <li>SDK Platforms 勾 API Level 36；SDK Tools 勾 Android SDK Build-Tools、Command-line Tools、Emulator、Platform-Tools、CMake、NDK (Side by side)，按 Apply。</li>
+          <li>Android Emulator hypervisor driver 會在 2026-12-31 停止支援，模擬器加速改用 Windows Hypervisor Platform，這裡不用勾。</li>
+          <li>最後在終端機執行 `flutter doctor --android-licenses`，每份授權回答 y，看到「All SDK package licenses accepted.」就完成。中間的提問文字由 Android 的 sdkmanager 產生，畫面有省略。</li>
+        </template>
+      </section>
+
+      <!-- 09 建立模擬器 -->
+      <section class="scene" data-title="建立模擬器" data-part="二 · 準備環境" data-dur="5500,5500,7000">
+        <header class="sh"><p class="eyebrow">二 · 準備環境</p><h2>Device Manager：建立一支 Android 模擬器</h2></header>
+        <div class="wiz">
+          <div class="asw fx" data-in="0" style="width:250px">
+            <div class="as-hd"><b>1</b>　Form Factor</div>
+            <p class="cap">Phone</p>
+            <div class="dev"><span class="mark">Medium Phone</span><span>Small Phone</span><span>Resizable</span><span>Medium Tablet</span></div>
+            <div class="as-ft"><span class="asbtn pri">Next</span></div>
+          </div>
+          <i class="arr fx" data-in="1"></i>
+          <div class="asw fx" data-in="1" style="width:250px">
+            <div class="as-hd"><b>2</b>　System Image</div>
+            <p class="cap">x86 Images</p>
+            <div class="as-rows">
+              <p class="as-row mark" style="grid-template-columns:1fr auto"><span>API 36 · Google Play</span><span>x86_64</span></p>
+              <p class="as-row" style="grid-template-columns:1fr auto"><span>API 35 · Google Play</span><span>x86_64</span></p>
+              <p class="as-row" style="grid-template-columns:1fr auto"><span>API 34 · Google APIs</span><span>x86_64</span></p>
+            </div>
+            <div class="as-ft"><span class="asbtn pri">Next</span></div>
+          </div>
+          <i class="arr fx" data-in="2"></i>
+          <div class="asw fx" data-in="2" style="width:250px">
+            <div class="as-hd"><b>3</b>　Additional settings</div>
+            <p class="cap">Emulated Performance</p>
+            <p style="padding:8px 16px 0;font-size:13.5px;color:var(--as-dim)">Graphics acceleration</p>
+            <div class="sel-box">Hardware - GLES 2.0 / Vulkan ▾</div>
+            <div class="as-ft"><span class="asbtn pri">Finish</span></div>
+          </div>
+          <i class="arr fx" data-in="2" style="--d:400ms"></i>
+          <div class="fx" data-in="2" style="--d:600ms;display:flex;flex-direction:column;align-items:center;gap:10px">
+            <div class="phone" data-home></div>
+            <span class="tag acc">Medium Phone API 36</span>
+          </div>
+        </div>
+        <template class="say">
+          <li>Android Studio 的 Tools › Device Manager › Create Virtual Device（+）。Form Factor 選 Phone，挑一個裝置定義（docs.flutter.dev/platform-integration/android/setup）。</li>
+          <li>系統映像要配合電腦的 CPU：一般 Intel／AMD 電腦選 x86 Images，ARM 電腦選 ARM Images；沒下載過的映像先按下載。</li>
+          <li>Additional settings › Emulated Performance › Graphics acceleration 選含 Hardware 的選項，Finish 之後按 Run 開機。</li>
+          <li>裝置名稱和選項文字依 Android Studio 版本而不同，畫面是示意；模擬器很慢或開不起來時，先確認上一段的 Windows Hypervisor Platform 與 BIOS 虛擬化。</li>
+        </template>
+      </section>
+
+      <!-- 10 flutter doctor -->
+      <section class="scene s10" data-title="flutter doctor" data-part="二 · 準備環境" data-dur="6500,6500,7500">
+        <header class="sh"><p class="eyebrow">二 · 準備環境</p><h2><code>flutter doctor</code>：檢查環境，看懂三種符號</h2></header>
+        <div class="doc10">
+          <div class="term fx" data-in="0">
+            <div class="term-bar"><b>PowerShell</b></div>
+            <div class="term-body" data-stagger="70"><p><span class="pr">PS C:\dev&gt;</span> <span class="cm">flutter</span> doctor</p><p>Doctor summary (to see all details, run flutter doctor -v):</p><p class="need"><span class="ok">[✓]</span> Flutter (Channel stable, 3.50.3, on Microsoft Windows [版本 10.0.26300.10253], locale zh-TW)</p><p><span class="ok">[✓]</span> Windows Version (Windows 11 or higher, 26H2, 2009)</p><p class="need"><span class="ok">[✓]</span> Android toolchain - develop for Android devices (Android SDK version 36.1.0)</p><p><span class="ok">[✓]</span> Chrome - develop for the web</p><p class="skip"><span class="ng">[✗]</span> Visual Studio - develop Windows apps</p><p class="skip">    <span class="ng">✗</span> Visual Studio not installed; this is necessary to develop Windows apps.</p><p class="skip">      Download at https://visualstudio.microsoft.com/downloads/.</p><p class="need"><span class="ok">[✓]</span> Connected device (4 available)</p><p><span class="ok">[✓]</span> Network resources</p><p> </p><p><span class="wn">!</span> Doctor found issues in 1 category.</p></div>
+          </div>
+          <div class="verd">
+            <div class="nd fx" data-in="1"><b><span class="mk ok">✓</span>要打勾的</b><span>Flutter、Android toolchain、Connected device：手機開發一定要 ✓</span></div>
+            <div class="nd fx" data-in="2"><b><span class="mk ng">✗</span>可以不管的</b><span>Visual Studio 只在做 Windows 桌面 App 時需要</span></div>
+            <div class="nd fx" data-in="2" style="--d:200ms"><b><span class="mk wn">!</span>其他</b><span>照訊息處理，再跑一次 <code>flutter doctor</code></span></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>在 VS Code 用 Command Palette 執行 Flutter: Run Flutter Doctor，或在終端機打 `flutter doctor`。</li>
+          <li>官方說法：只要 Flutter 和你要開發的平台是 ✓ 就好；Android Studio、Xcode、Visual Studio 這些還沒要用的平台出現 [!] 或 [✗] 可以先不管（docs.flutter.dev/install/with-vs-code）。</li>
+          <li>畫面以本機 Flutter 3.50.3 的實際輸出為底；Android toolchain 與 Visual Studio 兩行依官方文件和 flutter_tools 原始碼的訊息重建，版本號是示意。</li>
+          <li>Connected device 會列出模擬器、手機、Windows、Chrome、Edge；看不到模擬器時先在 Android Studio 把它開起來。</li>
+        </template>
+      </section>
+
+      <!-- 11 用自己的手機 -->
+      <section class="scene" data-title="用自己的手機" data-part="二 · 準備環境" data-dur="6000,6000,7000">
+        <header class="sh"><p class="eyebrow">二 · 準備環境</p><h2>也可以用自己的 Android 手機測試</h2></header>
+        <div class="dev11">
+          <div class="flow">
+            <div class="stp fx" data-in="0">
+              <div class="phone" style="--u:.5px" data-blank><div class="ph-scr"><div class="set"><div class="ph-stat" style="background:none"><span>10:30</span><i class="ph-cam"></i><span class="ph-sig"><i></i><i></i><i></i></span></div><p class="st">關於手機</p><p>裝置名稱<small>Phone</small></p><p>Android 版本<small>16</small></p><p class="mark">版本號碼<small>連點 7 下</small></p><p class="toast">你現在已成為開發人員！</p></div></div></div>
+              <p class="cap11"><b>1 版本號碼點 7 下</b>設定 › 關於手機</p>
+            </div>
+            <i class="arr fx" data-in="1"></i>
+            <div class="stp fx" data-in="1">
+              <div class="phone" style="--u:.5px" data-blank><div class="ph-scr"><div class="set"><div class="ph-stat" style="background:none"><span>10:31</span><i class="ph-cam"></i><span class="ph-sig"><i></i><i></i><i></i></span></div><p class="st">開發人員選項</p><p>保持清醒<small>充電時螢幕不關閉</small></p><p class="mark">USB 偵錯<i class="sw"></i></p><p>無線偵錯</p></div></div></div>
+              <p class="cap11"><b>2 打開 USB 偵錯</b>設定 › 系統 › 開發人員選項</p>
+            </div>
+            <i class="arr fx" data-in="2"></i>
+            <div class="stp fx" data-in="2">
+              <div class="phone" style="--u:.5px" data-blank><div class="ph-scr"><div class="set"><div class="ph-stat" style="background:none"><span>10:32</span><i class="ph-cam"></i><span class="ph-sig"><i></i><i></i><i></i></span></div><div class="dlg"><b>要允許 USB 偵錯嗎？</b>這部電腦的 RSA 金鑰指紋：<br>3A:9F:…:C2<div class="bt"><span>取消</span><span>允許</span></div></div></div></div></div>
+              <p class="cap11"><b>3 接上電腦，按允許</b>Windows 先裝手機廠商的 USB 驅動</p>
+            </div>
+            <span class="tag fx" data-in="0" style="align-self:flex-start;margin-left:8px">示意：選單名稱依廠牌不同</span>
+          </div>
+          <div class="term fx" data-in="2" style="--d:500ms">
+            <div class="term-body"><p><span class="pr">PS C:\dev&gt;</span> <span class="cm">flutter</span> devices</p><p>Found 4 connected devices:</p><p class="ok">  Phone (mobile)    • R5CX21ABCDE • android-arm64  • Android 16 (API 36)</p><p>  Windows (desktop) • windows     • windows-x64    • Microsoft Windows [版本 10.0.26300.10253]</p><p>  Chrome (web)      • chrome      • web-javascript • Google Chrome 158.0.8127.109</p><p>  Edge (web)        • edge        • web-javascript • Microsoft Edge 159.0.4402.55</p></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>手機的設定 › 關於手機 › 版本號碼（Build number）連點 7 下，出現「你現在已成為開發人員」；回上一層就有開發人員選項，打開 USB 偵錯（developer.android.com/studio/debug/dev-options）。</li>
+          <li>Windows 要先裝手機廠商的 USB 驅動（OEM USB driver），接上之後手機會問要不要允許這部電腦偵錯，按允許（docs.flutter.dev/platform-integration/android/setup）。</li>
+          <li>`flutter devices` 看到手機就成功了；VS Code 狀態列的裝置清單也會出現它。</li>
+          <li>畫面的選單文字、手機序號是示意；`flutter devices` 的格式取自本機實際輸出，手機那一行是示意。</li>
+        </template>
+      </section>
+
+      <!-- 12 建立專案 -->
+      <section class="scene" data-title="建立專案" data-part="三 · 第一個專案" data-dur="5500,5500,5500,7000">
+        <header class="sh"><p class="eyebrow">三 · 第一個專案</p><h2>在 VS Code 建立 <code>water_log</code> 專案</h2></header>
+        <div class="ops">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <ol class="steps">
+              <li data-cur="0"><span class="badge">1</span><b>Create New Project</b><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> 輸入 flutter new</span></li>
+              <li data-cur="1"><span class="badge">2</span><b>選 Application</b><span>完整範本：計數器＋測試</span></li>
+              <li data-cur="2"><span class="badge">3</span><b>選上層資料夾</b><span><code>C:\dev</code>：專案資料夾會自動建立</span></li>
+              <li data-cur="3"><span class="badge">4</span><b>輸入名稱 → Enter</b><span>VS Code 開啟新專案</span></li>
+            </ol>
+            <div class="nd fx" data-in="3" style="padding:14px 18px"><b style="font-size:19px">專案名稱規則</b><span><code>water_log</code>：小寫英文、數字、底線；字母開頭；不能用 Dart 保留字</span></div>
+          </div>
+          <div class="vsc" style="--pnl:0px">
+            <div class="vs-top"><span>File　Edit　Selection　View　Go　Run　Terminal　Help</span><span class="vs-q">Visual Studio Code</span></div>
+            <nav class="vs-act"><i class="sel"><svg class="ico"><use href="#i-files"/></svg></i><i><svg class="ico"><use href="#i-search"/></svg></i><i><svg class="ico"><use href="#i-scm"/></svg></i><i><svg class="ico"><use href="#i-run"/></svg></i><i><svg class="ico"><use href="#i-ext"/></svg></i></nav>
+            <aside class="vs-side"><h5>EXPLORER</h5><p class="vs-row" style="color:var(--vs-dim)">No Folder Opened</p></aside>
+            <section class="vs-ed"><div class="vs-tabs"><span class="sel">Welcome</span></div><div class="vs-blank"></div></section>
+            <footer class="vs-status"><span class="sp"></span><span>Flutter: 3.50.3</span></footer>
+            <div class="vs-pal fx fade" data-out="1">
+              <div class="in">&gt;<span class="typed">flutter new</span></div>
+              <ul><li class="sel"><span><b>Flutter</b>: Create New Project</span></li><li><span>Dart: Create New Project</span></li></ul>
+            </div>
+            <div class="vs-pal fx fade" data-in="1" data-out="2">
+              <div class="ttl">Which Flutter template?</div>
+              <div class="in"></div>
+              <ul><li class="sel"><span>Application</span></li><li><span>Empty Application</span></li><li><span>Skeleton Application</span></li><li class="sep"><span>Other Project Types…</span></li></ul>
+            </div>
+            <div class="wdlg fx fade" data-in="2" data-out="3" style="left:200px;top:70px;width:560px">
+              <div class="wd-tt"><span>Select a folder to create the project in</span><span>— ▢ ✕</span></div>
+              <div class="wd-addr">本機 › Windows (C:) › dev</div>
+              <div class="wd-list"><p class="sel"><i class="fd"></i>dev</p><p><i class="fd"></i>Program Files</p><p><i class="fd"></i>Users</p></div>
+              <div class="wd-ft"><span class="wbtn pri mark">Select a folder to create the project in</span><span class="wbtn">Cancel</span></div>
+            </div>
+            <div class="vs-pal fx fade" data-in="3">
+              <div class="ttl">Project Name</div>
+              <div class="in"><span class="typed">water_log</span></div>
+              <p class="ttl" style="padding-top:6px">Enter a name for your new project (Press 'Enter' to confirm or 'Escape' to cancel)</p>
+            </div>
+          </div>
+        </div>
+        <template class="say">
+          <li>Command Palette 執行 Flutter: Create New Project，選 Application（完整範本，附註解與測試）。Empty Application 只有最少的程式；Skeleton Application 是較大的範例架構（Dart-Code v3.148.0）。</li>
+          <li>選的是「上層資料夾」：選 `C:\dev`、輸入 `water_log`，會建立 `C:\dev\water_log`。不要自己先建專案資料夾（docs.flutter.dev/reference/create-new-app）。</li>
+          <li>名稱預設 `flutter_application_1`。規則：`lowercase_with_underscores`，只能用 a～z、0～9、底線，不能數字開頭、不能是 Dart 保留字（dart.dev/tools/pub/pubspec#name）。</li>
+          <li>在終端機也可以：`flutter create water_log`，結果相同。實跑輸出：`Creating project water_log...` → `Wrote 131 files.` → `All done!`。</li>
+          <li>專案和 Flutter SDK 放在同一個磁碟（例如都在 C:），之後加套件時才不會遇到 symlink 錯誤。</li>
+        </template>
+      </section>
+
+      <!-- 13 專案裡有什麼（互動） -->
+      <section class="scene" data-title="專案裡有什麼" data-part="三 · 第一個專案" data-dur="5500,6500,6000,6500">
+        <header class="sh"><p class="eyebrow">三 · 第一個專案</p><h2>131 個檔案，平常只動三個地方</h2></header>
+        <div class="prj" data-interactive>
+          <div class="ftree">
+            <h5>WATER_LOG</h5>
+            <p class="fi" data-grp="gen" data-f="dart_tool"><span class="dir">›</span><span class="nm">.dart_tool</span></p>
+            <p class="fi" data-grp="gen" data-f="idea"><span class="dir">›</span><span class="nm">.idea</span></p>
+            <p class="fi" data-grp="plat" data-f="android"><span class="dir">›</span><span class="nm">android</span></p>
+            <p class="fi" data-grp="gen" data-f="build"><span class="dir">›</span><span class="nm">build</span></p>
+            <p class="fi" data-grp="plat" data-f="ios"><span class="dir">›</span><span class="nm">ios</span></p>
+            <p class="fi" data-grp="daily" data-f="lib"><span class="dir">∨</span><span class="nm">lib</span></p>
+            <p class="fi" data-grp="daily" data-f="main" style="--lv:1"><span class="ft d"></span><span class="nm">main.dart</span></p>
+            <p class="fi" data-grp="plat" data-f="desk"><span class="dir">›</span><span class="nm">linux</span></p>
+            <p class="fi" data-grp="plat" data-f="desk"><span class="dir">›</span><span class="nm">macos</span></p>
+            <p class="fi" data-grp="daily" data-f="test"><span class="dir">∨</span><span class="nm">test</span></p>
+            <p class="fi" data-grp="daily" data-f="wtest" style="--lv:1"><span class="ft d"></span><span class="nm">widget_test.dart</span></p>
+            <p class="fi" data-grp="plat" data-f="web"><span class="dir">›</span><span class="nm">web</span></p>
+            <p class="fi" data-grp="plat" data-f="desk"><span class="dir">›</span><span class="nm">windows</span></p>
+            <p class="fi" data-f="gitignore"><span class="ft"></span><span class="nm">.gitignore</span></p>
+            <p class="fi" data-grp="gen" data-f="metadata"><span class="ft"></span><span class="nm">.metadata</span></p>
+            <p class="fi" data-f="analysis"><span class="ft y"></span><span class="nm">analysis_options.yaml</span></p>
+            <p class="fi" data-grp="gen" data-f="lock"><span class="ft"></span><span class="nm">pubspec.lock</span></p>
+            <p class="fi" data-grp="daily" data-f="pubspec"><span class="ft y"></span><span class="nm">pubspec.yaml</span></p>
+            <p class="fi" data-f="readme"><span class="ft"></span><span class="nm">README.md</span></p>
+            <p class="fi" data-grp="gen" data-f="idea"><span class="ft"></span><span class="nm">water_log.iml</span></p>
+          </div>
+          <div class="fdesc">
+            <div class="grp" data-cur="1"><span class="tag ok">每天</span><b>lib/、test/、pubspec.yaml</b><span>程式、測試、專案設定（名稱、版本、套件）</span></div>
+            <div class="grp" data-cur="2"><span class="tag acc">偶爾</span><b>android/、ios/、web/、windows/…</b><span>各平台的原生專案：改 App 圖示、權限、簽章時才動</span></div>
+            <div class="grp" data-cur="3"><span class="tag">不要改</span><b>.dart_tool/、build/、pubspec.lock…</b><span>工具自動產生；<code>.dart_tool/</code>、<code>build/</code> 也不進 Git</span></div>
+            <div class="pick-box"><b id="fpName">點左邊的檔案或資料夾</b><span id="fpDesc">看它是做什麼的。</span></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>`flutter create` 產生 131 個檔案（實跑：`Wrote 131 files.`）。平常只動 `lib/`（程式）、`test/`（測試）、`pubspec.yaml`（專案設定）。</li>
+          <li>`android/`、`ios/` 是各平台的原生專案，改 App 圖示、權限、簽章時才會動；`linux/`、`macos/`、`web/`、`windows/` 用不到可以先不管。</li>
+          <li>`.dart_tool/`、`build/` 是工具產生的暫存與建置結果，範本的 `.gitignore` 已經排除；`pubspec.lock` 記錄套件的實際版本，App 專案要一起存進 Git。`build/` 第一次執行後才會出現。</li>
+          <li>右邊的方塊可以點：點檔案看它的用途。</li>
+        </template>
+      </section>
+
+      <!-- 14 選裝置、按 F5 -->
+      <section class="scene s14" data-title="選裝置、按 F5" data-part="三 · 第一個專案" data-dur="5500,6000,7500,7000">
+        <header class="sh"><p class="eyebrow">三 · 第一個專案</p><h2>選裝置、按 <kbd class="k">F5</kbd>：App 跑起來</h2></header>
+        <div class="run14">
+          <div class="vsc">
+            <div class="vs-top"><span>File　Edit　Selection　View　Go　Run　Terminal　Help</span><span class="vs-q">water_log</span></div>
+            <nav class="vs-act"><i class="sel"><svg class="ico"><use href="#i-files"/></svg></i><i><svg class="ico"><use href="#i-search"/></svg></i><i><svg class="ico"><use href="#i-scm"/></svg></i><i><svg class="ico"><use href="#i-run"/></svg></i><i><svg class="ico"><use href="#i-ext"/></svg></i></nav>
+            <aside class="vs-side"><h5>EXPLORER</h5>
+              <p class="vs-row"><span class="dir">∨</span><b>WATER_LOG</b></p>
+              <p class="vs-row" style="--lv:1"><span class="dir">›</span>android</p>
+              <p class="vs-row" style="--lv:1"><span class="dir">›</span>ios</p>
+              <p class="vs-row" style="--lv:1"><span class="dir">∨</span>lib</p>
+              <p class="vs-row sel" style="--lv:2"><span class="dt"></span>main.dart</p>
+              <p class="vs-row" style="--lv:1"><span class="dir">›</span>test</p>
+              <p class="vs-row" style="--lv:1"><span class="yt"></span>pubspec.yaml</p>
+            </aside>
+            <section class="vs-ed"><div class="vs-tabs"><span class="sel">main.dart</span></div>
+<pre class="code" data-lang="dart">import 'package:material_ui/material_ui.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(</pre>
+            </section>
+            <section class="vs-panel"><div class="vs-ptabs"><span>PROBLEMS</span><span>OUTPUT</span><span class="sel">DEBUG CONSOLE</span><span>TERMINAL</span></div>
+              <div class="vs-pbody" data-stagger="600"><p class="fx fade" data-in="2">Launching lib\main.dart on sdk gphone64 x86 64 in debug mode...</p><p class="fx fade" data-in="2">Running Gradle task 'assembleDebug'...</p><p class="fx fade" data-in="2"><span class="ok">✓</span> Built build\app\outputs\flutter-apk\app-debug.apk</p><p class="fx fade" data-in="2">Installing build\app\outputs\flutter-apk\app-debug.apk...</p><p class="fx fade" data-in="2">Syncing files to device sdk gphone64 x86 64...</p></div>
+            </section>
+            <footer class="vs-status"><span>⎇ main</span><span class="sp"></span><span>Dart</span><span>Flutter: 3.50.3</span><span class="stack"><span class="vs-dev mark fx fade" data-out="2">No Devices</span><span class="vs-dev fx fade" data-in="2">sdk gphone64 x86 64</span></span></footer>
+            <div class="vs-pal fx fade" data-in="1" data-out="2">
+              <div class="ttl">Select a device to use</div>
+              <div class="in"></div>
+              <ul><li><span>Windows</span><small>windows-x64</small></li><li><span>Chrome</span><small>web-javascript</small></li><li><span>Edge</span><small>web-javascript</small></li><li class="sel"><span>Start <b>Medium Phone API 36</b></span><small>mobile emulator</small></li></ul>
+            </div>
+            <div class="dbgbar fx fade" data-in="2"><i>⏸</i><i class="hr">⚡</i><i class="rs">↻</i><i class="st">■</i></div>
+          </div>
+          <div class="ph-slot">
+            <div class="ph-off fx fade" data-out="3">還沒有裝置</div>
+            <div class="fx" data-in="3"><div class="phone" style="--u:.76px" data-step="0" data-n="0" data-dbg></div></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>狀態列右下角顯示目前的裝置；還沒選時是 No Devices，點它（或 Flutter: Select Device）挑裝置。選還沒開機的模擬器，VS Code 會幫你開機。</li>
+          <li>按 F5（Run › Start Debugging）。第一次建置 Android 要跑 Gradle、下載依賴，可能要好幾分鐘；之後只要幾秒（Debug Console 的訊息取自 flutter_tools 3.50.3 原始碼）。</li>
+          <li>偵錯中狀態列變色，上方出現偵錯工具列：⚡ 是 Hot Reload、綠色箭頭是 Hot Restart、紅色方塊是停止（Shift+F5）。工具列是簡化繪製。</li>
+          <li>App 右上角的 DEBUG 標記代表 debug 版本；建置 release 版就不會有。模擬器名稱是示意。</li>
+        </template>
+      </section>
+
+      <!-- 15 讀 main.dart（上） -->
+      <section class="scene s15" data-title="讀 main.dart（上）" data-part="三 · 第一個專案" data-dur="6000,6000,6500,6500">
+        <header class="sh"><p class="eyebrow">三 · 第一個專案</p><h2>讀 <code>main.dart</code>：App 從哪裡開始</h2></header>
+        <div class="read">
+          <div class="lcol">
+            <div class="win"><div class="win-bar"><span>lib/main.dart</span><span>1–18</span></div>
+<pre class="code" data-lang="dart" data-focus="1|3-5|12-16|14">import 'package:material_ui/material_ui.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Flutter Demo',
+      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
+      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+    );
+  }
+}</pre>
+            </div>
+            <div class="callout">
+              <p class="co" data-cur="0"><b>material_ui</b>：Material 元件的套件。3.50 起的新寫法；舊教學的 <b>package:flutter/material.dart</b> 已標為 deprecated。</p>
+              <p class="co" data-cur="1"><b>main()</b> 是起點，<b>runApp()</b> 把 <b>MyApp</b> 放上螢幕。</p>
+              <p class="co" data-cur="2"><b>MaterialApp</b>：整個 App 的設定。<b>home</b> 是第一個畫面，標題從這裡傳進去。</p>
+              <p class="co" data-cur="3"><b>seedColor</b>：給一個顏色，自動算出整套配色（標題列、按鈕、文字）。</p>
+            </div>
+          </div>
+          <div class="side"><div class="phone" data-step="0" data-n="0"></div></div>
+        </div>
+        <template class="say">
+          <li>範本 `main.dart` 原本 122 行，大部分是英文註解；這裡去掉註解、`dart format` 後是 64 行，行號以這份為準。</li>
+          <li>`material_ui` 是 3.50 起新專案用的 Material 套件（pubspec 裡有 `material_ui: ^1.1.0`）。網路上的舊教學寫 `import 'package:flutter/material.dart';`，3.50 標為 deprecated，還能執行，編輯器會出現刪除線提示。</li>
+          <li>`.fromSeed`、`.center` 是 Dart 的 dot shorthand（Dart 3.10 起），完整寫法是 `ColorScheme.fromSeed`、`MainAxisAlignment.center`。</li>
+          <li>`ColorScheme.fromSeed` 依 Material 3 的規則，用一個種子色算出 primary、surface 等整套顏色；手機畫面的顏色就是用 SDK 實際算出來的。</li>
+        </template>
+      </section>
+
+      <!-- 16 讀 main.dart（下） -->
+      <section class="scene s16" data-title="讀 main.dart（下）" data-part="三 · 第一個專案" data-dur="6000,6000,8000">
+        <header class="sh"><p class="eyebrow">三 · 第一個專案</p><h2>按一下就 +1：<code>State</code> 和 <code>setState</code></h2></header>
+        <div class="read">
+          <div class="lcol">
+            <div class="win"><div class="win-bar"><span>lib/main.dart</span><span>20–36</span></div>
+<pre class="code" data-lang="dart" style="--ln0:19" data-focus="1-8|10-11|13-17">class MyHomePage extends StatefulWidget {
+  const MyHomePage({super.key, required this.title});
+
+  final String title;
+
+  @override
+  State&lt;MyHomePage&gt; createState() =&gt; _MyHomePageState();
+}
+
+class _MyHomePageState extends State&lt;MyHomePage&gt; {
+  int _counter = 0;
+
+  void _incrementCounter() {
+    setState(() {
+      _counter++;
+    });
+  }</pre>
+            </div>
+            <div class="callout">
+              <p class="co" data-cur="0"><b>StatefulWidget</b>：畫面會變的 Widget，搭配一個 <b>State</b> 物件。</p>
+              <p class="co" data-cur="1"><b>_counter</b> 存在 State 裡；底線開頭代表只在這個檔案用。</p>
+              <p class="co" data-cur="2">改值要包在 <b>setState()</b> 裡，Flutter 才會重跑 <b>build()</b> 更新畫面。</p>
+            </div>
+          </div>
+          <div class="side">
+            <div class="cyc fx" data-in="2">
+              <svg viewBox="0 0 520 520" aria-hidden="true"><circle class="ring" cx="260" cy="260" r="190"/></svg>
+              <i class="dot"></i><div class="nd" style="left:140px;top:30px"><b>按 +</b><span>onPressed</span></div>
+              <div class="nd" style="left:280px;top:225px"><b>_incrementCounter()</b><span>setState 裡 _counter++</span></div>
+              <div class="nd" style="left:140px;top:420px"><b>build() 重跑</b><span>Flutter 自動呼叫</span></div>
+              <div class="nd" style="left:0;top:225px"><b>畫面顯示 1</b><span>Text('$_counter')</span></div>
+            </div>
+          </div>
+        </div>
+        <template class="say">
+          <li>畫面會變的部分用 StatefulWidget：Widget 本身不變，要記住的值（`_counter`）放在對應的 State 物件裡。</li>
+          <li>`_` 開頭的名稱是 Dart 的 library private，只有這個檔案看得到。</li>
+          <li>按下 + 時呼叫 `_incrementCounter()`，在 `setState` 裡把 `_counter` 加一；`setState` 通知 Flutter 這個 State 變了，Flutter 重跑 `build()`，新的數字就出現在畫面上。</li>
+          <li>如果直接 `_counter++` 不包 `setState`，值會變，畫面不會更新。</li>
+        </template>
+      </section>
+
+      <!-- 17 Hot Reload 與 Hot Restart（互動） -->
+      <section class="scene s17" data-title="Hot Reload 與 Hot Restart" data-part="三 · 第一個專案" data-hook="hotreload" data-dur="7000,7000,7000,8000">
+        <header class="sh"><p class="eyebrow">三 · 第一個專案</p><h2>存檔就更新：<span class="pop">Hot Reload</span> 保留狀態</h2></header>
+        <div class="hr17">
+          <div class="lcol">
+            <div class="win"><div class="win-bar"><span>lib/main.dart</span><span>12–16</span></div>
+              <div class="stack">
+<pre class="code fx fade" data-lang="dart" style="--ln0:11" data-out="1">    return MaterialApp(
+      title: 'Flutter Demo',
+      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
+      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+    );</pre>
+<pre class="code fx fade" data-lang="dart" style="--ln0:11" data-in="1" data-chg="3">    return MaterialApp(
+      title: 'Flutter Demo',
+      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.green)),
+      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+    );</pre>
+              </div>
+            </div>
+            <table class="cmp fx" data-in="1">
+              <thead><tr><th>操作</th><th>按鍵</th><th>數字（狀態）</th><th>什麼時候用</th></tr></thead>
+              <tbody>
+                <tr data-cur="1"><td>Hot Reload</td><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td class="y">保留</td><td>改畫面、改 build()</td></tr>
+                <tr data-cur="2"><td>Hot Restart</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F5</kbd></td><td class="n">歸零</td><td>改 State 欄位、main()、initState()</td></tr>
+                <tr data-cur="3"><td>停止再 F5</td><td><kbd>Shift</kbd>+<kbd>F5</kbd> → <kbd>F5</kbd></td><td class="n">歸零</td><td>加套件、改 android/ 原生程式</td></tr>
+              </tbody>
+            </table>
+            <div class="hr-ctl" data-interactive>
+              <button type="button" data-act="save">把顏色改成 <code id="hrNext">green</code> 再存檔<kbd>Ctrl+S</kbd></button>
+              <button type="button" data-act="restart">Hot Restart<kbd>Ctrl+Shift+F5</kbd></button>
+            </div>
+          </div>
+          <div class="side" style="position:relative">
+            <div data-interactive><div class="phone" id="hrPhone" data-step="0" data-n="0" data-dbg data-tap></div></div>
+            <p class="small mono" id="hrLog" style="height:22px">&nbsp;</p>
+            <span class="save-k fx fade" data-in="1" data-out="2" style="left:-70px;top:250px">Ctrl+S</span>
+            <span class="save-k fx fade" data-in="2" data-out="3" style="left:-150px;top:250px">Ctrl+Shift+F5</span>
+          </div>
+        </div>
+        <template class="say">
+          <li>先按 + 五次，數字是 5。把 `Colors.deepPurple` 改成 `Colors.green` 按 Ctrl+S：顏色換了，數字還是 5。這就是 Hot Reload：程式碼換新，App 的狀態保留。</li>
+          <li>Hot Restart（Ctrl+Shift+F5）重新執行 `main()`，狀態歸零，比完整重跑快。</li>
+          <li>規則（docs.flutter.dev/tools/hot-reload）：Hot Reload 不會重跑 `main()`、`initState()`，static 欄位與全域變數的初始值也不重算；改到這些時用 Hot Restart。改原生程式（Kotlin／Java）或加有原生程式的套件，要停止後重新 F5。只有 debug 模式能 Hot Reload。</li>
+          <li>這一段的手機和按鈕可以直接操作。訊息 `Reloaded 1 of 714 libraries` 的數字依專案而不同。</li>
+          <li>VS Code 的自動存檔（Auto Save）預設關閉；若打開了，要按 Ctrl+S 才會 Hot Reload（`dart.flutterHotReloadOnSave` 預設 `manual`）。</li>
+        </template>
+      </section>
+
+      <!-- 18 喝水紀錄：目標畫面（互動） -->
+      <section class="scene" data-title="目標畫面" data-part="四 · 喝水紀錄" data-dur="6500,6000,7000">
+        <header class="sh"><p class="eyebrow">四 · 喝水紀錄</p><h2>要做的 App：<span class="pop">喝水紀錄</span></h2></header>
+        <div class="goal18">
+          <div class="fx" data-in="0" data-interactive style="display:flex;flex-direction:column;align-items:center;gap:12px">
+            <div class="phone" data-step="5" data-n="0" data-tap></div>
+            <p class="hint">按右下角喝一杯，右上角重設</p>
+          </div>
+          <figure class="real fx" data-in="1" style="margin:0">
+            <div class="shot"><img alt="喝水紀錄實際執行畫面：今天喝了 750 ml，進度條約三分之一" src="data:image/jpeg;base64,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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA3ADePqbx9QA3j6m8fUAN4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYMm9Fq1VVPlCR5yc2jHp6z18ojxRlzU71c/ZiKY/fLVu3Krtya6p6y8OuviiPtzW8kz9Nj5/J/wAX+UHz+T/i/wAoa4v6V4p7T1sfP5P+L/KD5/J/xf5Q1w9K8Paety3qd+iftbVR+5I4ufRf6eFX0lBPtNU0VRVTO0wpbxRP0tXyTH2tETuNXDyO2sxPn5tpyTGPh0xOQBCQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHyqdkXqdyez5frKSr8EPqM7zH616flCl/xlogO9yAqnxIvZeLwXfysPKv4tyxdt1TXZuTRVtNXLMbx5faa9HAuXXbpqjjDXtqo3/9ZlMR8ZVm05xELmKd+QeZ/wDGGvfxMvPw7nMqo1r5rUMrOos51WNaryLs1ztR5xv4b7+ScRjOT2nOJhcwFVm/ple1VVP7UxTO8IPAna7Katz0cXl/KXX4/wAYZAGS4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADHc8JQ+oeMfrTFzwlD6h4x+tp4/yhS/4y0gHc5Fd4/sTkcBarRHjFrn9tUT/AMnDtGo1jW9Wx9Ow8vIm7eq5Y3u1bUx5zP3RD9C65jRmcPahjTG/bY1yj99Mw4h8ONfwOHuJa8jUZmizdszai5FO/JO8TvO3Xbps28c/xnDn8sfyjLU4nwNZ4Y1q5gZGfk107c1q7FyqIuUz4T4/vdS+E9qqjgiLtUzM38i5XvPn4R/yUj4ocUaXxDlYFvTLk34xqa5ru8s0xPNttEb9fL+bpXw/xoxOAtKo/wB61Nz3VTV/zLz/ABjJSI95wsYDF0NrB/tZTVrwQuD/AGspq14OLy/nLq8f4wygMmgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADHc8JRGoeMfrS9zwlFZ8fZ3XpOLRKtozEo8B3uMmImJiY3iVXufDfhO5cqrq0ineqd55b1ymP3RVtC0BEzH0iYiftVo+GnCUTv3RHT/wCfd/8A2WWxYtYuPbsWKIt2rVMUUUU+FMR0iGQJmZ+yIiPoAEtrB/tZTVrwQ+BH2t0xa8HD5JzaXXSMVhlAZrgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPFfgj8ujmplJVRvDWvW94kFdrr7GuYrj7P1eqaoqjemYmPubeVjc2/RGXMKaat6d6Z+7o3r5Zj4llbxxPzDZGn8ve/xbnuk+Xvf4tz3Sv+/HFP2p63Bp/L3v8AFue6T5e9/i3PdJ+/HD9qetyZiI3mdmOLnaVctHWPOWGnDqqqia5qq/XO6SxcXl26KW80z8QvXxRH22sO3y0wk7cdGvYt7Q2qY2hg1egAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHiqnd7AatyzE+TWqxYmfBJTEPPLAIz5SPofKR9EjyQckAjvlI+h8pH0SPJByQDQpxYjybFuxEeTYiiHqIgHymjaHsAAAf//Z"></div>
+            <figcaption>實際執行畫面<br>Flutter 3.50.3 · 750 ml</figcaption>
+          </figure>
+          <div class="fx" data-in="2">
+            <ol class="road">
+              <li><span class="badge">1</span><b>標題與顏色</b><span>title、seedColor</span></li>
+              <li><span class="badge">2</span><b>次數改毫升</b><span>每按一次 +250 ml</span></li>
+              <li><span class="badge">3</span><b>目標與進度條</b><span>2000 ml、LinearProgressIndicator</span></li>
+              <li><span class="badge">4</span><b>重設按鈕</b><span>AppBar 的 actions</span></li>
+              <li><span class="badge">5</span><b>達標提示</b><span>滿 2000 ml 顯示一行字</span></li>
+            </ol>
+            <p class="road-loop"><span class="tag ok">每一步</span>改 <code>lib/main.dart</code><i class="arr" style="--aw:26px"></i><kbd>Ctrl</kbd>+<kbd>S</kbd><i class="arr" style="--aw:26px"></i>看手機</p>
+          </div>
+        </div>
+        <template class="say">
+          <li>從範本的計數器改起，五步做出喝水紀錄：每按一次 +250 ml、2000 ml 的目標進度條、重設按鈕、達標提示。</li>
+          <li>左邊的手機可以直接按：右下角喝一杯、右上角重設。中間是同一份程式在本機用 Flutter 3.50.3 實際執行的畫面。</li>
+          <li>每一步只改 `lib/main.dart`，存檔後在手機上看結果。每一步的程式都在本機跑過 `flutter analyze`，沒有問題。</li>
+        </template>
+      </section>
+
+      <!-- 19 Step 1 標題與顏色 -->
+      <section class="scene" data-title="Step 1 標題與顏色" data-part="四 · 喝水紀錄" data-hook="seq" data-dur="6000,6500">
+        <header class="sh"><p class="eyebrow">四 · 喝水紀錄 · Step 1</p><h2>改標題和主色</h2></header>
+        <div class="stepx">
+          <div class="codes">
+            <div class="win"><div class="win-bar"><span>lib/main.dart</span><span>12–16</span></div>
+<pre class="code" data-lang="dart" style="--ln0:11" data-chg="2-4">    return MaterialApp(
+      title: '喝水紀錄',
+      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.blue)),
+      home: const MyHomePage(title: '喝水紀錄'),
+    );</pre>
+            </div>
+            <table class="cmp">
+              <thead><tr><th>欄位</th><th>改成</th><th>出現在</th></tr></thead>
+              <tbody>
+                <tr><td><code>title</code></td><td>'喝水紀錄'</td><td>Android 最近使用的 App 清單</td></tr>
+                <tr><td><code>seedColor</code></td><td>Colors.blue</td><td>標題列、按鈕的顏色</td></tr>
+                <tr><td><code>home: … title</code></td><td>'喝水紀錄'</td><td>畫面上方的標題</td></tr>
+              </tbody>
+            </table>
+            <p class="hint">紅色底線：修改的行　綠色底線：新增的行</p>
+          </div>
+          <div class="side">
+            <div data-interactive><div class="phone" data-seq="0:3|1:3" data-dbg data-tap></div></div>
+            <p class="keyhint fx" data-in="1"><span class="badge">✓</span>存檔 <kbd>Ctrl</kbd>+<kbd>S</kbd> → Hot Reload，數字保留</p>
+          </div>
+        </div>
+        <template class="say">
+          <li>改三個地方：`MaterialApp` 的 `title`、`seedColor` 從 `deepPurple` 改成 `blue`、`home` 傳進去的標題。</li>
+          <li>`MaterialApp.title` 是給系統看的 App 名稱（Android 的最近使用清單）；畫面上方的標題來自 `MyHomePage(title: ...)`。桌面上 App 圖示下的名字在 `android/app/src/main/AndroidManifest.xml` 的 `android:label`，不在這裡。</li>
+          <li>這些都在 `build()` 裡，存檔 Hot Reload 即可，計數器的數字會保留。</li>
+        </template>
+      </section>
+
+      <!-- 20 Step 2 次數改毫升 -->
+      <section class="scene" data-title="Step 2 次數改毫升" data-part="四 · 喝水紀錄" data-hook="seq" data-dur="7000,7000">
+        <header class="sh"><p class="eyebrow">四 · 喝水紀錄 · Step 2</p><h2>每按一次 +250 ml</h2></header>
+        <div class="stepx">
+          <div class="codes">
+            <div class="win"><div class="win-bar"><span>lib/main.dart</span><span>29–36</span></div>
+<pre class="code" data-lang="dart" style="--ln0:28" data-chg="2,4,6">class _MyHomePageState extends State&lt;MyHomePage&gt; {
+  int _ml = 0;
+
+  void _drink() {
+    setState(() {
+      _ml += 250;
+    });
+  }</pre>
+            </div>
+            <div class="win"><div class="win-bar"><span>lib/main.dart</span><span>48–58</span></div>
+<pre class="code" data-lang="dart" style="--ln0:47" data-chg="2,3,8-10">          children: [
+            const Text('今天喝了'),
+            Text('$_ml ml', style: Theme.of(context).textTheme.headlineMedium),
+          ],
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _drink,
+        tooltip: '喝一杯',
+        child: const Icon(Icons.local_drink),
+      ),</pre>
+            </div>
+          </div>
+          <div class="side">
+            <div data-interactive><div class="phone" data-seq="1:3|2:0" data-dbg data-tap></div></div>
+            <p class="keyhint fx" data-in="1"><span class="badge">!</span><span class="nw">改了 State 欄位 → Hot Restart</span><span class="nw"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F5</kbd></span></p>
+          </div>
+        </div>
+        <template class="say">
+          <li>`_counter` 改名 `_ml`、`_incrementCounter` 改名 `_drink`，每次加 250。改名可以把游標放在名稱上按 F2（Rename Symbol），所有用到的地方會一起改。</li>
+          <li>`'$_ml ml'` 是字串插值：把變數值放進字串。按鈕圖示改成 `Icons.local_drink`（杯子），tooltip 改中文。</li>
+          <li>這一步改了 State 的欄位，屬於「狀態」的變更；官方文件說 Hot Reload 會把舊狀態和新程式合在一起，結果可能不一致，所以按 Hot Restart 從 0 ml 重新開始。</li>
+          <li>手機可以直接按。</li>
+        </template>
+      </section>
+
+      <!-- 21 Step 3 目標與進度條 -->
+      <section class="scene" data-title="Step 3 目標與進度條" data-part="四 · 喝水紀錄" data-hook="seq" data-dur="6500,6500,7500">
+        <header class="sh"><p class="eyebrow">四 · 喝水紀錄 · Step 3</p><h2>加上 2000 ml 目標和進度條</h2></header>
+        <div class="stepx">
+          <div class="codes">
+            <div class="win"><div class="win-bar"><span>lib/main.dart</span><span>29–31</span></div>
+<pre class="code" data-lang="dart" style="--ln0:28" data-add="2">class _MyHomePageState extends State&lt;MyHomePage&gt; {
+  static const int _goal = 2000;
+  int _ml = 0;</pre>
+            </div>
+            <div class="win"><div class="win-bar"><span>lib/main.dart</span><span>49–59</span></div>
+<pre class="code" data-lang="dart" style="--ln0:48" data-add="4-10">          children: [
+            const Text('今天喝了'),
+            Text('$_ml ml', style: Theme.of(context).textTheme.headlineMedium),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: 240,
+              child: LinearProgressIndicator(value: _ml / _goal),
+            ),
+            const SizedBox(height: 8),
+            Text('目標 $_goal ml'),
+          ],</pre>
+            </div>
+            <div class="ratio fx" data-in="2">
+              <p><span><b>value</b>: _ml / _goal</span><b>750 / 2000 = 0.375</b></p>
+              <div class="bar2"><i></i></div>
+              <p><span>0.0</span><span>範圍 0.0～1.0，超過 1.0 也只畫滿</span><span>1.0</span></p>
+            </div>
+          </div>
+          <div class="side">
+            <div data-interactive><div class="phone" data-seq="2:3|3:3" data-dbg data-tap></div></div>
+            <p class="keyhint fx" data-in="1"><span class="badge">✓</span>存檔 <kbd>Ctrl</kbd>+<kbd>S</kbd> → Hot Reload</p>
+          </div>
+        </div>
+        <template class="say">
+          <li>`static const int _goal = 2000;`：固定不變的目標值。`const` 的值改了 Hot Reload 會更新。</li>
+          <li>`SizedBox(height: 16)` 是留白；外層 `SizedBox(width: 240)` 決定進度條的寬度。</li>
+          <li>`LinearProgressIndicator(value: ...)` 的值是 0.0～1.0，`750 / 2000 = 0.375`。超過 1.0 會被限制成 1.0；給 `null` 會變成一直跑的動畫（api.flutter.dev ProgressIndicator.value）。</li>
+          <li>Dart 的 `/` 一定得到 double，所以 `int / int` 可以直接給 value。</li>
+        </template>
+      </section>
+
+      <!-- 22 Step 4 重設按鈕 -->
+      <section class="scene" data-title="Step 4 重設按鈕" data-part="四 · 喝水紀錄" data-hook="seq" data-dur="6500,6500,6000">
+        <header class="sh"><p class="eyebrow">四 · 喝水紀錄 · Step 4</p><h2>標題列加一個重設按鈕</h2></header>
+        <div class="stepx">
+          <div class="codes">
+            <div class="win"><div class="win-bar"><span>lib/main.dart</span><span>39–43</span></div>
+<pre class="code" data-lang="dart" style="--ln0:38" data-add="1-5">  void _reset() {
+    setState(() {
+      _ml = 0;
+    });
+  }</pre>
+            </div>
+            <div class="win"><div class="win-bar"><span>lib/main.dart</span><span>48–58</span></div>
+<pre class="code" data-lang="dart" style="--ln0:47" data-add="4-10">      appBar: AppBar(
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        title: Text(widget.title),
+        actions: [
+          IconButton(
+            onPressed: _reset,
+            tooltip: '重設',
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),</pre>
+            </div>
+          </div>
+          <div class="side">
+            <div data-interactive><div class="phone" data-seq="3:3|4:3|4:0" data-dbg data-tap></div></div>
+            <p class="keyhint fx" data-in="1" data-out="2"><span class="badge">✓</span>存檔 <kbd>Ctrl</kbd>+<kbd>S</kbd> → 右上角出現按鈕</p>
+            <p class="keyhint fx" data-in="2" style="margin-top:-52px"><span class="badge">↻</span>按下去：回到 0 ml</p>
+          </div>
+        </div>
+        <template class="say">
+          <li>`_reset()` 和 `_drink()` 一樣，在 `setState` 裡改值。</li>
+          <li>`AppBar` 的 `actions` 放在標題列右側，是一個 Widget 清單；`IconButton` 是只有圖示的按鈕，`tooltip` 是長按時的提示文字，也給螢幕閱讀器使用。</li>
+          <li>只新增方法和 Widget，存檔 Hot Reload 就看得到，750 ml 保留。</li>
+        </template>
+      </section>
+
+      <!-- 23 Step 5 達標提示 -->
+      <section class="scene" data-title="Step 5 達標提示" data-part="四 · 喝水紀錄" data-hook="seq" data-dur="6500,6000,7000">
+        <header class="sh"><p class="eyebrow">四 · 喝水紀錄 · Step 5</p><h2>喝滿 2000 ml，顯示一行字</h2></header>
+        <div class="stepx">
+          <div class="codes">
+            <div class="win"><div class="win-bar"><span>lib/main.dart</span><span>70–78</span></div>
+<pre class="code" data-lang="dart" style="--ln0:69" data-add="3-7">            const SizedBox(height: 8),
+            Text('目標 $_goal ml'),
+            if (_ml &gt;= _goal)
+              Text(
+                '今天的目標達成了！',
+                style: TextStyle(color: Theme.of(context).colorScheme.primary),
+              ),
+          ],
+        ),</pre>
+            </div>
+            <div class="nd pop fx" data-in="2"><b style="font-size:21px">想一想：超過 2000 ml 呢？</b><span>現在會繼續累加，進度條停在滿格。要停止累加、改文字、或換顏色，都在這幾行決定。</span></div>
+          </div>
+          <div class="side">
+            <div data-interactive><div class="phone" data-seq="4:7|5:7|5:8" data-dbg data-tap></div></div>
+            <p class="keyhint fx" data-in="1" data-out="2"><span class="badge">✓</span>存檔後再喝一杯</p>
+            <p class="keyhint fx" data-in="2" style="margin-top:-52px"><span class="badge">✓</span>2000 ml：出現提示</p>
+          </div>
+        </div>
+        <template class="say">
+          <li>`children` 清單裡可以寫 `if`（collection if）：條件成立才放進這個 Widget，不成立就像沒寫一樣。</li>
+          <li>`Theme.of(context).colorScheme.primary` 取主題的主色，換 seedColor 時提示文字跟著換。</li>
+          <li>超過 2000 ml 時的行為（繼續累加、停止、改提示）是產品決定，請依需求修改這幾行；例如把 `_drink()` 改成到目標就不再加。</li>
+          <li>這一步之後的完整程式 87 行，已在本機 `flutter analyze` 與 `flutter test` 通過。</li>
+        </template>
+      </section>
+
+      <!-- 24 測試跟著改 -->
+      <section class="scene" data-title="測試跟著改" data-part="四 · 喝水紀錄" data-dur="7000,7000,5500">
+        <header class="sh"><p class="eyebrow">四 · 喝水紀錄</p><h2>改了畫面，測試也要跟著改</h2></header>
+        <div class="t24">
+          <div class="term fx" data-in="0">
+            <div class="term-bar"><b>TERMINAL</b><span>flutter test</span></div>
+            <div class="term-body"><p><span class="pr">PS C:\dev\water_log&gt;</span> <span class="cm">flutter</span> test</p><p>00:00 +0: Counter increments smoke test</p><p class="ng">══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞══</p><p>The following TestFailure was thrown running a test:</p><p class="wn">Expected: exactly one matching candidate</p><p class="wn">  Actual: _TextWidgetFinder:&lt;Found 0 widgets with text "0": []&gt;</p><p class="wn">   Which: means none were found but one was expected</p><p class="dm">…</p><p class="ng">00:01 +0 -1: Some tests failed.</p></div>
+          </div>
+          <div class="win fx" data-in="1"><div class="win-bar"><span>test/widget_test.dart</span><span>改寫後</span></div>
+<pre class="code" data-lang="dart" data-chg="7,10,12,15">import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:water_log/main.dart';
+
+void main() {
+  testWidgets('每按一次加 250 ml', (WidgetTester tester) async {
+    await tester.pumpWidget(const MyApp());
+
+    expect(find.text('0 ml'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.local_drink));
+    await tester.pump();
+
+    expect(find.text('250 ml'), findsOneWidget);
+  });
+}</pre>
+          </div>
+          <div class="term full fx" data-in="2">
+            <div class="term-body"><p><span class="pr">PS C:\dev\water_log&gt;</span> <span class="cm">flutter</span> test</p><p>00:00 +0: 每按一次加 250 ml</p><p class="ok">00:01 +1: All tests passed!</p></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>範本附了一個測試 `test/widget_test.dart`：找畫面上的 `'0'`、點 `Icons.add`、再找 `'1'`。畫面改成毫升後找不到 `'0'`，所以失敗。輸出是本機實跑結果（節錄）。</li>
+          <li>改寫成：開始時有 `'0 ml'`，點杯子圖示後有 `'250 ml'`。`pumpWidget` 把 App 畫出來，`tap` 模擬點擊，`pump` 讓畫面重畫。</li>
+          <li>`flutter test` 在電腦上跑，不需要模擬器，幾秒就有結果。VS Code 的 Testing 面板（燒杯圖示）也可以按按鈕執行。</li>
+          <li>維護時的習慣：改功能 → 改測試 → `flutter test` 綠燈 → commit。</li>
+        </template>
+      </section>
+
+      <!-- 25 用 Git 存版本 -->
+      <section class="scene s25" data-title="用 Git 存版本" data-part="五 · 維護" data-dur="6500,6000,6500,7000">
+        <header class="sh"><p class="eyebrow">五 · 維護</p><h2>每做完一步，用 Git 存一個版本</h2></header>
+        <div class="git25">
+          <div class="vsc" style="--sw:330px;--pnl:120px">
+            <div class="vs-top"><span>File　Edit　Selection　View　Go　Run　Terminal　Help</span><span class="vs-q">water_log</span></div>
+            <nav class="vs-act"><i><svg class="ico"><use href="#i-files"/></svg></i><i><svg class="ico"><use href="#i-search"/></svg></i><i class="sel"><svg class="ico"><use href="#i-scm"/></svg></i><i><svg class="ico"><use href="#i-run"/></svg></i><i><svg class="ico"><use href="#i-ext"/></svg></i></nav>
+            <aside class="vs-side"><h5>SOURCE CONTROL</h5>
+              <div class="stack">
+                <div class="scm fx fade" data-out="1">
+                  <p class="tip"><i class="skel"></i><i class="skel"></i><i class="skel" style="width:60%"></i></p>
+                  <div class="init mark">Initialize Repository</div>
+                </div>
+                <div class="scm fx fade" data-in="1" data-out="3">
+                  <div class="msg ph stack"><span class="fx fade" data-out="2">Message (Ctrl+Enter to commit on 'main')</span><span class="fx fade" data-in="2" style="color:var(--vs-fg)"><span class="typed em">第一版：喝水紀錄</span></span></div>
+                  <div class="cbtn" data-mk="2">✓ Commit</div>
+                  <p class="grp-h"><span class="stack"><span class="fx fade" data-out="2">∨ CHANGES</span><span class="fx fade" data-in="2">∨ STAGED CHANGES</span></span><span><span class="plus" data-mk="1">＋</span> 131</span></p>
+                  <p class="fl">.gitignore<i class="stack"><span class="fx fade" data-out="2">U</span><span class="fx fade" data-in="2">A</span></i></p>
+                  <p class="fl">.metadata<i class="stack"><span class="fx fade" data-out="2">U</span><span class="fx fade" data-in="2">A</span></i></p>
+                  <p class="fl">analysis_options.yaml<i class="stack"><span class="fx fade" data-out="2">U</span><span class="fx fade" data-in="2">A</span></i></p>
+                  <p class="fl">main.dart <small style="color:var(--vs-dim)">lib</small><i class="stack"><span class="fx fade" data-out="2">U</span><span class="fx fade" data-in="2">A</span></i></p>
+                  <p class="fl">pubspec.yaml<i class="stack"><span class="fx fade" data-out="2">U</span><span class="fx fade" data-in="2">A</span></i></p>
+                  <p class="fl">widget_test.dart <small style="color:var(--vs-dim)">test</small><i class="stack"><span class="fx fade" data-out="2">U</span><span class="fx fade" data-in="2">A</span></i></p>
+                  <p class="fl" style="color:var(--vs-dim)">…</p>
+                </div>
+                <div class="scm fx fade" data-in="3">
+                  <div class="msg ph">Message (Ctrl+Enter to commit on 'main')</div>
+                  <p class="grp-h"><span>∨ GRAPH</span></p>
+                  <div class="vs-hist" style="padding:0 4px"><p><i class="dotc"></i><span style="font-family:var(--f-win)">第一版：喝水紀錄</span><span style="color:var(--vs-dim)">A</span></p></div>
+                </div>
+              </div>
+            </aside>
+            <section class="vs-ed"><div class="vs-tabs"><span class="sel">main.dart</span></div>
+<pre class="code" data-lang="dart" style="--ln0:28">class _MyHomePageState extends State&lt;MyHomePage&gt; {
+  static const int _goal = 2000;
+  int _ml = 0;
+
+  void _drink() {
+    setState(() {
+      _ml += 250;
+    });
+  }</pre>
+            </section>
+            <section class="vs-panel"><div class="vs-ptabs"><span>PROBLEMS</span><span>OUTPUT</span><span>DEBUG CONSOLE</span><span class="sel">TERMINAL</span></div>
+<div class="vs-pbody"><span class="dim">PS C:\dev\water_log&gt;</span> git config --global user.name "A"
+<span class="dim">PS C:\dev\water_log&gt;</span> git config --global user.email "a@example.com"</div></section>
+            <footer class="vs-status"><span class="stack"><span class="fx fade" data-out="1">　</span><span class="fx fade" data-in="1">⎇ main</span></span><span class="sp"></span><span>Dart</span><span>Flutter: 3.50.3</span></footer>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <ol class="steps">
+              <li data-cur="0"><span class="badge">1</span><b>設定名字與 email</b><span>每台電腦一次；commit 會記錄是誰</span></li>
+              <li data-cur="0"><span class="badge">2</span><b>Initialize Repository</b><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> 開原始檔控制</span></li>
+              <li data-cur="1"><span class="badge">3</span><b>＋ 暫存變更</b><span>挑要存進這個版本的檔案</span></li>
+              <li data-cur="2"><span class="badge">4</span><b>寫訊息 → Commit</b><span>一句話說明這版做了什麼</span></li>
+            </ol>
+            <div class="nd fx" data-in="3" style="padding:14px 18px"><b style="font-size:19px"><code>.gitignore</code> 已寫好</b><span><code>/build/</code>、<code>.dart_tool/</code> 這些產生的檔案不會存進去</span></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>Git 記錄每一個版本，改壞了可以比對、還原。先裝好 Git，在終端機設定一次名字和 email（這裡用代稱 A、a@example.com），之後每個 commit 都會記錄作者。</li>
+          <li>Ctrl+Shift+G 開原始檔控制，按 Initialize Repository 把專案變成 Git 儲存庫（VS Code 預設分支名稱 main）。</li>
+          <li>Changes 列出新增（U）、修改（M）的檔案；按 + 暫存（Stage），Changes 標題旁的 + 是全部暫存。寫一句訊息、按 Commit 就存好一個版本。訊息框的閃亮圖示可以用 AI 產生訊息。</li>
+          <li>範本的 `.gitignore` 已排除 `/build/`、`.dart_tool/`、`.idea/` 等產生的檔案。之後要推到 GitHub、和同事協作，可以看 Git 基礎那份簡報。</li>
+          <li>未初始化時面板上的說明文字以灰色線條代替。</li>
+        </template>
+      </section>
+
+      <!-- 26 加套件 -->
+      <section class="scene" data-title="加套件" data-part="五 · 維護" data-dur="6500,6000,6500,7000">
+        <header class="sh"><p class="eyebrow">五 · 維護</p><h2>加套件：<code>flutter pub add</code></h2></header>
+        <div class="m26">
+          <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
+            <div class="term fx" data-in="0">
+              <div class="term-bar"><b>TERMINAL</b><span>想讓喝水量關掉 App 後還在：存到手機裡</span></div>
+              <div class="term-body"><p><span class="pr">PS C:\dev\water_log&gt;</span> <span class="cm">flutter</span> pub add shared_preferences</p><p>Resolving dependencies...</p><p>Downloading packages...</p><p class="ok">+ shared_preferences 2.5.6</p><p class="ok">+ shared_preferences_android 2.5.5</p><p class="dm">…</p><p>Changed 29 dependencies!</p></div>
+            </div>
+            <div class="win fx" data-in="1"><div class="win-bar"><span>pubspec.yaml</span><span>30–38</span></div>
+<pre class="code" data-lang="yaml" style="--ln0:29" data-add="9">dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+
+  # The following adds the Cupertino Icons font to your application.
+  # Use with the CupertinoIcons class for iOS style icons.
+  cupertino_icons: ^1.0.8
+  shared_preferences: ^2.5.6</pre>
+            </div>
+          </div>
+          <div class="rcol">
+            <div class="fx" data-in="2" style="display:flex;flex-direction:column;gap:10px">
+              <span class="tag pop" style="align-self:flex-start">Windows 第一次加套件常見</span>
+              <div class="err">Building with plugins requires symlink support.
+
+Please enable Developer Mode in your system settings. Run
+  start ms-settings:developers
+to open settings.</div>
+            </div>
+            <div class="fx" data-in="3" style="display:flex;flex-direction:column;gap:12px">
+              <div class="devmode"><span>開發人員模式<small>設定 › 系統 › 開發人員專用</small></span><i class="wsw"></i></div>
+              <p class="small">打開後重新執行 <code>flutter pub get</code>；之後停止 App 再按 F5。</p>
+            </div>
+          </div>
+        </div>
+        <template class="say">
+          <li>套件（package）在 pub.dev 找。`flutter pub add shared_preferences` 會把套件寫進 `pubspec.yaml` 並下載；VS Code 也可以用 Command Palette 的 Dart: Add Dependency。</li>
+          <li>`^2.5.6` 代表可以自動升級到 2.x 的新版，但不會跳到 3.0。`pubspec.lock` 記錄實際裝的版本。</li>
+          <li>`shared_preferences` 帶有原生程式（plugin）。Windows 上專案有 `windows/` 資料夾時，Flutter 要建立 symlink；沒開開發人員模式就出現右邊的訊息。本機實跑也出現同樣訊息。</li>
+          <li>打開開發人員模式後重新 `flutter pub get`。加了有原生程式的套件，要停止 App 再按 F5 完整重跑，Hot Reload 不夠。Windows 設定的選單名稱是示意。</li>
+          <li>Flutter SDK 和專案要放在同一個磁碟，否則建 symlink 會出現 ERROR_INVALID_FUNCTION。</li>
+        </template>
+      </section>
+
+      <!-- 27 升級 SDK -->
+      <section class="scene" data-title="升級 SDK" data-part="五 · 維護" data-dur="6500,6500,7500">
+        <header class="sh"><p class="eyebrow">五 · 維護</p><h2>升級 Flutter：升完跑一遍測試</h2></header>
+        <div class="m27" style="grid-template-columns:1fr">
+          <div class="term fx" data-in="0">
+            <div class="term-body"><p><span class="pr">PS C:\dev\water_log&gt;</span> <span class="cm">flutter</span> upgrade</p><p class="ok">Flutter is already up to date on channel stable</p><p>Flutter 3.50.3 • channel stable • https://github.com/flutter/flutter.git</p><p>Framework • revision 493b58a7f9 (5 days ago) • 2026-12-10 11:52:49 -0800</p><p>Tools • Dart 3.14.3 • DevTools 2.61.0</p></div>
+          </div>
+          <div class="chain fx" data-in="1">
+            <span class="tag acc">flutter upgrade</span><i class="arr"></i><span class="tag acc">flutter pub upgrade</span><i class="arr"></i><span class="tag acc">flutter analyze</span><i class="arr"></i><span class="tag acc">flutter test</span><i class="arr"></i><span class="tag acc">F5 實際操作</span><i class="arr"></i><span class="tag ok">Commit</span>
+          </div>
+          <div class="ba fx" data-in="2" style="grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:18px">
+            <div style="display:flex;flex-direction:column;gap:8px"><span class="lbl">舊教學、舊專案</span><div class="win"><pre class="code" data-lang="dart">import 'package:flutter/material.dart';</pre></div></div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><code class="tag pop" style="font-size:15px">dart fix --apply --code=migrate_design_widgets</code><i class="arr" style="--aw:120px;color:var(--pop)"></i></div>
+            <div style="display:flex;flex-direction:column;gap:8px"><span class="lbl">3.50 起</span><div class="win"><pre class="code" data-lang="dart">import 'package:material_ui/material_ui.dart';</pre></div></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>`flutter upgrade` 把 SDK 升到目前 channel（stable）的最新版；已是最新時顯示「Flutter is already up to date」（本機實跑，3.50.3）。版本資訊中的 Engine 那一行省略。</li>
+          <li>`flutter pub upgrade` 在 `pubspec.yaml` 允許的範圍內更新套件；`flutter pub outdated` 看哪些套件有新版。</li>
+          <li>升級後依序 `flutter analyze`（靜態檢查）、`flutter test`、實際操作一次，沒問題再 commit；出問題時可以從 Git 回到升級前。</li>
+          <li>3.50 把 `package:flutter/material.dart` 標為 deprecated，改用 `material_ui` 套件。舊專案或照舊教學寫的程式，官方提供 `dart fix --apply --code=migrate_design_widgets` 遷移；細節看 3.50 的 breaking changes 遷移指南。</li>
+        </template>
+      </section>
+
+      <!-- 28 建置 APK／AAB -->
+      <section class="scene" data-title="建置 APK／AAB" data-part="五 · 維護" data-dur="7000,6000,7000">
+        <header class="sh"><p class="eyebrow">五 · 維護</p><h2>建置安裝檔：先改版本號</h2></header>
+        <div class="m28">
+          <div class="ver fx" data-in="0">
+            <span class="lbl mono" style="color:var(--faint);font-size:16px">pubspec.yaml</span>
+            <span class="big">version: <span class="a">1.0.0</span>+<span class="b">1</span></span>
+            <div class="two">
+              <div class="nd acc"><b>versionName</b><span>1.0.0<br>使用者看到的版本</span></div>
+              <div class="nd pop"><b>versionCode</b><span>1<br>每次上架都要比上次大</span></div>
+            </div>
+            <p class="small">下一版：<code>1.0.1+2</code></p>
+          </div>
+          <div class="outs">
+            <div class="out fx" data-in="1"><span class="cmd">flutter build apk</span><span class="path">build/app/outputs/flutter-apk/app-release.apk</span><span>直接安裝到手機、給同事測試</span></div>
+            <div class="out fx" data-in="2"><span class="cmd">flutter build appbundle</span><span class="path">build/app/outputs/bundle/release/app-release.aab</span><span>上架 Google Play 用</span></div>
+            <div class="nd pop fx" data-in="2" style="padding:14px 18px;--d:200ms"><b style="font-size:19px;display:flex;align-items:center;gap:10px"><svg class="ico" style="color:var(--pop)"><use href="#i-lock"/></svg>上架前：上傳金鑰</b><span>建立 upload keystore，設定 <code>android/key.properties</code>；keystore 不要進 Git</span></div>
+          </div>
+        </div>
+        <template class="say">
+          <li>`version: 1.0.0+1`：`+` 前面是 build-name，對應 Android 的 versionName（使用者看到的版本）；後面是 build-number，對應 versionCode（Google Play 用來判斷新舊，每次上架都要變大）。</li>
+          <li>`flutter build apk` 產生 release 版 APK，可以直接安裝；`flutter build appbundle` 產生 AAB，Google Play 上架用（docs.flutter.dev/deployment/android）。</li>
+          <li>上架前要建立 upload keystore 並在 `android/key.properties` 設定簽章；keystore 和密碼不要存進 Git。細節看官方的 Android 發佈文件。</li>
+          <li>release 版沒有 DEBUG 標記，執行速度也比 debug 版快。</li>
+        </template>
+      </section>
+
+      <!-- 29 每天的開發循環 -->
+      <section class="scene" data-title="每天的開發循環" data-part="收尾" data-dur="6500,7500">
+        <header class="sh"><p class="eyebrow">收尾</p><h2>每天的開發循環</h2></header>
+        <div class="loop29">
+          <div class="lp fx" data-in="0">
+            <svg viewBox="0 0 640 600" aria-hidden="true"><ellipse class="ring" cx="320" cy="300" rx="220" ry="230"/><path class="inner" d="M 540 300 A 220 230 0 0 1 434 497"/></svg>
+            <div class="nd" style="left:225px;top:34px"><b>開專案</b><span>File › Open Folder</span></div>
+            <div class="nd" style="left:430px;top:150px"><b>選裝置、F5</b><span>狀態列</span></div>
+            <div class="nd in" style="left:430px;top:390px"><b>改程式</b><span>lib/main.dart</span></div>
+            <div class="nd in" style="left:225px;top:506px"><b>存檔看結果</b><span>Ctrl+S</span></div>
+            <div class="nd" style="left:20px;top:390px"><b>跑測試</b><span>flutter test</span></div>
+            <div class="nd" style="left:20px;top:150px"><b>Commit</b><span>Ctrl+Shift+G</span></div>
+            <p class="ctr"><b>改 → 存 → 看</b>大部分時間在這裡</p>
+          </div>
+          <table class="cmp fx" data-in="1">
+            <thead><tr><th>時機</th><th>做什麼</th></tr></thead>
+            <tbody>
+              <tr><td>每次修改</td><td><kbd>Ctrl</kbd>+<kbd>S</kbd> Hot Reload</td></tr>
+              <tr><td>改了狀態、加了套件</td><td>Hot Restart／重新 <kbd>F5</kbd></td></tr>
+              <tr><td>一個功能完成</td><td><code>flutter test</code> → Commit</td></tr>
+              <tr><td>給別人測</td><td><code>flutter build apk</code></td></tr>
+              <tr><td>新版 Flutter</td><td><code>flutter upgrade</code> → 測試</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <template class="say">
+          <li>打開專案資料夾 → 選裝置、F5 → 改程式、存檔看結果，大部分時間在這個小循環。</li>
+          <li>一個功能做完：跑測試、commit。要給別人測：build APK。Flutter 出新版：upgrade、跑測試、commit。</li>
+        </template>
+      </section>
+
+      <!-- 30 速查表 -->
+      <section class="scene" data-title="速查表" data-part="收尾" data-dur="9000">
+        <header class="sh"><p class="eyebrow">收尾</p><h2>速查表</h2></header>
+        <div class="ref fx" data-in="0">
+          <table>
+            <caption>VS Code</caption>
+            <tbody>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></td><td>Command Palette：輸入 flutter 找指令</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>用檔名開檔案</td></tr>
+              <tr><td><kbd>F5</kbd></td><td>執行（偵錯）</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>存檔＋Hot Reload</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F5</kbd></td><td>Hot Restart</td></tr>
+              <tr><td><kbd>Shift</kbd>+<kbd>F5</kbd></td><td>停止</td></tr>
+              <tr><td><kbd>F2</kbd></td><td>重新命名（所有用到的地方）</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>`</kbd></td><td>開關終端機</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd></td><td>原始檔控制（Git）</td></tr>
+            </tbody>
+          </table>
+          <table>
+            <caption>終端機</caption>
+            <tbody>
+              <tr><td>flutter doctor</td><td>檢查環境</td></tr>
+              <tr><td>flutter devices</td><td>列出裝置</td></tr>
+              <tr><td>flutter create 名稱</td><td>建立專案</td></tr>
+              <tr><td>flutter pub add 套件</td><td>加套件</td></tr>
+              <tr><td>flutter test</td><td>跑測試</td></tr>
+              <tr><td>flutter analyze</td><td>靜態檢查</td></tr>
+              <tr><td>flutter upgrade</td><td>升級 SDK</td></tr>
+              <tr><td>flutter build apk</td><td>建置 APK</td></tr>
+              <tr><td>flutter build appbundle</td><td>建置 AAB（上架）</td></tr>
+            </tbody>
+          </table>
+          <p class="links"><span><b>Flutter 文件</b> docs.flutter.dev</span><span><b>Dart 語言</b> dart.dev</span><span><b>套件</b> pub.dev</span><span><b>Widget 目錄</b> docs.flutter.dev/ui/widgets</span><span><b>VS Code</b> code.visualstudio.com/docs</span></p>
+        </div>
+        <template class="say">
+          <li>官方文件以 Flutter 3.50 為準（2026-12-16 查核）。找教學時看 import：還在寫 `package:flutter/material.dart` 的多半是 3.50 以前的內容。</li>
+          <li>下一步可以學：多個畫面的切換（Navigator）、把資料存在手機（shared_preferences）、呼叫 API（http 套件）。</li>
+        </template>
+      </section>
+
+      <div class="sfoot" aria-hidden="true"><span id="fPart"></span><span class="brand"></span><span id="fIdx"></span></div>
+    </div>
+  </main>
+
+  <nav class="bar" id="bar" aria-label="播放控制">
+    <div class="btns">
+      <button class="btn" id="bPrev" type="button" aria-label="上一步"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="btn" id="bPlay" type="button" aria-pressed="false" aria-label="自動播放"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg><span class="lbl" id="bPlayL">自動播放</span></button>
+      <button class="btn" id="bNext" type="button" aria-label="下一步"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="where"><span id="wIdx">00 / 00</span><span id="wTitle">封面</span></div>
+    <div class="segs" id="segs"></div>
+    <div class="btns">
+      <button class="btn" id="bReplay" type="button" aria-label="重播這一步"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5"/></svg></button>
+      <button class="btn" id="bNotes" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span class="lbl">講稿</span></button>
+      <button class="btn" id="bFull" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">全螢幕</span></button>
+    </div>
+  </nav>
+
+  <aside class="notes" id="notes" hidden><h3 id="notesH"></h3><ul id="notesL"></ul></aside>
+</div>
+
+<script>
+/* ==================== 播放器引擎（複製時整段保留，不放本主題的內容） ==================== */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const app = $('#app'), vp = $('#viewport'), stage = $('#stage');
+  const scenes = $$('.scene', stage);
+  const st = { s: 0, b: 0, playing: false };
+  const pad = n => String(n).padStart(2, '0');
+  const NOTES_KEY = 'deck-notes:' + document.title;
+
+  /* ---------- 程式碼上色（逐行 tokenizer） ---------- */
+  const RULES = {
+    yaml: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['e', /\$\{\{.*?\}\}/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['v', /\$[A-Za-z_]\w*/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    ps: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['v', /\$[A-Za-z_][\w:]*/y],
+      ['k-ps', /(?<![\w-])[A-Z][a-z]+-[A-Z][A-Za-z]+/y],
+      ['x', /(?<=^\s*)(?:git|dotnet|robocopy)\b/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    sh: [
+      ['c', /(?<=^|\s)#.*/y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['k', /^\s*(?:\$|>|PS>)(?=\s)/y],
+      ['x', /(?<=^\s*(?:(?:\$|>|PS>)\s+)?)[a-z][\w.-]*/y],
+      ['p', /(?<=\s)--?[A-Za-z][\w-]*/y],
+    ],
+    ts: [
+      ['c', /\/\/.*/y],
+      ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
+      ['p', /(?<![\w$])(?:import|from|const|async|await)\b/y],
+      ['x', /(?<![\w$.])(?:test|expect)\b/y],
+    ],
+    js: [
+      ['c', /\/\/.*|\/\*.*?\*\//y],
+      ['s', /'[^']*'|"[^"]*"|`[^`]*`/y],
+      ['p', /(?<![\w$])(?:import|from|export|default|const|let|var|new|function|return|async|await|class|extends|if|else|for|of|while)\b/y],
+      ['x', /(?<![\w$.])(?:THREE|Math|document|window|requestAnimationFrame)\b/y],
+      ['v', /(?<![\w$.])\d+(?:\.\d+)?(?![\w$])/y],
+    ],
+    cs: [
+      ['c', /\/\/.*/y],
+      ['s', /\$?"(?:[^"\\]|\\.)*"/y],
+      ['p', /(?<![\w$])(?:var|new|using|class|static|void|string)\b/y],
+      ['x', /(?<![\w.])(?:Console|File|DateTime)\b/y],
+    ],
+    md: [
+      ['k', /^#{1,6} .*/y],
+      ['p', /^---\s*$/y],
+      ['e', /^[\w-]+(?=:\s)/y],
+      ['v', /^\s*(?:[-*]|\d+\.)(?=\s)/y],
+      ['s', /`[^`]*`/y],
+      ['c', /<!--.*?-->/y],
+    ],
+    css: [
+      ['c', /\/\*.*?\*\//y],
+      ['s', /'[^']*'|"[^"]*"/y],
+      ['p', /@[\w-]+/y],
+      ['k', /(?<![\w.:#-])-{0,2}[a-z][\w-]*(?=\s*:(?!:))/y],
+      ['x', /(?<![\w-])[a-z][\w-]*(?=\()/y],
+      ['v', /(?<![\w#.-])-?\.?\d[\d.]*(?:ms|s|px|deg|%|turn|em|fr)?(?![\w])/y],
+    ],
+    html: [
+      ['c', /<!--.*?-->/y],
+      ['s', /"[^"]*"/y],
+      ['k', /<\/?[\w-]+|\/?>/y],
+      ['p', /(?<=\s)[\w-]+(?==)/y],
+    ],
+    dart: [
+      ['c', /\/\/.*/y],
+      ['s', /'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/y],
+      ['k', /@\w+/y],
+      ['p', /(?<![\w$])(?:import|void|class|extends|const|final|static|return|super|required|this|if|else|for|in|await|async|late|var|true|false|null|int|double|bool)\b/y],
+      ['x', /(?<![\w$])[A-Z]\w*/y],
+      ['e', /(?<![\w$)\]])\.[a-z]\w*/y],
+      ['v', /(?<![\w$.])\d+(?:\.\d+)?(?![\w$])/y],
+    ],
+  };
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  function tokenize(line, lang) {
+    const rules = RULES[lang] || [];
+    let out = '', plain = '', i = 0;
+    if (lang === 'yaml') {
+      const m = /^(\s*(?:-\s+)?)([\w.-]+)(?=:(?:\s|$))/.exec(line);
+      if (m) { out = esc(m[1]) + `<span class="t-k">${esc(m[2])}</span>`; i = m[0].length; }
+    }
+    while (i < line.length) {
+      let hit = null;
+      for (const [cls, re] of rules) {
+        re.lastIndex = i;
+        const m = re.exec(line);
+        if (m && m[0].length) { hit = [cls, m[0]]; break; }
+      }
+      if (hit) { out += esc(plain) + `<span class="t-${hit[0]}">${esc(hit[1])}</span>`; plain = ''; i += hit[1].length; }
+      else plain += line[i++];
+    }
+    return out + esc(plain);
+  }
+  $$('pre.code').forEach(pre => {
+    const lines = pre.textContent.replace(/\s+$/, '').split('\n');
+    pre.innerHTML = lines.map(l => `<span class="ln">${tokenize(l, pre.dataset.lang)}</span>`).join('');
+  });
+
+  /* ---------- 進場設定：打字長度、依序延遲 ---------- */
+  $$('.typed').forEach(el => el.style.setProperty('--n', [...el.textContent].length));
+  $$('[data-stagger]').forEach(box => {
+    const step = +box.dataset.stagger, count = {};
+    $$(':scope > .fx', box).forEach(el => {
+      const k = el.dataset.in || '0';
+      count[k] = (count[k] ?? -1) + 1;
+      el.style.setProperty('--d', count[k] * step + 'ms');
+    });
+  });
+
+  /* ---------- 計時器：換步驟時 flush，換場景時 cancel ---------- */
+  let timers = [];
+  function later(ms, fn) {
+    const t = { fn };
+    t.id = setTimeout(() => { timers = timers.filter(x => x !== t); fn(); }, ms);
+    timers.push(t);
+  }
+  function flush() { const ts = timers; timers = []; ts.forEach(t => { clearTimeout(t.id); t.fn(); }); }
+  function cancel() { timers.forEach(t => clearTimeout(t.id)); timers = []; }
+
+  /* ---------- 自訂動畫（hook）
+     deck.hook(name, fn)                       fn(scene, beat, animate)：每一步重建狀態
+     deck.hook(name, { enter, leave, beat })   enter(scene)／leave(scene)：開始、停止持續動畫 ---------- */
+  const HOOKS = {};
+  let entered = null, booted = false;
+  function callHook(sc, kind, ...args) {
+    const h = sc && HOOKS[sc.dataset.hook];
+    if (!h) return;
+    try {
+      if (typeof h === 'function') { if (kind === 'beat') h(sc, ...args); }
+      else h[kind]?.(sc, ...args);
+    } catch (e) { console.error(`[hook ${sc.dataset.hook}.${kind}]`, e); }
+  }
+  function hook(name, h) {
+    HOOKS[name] = h;
+    const sc = scenes[st.s];
+    if (booted && sc.dataset.hook === name) { callHook(sc, 'enter'); callHook(sc, 'beat', st.b, false); }
+  }
+  // 進場時重播 CSS keyframes；不播動畫（倒退、減少動態）時直接跳到結束狀態
+  function restartCss(sc, animate) {
+    if (!sc.getAnimations || !window.CSSAnimation) return;
+    for (const a of sc.getAnimations({ subtree: true })) {
+      if (!(a instanceof CSSAnimation)) continue;
+      try {
+        if (animate) a.currentTime = 0;
+        else if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish();
+      } catch (e) {}
+    }
+  }
+
+  /* ---------- 步驟（beat）套用 ---------- */
+  function beatsOf(sc) {
+    if (sc.dataset.beats) return +sc.dataset.beats;
+    const ks = $$('[data-in],[data-cur]', sc).map(e => +(e.dataset.in ?? e.dataset.cur));
+    $$('pre.code[data-focus]', sc).forEach(p => ks.push(p.dataset.focus.split('|').length - 1));
+    return Math.max(0, ...ks) + 1;
+  }
+  function ranges(str) {
+    const set = new Set();
+    str.split(',').filter(Boolean).forEach(p => {
+      const [a, z] = p.split('-').map(Number);
+      for (let k = a; k <= (z || a); k++) set.add(k);
+    });
+    return set;
+  }
+  function applyBeat(sc, b, animate) {
+    if (!animate) sc.classList.add('instant');
+    $$('.fx', sc).forEach(el => {
+      const i = +(el.dataset.in || 0), o = el.dataset.out;
+      el.classList.toggle('on', b >= i && !(o !== undefined && b >= +o));
+    });
+    $$('.typed', sc).forEach(el => {
+      const on = el.closest('.fx')?.classList.contains('on');
+      if (!on) el.classList.remove('done');
+      else if (!animate) el.classList.add('done');
+    });
+    $$('[data-cur]', sc).forEach(el => el.classList.toggle('cur', +el.dataset.cur === b));
+    $$('pre.code[data-focus]', sc).forEach(pre => {
+      const list = pre.dataset.focus.split('|');
+      const set = ranges(list[Math.min(b, list.length - 1)]);
+      pre.classList.toggle('focused', set.size > 0);
+      $$('.ln', pre).forEach((ln, i) => ln.classList.toggle('hot', set.has(i + 1)));
+    });
+    sc.dataset.beat = b;
+    callHook(sc, 'beat', b, animate);
+    if (!animate) { void sc.offsetWidth; sc.classList.remove('instant'); }
+  }
+  function resetScene(sc) {
+    sc.classList.add('instant');
+    $$('.fx', sc).forEach(e => e.classList.remove('on'));
+    $$('.typed', sc).forEach(e => e.classList.remove('done'));
+    $$('.cur', sc).forEach(e => e.classList.remove('cur'));
+    void sc.offsetWidth;
+    sc.classList.remove('instant');
+  }
+
+  /* ---------- 導覽 ---------- */
+  function enter(s, b, animate) {
+    cancel();
+    const prev = scenes[st.s], sc = scenes[s];
+    animate = animate && !reduce.matches;
+    if (prev !== sc) prev.classList.remove('active');
+    if (entered !== sc) { callHook(entered, 'leave'); entered = sc; callHook(sc, 'enter'); }
+    if (animate) resetScene(sc);
+    sc.classList.add('active');
+    st.s = s; st.b = b;
+    applyBeat(sc, b, animate);
+    restartCss(sc, animate);
+    sync();
+  }
+  function step(dir) {
+    const sc = scenes[st.s];
+    if (dir > 0) {
+      if (st.b + 1 < beatsOf(sc)) { flush(); st.b++; applyBeat(sc, st.b, !reduce.matches); sync(); return true; }
+      if (st.s + 1 < scenes.length) { enter(st.s + 1, 0, true); return true; }
+      return false;
+    }
+    if (st.b > 0) { cancel(); st.b--; applyBeat(sc, st.b, false); sync(); return true; }
+    if (st.s > 0) { enter(st.s - 1, beatsOf(scenes[st.s - 1]) - 1, false); return true; }
+    return false;
+  }
+  // 重播目前這一步：前面的步驟立即完成，這一步重新播放
+  function replay() {
+    const sc = scenes[st.s], animate = !reduce.matches;
+    cancel();
+    callHook(sc, 'leave');
+    resetScene(sc);
+    callHook(sc, 'enter');
+    if (st.b > 0) applyBeat(sc, st.b - 1, false);
+    applyBeat(sc, st.b, animate);
+    restartCss(sc, animate);
+    if (st.playing) arm();
+  }
+  function nav(dir) { step(dir); if (st.playing) arm(); }
+  function jump(s) { enter(s, 0, true); if (st.playing) arm(); }
+
+  /* ---------- 控制列、進度、講稿 ---------- */
+  const segs = $('#segs');
+  const last = scenes.length - 1;
+  scenes.forEach((sc, i) => {
+    const b = document.createElement('button');
+    b.className = 'seg'; b.type = 'button';
+    b.title = `${pad(i)} ${sc.dataset.title}`;
+    b.setAttribute('aria-label', `跳到 ${pad(i)}：${sc.dataset.title}`);
+    b.addEventListener('click', () => jump(i));
+    segs.append(b);
+  });
+  const segEls = [...segs.children];
+  function sync() {
+    const sc = scenes[st.s], n = beatsOf(sc);
+    stage.dataset.s = st.s;
+    $('#wIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    $('#wTitle').textContent = sc.dataset.title;
+    $('#fPart').textContent = sc.dataset.part;
+    $('#fIdx').textContent = `${pad(st.s)} / ${pad(last)}`;
+    segEls.forEach((el, i) => el.style.setProperty('--p', i < st.s ? 1 : i > st.s ? 0 : (st.b + 1) / n));
+    $('#notesH').textContent = `講稿 · ${pad(st.s)} ${sc.dataset.title}`;
+    $('#notesL').innerHTML = $('template.say', sc)?.innerHTML ?? '';
+    try { history.replaceState(null, '', '#s' + st.s); } catch (e) {}
+  }
+
+  let playT = 0, wake = null;
+  const bPlay = $('#bPlay');
+  function durOf(sc, b) {
+    const d = (sc.dataset.dur || '').split(',').map(Number);
+    return d[Math.min(b, d.length - 1)] || 5500;
+  }
+  function arm() {
+    clearTimeout(playT);
+    if (!st.playing) return;
+    playT = setTimeout(() => { if (step(1)) arm(); else setPlay(false); }, durOf(scenes[st.s], st.b));
+  }
+  async function setPlay(on) {
+    st.playing = on;
+    bPlay.setAttribute('aria-pressed', on);
+    $('#bPlayL').textContent = on ? '暫停' : '自動播放';
+    if (on) {
+      if (st.s === last && st.b === beatsOf(scenes[last]) - 1) enter(0, 0, true);
+      arm();
+      try { wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
+    } else {
+      clearTimeout(playT);
+      try { await wake?.release(); } catch (e) {}
+      wake = null;
+    }
+  }
+  const notes = $('#notes'), bNotes = $('#bNotes');
+  function showNotes(on) {
+    notes.hidden = !on;
+    bNotes.setAttribute('aria-pressed', on);
+    try { localStorage.setItem(NOTES_KEY, on ? '1' : '0'); } catch (e) {}
+  }
+  async function toggleFull() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await app.requestFullscreen();
+    } catch (e) {}
+  }
+  document.addEventListener('fullscreenchange', () => $('#bFull').setAttribute('aria-pressed', !!document.fullscreenElement));
+
+  $('#bPrev').addEventListener('click', () => nav(-1));
+  $('#bNext').addEventListener('click', () => nav(1));
+  $('#bReplay').addEventListener('click', replay);
+  bPlay.addEventListener('click', () => setPlay(!st.playing));
+  bNotes.addEventListener('click', () => showNotes(notes.hidden));
+  $('#bFull').addEventListener('click', toggleFull);
+  // 滑鼠點按鈕不搶焦點，空白鍵才會一直是「下一步」
+  $('#bar').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+
+  // 場景自己要用的按鍵：在 capture 階段 preventDefault，引擎就不處理
+  addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if ((k === ' ' || k === 'Enter') && e.target.closest?.('button')) return;
+    if (e.target.closest?.('input,textarea,select,[contenteditable]')) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); nav(1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); nav(-1); }
+    else if (k === 'Home') { e.preventDefault(); jump(0); }
+    else if (k === 'End') { e.preventDefault(); jump(last); }
+    else if (k === 'p' || k === 'P') setPlay(!st.playing);
+    else if (k === 'r' || k === 'R') replay();
+    else if (k === 'n' || k === 'N') showNotes(notes.hidden);
+    else if (k === 'f' || k === 'F') toggleFull();
+  });
+
+  // 點舞台前進；左右滑動切換。加了 data-interactive 的區塊（可拖曳、可操作的展示）不觸發換頁
+  let px = null, py = 0;
+  vp.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('[data-interactive]')) { px = null; return; }
+    px = e.clientX; py = e.clientY;
+  });
+  vp.addEventListener('pointerup', e => {
+    if (px === null) return;
+    const dx = e.clientX - px, dy = e.clientY - py;
+    px = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) nav(dx < 0 ? 1 : -1);
+    else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) nav(1);
+  });
+  vp.addEventListener('pointercancel', () => { px = null; });
+
+  /* ---------- 舞台縮放 ---------- */
+  function fit() {
+    const r = vp.getBoundingClientRect();
+    stage.style.setProperty('--s', Math.max(.05, Math.min(r.width / 1600, r.height / 900)));
+  }
+  new ResizeObserver(fit).observe(vp);
+  fit();
+
+  /* ---------- 對外介面：場景腳本、檢查工具用 ---------- */
+  window.deck = {
+    scenes, beatsOf, hook, later, replay,
+    get index() { return { s: st.s, b: st.b }; },
+    go(s, b = 0, animate = false) {
+      s = Math.min(Math.max(s, 0), last);
+      enter(s, Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1), animate);
+    },
+    next: () => nav(1),
+    prev: () => nav(-1),
+    // 讀主題 token，給 Canvas／WebGL 用，例如 deck.css('--accent')
+    css: name => getComputedStyle(stage).getPropertyValue(name).trim(),
+    get reduced() { return reduce.matches; },
+  };
+
+  /* ---------- 啟動 ---------- */
+  try { if (localStorage.getItem(NOTES_KEY) === '1') showNotes(true); } catch (e) {}
+  function boot(data) {
+    let s = 0, b = 0;
+    const m = /^#s(\d+)$/.exec(location.hash);
+    if (data && Number.isInteger(data.s)) { s = data.s; b = data.b | 0; }
+    else if (m) s = +m[1];
+    s = Math.min(Math.max(s, 0), last);
+    b = Math.min(Math.max(b, 0), beatsOf(scenes[s]) - 1);
+    enter(s, b, false);
+    booted = true;
+  }
+  window.claude?.hot?.snapshot?.(() => ({ s: st.s, b: st.b }));
+  window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+})();
+</script>
+<script>
+/* ==================== 本主題的場景腳本 ==================== */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const deck = window.deck;
+
+  /* ---------- 程式碼：標出新增（data-add）、修改（data-chg）的行，數字是區塊內第幾行 ---------- */
+  $$('pre.code[data-add],pre.code[data-chg]').forEach(pre => {
+    const lns = $$('.ln', pre);
+    [['add', 'add'], ['chg', 'chg']].forEach(([attr, cls]) =>
+      (pre.dataset[attr] || '').split(',').filter(Boolean).forEach(p => {
+        const [a, z] = p.split('-').map(Number);
+        for (let k = a; k <= (z || a); k++) lns[k - 1]?.classList.add(cls);
+      }));
+  });
+
+  /* ---------- 手機畫面：依「喝水紀錄」的步驟畫出 Material 3 畫面 ----------
+     step 0 範本計數器（deepPurple）；1 標題、藍色；2 毫升；3 進度條；4 重設按鈕；5 達標提示 */
+  const icon = id => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const STAT = '<div class="ph-stat"><span>9:41</span><i class="ph-cam"></i><span class="ph-sig"><i></i><i></i><i></i></span></div>';
+  const GOAL = 2000, CUP = 250;
+
+  function build(el) {
+    if (el.hasAttribute('data-blank')) return;
+    if (el.hasAttribute('data-home')) {
+      el.innerHTML = `<div class="ph-scr">${STAT.replace('class="ph-stat"', 'class="ph-stat" style="background:none;color:var(--fg)"')}<div class="ph-home"><i></i></div></div>`;
+      return;
+    }
+    el.innerHTML = `<div class="ph-scr">${STAT}
+      <div class="ph-bar" data-w="appbar"><span class="ph-title" data-w="title"></span><button type="button" class="ph-act" data-w="reset" aria-label="重設">${icon('m-refresh')}</button></div>
+      <div class="ph-body" data-w="col"><p class="ph-t" data-w="label"></p><p class="ph-num" data-w="num"></p><div class="ph-prog"><i></i></div><p class="ph-goal">目標 ${GOAL} ml</p><p class="ph-done">今天的目標達成了！</p></div>
+      <button type="button" class="ph-fab" data-w="fab"></button>
+      <span class="ph-dbg">DEBUG</span></div>`;
+    el._st = { step: +(el.dataset.step || 0), n: +(el.dataset.n || 0), seed: el.dataset.seed || '' };
+    render(el);
+  }
+  function render(el) {
+    const s = el._st, step = s.step, ml = s.n * CUP;
+    el.dataset.seed = s.seed || (step >= 1 ? 'blue' : 'purple');
+    $('.ph-title', el).textContent = step >= 1 ? '喝水紀錄' : 'Flutter Demo Home Page';
+    $('.ph-act', el).hidden = step < 4;
+    $('.ph-t', el).textContent = step >= 2 ? '今天喝了' : 'You have pushed the button this many times:';
+    $('.ph-num', el).textContent = step >= 2 ? `${ml} ml` : String(s.n);
+    $('.ph-prog', el).hidden = $('.ph-goal', el).hidden = step < 3;
+    $('.ph-prog', el).style.setProperty('--p', Math.min(ml / GOAL, 1));
+    $('.ph-done', el).hidden = !(step >= 5 && ml >= GOAL);
+    const fab = $('.ph-fab', el), ic = step >= 2 ? 'm-drink' : 'm-add';
+    if (fab.dataset.icon !== ic) { fab.innerHTML = icon(ic); fab.dataset.icon = ic; }
+    fab.setAttribute('aria-label', step >= 2 ? '喝一杯' : 'Increment');
+  }
+  // 存檔（Hot Reload）的閃光
+  function zap(el) {
+    if (deck.reduced) return;
+    el.classList.remove('zap'); void el.offsetWidth; el.classList.add('zap');
+  }
+  function setPhone(el, o, flash) {
+    Object.assign(el._st, o);
+    render(el);
+    if (flash) zap(el);
+  }
+  $$('.phone').forEach(el => {
+    build(el);
+    el.addEventListener('animationend', () => el.classList.remove('zap'));
+  });
+  // 可以操作的手機：右下角喝一杯（範本是 +1），右上角重設
+  $$('.phone[data-tap]').forEach(el => el.addEventListener('click', e => {
+    const b = e.target.closest('.ph-fab,.ph-act');
+    if (!b) return;
+    setPhone(el, { n: b.classList.contains('ph-fab') ? el._st.n + 1 : 0 });
+    if (el.id === 'hrPhone') $('#hrLog').textContent = ' ';
+  }));
+
+  /* ---------- 03 Widget 樹：手機、樹、程式碼三邊連動 ----------
+     ln 是程式碼區塊內第幾行（第 39 行起） */
+  const WMAP = {
+    app: { ph: '.ph-scr', ln: [] },
+    page: { ph: '.ph-scr', ln: [] },
+    scaffold: { ph: '.ph-scr', ln: [2, 23] },
+    appbar: { ph: '.ph-bar', ln: [3, 6] },
+    title: { ph: '.ph-title', ln: [5, 5] },
+    center: { ph: '.ph-body', ln: [7, 18] },
+    col: { ph: '.ph-body', ln: [8, 17] },
+    label: { ph: '.ph-t', ln: [11, 11] },
+    num: { ph: '.ph-num', ln: [12, 15] },
+    fab: { ph: '.ph-fab', ln: [19, 23] },
+    icon: { ph: '.ph-fab', ln: [22, 22] },
+  };
+  function pickW(sc, key) {
+    const pre = $('pre.code', sc), lns = $$('.ln', pre);
+    $$('.mark', sc).forEach(e => e.classList.remove('mark'));
+    lns.forEach(l => l.classList.remove('pick'));
+    pre.classList.toggle('picking', !!key);
+    if (!key) return;
+    const m = WMAP[key];
+    $(m.ph, $('.phone', sc))?.classList.add('mark');
+    $$(`.tn[data-w="${key}"]`, sc).forEach(e => e.classList.add('mark'));
+    if (m.ln.length) for (let k = m.ln[0]; k <= m.ln[1]; k++) lns[k - 1]?.classList.add('pick');
+  }
+  const wx = $('.wx');
+  if (wx) {
+    const sc = wx.closest('.scene');
+    wx.addEventListener('click', e => {
+      const t = e.target.closest('[data-w]');
+      if (t && wx.contains(t)) return pickW(sc, t.dataset.w === 'reset' ? 'appbar' : t.dataset.w);
+      const ln = e.target.closest('.ln');
+      if (!ln) return;
+      // 點到的行：選包含它的最小範圍
+      const i = $$('.ln', ln.parentElement).indexOf(ln) + 1;
+      let best = null, size = Infinity;
+      for (const [k, m] of Object.entries(WMAP)) {
+        if (m.ln.length && i >= m.ln[0] && i <= m.ln[1] && m.ln[1] - m.ln[0] < size) { best = k; size = m.ln[1] - m.ln[0]; }
+      }
+      pickW(sc, best);
+    });
+    deck.hook('widgets', (s, b) => pickW(s, [null, 'appbar', 'col', 'fab'][b] ?? null));
+  }
+
+  /* ---------- 13 專案結構：點檔案看用途 ---------- */
+  const FILES = {
+    dart_tool: ['.dart_tool/', '工具產生的快取。不用管，也不進 Git。'],
+    idea: ['.idea/、water_log.iml', 'Android Studio／IntelliJ 的設定。用 VS Code 用不到，不進 Git。'],
+    android: ['android/', 'Android 的原生專案（Gradle）。改 App 名稱、圖示、權限時才動。'],
+    build: ['build/', '建置結果，APK、AAB 在這裡。第一次執行後出現，不進 Git。'],
+    ios: ['ios/', 'iOS 的原生專案（Xcode），要在 Mac 上建置。'],
+    lib: ['lib/', 'Dart 程式都放這裡。'],
+    main: ['lib/main.dart', 'App 的進入點：從 main() 開始執行。'],
+    desk: ['linux/、macos/、windows/', '桌面版的原生專案。只做手機 App 可以先不管。'],
+    test: ['test/', '自動測試。'],
+    wtest: ['test/widget_test.dart', '範本附的測試；改了畫面要跟著改。'],
+    web: ['web/', 'Web 版的入口（index.html、圖示）。'],
+    gitignore: ['.gitignore', '告訴 Git 哪些檔案不要存，範本已經寫好。'],
+    metadata: ['.metadata', 'Flutter 工具記錄專案資訊用，不要手改。'],
+    analysis: ['analysis_options.yaml', '程式碼檢查規則（flutter_lints）。'],
+    lock: ['pubspec.lock', '套件實際安裝的版本。自動產生，App 專案要存進 Git。'],
+    pubspec: ['pubspec.yaml', '專案設定：名稱、版本號、用到的套件。'],
+    readme: ['README.md', '專案說明文件。'],
+  };
+  $$('.prj .fi').forEach(fi => fi.addEventListener('click', () => {
+    const prj = fi.closest('.prj');
+    $$('.fi.sel', prj).forEach(e => e.classList.remove('sel'));
+    fi.classList.add('sel');
+    const [name, desc] = FILES[fi.dataset.f] || ['', ''];
+    $('#fpName').textContent = name;
+    $('#fpDesc').textContent = desc;
+  }));
+
+  /* ---------- 17 Hot Reload：按到 5 → 改顏色存檔（保留 5）→ Hot Restart（歸零） ---------- */
+  const hrPhone = $('#hrPhone');
+  const LOG_RELOAD = 'Reloaded 1 of 714 libraries', LOG_RESTART = 'Restarted application in 1,204ms.';
+  function hrSet(o, flash, log) {
+    setPhone(hrPhone, o, flash);
+    $('#hrNext').textContent = hrPhone._st.seed === 'green' ? 'deepPurple' : 'green';
+    if (log !== undefined) $('#hrLog').textContent = log || ' ';
+  }
+  if (hrPhone) {
+    deck.hook('hotreload', (sc, b, animate) => {
+      if (b === 0) {
+        hrSet({ step: 0, seed: 'purple', n: animate ? 0 : 5 }, false, '');
+        if (animate) for (let i = 1; i <= 5; i++) deck.later(600 + i * 420, () => hrSet({ n: i }));
+      } else if (b === 1) hrSet({ step: 0, seed: 'green', n: 5 }, animate, LOG_RELOAD);
+      else hrSet({ step: 0, seed: 'green', n: 0 }, animate && b === 2, LOG_RESTART);
+    });
+    $$('.hr-ctl button').forEach(btn => btn.addEventListener('click', () => {
+      if (btn.dataset.act === 'save') hrSet({ seed: hrPhone._st.seed === 'green' ? 'purple' : 'green' }, true, LOG_RELOAD);
+      else hrSet({ n: 0 }, true, LOG_RESTART);
+    }));
+  }
+
+  /* ---------- 19～23 每一步：data-seq="step:n|step:n…"，依步驟換手機畫面 ---------- */
+  deck.hook('seq', {
+    enter(sc) { const el = $('.phone[data-seq]', sc); if (el) el._shown = null; },
+    beat(sc, b, animate) {
+      const el = $('.phone[data-seq]', sc);
+      if (!el) return;
+      const list = el.dataset.seq.split('|').map(x => x.split(':').map(Number));
+      const [step, n] = list[Math.min(b, list.length - 1)];
+      const prev = el._shown;
+      setPhone(el, { step, n }, animate && prev && (prev[0] !== step || prev[1] !== n));
+      el._shown = [step, n];
+    },
+  });
+})();
+</script>

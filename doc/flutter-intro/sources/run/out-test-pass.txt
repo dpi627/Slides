@@ -1,0 +1,3 @@
+00:00 +0: loading C:/dev/water_log/test/widget_test.dart
+00:00 +0: 每按一次加 250 ml
+00:01 +1: All tests passed!

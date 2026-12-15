@@ -1,0 +1,41 @@
+/* THEME:BEGIN flutter-navy
+   色票取自 flutter.dev/brand：Flutter Navy #042B59、Flutter Blue #0553B1、Flutter Sky #027DFD；
+   --accent 由 Sky 提亮（對 --ink 約 7.6:1）。點綴色 #F25D50 放在簡報的 TOPIC tokens（--pop）。
+   僅適用於 flutter-intro，不要用 apply-theme 套到其他簡報。Roboto 是手機畫面（Material 3）用的字型。 */
+@import url("https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500;600;700&family=Google+Sans+Flex:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Roboto:wght@400;500&display=swap");
+:root{
+  color-scheme:dark;
+  --void:#010B19;
+  --ink:#03193A;
+  --panel:#072852;
+  --raise:#0D3668;
+  --line:rgba(122,172,240,.15);
+  --line-2:rgba(122,172,240,.3);
+  --grid:rgba(122,172,240,.05);
+  --fg:#EAF2FF;
+  --dim:#AFC3E2;
+  --faint:#7A92B8;
+  --accent:#5CB0FF;
+  --on-accent:#03193A;
+  --ok:#43D9A0;
+  --fail:#FF8FB1;
+  --run:#7FE3F2;
+  --code:#021330;
+  --code-fg:#DCE8FA;
+  --syn-c:#7F95BA;
+  --syn-k:#8CC4FF;
+  --syn-s:#FFCF8A;
+  --syn-e:#F7A6C9;
+  --syn-v:#A6E8A9;
+  --syn-p:#C6B2FF;
+  --syn-x:#6FE0D2;
+  --ps:#0C1B33;
+  --f-display:"Google Sans Flex","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"Google Sans Code","Cascadia Mono",Consolas,"Noto Sans TC",monospace;
+  --radius:18px;
+  --radius-sm:10px;
+  --brand-logo:none;
+  --brand-w:0px;
+}
+/* THEME:END */

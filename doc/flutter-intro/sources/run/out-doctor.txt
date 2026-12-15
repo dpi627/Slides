@@ -1,0 +1,17 @@
+Doctor summary (to see all details, run flutter doctor -v):
+[✓] Flutter (Channel stable, 3.50.3, on Microsoft Windows [版本 10.0.26300.10253], locale zh-TW)
+[✓] Windows Version (Windows 11 or higher, 26H2, 2009)
+[✗] Android toolchain - develop for Android devices
+    ✗ Unable to locate Android SDK.
+      Install Android Studio from: https://developer.android.com/studio/index.html
+      On first launch it will assist you in installing the Android SDK components.
+      (or visit https://flutter.dev/to/windows-android-setup for detailed instructions).
+      If the Android SDK has been installed to a custom location, please use
+      `flutter config --android-sdk` to update to that location.
+
+[✓] Chrome - develop for the web
+[✓] Visual Studio - develop Windows apps (Visual Studio Professional 2026 18.8.2)
+[✓] Connected device (3 available)
+[✓] Network resources
+
+! Doctor found issues in 1 category.
